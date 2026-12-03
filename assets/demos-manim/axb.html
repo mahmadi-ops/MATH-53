@@ -1,111 +1,114 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>T(x) = Ax</title>
 <link rel="stylesheet" href="book-theme.css">
 <script src="book-theme.js" defer></script>
+<script src="book-math.js"></script>
 <style>
-  html, body { margin: 0; background: var(--bg); color: var(--ink);
-    font-family: var(--font-body, Palatino, Georgia, serif); }
-  #wrap { max-width: 1060px; margin: 0 auto; padding: 8px 8px 12px; }
-
-  #titlebar { display: flex; align-items: baseline; justify-content: space-between;
-    flex-wrap: wrap; gap: 4px 16px; padding: 2px 4px 6px; }
-  #title { font-size: 18px; }
-  #title .fx { color: var(--x); } #title .fb { color: var(--b); }
-  #title .dim { color: var(--muted); font-size: 14px; margin-left: 8px; }
-  #controls { display: flex; gap: 8px; }
-  #controls button {
-    background: transparent; color: var(--ink); border: 1px solid var(--btnbord);
-    border-radius: 6px; padding: 3px 12px; font: 13px var(--font-body, Palatino, Georgia, serif);
-    cursor: pointer; transition: border-color .15s, background .15s;
-  }
-  #controls button:hover { background: var(--btnhov); }
-  #controls button.active { border-color: var(--x); color: var(--x); }
-
-  #eqbar { display: flex; justify-content: center; align-items: center;
-    gap: 9px; padding: 4px 0 10px; font-size: 15px; flex-wrap: wrap; }
-  .mtx { display: inline-grid; justify-items: end; column-gap: 10px;
-    padding: 3px 8px; border-left: 1.4px solid var(--brk); border-right: 1.4px solid var(--brk);
+  /* Laid out like eigenvectors.html: a header with the matrix, a row of
+     buttons, and one tinted card per picture with a coloured heading above the
+     picture and one or two lines under it. */
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+    font: 16px/1.4 var(--font-body, Palatino, Georgia, serif); }
+  main { max-width: 760px; margin: auto; padding: 12px; }
+  header, #controls { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 14px; }
+  header { justify-content: space-between; margin-bottom: 10px; }
+  h1 { margin: 0; font-size: 20px; font-weight: 400; }
+  h1 .dim { color: var(--muted); font-size: 15px; margin-left: 8px; white-space: nowrap; }
+  .matrix-label { white-space: nowrap; }
+  .matrix { display: inline-grid; justify-items: end; column-gap: 12px;
+    padding: 2px 8px; margin-left: 6px; vertical-align: middle; line-height: 1.35;
+    font-variant-numeric: tabular-nums;
+    border-left: 1.2px solid var(--brk); border-right: 1.2px solid var(--brk);
     background:
-      linear-gradient(var(--brk),var(--brk)) top left    / 6px 1.4px no-repeat,
-      linear-gradient(var(--brk),var(--brk)) bottom left / 6px 1.4px no-repeat,
-      linear-gradient(var(--brk),var(--brk)) top right   / 6px 1.4px no-repeat,
-      linear-gradient(var(--brk),var(--brk)) bottom right/ 6px 1.4px no-repeat;
-    font-variant-numeric: tabular-nums; line-height: 1.4;
-  }
-  .vxc { color: var(--x); } .vbc { color: var(--b); }
-  .eq { color: var(--muted); margin: 0 2px; }
-  #nosol { color: var(--b); font-size: 13.5px; font-style: italic; display: none; }
-
-  #panes { display: flex; gap: 8px; flex-wrap: wrap; }
-  .pane { flex: 1 1 46%; min-width: 250px; }
-  .pane-head { font-size: 12px; color: var(--muted); letter-spacing: .5px;
-    padding: 0 2px 4px; display: flex; gap: 10px; flex-wrap: wrap; }
-  .pane-head b { color: var(--ink); font-weight: normal; }
-  .chip { white-space: nowrap; }
-  .pane svg { display: block; width: 100%; height: auto;
-    background: var(--pane); border: 1px solid var(--line); border-radius: 8px; }
-  svg.spin { cursor: grab; } svg.spin.dragging { cursor: grabbing; }
-
-  #hint { text-align: center; color: var(--muted); font-size: 12px; padding-top: 8px; }
-  #hint kbd { font: 10.5px var(--font-body, Palatino, Georgia, serif); border: 1px solid var(--btnbord);
-    border-radius: 4px; padding: 0 5px; margin: 0 1px; color: var(--ink); }
+      linear-gradient(var(--brk),var(--brk)) top left    / 5px 1.2px no-repeat,
+      linear-gradient(var(--brk),var(--brk)) bottom left / 5px 1.2px no-repeat,
+      linear-gradient(var(--brk),var(--brk)) top right   / 5px 1.2px no-repeat,
+      linear-gradient(var(--brk),var(--brk)) bottom right/ 5px 1.2px no-repeat; }
+  button { background: transparent; border: 1px solid var(--border); border-radius: 6px;
+    color: var(--ink); font: inherit; padding: 5px 12px; cursor: pointer; }
+  button:hover { background: var(--hover); }
+  #btn-demo { color: var(--x); border-color: var(--x); min-width: 104px; }
+  #controls { margin-bottom: 10px; }
+  #panes { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .pane { min-width: 0; padding: 10px 8px; background: var(--pane);
+    border: 1px solid var(--border); border-radius: 8px; }
+  .pane-wine { --pane: var(--definition-like-body-background, #f9f3f4); --border: var(--b); }
+  h2 { font-size: 16px; font-weight: 400; margin: 0 0 4px; white-space: nowrap;
+    overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
+  .vx { color: var(--x); }
+  .vb { color: var(--b); }
+  svg { display: block; width: 100%; height: auto; }
+  svg text { fill: var(--muted); font-size: 14px; }
+  svg .tip-label { fill: var(--ink); font-size: 16px; font-variant-numeric: tabular-nums;
+    paint-order: stroke; stroke: var(--halo, var(--pane)); stroke-width: 3px; stroke-linejoin: round; }
+  /* Numbers and axis names of a 2D picture stay readable where a line crosses
+     them: they are drawn on top, outlined in the colour behind them. */
+  svg .over text { paint-order: stroke; stroke: var(--halo, var(--pane)); stroke-width: 3px;
+    stroke-linejoin: round; }
+  svg.spin { cursor: grab; touch-action: none; }
+  svg.spin.dragging { cursor: grabbing; }
+  .equation { margin: 4px 0; font-size: 16px; min-height: 1.4em; }
+  .note, #legend { color: var(--muted); font-size: 14px; }
+  .note { margin: 0; min-height: 1.4em; }
+  .chip-sol { color: var(--sol); }
+  .chip-rng { color: var(--range); }
+  #legend { margin: 9px 0 0; }
+  .handle { cursor: grab; outline: none; touch-action: none; }
+  .handle .ring { opacity: .35; transition: opacity .15s; }
+  .handle:focus-visible .ring, .handle:hover .ring { opacity: 1; }
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden;
     clip-path: inset(50%); }
-  .handle { cursor: grab; outline: none; }
-  .handle:focus-visible .fring, .handle:hover .fring { opacity: 1; }
-  .fring { opacity: 0; transition: opacity .15s; }
+  @media (max-width: 480px) {
+    main { padding: 8px; }
+    h1 { font-size: 17px; }
+    #panes { grid-template-columns: 1fr; gap: 8px; }
+  }
 </style>
 </head>
 <body>
-<div id="wrap">
-  <div id="titlebar">
-    <div id="title"><i>T</i>(<b class="fx"><i>x</i></b>) = <i>A</i><b class="fx"><i>x</i></b>
-      <span class="dim" id="dims"></span></div>
-    <div id="controls">
-      <button id="btn-demo" type="button">&#9654;&#xFE0E; animate</button>
-      <button id="btn-view" type="button" style="display:none">&#10226; view</button>
-    </div>
-  </div>
-  <div id="eqbar">
-    <span class="mtx" id="matA"></span>
-    <span class="mtx vxc" id="matX"></span>
-    <span class="eq">=</span>
-    <span class="mtx vbc" id="matB"></span>
-    <span id="nosol">no solution &mdash; <b><i>b</i></b> is not in the range</span>
+<main>
+  <header>
+    <h1><span class="math">T(x) = Ax</span><span class="dim" id="dims"></span></h1>
+    <span class="matrix-label" id="matLabel">
+      <span aria-hidden="true"><span class="math">A =</span> <span class="matrix" id="matA"></span></span>
+    </span>
+  </header>
+  <div id="controls" hidden>
+    <button id="btn-demo" type="button">&#9654;&#xFE0E; Animate</button>
+    <button id="btn-view" type="button" hidden>&#10226; Reset view</button>
   </div>
   <div id="panes">
-    <div class="pane">
-      <div class="pane-head"><span>INPUT &middot; <b id="dimIn"></b></span>
-        <span class="chip" id="chipSol" style="display:none">
-          <span style="color:var(--sol)">&#9632;</span> <span id="chipSolTxt"></span></span></div>
-      <svg id="svgIn" viewBox="0 0 520 520" role="img"
-        aria-label="Input space with draggable vector x"></svg>
-    </div>
-    <div class="pane">
-      <div class="pane-head"><span>OUTPUT &middot; <b id="dimOut"></b></span>
-        <span class="chip"><span style="color:var(--range)">&#9632;</span>
-          <span id="chipRngTxt">range of <i>T</i></span></span></div>
-      <svg id="svgOut" viewBox="0 0 520 520" role="img"
-        aria-label="Output space with vector b equals A x"></svg>
-    </div>
+    <section class="pane">
+      <h2 class="vx" id="headIn"></h2>
+      <svg id="svgIn" viewBox="0 0 300 300" role="img"
+        aria-label="Input space with the vector x, which can be dragged"></svg>
+      <p class="equation vx" id="eqIn"></p>
+      <p class="note" id="noteIn"></p>
+    </section>
+    <section class="pane pane-wine">
+      <h2 class="vb" id="headOut"></h2>
+      <svg id="svgOut" viewBox="0 0 300 300" role="img"
+        aria-label="Output space with the vector b, equal to A times x"></svg>
+      <p class="equation vb" id="eqOut"></p>
+      <p class="note" id="noteOut"></p>
+    </section>
   </div>
-  <div id="hint">drag the head of <b style="color:var(--x)"><i>x</i></b> or
-    <b style="color:var(--b)"><i>b</i></b>
-    &nbsp;&middot;&nbsp; <kbd>&#8592;</kbd><kbd>&#8593;</kbd><kbd>&#8594;</kbd><kbd>&#8595;</kbd>
-    move <b style="color:var(--x)"><i>x</i></b><span id="hint3d">
-    &nbsp;&middot;&nbsp; drag a 3D pane to rotate</span></div>
+  <p id="legend"></p>
   <div class="sr" aria-live="polite" id="announce"></div>
-</div>
+  <noscript><p>Enable JavaScript to see the two pictures and drag the vectors.</p></noscript>
+</main>
 
 <script>
 (function () {
   "use strict";
   var NS = "http://www.w3.org/2000/svg";
-  var W = 520, C = W / 2;
+  var W = 300, C = W / 2, PAD = 14;      // picture size, centre, margin of a 2D picture
 
   // ---------------- URL parameters ----------------
   var Q = {};
@@ -152,7 +155,7 @@
   var RA = rref(A), rank = RA.pivots.length;
   var nullB = [];                                   // null-space basis in R^n
   (function () {
-    var free = [], j, i;
+    var free = [], j;
     for (j = 0; j < n; j++) if (RA.pivots.indexOf(j) < 0) free.push(j);
     free.forEach(function (f) {
       var v = [0, 0, 0]; v[f] = 1;
@@ -194,9 +197,9 @@
     return v;
   }
 
-  // When the range is a plane in the 3D output pane, that plane is drawn as far
-  // as the walls of the output box, and x is kept where b = Ax stays inside the
-  // box. So b never reaches past the drawn part of the plane.
+  // When the range is a plane in the 3D output picture, that plane is drawn as
+  // far as the walls of the output box, and x is kept where b = Ax stays inside
+  // the box. So b never reaches past the drawn part of the plane.
   var KEEP = (m === 3 && rank === 2) ? RANGE : Infinity;
   function outSize(v) {
     var w = apply(v), s = 0, i;
@@ -270,6 +273,23 @@
 
   // ---------------- state ----------------
   var x = fitX(pad(x0)), b = apply(x), consistent = true;
+  // For checks: the current vectors, without reading them off the page.
+  window.axbState = function () {
+    return { x: x.slice(0, n), b: b.slice(0, m), consistent: consistent }; };
+
+  // ---------------- text ----------------
+  var SPACE = ["ℝ", "ℝ²", "ℝ³"];
+  function num(t) {                     // at most two decimals, no trailing zeros
+    var r = Math.round(t * 100) / 100;
+    return (r < 0 ? "−" : "") + String(Math.abs(r));
+  }
+  function tuple(v, k) { return "(" + v.slice(0, k).map(num).join(", ") + ")"; }
+  function byId(id) { return document.getElementById(id); }
+  var shown = {};                       // write a text only when it changes
+  function say(id, string) {
+    if (shown[id] === string) return;
+    shown[id] = string; BookMath.set(byId(id), string);
+  }
 
   // ---------------- svg helpers ----------------
   function el(parent, tag, attrs) {
@@ -277,47 +297,50 @@
     for (var k in attrs) e.setAttribute(k, attrs[k]);
     parent.appendChild(e); return e;
   }
-  function css(name) {
-    return getComputedStyle(document.body).getPropertyValue(name).trim(); }
   function ease(u) { u = Math.max(0, Math.min(1, u));
     return u < 0.5 ? 4*u*u*u : 1 - Math.pow(-2*u + 2, 3) / 2; }
-  function fmt(t) { return (t < -0.005 ? "−" : "") + Math.abs(t).toFixed(2); }
 
+  // A vector: a plain shaft, a small solid head, and its coordinates at the tip.
   function makeArrow(svg, colorVar) {
     var g = el(svg, "g", {});
-    var glow = el(g, "line", { "stroke-width": 7, "stroke-linecap": "round",
-      opacity: 0.28 });
-    glow.style.stroke = "var(" + colorVar + ")"; glow.style.filter = "blur(4px)";
-    var core = el(g, "line", { "stroke-width": 2.6, "stroke-linecap": "round" });
-    core.style.stroke = "var(" + colorVar + ")";
+    var shaft = el(g, "line", { "stroke-width": 3 });
+    shaft.style.stroke = "var(" + colorVar + ")";
     var tip = el(g, "path", {}); tip.style.fill = "var(" + colorVar + ")";
-    var label = el(g, "text", { "font-size": 21, "font-style": "italic" });
-    label.style.fill = "var(" + colorVar + ")";
-    return { g: g, glow: glow, core: core, tip: tip, label: label };
+    var label = el(g, "text", { "class": "tip-label" });
+    return { g: g, shaft: shaft, tip: tip, label: label, text: null, width: 0 };
   }
+  var arrows = [];
   function setArrow(a, x0, y0, x1, y1, txt, vis) {
-    var dx = x1 - x0, dy = y1 - y0, len = Math.hypot(dx, dy) || 1;
-    var hx = dx / len, hy = dy / len;
-    var hs = Math.min(15, 6 + len * 0.06);
+    var dx = x1 - x0, dy = y1 - y0, len = Math.hypot(dx, dy);
+    var hx = len > 1e-6 ? dx / len : 1, hy = len > 1e-6 ? dy / len : 0;
+    var hs = Math.min(9, len * 0.6);
     var bx = x1 - hx * hs, by = y1 - hy * hs;
-    [a.glow, a.core].forEach(function (l) {
-      l.setAttribute("x1", x0); l.setAttribute("y1", y0);
-      l.setAttribute("x2", bx + hx); l.setAttribute("y2", by + hy);
-    });
+    a.shaft.setAttribute("x1", x0); a.shaft.setAttribute("y1", y0);
+    a.shaft.setAttribute("x2", bx); a.shaft.setAttribute("y2", by);
     a.tip.setAttribute("d", "M" + x1 + "," + y1 +
-      "L" + (bx - hy * hs * 0.38) + "," + (by + hx * hs * 0.38) +
-      "L" + (bx + hy * hs * 0.38) + "," + (by - hx * hs * 0.38) + "Z");
-    a.label.textContent = txt;
-    a.label.setAttribute("x", x1 + hx * 15 + (hx >= 0 ? 3 : -14));
-    a.label.setAttribute("y", y1 + hy * 15 + 7);
+      "L" + (bx - hy * hs * 0.5) + "," + (by + hx * hs * 0.5) +
+      "L" + (bx + hy * hs * 0.5) + "," + (by - hx * hs * 0.5) + "Z");
+    if (a.text !== txt) {
+      a.text = txt; a.label.textContent = txt;
+      a.width = a.label.getComputedTextLength();
+    }
+    // The label sits just beyond the tip, on the side the vector points to,
+    // and is moved to the other side rather than leave the picture.
+    var right = hx >= 0, lx, ly = y1 + (hy <= 0 ? -8 : 18);
+    if (right && x1 + 10 + a.width > W - 3) right = false;
+    else if (!right && x1 - 10 - a.width < 3) right = true;
+    lx = right ? Math.min(x1 + 10, W - 3 - a.width) : Math.max(x1 - 10, 3 + a.width);
+    lx = Math.max(right ? 3 : 3 + a.width, Math.min(right ? W - 3 - a.width : W - 3, lx));
+    ly = Math.max(15, Math.min(W - 6, ly));
+    a.label.setAttribute("text-anchor", right ? "start" : "end");
+    a.label.setAttribute("x", lx); a.label.setAttribute("y", ly);
     a.g.setAttribute("opacity", vis);
   }
 
-  // ---------------- pane ----------------
-  function Pane(svgId, dim, labels) {
-    var P = { svg: document.getElementById(svgId), dim: dim,
-      yaw: -0.62, pitch: 0.40 };
-    var S = dim === 2 ? W / (2 * RANGE) : W / (2 * RANGE) * 0.7;
+  // ---------------- one picture ----------------
+  function Pane(svgId, dim, names) {
+    var P = { svg: byId(svgId), dim: dim, yaw: -0.62, pitch: 0.40 };
+    var S = dim === 2 ? (W - 2 * PAD) / (2 * RANGE) : W / (2 * RANGE) * 0.7;
     P.scale = S;
     P.map = function (p) {
       if (dim === 2) return [C + p[0] * S, C - p[1] * S];
@@ -333,118 +356,102 @@
       return { r: [ca, -sa, 0], u: [-sa * sb, -ca * sb, cb] };
     };
 
-    var gGrid = el(P.svg, "g", {}), gSub = el(P.svg, "g", {}),
-        gAxes = el(P.svg, "g", {});
-    P.layers = { grid: gGrid, sub: gSub, axes: gAxes };
+    // back: the box of a 3D picture and the shading of a subspace that is the
+    // whole space; then the axes; then the subspace, so that a range lying
+    // along an axis is drawn over it.
+    var gBack = el(P.svg, "g", {}), gAxes = el(P.svg, "g", {}),
+        gSub = el(P.svg, "g", { "class": "sub" }),
+        gText = el(P.svg, "g", dim === 2 ? { "class": "over" } : {});
     var i;
+    function stroke(e, v) { e.style.stroke = "var(" + v + ")"; return e; }
+
+    P.tint = el(gBack, "rect", { x: 5, y: 5, width: W - 10, height: W - 10, rx: 6,
+      "stroke-opacity": 0.5, "stroke-width": 1, opacity: 0 });
 
     if (dim === 2) {
-      for (i = -RANGE; i <= RANGE; i++) {
-        if (i === 0) continue;
-        [[ [i,-RANGE,0], [i,RANGE,0] ], [ [-RANGE,i,0], [RANGE,i,0] ]]
-        .forEach(function (seg) {
-          var a = P.map(seg[0]), c = P.map(seg[1]);
-          el(gGrid, "line", { x1: a[0], y1: a[1], x2: c[0], y2: c[1],
-            "stroke-width": 1 }).style.stroke = "var(--grid)";
-        });
-      }
-      [-4, -2, 2, 4].forEach(function (v) {
-        if (Math.abs(v) > RANGE) return;
-        var t1 = el(gAxes, "text", { x: P.map([v,0,0])[0] - 4, y: C + 15,
-          "font-size": 11 });
-        t1.textContent = v; t1.style.fill = "var(--tick)";
-        var t2 = el(gAxes, "text", { x: C + 6, y: P.map([0,v,0])[1] + 4,
-          "font-size": 11 });
-        t2.textContent = v; t2.style.fill = "var(--tick)";
+      // tick marks with their numbers, as in the eigenvector figure
+      var step = Math.max(1, Math.round(RANGE / 2.5)), v;
+      for (v = step; v < RANGE; v += step) [-v, v].forEach(function (t) {
+        var px = P.map([t, 0, 0])[0], py = P.map([0, t, 0])[1];
+        stroke(el(gAxes, "line", { x1: px, y1: C - 4, x2: px, y2: C + 4,
+          "stroke-width": 1 }), "--axis");
+        stroke(el(gAxes, "line", { x1: C - 4, y1: py, x2: C + 4, y2: py,
+          "stroke-width": 1 }), "--axis");
+        el(gText, "text", { x: px, y: C + 19, "text-anchor": "middle" }).textContent = num(t);
+        el(gText, "text", { x: C - 8, y: py + 5, "text-anchor": "end" }).textContent = num(t);
       });
+      el(gText, "text", { x: C - 8, y: C + 19, "text-anchor": "end" }).textContent = "0";
     } else {
       P.cubeC = []; P.cubeL = [];
       for (i = 0; i < 8; i++) P.cubeC.push(
         [(i&1?RANGE:-RANGE),(i&2?RANGE:-RANGE),(i&4?RANGE:-RANGE)]);
       P.cubeE = [[0,1],[2,3],[4,5],[6,7],[0,2],[1,3],[4,6],[5,7],[0,4],[1,5],[2,6],[3,7]];
       P.cubeE.forEach(function () {
-        var l = el(gGrid, "line", { "stroke-width": 1 });
-        l.style.stroke = "var(--cube)"; P.cubeL.push(l);
-      });
+        P.cubeL.push(stroke(el(gBack, "line", { "stroke-width": 1 }), "--cube")); });
       P.svg.classList.add("spin");
-      document.getElementById("hint3d").style.display = "";
     }
 
-    // axes (arrows drawn each frame so 3D re-projects)
+    // axes: thin lines with the name of each axis at its positive end
     P.axes = [];
     var axdef = dim === 2
       ? [[[-RANGE,0,0],[RANGE,0,0]], [[0,-RANGE,0],[0,RANGE,0]]]
       : [[[-RANGE,0,0],[RANGE,0,0]], [[0,-RANGE,0],[0,RANGE,0]],
          [[0,0,-RANGE],[0,0,RANGE]]];
     axdef.forEach(function (d, k) {
-      var line = el(gAxes, "line", { "stroke-width": dim === 2 ? 1.8 : 1.5 });
-      line.style.stroke = "var(--axis)";
-      var tip = el(gAxes, "path", {}); tip.style.fill = "var(--axis)";
-      var txt = el(gAxes, "text", { "font-size": 15, "font-style": "italic",
-        "text-anchor": "middle" });
-      txt.style.fill = "var(--axis)"; txt.textContent = labels[k];
-      P.axes.push({ p0: d[0], p1: d[1], line: line, tip: tip, txt: txt });
+      var line = stroke(el(gAxes, "line", { "stroke-width": 1 }), "--axis");
+      var txt = el(gText, "text", {});
+      BookMath.svg(txt, "$" + names[k] + "$");
+      P.axes.push({ p0: d[0], p1: d[1], line: line, txt: txt });
     });
 
-    // subspace visuals, allocated lazily
-    P.subFace = el(gSub, "path", { "fill-opacity": 0.20,
-      "stroke-opacity": 0.75, "stroke-width": 1.2 });
+    // subspace visuals
+    P.subFace = el(gSub, "path", { "class": "face", "fill-opacity": 0.20,
+      "stroke-opacity": 0.75, "stroke-width": 1 });
     P.subGrid = [];
     P.gridStep = RANGE * 0.31;
     var perFamily = 2 * Math.floor(RANGE * Math.sqrt(3) / P.gridStep) + 1;
-    for (i = 0; i < Math.max(10, 2 * perFamily); i++) {
-      var l = el(gSub, "line", { "stroke-opacity": 0.18, "stroke-width": 1 });
-      P.subGrid.push(l);
-    }
-    P.subLineGlow = el(gSub, "line", { "stroke-width": 6,
-      "stroke-linecap": "round", opacity: 0.25 });
-    P.subLineGlow.style.filter = "blur(3px)";
-    P.subLine = el(gSub, "line", { "stroke-width": 2.2, "stroke-linecap": "round" });
-    P.subDot = el(gSub, "circle", { r: 7, opacity: 0.85 });
-    P.tint = el(gGrid, "rect", { x: 1, y: 1, width: W - 2, height: W - 2,
-      rx: 8, "fill-opacity": 0.05, stroke: "none" });
+    for (i = 0; i < Math.max(10, 2 * perFamily); i++)
+      P.subGrid.push(el(gSub, "line", { "stroke-opacity": 0.18, "stroke-width": 0.8 }));
+    P.subLine = el(gSub, "line", { "stroke-width": 2, "stroke-linecap": "round" });
+    P.subDot = el(gSub, "circle", { r: 5.5 });
 
-    P.renderFrame = function (op) {
+    P.renderFrame = function () {
       if (dim === 3) P.cubeL.forEach(function (l, k) {
         var a = P.map(P.cubeC[P.cubeE[k][0]]), c = P.map(P.cubeC[P.cubeE[k][1]]);
         l.setAttribute("x1", a[0]); l.setAttribute("y1", a[1]);
         l.setAttribute("x2", c[0]); l.setAttribute("y2", c[1]);
-        l.setAttribute("opacity", op.axes);
       });
-      gGrid.setAttribute("opacity", Math.max(op.grid, dim === 3 ? op.axes : 0));
-      P.axes.forEach(function (a) {
+      P.axes.forEach(function (a, k) {
         var p0 = P.map(a.p0), p1 = P.map(a.p1);
-        var dx = p1[0]-p0[0], dy = p1[1]-p0[1], len = Math.hypot(dx,dy) || 1;
-        var hx = dx/len, hy = dy/len, hs = 9;
         a.line.setAttribute("x1", p0[0]); a.line.setAttribute("y1", p0[1]);
-        a.line.setAttribute("x2", p1[0]-hx*hs); a.line.setAttribute("y2", p1[1]-hy*hs);
-        a.tip.setAttribute("d", "M" + p1[0] + "," + p1[1] +
-          "L" + (p1[0]-hx*hs-hy*hs*0.35) + "," + (p1[1]-hy*hs+hx*hs*0.35) +
-          "L" + (p1[0]-hx*hs+hy*hs*0.35) + "," + (p1[1]-hy*hs-hx*hs*0.35) + "Z");
-        var tp = P.map([a.p1[0]*1.1, a.p1[1]*1.1, a.p1[2]*1.1]);
-        a.txt.setAttribute("x", tp[0]); a.txt.setAttribute("y", tp[1] + 5);
-        [a.line, a.tip, a.txt].forEach(function (e) {
-          e.setAttribute("opacity", op.axes); });
+        a.line.setAttribute("x2", p1[0]); a.line.setAttribute("y2", p1[1]);
+        if (dim === 2) {
+          // beside the positive end: below the horizontal axis, left of the vertical one
+          a.txt.setAttribute("text-anchor", "end");
+          a.txt.setAttribute("x", k === 0 ? p1[0] : p1[0] - 8);
+          a.txt.setAttribute("y", k === 0 ? p1[1] + 19 : p1[1] + 11);
+        } else {
+          var tp = P.map([a.p1[0]*1.1, a.p1[1]*1.1, a.p1[2]*1.1]);
+          a.txt.setAttribute("text-anchor", "middle");
+          a.txt.setAttribute("x", tp[0]); a.txt.setAttribute("y", tp[1] + 5);
+        }
       });
     };
 
-    // subspace: onb (orthonormal basis), through point, colorVar; op = opacity;
+    // subspace: onb (orthonormal basis), through point, colorVar; shown or not;
     // toWalls: draw a plane in 3D as its whole cross-section with the box
-    P.renderSub = function (onb, through, colorVar, op, toWalls) {
-      var d = onb.length, S1 = RANGE * 0.62, k;
-      var hide = function () {
-        P.subFace.setAttribute("opacity", 0); P.subDot.setAttribute("opacity", 0);
-        P.subLine.setAttribute("opacity", 0); P.subLineGlow.setAttribute("opacity", 0);
-        P.subGrid.forEach(function (l) { l.setAttribute("opacity", 0); });
-        P.tint.setAttribute("opacity", 0);
-      };
-      hide();
-      if (op <= 0.01) return;
+    P.renderSub = function (onb, through, colorVar, show, toWalls) {
+      var d = onb.length, S1 = RANGE * 0.62, k, color = "var(" + colorVar + ")";
+      P.subFace.setAttribute("opacity", 0); P.subDot.setAttribute("opacity", 0);
+      P.subLine.setAttribute("opacity", 0); P.tint.setAttribute("opacity", 0);
+      P.subGrid.forEach(function (l) { l.setAttribute("opacity", 0); });
+      P.svg.style.removeProperty("--halo");
+      if (!show) return;
       if (d === 0) {
         var q = P.map(through);
         P.subDot.setAttribute("cx", q[0]); P.subDot.setAttribute("cy", q[1]);
-        P.subDot.style.fill = "var(" + colorVar + ")";
-        P.subDot.setAttribute("opacity", 0.85 * op);
+        P.subDot.style.fill = color;
+        P.subDot.setAttribute("opacity", 1);
       } else if (d === 1) {
         var e1 = onb[0], tmin = -1e9, tmax = 1e9, ax;
         for (ax = 0; ax < dim; ax++) {
@@ -455,178 +462,154 @@
         }
         var pA = P.map([through[0]+tmin*e1[0], through[1]+tmin*e1[1], through[2]+tmin*e1[2]]);
         var pB = P.map([through[0]+tmax*e1[0], through[1]+tmax*e1[1], through[2]+tmax*e1[2]]);
-        [P.subLine, P.subLineGlow].forEach(function (l) {
-          l.setAttribute("x1", pA[0]); l.setAttribute("y1", pA[1]);
-          l.setAttribute("x2", pB[0]); l.setAttribute("y2", pB[1]);
-          l.style.stroke = "var(" + colorVar + ")";
-        });
-        P.subLine.setAttribute("opacity", op);
-        P.subLineGlow.setAttribute("opacity", 0.25 * op);
+        P.subLine.setAttribute("x1", pA[0]); P.subLine.setAttribute("y1", pA[1]);
+        P.subLine.setAttribute("x2", pB[0]); P.subLine.setAttribute("y2", pB[1]);
+        P.subLine.style.stroke = color;
+        P.subLine.setAttribute("opacity", tmax > tmin ? 1 : 0);
       } else if (d === 2 && dim === 3) {
-        var e1 = onb[0], e2 = onb[1];
-        function pt(s, t) { return P.map([
-          through[0] + s*e1[0] + t*e2[0],
-          through[1] + s*e1[1] + t*e2[1],
-          through[2] + s*e1[2] + t*e2[2]]); }
-        var poly = toWalls ? boxSection(e1, e2, through, RANGE) : [];
+        var f1 = onb[0], f2 = onb[1];
+        var pt = function (s, t) { return P.map([
+          through[0] + s*f1[0] + t*f2[0],
+          through[1] + s*f1[1] + t*f2[1],
+          through[2] + s*f1[2] + t*f2[2]]); };
+        var poly = toWalls ? boxSection(f1, f2, through, RANGE) : [];
+        var used = 0, drawLine = function (g1, g2) {
+          var gl = P.subGrid[used++];
+          gl.setAttribute("x1", g1[0]); gl.setAttribute("y1", g1[1]);
+          gl.setAttribute("x2", g2[0]); gl.setAttribute("y2", g2[1]);
+          gl.style.stroke = color; gl.setAttribute("opacity", 1);
+        };
+        var corners;
         if (poly.length >= 3) {
-          P.subFace.setAttribute("d", "M" + poly.map(function (q) {
-            var w = pt(q[0], q[1]); return w[0] + "," + w[1]; }).join("L") + "Z");
-          P.subFace.style.fill = "var(" + colorVar + ")";
-          P.subFace.style.stroke = "var(" + colorVar + ")";
-          P.subFace.setAttribute("opacity", op);
-          var used = 0, half = (P.subGrid.length / 2 - 1) / 2;
+          corners = poly.map(function (c) { return pt(c[0], c[1]); });
+          var half = (P.subGrid.length / 2 - 1) / 2;
           [0, 1].forEach(function (ax) {
             for (var j = -half; j <= half; j++) {
               var c0 = j * P.gridStep, seg = chord(poly, ax, c0);
               if (!seg) continue;
-              var g1 = ax === 0 ? pt(c0, seg[0]) : pt(seg[0], c0);
-              var g2 = ax === 0 ? pt(c0, seg[1]) : pt(seg[1], c0);
-              var gl = P.subGrid[used++];
-              gl.setAttribute("x1", g1[0]); gl.setAttribute("y1", g1[1]);
-              gl.setAttribute("x2", g2[0]); gl.setAttribute("y2", g2[1]);
-              gl.style.stroke = "var(" + colorVar + ")";
-              gl.setAttribute("opacity", op);
+              if (ax === 0) drawLine(pt(c0, seg[0]), pt(c0, seg[1]));
+              else drawLine(pt(seg[0], c0), pt(seg[1], c0));
             }
           });
-          return;
+        } else {                        // a square patch centred at `through`
+          corners = [pt(-S1,-S1), pt(S1,-S1), pt(S1,S1), pt(-S1,S1)];
+          for (k = 0; k < 5; k++) {
+            var f = (k - 2) / 2 * S1;
+            drawLine(pt(f, -S1), pt(f, S1)); drawLine(pt(-S1, f), pt(S1, f));
+          }
         }
-        var cs = [pt(-S1,-S1), pt(S1,-S1), pt(S1,S1), pt(-S1,S1)];
-        P.subFace.setAttribute("d", "M" + cs.map(function (q) {
-          return q[0] + "," + q[1]; }).join("L") + "Z");
-        P.subFace.style.fill = "var(" + colorVar + ")";
-        P.subFace.style.stroke = "var(" + colorVar + ")";
-        P.subFace.setAttribute("opacity", op);
-        for (k = 0; k < 5; k++) {
-          var f = (k - 2) / 2 * S1;
-          var l1 = P.subGrid[k], l2 = P.subGrid[k + 5];
-          var a1 = pt(f, -S1), c1 = pt(f, S1), a2 = pt(-S1, f), c2 = pt(S1, f);
-          l1.setAttribute("x1", a1[0]); l1.setAttribute("y1", a1[1]);
-          l1.setAttribute("x2", c1[0]); l1.setAttribute("y2", c1[1]);
-          l2.setAttribute("x1", a2[0]); l2.setAttribute("y1", a2[1]);
-          l2.setAttribute("x2", c2[0]); l2.setAttribute("y2", c2[1]);
-          [l1, l2].forEach(function (l) {
-            l.style.stroke = "var(" + colorVar + ")";
-            l.setAttribute("opacity", op); });
-        }
-      } else {   // subspace fills the whole pane
-        P.tint.style.fill = "var(" + colorVar + ")";
-        P.tint.setAttribute("opacity", op);
+        P.subFace.setAttribute("d", "M" + corners.map(function (c) {
+          return c[0] + "," + c[1]; }).join("L") + "Z");
+        P.subFace.style.fill = color; P.subFace.style.stroke = color;
+        P.subFace.setAttribute("opacity", 1);
+      } else {   // the subspace is the whole space: shade the whole picture
+        var shade = "color-mix(in srgb, " + color + " 13%, white)";
+        P.tint.style.fill = shade; P.tint.style.stroke = color;
+        P.tint.setAttribute("opacity", 1);
+        P.svg.style.setProperty("--halo", shade);
       }
     };
     return P;
   }
 
-  var subIn = ["&#8477;", "&#8477;&sup2;", "&#8477;&sup3;"];
-  document.getElementById("dims").innerHTML =
-    subIn[n - 1] + " &rarr; " + subIn[m - 1];
-  document.getElementById("dimIn").innerHTML = subIn[n - 1];
-  document.getElementById("dimOut").innerHTML = subIn[m - 1];
+  // ---------------- header, headings and notes ----------------
+  BookMath.set(byId("dims"), "$" + SPACE[n - 1] + " → " + SPACE[m - 1] + "$");
+  (function () {
+    var e = byId("matA"), out = [], i, j;
+    e.style.gridTemplateColumns = "repeat(" + n + ", auto)";
+    for (i = 0; i < m; i++) for (j = 0; j < n; j++)
+      out.push("<span>" + num(A[i][j]) + "</span>");
+    e.innerHTML = out.join("");
+    byId("matLabel").setAttribute("aria-label", "A equals the matrix with rows " +
+      A.map(function (r) { return r.join(", "); }).join("; "));
+  })();
+  BookMath.set(byId("eqIn"), "input $x$, in $" + SPACE[n - 1] + "$");
+  function chipNote(id, cls, string) {
+    var e = byId(id), chip = document.createElement("span");
+    chip.className = cls; chip.textContent = "■ ";
+    chip.setAttribute("aria-hidden", "true");
+    e.replaceChildren(chip, BookMath.fragment(string));
+  }
+  if (SHOW) chipNote("noteIn", "chip-sol", nullON.length === 0
+    ? "the only solution of $T(x) = b$" : "the solutions of $T(x) = b$");
+  chipNote("noteOut", "chip-rng", rank === m
+    ? "range of $T$: all of $" + SPACE[m - 1] + "$" : "range of $T$");
 
   var paneIn = Pane("svgIn", n === 3 ? 3 : 2,
     n === 3 ? ["x₁", "x₂", "x₃"] : ["x₁", "x₂"]);
   var paneOut = Pane("svgOut", m === 3 ? 3 : 2,
     m === 3 ? ["b₁", "b₂", "b₃"] : ["b₁", "b₂"]);
+  var any3D = paneIn.dim === 3 || paneOut.dim === 3;
+  BookMath.set(byId("legend"), "Drag the head of $x$ or $b$. The arrow keys move $x$" +
+    (LOCK && nullON.length > 0 ? " along the solutions." : ".") +
+    (any3D ? " Drag inside a three-dimensional picture to rotate it." : ""));
 
   // vectors + handles
+  function makeHandle(svg, colorVar, attrs) {
+    var h = el(svg, "g", attrs);
+    el(h, "circle", { "class": "ring", r: 10, fill: "none",
+      "stroke-width": 1.2 }).style.stroke = "var(" + colorVar + ")";
+    el(h, "circle", { r: 17, fill: "transparent" });
+    return h;
+  }
   var xArrow = makeArrow(paneIn.svg, "--x");
-  var xHandle = el(paneIn.svg, "g", { "class": "handle", tabindex: 0,
+  var xHandle = makeHandle(paneIn.svg, "--x", { "class": "handle", tabindex: 0,
     role: "application", "aria-label": "vector x. Use arrow keys to move." });
-  el(xHandle, "circle", { "class": "fring", r: 12, fill: "none",
-    "stroke-width": 1.3 }).style.stroke = "var(--ink)";
-  el(xHandle, "circle", { r: 5.5 }).style.fill = "var(--x)";
-  el(xHandle, "circle", { r: 24, fill: "transparent" });
 
   var drop = null, foot = null;
-  if (m === 3) {
-    drop = el(paneOut.svg, "line", { "stroke-opacity": 0.4,
-      "stroke-dasharray": "4 4", "stroke-width": 1.3 });
+  if (m === 3) {                        // height of b above the b1 b2 plane
+    drop = el(paneOut.svg, "line", { "stroke-opacity": 0.45,
+      "stroke-dasharray": "3 3", "stroke-width": 1 });
     drop.style.stroke = "var(--b)";
-    foot = el(paneOut.svg, "circle", { r: 2.6, "fill-opacity": 0.5 });
+    foot = el(paneOut.svg, "circle", { r: 1.8, "fill-opacity": 0.55 });
     foot.style.fill = "var(--b)";
   }
   var bArrow = makeArrow(paneOut.svg, "--b");
-  var bHandle = el(paneOut.svg, "g", { "class": "handle" });
-  el(bHandle, "circle", { "class": "fring", r: 12, fill: "none",
-    "stroke-width": 1.3 }).style.stroke = "var(--ink)";
-  el(bHandle, "circle", { r: 5.5 }).style.fill = "var(--b)";
-  el(bHandle, "circle", { r: 24, fill: "transparent" });
-
-  // ---------------- equation bar ----------------
-  function fill(id, rows, cols) {
-    var e = document.getElementById(id), out = [], i, j;
-    e.style.gridTemplateColumns = "repeat(" + cols + ", auto)";
-    for (i = 0; i < rows * cols; i++) out.push("<span></span>");
-    e.innerHTML = out.join("");
-    return e.children;
-  }
-  var cellsA = fill("matA", m, n), cellsX = fill("matX", n, 1),
-      cellsB = fill("matB", m, 1), i, j;
-  for (i = 0; i < m; i++) for (j = 0; j < n; j++)
-    cellsA[i * n + j].textContent = (A[i][j] === Math.round(A[i][j]))
-      ? A[i][j] : A[i][j].toFixed(2);
-
-  var chipSol = document.getElementById("chipSol");
-  if (SHOW) {
-    chipSol.style.display = "";
-    document.getElementById("chipSolTxt").innerHTML =
-      nullON.length === 0 ? "the only solution of <i>T</i>(<i>x</i>)=<i>b</i>"
-        : "solutions of <i>T</i>(<i>x</i>)=<i>b</i>";
-  }
-  if (rank === m) document.getElementById("chipRngTxt").innerHTML =
-    "range of <i>T</i> = all of " + subIn[m - 1];
+  var bHandle = makeHandle(paneOut.svg, "--b", { "class": "handle" });
+  arrows.push(xArrow, bArrow);
+  // The labels were measured in a fallback font if the book's font came later.
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () {
+    arrows.forEach(function (a) { a.text = null; }); });
 
   // ---------------- render ----------------
-  var grow = { grid: reduced?1:0, axes: reduced?1:0, plane: reduced?1:0,
-    x: reduced?1:0, b: reduced?1:0 };
-
   function render() {
-    paneIn.renderFrame(grow); paneOut.renderFrame(grow);
-    // input pane: solution set through x (null space translate)
-    paneIn.renderSub(nullON, x, "--sol", SHOW ? grow.plane : 0);
-    // output pane: range of T through origin
-    paneOut.renderSub(colON, [0, 0, 0], "--range", grow.plane * 0.9, true);
+    paneIn.renderFrame(); paneOut.renderFrame();
+    // input picture: solution set through x (a translate of the null space)
+    paneIn.renderSub(nullON, x, "--sol", SHOW && consistent);
+    // output picture: range of T through the origin
+    paneOut.renderSub(colON, [0, 0, 0], "--range", true, true);
 
     var o = paneIn.map([0,0,0]), h = paneIn.map(x);
-    var xop = grow.x * (consistent ? 1 : 0.15);
-    setArrow(xArrow, o[0], o[1], h[0], h[1], "x", xop);
+    var xop = consistent ? 1 : 0.15;
+    setArrow(xArrow, o[0], o[1], h[0], h[1], consistent ? tuple(x, n) : "", xop);
     xHandle.setAttribute("transform", "translate(" + h[0] + "," + h[1] + ")");
     xHandle.setAttribute("opacity", xop);
 
     var o2 = paneOut.map([0,0,0]), hb = paneOut.map(b);
-    setArrow(bArrow, o2[0], o2[1], hb[0], hb[1], "b", grow.b);
+    setArrow(bArrow, o2[0], o2[1], hb[0], hb[1], tuple(b, m), 1);
     bHandle.setAttribute("transform", "translate(" + hb[0] + "," + hb[1] + ")");
-    bHandle.setAttribute("opacity", grow.b);
     if (drop) {
       var fb = paneOut.map([b[0], b[1], 0]);
       drop.setAttribute("x1", fb[0]); drop.setAttribute("y1", fb[1]);
       drop.setAttribute("x2", hb[0]); drop.setAttribute("y2", hb[1]);
       foot.setAttribute("cx", fb[0]); foot.setAttribute("cy", fb[1]);
-      drop.setAttribute("opacity", grow.b); foot.setAttribute("opacity", grow.b);
     }
-    for (var k = 0; k < n; k++)
-      cellsX[k].textContent = consistent ? fmt(x[k]) : "?";
-    for (k = 0; k < m; k++) cellsB[k].textContent = fmt(b[k]);
-    document.getElementById("nosol").style.display =
-      consistent ? "none" : "inline";
+    say("headIn", consistent ? "$x = " + tuple(x, n) + "$" : "no $x$ gives this $b$");
+    say("headOut", "$b = " + tuple(b, m) + "$");
+    say("eqOut", consistent ? "output $b = Ax$, in $" + SPACE[m - 1] + "$"
+      : "not in the range: no solution");
   }
 
   // ---------------- animation loop ----------------
-  var t0 = performance.now(), lastT = t0;
+  var lastT = performance.now();
   var demo = false, demoT = 0, demoFrom = null, demoFit = 1;
   var lastSpin = reduced ? Infinity : -1, spinPane = null, lastP = null;
 
-  function stage(t, a, c) { return ease((t - a) / (c - a)); }
   function frame(now) {
-    var t = now - t0, dt = Math.min(50, now - lastT); lastT = now;
-    if (!reduced) {
-      grow.grid = stage(t, 0, 700); grow.axes = stage(t, 250, 1000);
-      grow.plane = stage(t, 650, 1500); grow.x = stage(t, 1150, 1750);
-      grow.b = stage(t, 1450, 2100);
-      if (now - lastSpin > 4000 && !spinPane) {
-        if (paneIn.dim === 3) paneIn.yaw += dt * 0.00006;
-        if (paneOut.dim === 3) paneOut.yaw += dt * 0.00006;
-      }
+    var dt = Math.min(50, now - lastT); lastT = now;
+    if (!reduced && now - lastSpin > 4000 && !spinPane) {
+      if (paneIn.dim === 3) paneIn.yaw += dt * 0.00006;
+      if (paneOut.dim === 3) paneOut.yaw += dt * 0.00006;
     }
     if (demo) {
       demoT += dt;
@@ -660,8 +643,8 @@
     var r = P.svg.getBoundingClientRect(), p = ptrXY(ev);
     return [(p[0] - r.left) / r.width * W, (p[1] - r.top) / r.height * W];
   }
-  // pointer -> world point in pane, dragging in the screen-parallel plane
-  // through `ref` for 3D panes
+  // pointer -> world point in the picture, dragging in the screen-parallel
+  // plane through `ref` for 3D pictures
   function toWorld(P, ev, ref) {
     var q = svgPoint(P, ev);
     if (P.dim === 2)
@@ -677,11 +660,24 @@
       v[k] = k < dims ? Math.max(-RANGE, Math.min(RANGE, v[k])) : 0;
     return v;
   }
+  // From `from`, inside the input box, toward `to`: stop at the wall of the box.
+  // Used when x may only move along the solutions, where clamping each entry
+  // by itself would push x off them.
+  function intoBox(from, to) {
+    var tau = 1, k, d;
+    for (k = 0; k < n; k++) {
+      d = to[k] - from[k];
+      if (d > 1e-12) tau = Math.min(tau, (RANGE - from[k]) / d);
+      else if (d < -1e-12) tau = Math.min(tau, (-RANGE - from[k]) / d);
+    }
+    tau = Math.max(0, tau);
+    return [from[0] + tau * (to[0] - from[0]), from[1] + tau * (to[1] - from[1]),
+            from[2] + tau * (to[2] - from[2])];
+  }
   function announce() {
-    document.getElementById("announce").textContent = consistent
-      ? "x = (" + x.slice(0, n).map(fmt).join(", ") + "), b = (" +
-        b.slice(0, m).map(fmt).join(", ") + ")"
-      : "b = (" + b.slice(0, m).map(fmt).join(", ") + ") is not in the range";
+    byId("announce").textContent = consistent
+      ? "x = " + tuple(x, n) + ", b = " + tuple(b, m)
+      : "b = " + tuple(b, m) + " is not in the range";
   }
 
   var mode = null, xStart = null, bStart = null;
@@ -708,16 +704,17 @@
   }
 
   function move(ev) {
+    var p;
     if (mode === "x") {
-      var p = toWorld(paneIn, ev, xStart);
+      p = toWorld(paneIn, ev, xStart);
       if (LOCK && nullON.length > 0) {
         var d = projOn([p[0]-xStart[0], p[1]-xStart[1], p[2]-xStart[2]], nullON);
-        p = [xStart[0]+d[0], xStart[1]+d[1], xStart[2]+d[2]];
-      }
-      x = fitX(clampV(p, n)); b = apply(x); consistent = true;
+        x = intoBox(xStart, [xStart[0]+d[0], xStart[1]+d[1], xStart[2]+d[2]]);
+      } else x = fitX(clampV(p, n));
+      b = apply(x); consistent = true;
       ev.preventDefault();
     } else if (mode === "b") {
-      var p = clampV(toWorld(paneOut, ev, bStart), m);
+      p = clampV(toWorld(paneOut, ev, bStart), m);
       var q = projOn(p, colON);
       var dd = Math.hypot(p[0]-q[0], p[1]-q[1], p[2]-q[2]);
       if (dd < 0.55) {
@@ -758,12 +755,15 @@
     else if (ev.key === "ArrowDown") d = [0, -step, 0];
     if (!d) return;
     setDemo(false);
-    if (LOCK && nullON.length > 0) d = projOn(d, nullON);
-    x = stepWithin(x, clampV([x[0]+d[0], x[1]+d[1], x[2]+d[2]], n));
+    if (LOCK && nullON.length > 0) {
+      d = projOn(d, nullON);
+      x = intoBox(x, [x[0]+d[0], x[1]+d[1], x[2]+d[2]]);
+    } else x = stepWithin(x, clampV([x[0]+d[0], x[1]+d[1], x[2]+d[2]], n));
     b = apply(x); consistent = true;
     announce(); ev.preventDefault();
   });
 
+  var demoButton = byId("btn-demo");
   function setDemo(on) {
     demo = on;
     if (on) {
@@ -778,18 +778,19 @@
         if (far > KEEP) demoFit = KEEP / far;
       }
     }
-    document.getElementById("btn-demo").classList.toggle("active", on);
+    demoButton.textContent = on ? "\u25A0 Stop" : "\u25B6\uFE0E Animate";
   }
-  document.getElementById("btn-demo").addEventListener("click", function () {
-    setDemo(!demo); });
-  if (paneIn.dim === 3 || paneOut.dim === 3) {
-    var bv = document.getElementById("btn-view");
-    bv.style.display = "";
+  demoButton.addEventListener("click", function () { setDemo(!demo); });
+  if (any3D) {
+    var bv = byId("btn-view");
+    bv.hidden = false;
     bv.addEventListener("click", function () {
       paneIn.yaw = paneOut.yaw = -0.62; paneIn.pitch = paneOut.pitch = 0.40;
       lastSpin = reduced ? Infinity : -1;
     });
   }
+  byId("controls").hidden = false;
+  render();
 })();
 </script>
 </body>

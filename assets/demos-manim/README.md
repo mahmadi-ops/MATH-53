@@ -209,15 +209,26 @@ screenshot of the final plots is tracked at
 ## axb.html
 
 `axb.html` is an interactive figure with no third-party runtime dependencies for
-matrix transformations `T(x) = Ax` with `m, n ≤ 3`, styled after
-3Blue1Brown/Manim, with the book's light palette: glowing vectors, eased build-in animation,
-ambient 3D rotation, and a playable demonstration loop.
+matrix transformations `T(x) = Ax` with `m, n ≤ 3`. It is laid out and drawn like
+`eigenvectors.html` (Figure 8.1): a header with `T(x) = Ax` and the matrix, a row
+of buttons, and one tinted card per picture (olive for the input, wine for the
+output). Each card has a heading with the current vector (`x = (2, 1)`,
+`b = (2, 3)`), the picture, and two lines under it: what the picture is, and what
+the coloured subspace in it is. The pictures have thin axes, numbered tick marks
+in 2D, plain arrows with their coordinates at the tip, and no background grid or
+glow. A 3D picture keeps its box, rotates slowly when left alone, and can be
+turned by dragging; `Reset view` puts it back.
 
 Both the input vector `x` and the output vector `b` are draggable (`b` snaps to
-the range; dragging it off marks the equation inconsistent and a solver finds
-the nearest input otherwise). The `x` handle is keyboard-operable (Tab, then
-arrow keys; Shift for whole steps) and changes are announced via an ARIA live
-region. Honors `prefers-reduced-motion`.
+the range; dragging it off the range dims `x`, and the cards say "no x gives this
+b" and "not in the range: no solution"; otherwise a solver finds the nearest
+input). The `x` handle is keyboard-operable (Tab, then arrow keys; Shift for whole
+steps) and changes are announced via an ARIA live region. `Animate` carries `x`
+once around a loop. With `prefers-reduced-motion` the 3D pictures do not rotate
+by themselves. `window.axbState()` returns the current `x`, `b` and whether the
+equation is consistent, for browser checks.
+
+Text is formatted by `book-math.js`. Numbers are shown with at most two decimals.
 
 ## URL parameters
 
@@ -226,18 +237,20 @@ region. Honors `prefers-reduced-motion`.
 | `mat`  | matrix rows separated by `:`, entries by `,` (e.g. `1,0:1,1:0,1`) |
 | `x`    | initial input vector (e.g. `-1,2`)                             |
 | `range`| axis range of both views (default `5`)                         |
-| `show` | `true` shows the solution set of `T(x)=b` in the input pane (deep wine) |
+| `show` | `true` shows the solution set of `T(x)=b` in the input picture (deep wine) |
 | `lock` | `true` constrains dragging of `x` to the solution set          |
 
-The range of `T` is always drawn in the output pane (olive green): a line, a plane,
-or a full-pane tint when the map is onto. A plane in the 3D output pane is drawn
-as its whole cross-section with the box `[-range, range]^3`, and in that case `x`
-is kept where `b = Ax` stays inside the box (dragging pulls `x` back toward the
-origin, an arrow key stops at the wall, the animation loop shrinks to fit, and a
-starting `x` whose image lies outside is pulled back too). So `b` never reaches
-past the drawn part of the plane. Null space, column space,
-rank, and the particular solution are computed in-page by row reduction, so
-any small matrix works unmodified, e.g.
+The range of `T` is always drawn in the output picture (olive green): a line, a
+plane, or, when the map is onto, a pale olive panel behind the whole picture. A
+plane in the 3D output picture is drawn as its whole cross-section with the box
+`[-range, range]^3`, and in that case `x` is kept where `b = Ax` stays inside the
+box (dragging pulls `x` back toward the origin, an arrow key stops at the wall,
+the animation loop shrinks to fit, and a starting `x` whose image lies outside is
+pulled back too). So `b` never reaches past the drawn part of the plane. With
+`lock`, `x` stops at the wall of the input box instead of being clamped entry by
+entry, so it never leaves the solution set. Null space, column space, rank, and
+the particular solution are computed in-page by row reduction, so any small
+matrix works unmodified, e.g.
 
     axb.html?mat=1,2,-1:2,4,-2&x=1,1,1&show=true
 
