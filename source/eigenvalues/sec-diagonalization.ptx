@@ -151,6 +151,101 @@
         </p>
       </solution>
     </example>
+
+    <p>
+      The two examples above show the same thing. In
+      <xref ref="eg-repeated-eigenvalue" text="type-global" />, take one eigenvector for
+      each of the two eigenvalues, for instance
+      <m>\begin{bmatrix} 1 \\ 0 \\ 0 \end{bmatrix}</m> for <m>\lambda_1 = 4</m> and
+      <m>\begin{bmatrix} -1 \\ 1 \\ 1 \end{bmatrix}</m> for <m>\lambda_2 = 1</m>. Neither
+      is a multiple of the other, so this pair is linearly independent. (The two basic
+      eigenvectors for <m>\lambda_1 = 4</m> share an eigenvalue, so they are not a pair
+      of this kind.) In <xref ref="eg-three-distinct-eigenvalues" text="type-global" />
+      the three eigenvalues of <m>B</m> are distinct, and the three basic eigenvectors
+      found there form a linearly independent set: the matrix with these vectors as its
+      columns has determinant <m>-1</m>. In both examples, eigenvectors that correspond
+      to different eigenvalues turn out to be linearly independent. This is not a
+      coincidence.
+    </p>
+    <p>
+      The general fact is stated below for a linear transformation
+      <m>T : \R^n \to \R^n</m>. If <m>A</m> is the matrix of <m>T</m>, so that
+      <m>T(\vec{x}) = A\vec{x}</m>, then the eigenvalues and eigenvectors of <m>T</m> are
+      those of <m>A</m>: a vector <m>\vec{v} \neq \vec{0}</m> is an eigenvector of
+      <m>T</m> corresponding to the eigenvalue <m>\lambda</m> when
+      <m>T(\vec{v}) = \lambda\vec{v}</m>.
+    </p>
+
+    <theorem xml:id="thm-distinct-eigenvalues-independent">
+      <title>Eigenvectors with Distinct Eigenvalues Are Linearly Independent</title>
+      <statement>
+        <p>
+          Let <m>T : \R^n \to \R^n</m> be a linear transformation, and suppose
+          <m>\vec{v}_1, \ldots, \vec{v}_k</m> are eigenvectors of <m>T</m> corresponding
+          to distinct eigenvalues <m>\lambda_1, \ldots, \lambda_k</m>. Then the set
+          <m>\{ \vec{v}_1, \ldots, \vec{v}_k \}</m> is linearly independent.
+        </p>
+      </statement>
+      <proof>
+        <p>
+          Suppose for a contradiction that
+          <m>\{ \vec{v}_1, \ldots, \vec{v}_k \}</m> is linearly dependent. We show that
+          two of the eigenvalues would then be equal.
+        </p>
+        <p>
+          An eigenvector is not the zero vector, so the set <m>\{ \vec{v}_1 \}</m> is
+          linearly independent. Let <m>m</m> be the largest number for which
+          <m>\{ \vec{v}_1, \ldots, \vec{v}_m \}</m> is linearly independent. Then
+          <m>1 \leq m \lt k</m>, and the set
+          <m>\{ \vec{v}_1, \ldots, \vec{v}_{m+1} \}</m> is linearly dependent. By
+          <xref ref="thm-independence-trivial-solution" text="type-global" /> there are
+          numbers <m>c_1, \ldots, c_{m+1}</m>, not all zero, with
+          <md>
+            c_1 \vec{v}_1 + \cdots + c_m \vec{v}_m + c_{m+1} \vec{v}_{m+1} = \vec{0}.
+          </md>
+          Here <m>c_{m+1} \neq 0</m>, because otherwise the first <m>m</m> terms alone
+          would be a nontrivial relation among the linearly independent vectors
+          <m>\vec{v}_1, \ldots, \vec{v}_m</m>. Dividing by <m>c_{m+1}</m> and solving for
+          <m>\vec{v}_{m+1}</m> gives numbers <m>a_1, \ldots, a_m</m> with
+          <md>
+            \vec{v}_{m+1} = a_1 \vec{v}_1 + \cdots + a_m \vec{v}_m.
+          </md>
+        </p>
+        <p>
+          Now compute <m>\lambda_{m+1} \vec{v}_{m+1}</m> in two ways. First apply
+          <m>T</m> to both sides of the last equation. Since <m>T</m> is linear and
+          <m>T(\vec{v}_i) = \lambda_i \vec{v}_i</m> for each <m>i</m>,
+          <md>
+            \lambda_{m+1} \vec{v}_{m+1}
+            = a_1 \lambda_1 \vec{v}_1 + \cdots + a_m \lambda_m \vec{v}_m.
+          </md>
+          Second, multiply both sides of the same equation by the number
+          <m>\lambda_{m+1}</m>:
+          <md>
+            \lambda_{m+1} \vec{v}_{m+1}
+            = a_1 \lambda_{m+1} \vec{v}_1 + \cdots + a_m \lambda_{m+1} \vec{v}_m.
+          </md>
+          Subtracting the first result from the second,
+          <md>
+            \vec{0} = a_1 (\lambda_{m+1} - \lambda_1) \vec{v}_1 + \cdots
+              + a_m (\lambda_{m+1} - \lambda_m) \vec{v}_m.
+          </md>
+          Because <m>\{ \vec{v}_1, \ldots, \vec{v}_m \}</m> is linearly independent,
+          every coefficient in this relation is zero:
+          <md>
+            a_i (\lambda_{m+1} - \lambda_i) = 0 \qquad \text{for } i = 1, \ldots, m.
+          </md>
+        </p>
+        <p>
+          Finally, the numbers <m>a_1, \ldots, a_m</m> are not all zero, since otherwise
+          <m>\vec{v}_{m+1} = \vec{0}</m>, and an eigenvector is not the zero vector. For an
+          index <m>i</m> with <m>a_i \neq 0</m> we get
+          <m>\lambda_i = \lambda_{m+1}</m>, which contradicts the assumption that the
+          eigenvalues are distinct. Hence
+          <m>\{ \vec{v}_1, \ldots, \vec{v}_k \}</m> is linearly independent.
+        </p>
+      </proof>
+    </theorem>
   </subsection>
 
   <subsection xml:id="subsec-eigenspace">
