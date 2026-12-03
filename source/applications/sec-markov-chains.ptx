@@ -299,6 +299,13 @@
           matrix, then it has a unique steady state.
         </p>
       </statement>
+      <proof>
+        <p>
+          We prove this for <m>2 \times 2</m> matrices in
+          <xref ref="eg-two-by-two-steady-state-proof" text="type-global" />. The proof
+          for larger matrices is not given in these notes.
+        </p>
+      </proof>
     </theorem>
 
     <theorem xml:id="thm-finding-steady-state">
@@ -307,9 +314,17 @@
         <p>
           If an <m>n \times n</m> regular matrix <m>T</m> is the transition matrix of a
           Markov chain, then the steady state vector can be found by solving
-          <m>S = TS</m>.
+          <m>\vec{S} = T\vec{S}</m>.
         </p>
       </statement>
+      <proof>
+        <p>
+          For <m>2 \times 2</m> matrices this is also proved in
+          <xref ref="eg-two-by-two-steady-state-proof" text="type-global" />: the steady
+          state is the eigenvector of <m>T</m> for the eigenvalue <m>1</m> whose entries
+          add up to <m>1</m>.
+        </p>
+      </proof>
     </theorem>
 
     <example xml:id="eg-steady-state-alice">
@@ -376,9 +391,9 @@
       <statement>
         <p>
           Prove the following statement: if <m>T</m> is a <m>2 \times 2</m> regular
-          transition matrix then <m>T</m> has a steady state vector <m>\vec{x}_*</m> and
-          furthermore for any initial vector <m>\vec{x}_0</m> we have
-          <m>\lim_{n \to \infty} T^n \vec{x}_0 = \vec{x}_*</m>.
+          transition matrix then <m>T</m> has a steady state vector <m>\vec{S}</m> and
+          furthermore for any initial vector <m>\vec{S}_0</m> we have
+          <m>\lim_{n \to \infty} T^n \vec{S}_0 = \vec{S}</m>.
         </p>
       </statement>
       <solution>
@@ -422,9 +437,9 @@
         </p>
         <p>
           Now, if the initial probability vector is
-          <m>\vec{x}_0 = \begin{bmatrix} p \\ 1-p \end{bmatrix}</m>, then
+          <m>\vec{S}_0 = \begin{bmatrix} p \\ 1-p \end{bmatrix}</m>, then
           <md>
-            \lim_{n \to \infty} T^n \vec{x}_0
+            \lim_{n \to \infty} T^n \vec{S}_0
             = \frac{1}{a+b-2} \begin{bmatrix} b-1 \amp b-1 \\ a-1 \amp a-1 \end{bmatrix}
               \begin{bmatrix} p \\ 1-p \end{bmatrix}
             = \frac{1}{a+b-2} \begin{bmatrix} b-1 \\ a-1 \end{bmatrix},
@@ -436,17 +451,17 @@
           <term>Summary.</term>
           <ol marker="I">
             <li><p><m>T_{2 \times 2}</m> is a regular stochastic matrix.</p></li>
-            <li><p><m>\vec{x}_0</m> is an initial probability vector.</p></li>
+            <li><p><m>\vec{S}_0</m> is an initial probability vector.</p></li>
             <li>
               <p>
-                <m>\vec{x}_*</m> is a probability eigenvector of <m>T</m> corresponding to
+                <m>\vec{S}</m> is a probability eigenvector of <m>T</m> corresponding to
                 eigenvalue one.
               </p>
             </li>
             <li>
               <p>
-                The steady state vector is <m>\vec{x}_*</m>:
-                <m>\lim_{n \to \infty} T^n \vec{x}_0 = \vec{x}_*</m>. This means that to
+                The steady state vector is <m>\vec{S}</m>:
+                <m>\lim_{n \to \infty} T^n \vec{S}_0 = \vec{S}</m>. This means that to
                 find the steady state vector of <m>T_{2 \times 2}</m>, we can find the
                 eigenvector corresponding to eigenvalue one and normalize it.
               </p>
