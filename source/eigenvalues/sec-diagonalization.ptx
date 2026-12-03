@@ -334,18 +334,6 @@
       </p>
     </remark>
 
-    <theorem xml:id="thm-characterizing-diagonalizable">
-      <title>Characterizing Diagonalizable Matrices</title>
-      <statement>
-        <p>
-          A square matrix <m>A</m> is diagonalizable if and only if every eigenvalue
-          <m>\lambda</m> of multiplicity <m>m</m> yields exactly <m>m</m> basic
-          eigenvectors, i.e., the solution to <m>(\lambda I - A)X = 0</m> has <m>m</m>
-          parameters.
-        </p>
-      </statement>
-    </theorem>
-
     <theorem xml:id="thm-eigenspace-bases">
       <title>Bases of Eigenspaces and Diagonalizability</title>
       <statement>
@@ -462,6 +450,88 @@
               </p>
             </li>
           </ol>
+        </p>
+      </proof>
+    </theorem>
+
+    <theorem xml:id="thm-characterizing-diagonalizable">
+      <title>Characterizing Diagonalizable Matrices</title>
+      <statement>
+        <p>
+          Let <m>A</m> be an <m>n \times n</m> matrix whose characteristic polynomial
+          factors completely into linear factors,
+          <md>
+            c_A(\lambda) = (\lambda - \lambda_1)^{m_1} (\lambda - \lambda_2)^{m_2}
+              \cdots (\lambda - \lambda_k)^{m_k},
+          </md>
+          where <m>\lambda_1, \ldots, \lambda_k</m> are distinct real numbers, so that
+          <m>\lambda_i</m> is an eigenvalue of <m>A</m> of multiplicity <m>m_i</m>. Then
+          <m>A</m> is diagonalizable if and only if every eigenvalue <m>\lambda_i</m>
+          yields exactly <m>m_i</m> basic eigenvectors, i.e., the solution to
+          <m>(\lambda_i I - A)X = 0</m> has <m>m_i</m> parameters.
+        </p>
+      </statement>
+      <proof>
+        <p>
+          The eigenvalues of <m>A</m> are the roots of <m>c_A(\lambda)</m>, so
+          <m>\lambda_1, \ldots, \lambda_k</m> are all the distinct eigenvalues of
+          <m>A</m>. Let <m>d_i</m> be the number of basic eigenvectors that
+          <m>\lambda_i</m> yields. These basic eigenvectors form a basis
+          <m>\mathcal{B}_i</m> for the eigenspace
+          <m>\operatorname{Nul}(\lambda_i I - A)</m>, so the set
+          <m>\mathcal{B} = \mathcal{B}_1 \cup \cdots \cup \mathcal{B}_k</m> of
+          <xref ref="thm-eigenspace-bases" text="type-global" /> has
+          <m>d_1 + \cdots + d_k</m> vectors. Also, the characteristic polynomial of an
+          <m>n \times n</m> matrix has degree <m>n</m>, so comparing degrees in the
+          factorization gives
+          <md>
+            m_1 + m_2 + \cdots + m_k = n.
+          </md>
+        </p>
+        <p>
+          Assume that <m>d_i = m_i</m> for every <m>i</m>. We show that <m>A</m> is
+          diagonalizable. The set <m>\mathcal{B}</m> has
+          <m>d_1 + \cdots + d_k = m_1 + \cdots + m_k = n</m> vectors, so <m>A</m> is
+          diagonalizable by part 3 of
+          <xref ref="thm-eigenspace-bases" text="type-global" />.
+        </p>
+        <p>
+          Conversely, assume that <m>A</m> is diagonalizable. We show that
+          <m>d_i = m_i</m> for every <m>i</m>. There is an invertible matrix <m>P</m> such
+          that <m>P^{-1}AP = D</m> is diagonal. Let <m>\mu_1, \ldots, \mu_n</m> be the
+          diagonal entries of <m>D</m>. Since <m>A = PDP^{-1}</m> and
+          <m>\lambda I = P(\lambda I)P^{-1}</m>,
+          <md>
+            <mrow>
+              c_A(\lambda) \amp = \det(\lambda I - A)
+              = \det\left( P(\lambda I - D)P^{-1} \right)
+              = \det(P) \det(\lambda I - D) \det(P^{-1})
+            </mrow>
+            <mrow>
+              \amp = \det(\lambda I - D)
+              = (\lambda - \mu_1)(\lambda - \mu_2) \cdots (\lambda - \mu_n).
+            </mrow>
+          </md>
+          Comparing this with the factorization in the statement, <m>m_i</m> is the number
+          of diagonal entries of <m>D</m> that are equal to <m>\lambda_i</m>. As in the
+          proof of <xref ref="thm-diagonalizable-iff" text="type-global" />, the
+          <m>j</m>-th column of <m>P</m> is an eigenvector of <m>A</m> corresponding to
+          <m>\mu_j</m>. So exactly <m>m_i</m> columns of <m>P</m> are eigenvectors
+          corresponding to <m>\lambda_i</m>.
+        </p>
+        <p>
+          These <m>m_i</m> columns are linearly independent, because <m>P</m> is
+          invertible, and they lie in the eigenspace of <m>\lambda_i</m>, which is spanned
+          by the <m>d_i</m> vectors of <m>\mathcal{B}_i</m>. Hence
+          <m>m_i \leq d_i</m> by
+          <xref ref="thm-spanning-vs-independent" text="type-global" />. On the other
+          hand, part 3 of <xref ref="thm-eigenspace-bases" text="type-global" /> shows
+          that <m>\mathcal{B}</m> has exactly <m>n</m> vectors, so
+          <md>
+            d_1 + d_2 + \cdots + d_k = n = m_1 + m_2 + \cdots + m_k.
+          </md>
+          The numbers <m>d_i - m_i</m> are therefore nonnegative and add up to zero, so
+          each of them is zero. That is, <m>d_i = m_i</m> for every <m>i</m>.
         </p>
       </proof>
     </theorem>
