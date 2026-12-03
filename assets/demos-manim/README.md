@@ -229,8 +229,13 @@ region. Honors `prefers-reduced-motion`.
 | `show` | `true` shows the solution set of `T(x)=b` in the input pane (deep wine) |
 | `lock` | `true` constrains dragging of `x` to the solution set          |
 
-The range of `T` is always drawn in the output pane (olive green): a line, a plane
-patch, or a full-pane tint when the map is onto. Null space, column space,
+The range of `T` is always drawn in the output pane (olive green): a line, a plane,
+or a full-pane tint when the map is onto. A plane in the 3D output pane is drawn
+as its whole cross-section with the box `[-range, range]^3`, and in that case `x`
+is kept where `b = Ax` stays inside the box (dragging pulls `x` back toward the
+origin, an arrow key stops at the wall, the animation loop shrinks to fit, and a
+starting `x` whose image lies outside is pulled back too). So `b` never reaches
+past the drawn part of the plane. Null space, column space,
 rank, and the particular solution are computed in-page by row reduction, so
 any small matrix works unmodified, e.g.
 

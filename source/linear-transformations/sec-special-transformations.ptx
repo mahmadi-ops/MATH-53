@@ -282,6 +282,51 @@
         </p>
       </solution>
     </example>
+
+    <figure xml:id="fig-half-turn-twice">
+      <caption>
+        The transformation <m>T_2</m> applied twice to
+        <m>\vec{x} = \begin{bmatrix} 1 \\ 1 \end{bmatrix}</m>. The second image is
+        <m>-\vec{x}</m>, a half turn from <m>\vec{x}</m>, but the first step is not a
+        quarter turn: the angle between <m>\vec{x}</m> and <m>T_2(\vec{x})</m> is not a
+        right angle, and the two vectors have different lengths.
+      </caption>
+      <image width="52%">
+        <prefigure label="pf-half-turn-twice" xmlns="https://prefigure.org">
+          <diagram dimensions="(332,236)" margins="10">
+            <coordinates bbox="(-2.9,-1.7,2.3,1.9)">
+              <group at="half-turn-twice">
+                <axes xlabel="x" ylabel="y" arrows="2" hticks="(-2,1,2)" vticks="(-1,1,1)" hlabels="(-2,1,2)" vlabels="(-1,1,1)"/>
+                <group at="angle-first-step">
+                  <arc center="(0,0)" radius="0.45" range="(45,165.96)" stroke="black" thickness="1"/>
+                  <label p="(-0.33,0.50)" alignment="nw" offset="(-2,2)"><m>\approx 121^\circ</m></label>
+                </group>
+                <group at="vector-x">
+                  <line endpoints="((0,0),(1,1))" stroke="#4A5D23" thickness="2" arrows="1"/>
+                  <label p="(1,1)" alignment="ne" offset="(4,4)" color="#4A5D23"><m>\vec{x}</m></label>
+                </group>
+                <group at="image-x">
+                  <line endpoints="((0,0),(-2,0.5))" stroke="#5E011C" thickness="2" arrows="1"/>
+                  <label p="(-2,0.5)" alignment="n" offset="(0,6)" color="#5E011C"><m>T_2(\vec{x})</m></label>
+                </group>
+                <group at="image-twice">
+                  <line endpoints="((0,0),(-1,-1))" stroke="#876801" thickness="2" arrows="1"/>
+                  <label p="(-1,-1)" alignment="s" offset="(-8,-6)" color="#876801"><m>T_2(T_2(\vec{x})) = -\vec{x}</m></label>
+                </group>
+              </group>
+            </coordinates>
+            <annotations>
+              <annotation ref="half-turn-twice" text="A vector x, its image under T 2, and the image of that image, drawn with the same scale on both axes">
+                <annotation ref="vector-x" text="The olive vector x, from the origin to the point 1 comma 1"/>
+                <annotation ref="image-x" text="The wine vector T 2 of x, from the origin to the point minus 2 comma one half; it is longer than x"/>
+                <annotation ref="angle-first-step" text="The angle from x to T 2 of x is about 121 degrees, so the first step is not a quarter turn"/>
+                <annotation ref="image-twice" text="The mustard vector T 2 of T 2 of x, from the origin to the point minus 1 comma minus 1; it is the negative of x, a half turn from x"/>
+              </annotation>
+            </annotations>
+          </diagram>
+        </prefigure>
+      </image>
+    </figure>
   </subsection>
 
   <subsection xml:id="subsec-reflections">
@@ -322,6 +367,90 @@
         <m>\vec{x} \in \R^2</m>.
       </p>
     </example>
+
+    <figure xml:id="fig-reflections-axis-diagonal">
+      <caption>
+        The two reflections, each applied to a vector
+        <m>\begin{bmatrix} a \\ b \end{bmatrix}</m>. In both pictures the dashed segment
+        from the vector to its image meets the mirror at a right angle and is cut in
+        half by it.
+      </caption>
+      <image width="80%">
+        <prefigure label="pf-reflections-axis-diagonal" xmlns="https://prefigure.org">
+          <diagram dimensions="(504,262)" margins="10">
+            <coordinates bbox="(-0.8,-2.4,8.0,2.0)">
+              <group at="two-reflections">
+                <group at="reflection-x-axis">
+                  <group at="axis-mirror">
+                    <line endpoints="((-0.7,0),(3.0,0))" stroke="black" thickness="2" arrows="2"/>
+                    <line endpoints="((0,-1.9),(0,1.9))" stroke="black" thickness="2" arrows="2"/>
+                    <label p="(3.0,0)" alignment="nw" offset="(-3,3)"><m>x</m></label>
+                    <label p="(0,1.9)" alignment="se" offset="(4,-4)"><m>y</m></label>
+                  </group>
+                  <group at="axis-connector">
+                    <line endpoints="((2,1.2),(2,-1.2))" stroke="#606060" thickness="1" dash="5 4"/>
+                    <line endpoints="((1.86,0),(1.86,0.14))" stroke="black" thickness="1"/>
+                    <line endpoints="((1.86,0.14),(2,0.14))" stroke="black" thickness="1"/>
+                  </group>
+                  <group at="axis-vector">
+                    <line endpoints="((0,0),(2,1.2))" stroke="#4A5D23" thickness="2" arrows="1"/>
+                    <label p="(2,1.2)" alignment="e" offset="(6,0)" color="#4A5D23"><m>\begin{bmatrix} a \\ b \end{bmatrix}</m></label>
+                  </group>
+                  <group at="axis-image">
+                    <line endpoints="((0,0),(2,-1.2))" stroke="#5E011C" thickness="2" arrows="1"/>
+                    <label p="(2,-1.2)" alignment="e" offset="(6,0)" color="#5E011C"><m>\begin{bmatrix} a \\ -b \end{bmatrix}</m></label>
+                  </group>
+                  <label p="(1.15,-2.0)" alignment="s"><m>\text{(a) reflection in the } x\text{-axis}</m></label>
+                </group>
+                <group at="reflection-diagonal">
+                  <group at="diagonal-axes">
+                    <line endpoints="((4.2,-1.15),(7.9,-1.15))" stroke="black" thickness="2" arrows="2"/>
+                    <line endpoints="((4.9,-1.85),(4.9,1.85))" stroke="black" thickness="2" arrows="2"/>
+                    <label p="(7.9,-1.15)" alignment="nw" offset="(-3,3)"><m>x</m></label>
+                    <label p="(4.9,1.85)" alignment="se" offset="(4,-4)"><m>y</m></label>
+                  </group>
+                  <group at="diagonal-mirror">
+                    <line endpoints="((4.3,-1.75),(7.55,1.5))" stroke="#606060" thickness="2"/>
+                    <label p="(7.55,1.5)" alignment="n" offset="(0,4)" color="#606060"><m>y=x</m></label>
+                  </group>
+                  <group at="diagonal-connector">
+                    <line endpoints="((7.1,-0.35),(5.7,1.05))" stroke="#606060" thickness="1" dash="5 4"/>
+                    <line endpoints="((6.499,0.449),(6.4,0.548))" stroke="black" thickness="1"/>
+                    <line endpoints="((6.4,0.548),(6.301,0.449))" stroke="black" thickness="1"/>
+                  </group>
+                  <group at="diagonal-vector">
+                    <line endpoints="((4.9,-1.15),(7.1,-0.35))" stroke="#4A5D23" thickness="2" arrows="1"/>
+                    <label p="(7.1,-0.35)" alignment="e" offset="(6,0)" color="#4A5D23"><m>\begin{bmatrix} a \\ b \end{bmatrix}</m></label>
+                  </group>
+                  <group at="diagonal-image">
+                    <line endpoints="((4.9,-1.15),(5.7,1.05))" stroke="#5E011C" thickness="2" arrows="1"/>
+                    <label p="(5.7,1.05)" alignment="n" offset="(0,6)" color="#5E011C"><m>\begin{bmatrix} b \\ a \end{bmatrix}</m></label>
+                  </group>
+                  <label p="(6.05,-2.0)" alignment="s"><m>\text{(b) reflection in the line } y = x</m></label>
+                </group>
+              </group>
+            </coordinates>
+            <annotations>
+              <annotation ref="two-reflections" text="Two pictures side by side, each showing a vector with entries a and b and its mirror image, with the same scale on both axes">
+                <annotation ref="reflection-x-axis" text="Left picture, labelled a: reflection in the x axis">
+                  <annotation ref="axis-mirror" text="The x axis and the y axis; the x axis is the mirror"/>
+                  <annotation ref="axis-vector" text="The olive vector with entries a and b, from the origin into the first quadrant"/>
+                  <annotation ref="axis-image" text="The wine vector with entries a and minus b, the mirror image below the x axis; it has the same length as the olive vector"/>
+                  <annotation ref="axis-connector" text="A dashed vertical segment joins the tips of the two vectors; a small square marks its right angle with the x axis, which cuts it in half"/>
+                </annotation>
+                <annotation ref="reflection-diagonal" text="Right picture, labelled b: reflection in the line y equals x">
+                  <annotation ref="diagonal-axes" text="The x axis and the y axis of the second picture"/>
+                  <annotation ref="diagonal-mirror" text="The grey line y equals x through the origin, which is the mirror"/>
+                  <annotation ref="diagonal-vector" text="The olive vector with entries a and b, below the line y equals x"/>
+                  <annotation ref="diagonal-image" text="The wine vector with entries b and a, the mirror image above the line; the two entries have changed places"/>
+                  <annotation ref="diagonal-connector" text="A dashed segment joins the tips of the two vectors; a small square marks its right angle with the line y equals x, which cuts it in half"/>
+                </annotation>
+              </annotation>
+            </annotations>
+          </diagram>
+        </prefigure>
+      </image>
+    </figure>
 
     <example xml:id="eg-reflection-y-mx">
       <title>Reflection in the Line <m>y = mx</m></title>
@@ -532,6 +661,67 @@
         </p>
       </solution>
     </example>
+
+    <figure xml:id="fig-mirror-from-pair">
+      <caption>
+        The reflection that interchanges
+        <m>\vec{u} = \begin{bmatrix} 2 \\ 1 \end{bmatrix}</m> and
+        <m>\vec{v} = \begin{bmatrix} -1 \\ 2 \end{bmatrix}</m>. The sum
+        <m>\vec{u} + \vec{v}</m> lies along the mirror <m>y = 3x</m>, and the difference
+        <m>\vec{u} - \vec{v}</m>, drawn from the tip of <m>\vec{v}</m> to the tip of
+        <m>\vec{u}</m>, is perpendicular to it.
+      </caption>
+      <image width="45%">
+        <prefigure label="pf-mirror-from-pair" xmlns="https://prefigure.org">
+          <diagram dimensions="(284,284)" margins="10">
+            <coordinates bbox="(-1.8,-1.0,3.0,3.8)">
+              <group at="mirror-from-pair">
+                <axes xlabel="x" ylabel="y" arrows="2" hticks="(-1,1,2)" vticks="(1,1,3)" hlabels="(-1,1,2)" vlabels="(1,1,3)"/>
+                <group at="mirror-line">
+                  <line endpoints="((-0.3,-0.9),(1.2,3.6))" stroke="#606060" thickness="2"/>
+                  <label p="(1.2,3.6)" alignment="e" offset="(5,0)" color="#606060"><m>y=3x</m></label>
+                </group>
+                <group at="parallelogram-sides">
+                  <line endpoints="((2,1),(1,3))" stroke="#909090" thickness="1" dash="4 3"/>
+                  <line endpoints="((-1,2),(1,3))" stroke="#909090" thickness="1" dash="4 3"/>
+                </group>
+                <group at="vector-difference">
+                  <line endpoints="((-1,2),(2,1))" stroke="#404040" thickness="2" arrows="1"/>
+                  <label p="(1.25,1.25)" alignment="ne" offset="(2,3)" color="#404040"><m>\vec{u}-\vec{v}</m></label>
+                </group>
+                <group at="right-angle">
+                  <line endpoints="((0.551,1.652),(0.702,1.601))" stroke="black" thickness="1"/>
+                  <line endpoints="((0.702,1.601),(0.652,1.449))" stroke="black" thickness="1"/>
+                </group>
+                <group at="vector-u">
+                  <line endpoints="((0,0),(2,1))" stroke="#4A5D23" thickness="2" arrows="1"/>
+                  <label p="(2,1)" alignment="e" offset="(6,0)" color="#4A5D23"><m>\vec{u}</m></label>
+                </group>
+                <group at="vector-v">
+                  <line endpoints="((0,0),(-1,2))" stroke="#5E011C" thickness="2" arrows="1"/>
+                  <label p="(-1,2)" alignment="nw" offset="(-4,4)" color="#5E011C"><m>\vec{v}</m></label>
+                </group>
+                <group at="vector-sum">
+                  <line endpoints="((0,0),(1,3))" stroke="#876801" thickness="2" arrows="1"/>
+                  <label p="(1,3)" alignment="e" offset="(9,-2)" color="#876801"><m>\vec{u}+\vec{v}</m></label>
+                </group>
+              </group>
+            </coordinates>
+            <annotations>
+              <annotation ref="mirror-from-pair" text="The vectors u and v, their sum and their difference, and the mirror line of the reflection that interchanges u and v, drawn with the same scale on both axes">
+                <annotation ref="vector-u" text="The olive vector u, from the origin to the point 2 comma 1"/>
+                <annotation ref="vector-v" text="The wine vector v, from the origin to the point minus 1 comma 2; it has the same length as u"/>
+                <annotation ref="parallelogram-sides" text="Two dashed segments complete the parallelogram on u and v; its fourth corner is the point 1 comma 3"/>
+                <annotation ref="vector-sum" text="The mustard vector u plus v, from the origin to the point 1 comma 3, a diagonal of the parallelogram"/>
+                <annotation ref="mirror-line" text="The grey line y equals 3 x through the origin, the mirror; the vector u plus v lies along it"/>
+                <annotation ref="vector-difference" text="The dark grey arrow from the tip of v to the tip of u is the vector u minus v, the other diagonal of the parallelogram"/>
+                <annotation ref="right-angle" text="A small square where the two diagonals cross, at the point one half comma three halves, marks their right angle: u minus v is perpendicular to the mirror, and the mirror cuts it in half"/>
+              </annotation>
+            </annotations>
+          </diagram>
+        </prefigure>
+      </image>
+    </figure>
   </subsection>
 
   <subsection xml:id="subsec-shear-projection">
@@ -554,6 +744,43 @@
       </p>
     </example>
 
+    <figure xml:id="fig-reflection-origin">
+      <caption>
+        Reflection through the origin sends <m>\vec{x}</m> to <m>-\vec{x}</m>, which is
+        also where a half turn about the origin carries it.
+      </caption>
+      <image width="54%">
+        <prefigure label="pf-reflection-origin" xmlns="https://prefigure.org">
+          <diagram dimensions="(339,218)" margins="10">
+            <coordinates bbox="(-2.9,-1.8,2.9,1.8)">
+              <group at="reflection-origin">
+                <axes xlabel="x" ylabel="y" arrows="2" hticks="(-2,1,2)" vticks="(-1,1,1)" hlabels="(-2,1,2)" vlabels="(-1,1,1)"/>
+                <group at="half-turn">
+                  <arc center="(0,0)" radius="0.5" range="(26.57,206.57)" stroke="black" thickness="1" arrows="1"/>
+                  <label p="(-0.224,0.447)" alignment="nw" offset="(-2,3)"><m>\pi</m></label>
+                </group>
+                <group at="vector-x">
+                  <line endpoints="((0,0),(2,1))" stroke="#4A5D23" thickness="2" arrows="1"/>
+                  <label p="(2,1)" alignment="e" offset="(6,4)" color="#4A5D23"><m>\vec{x}</m></label>
+                </group>
+                <group at="image-x">
+                  <line endpoints="((0,0),(-2,-1))" stroke="#5E011C" thickness="2" arrows="1"/>
+                  <label p="(-2,-1)" alignment="s" offset="(0,-6)" color="#5E011C"><m>T(\vec{x}) = -\vec{x}</m></label>
+                </group>
+              </group>
+            </coordinates>
+            <annotations>
+              <annotation ref="reflection-origin" text="A vector x and its reflection through the origin, drawn with the same scale on both axes">
+                <annotation ref="vector-x" text="The olive vector x, from the origin to the point 2 comma 1"/>
+                <annotation ref="image-x" text="The wine vector T of x, from the origin to the point minus 2 comma minus 1; it is the negative of x, with the same length and the opposite direction"/>
+                <annotation ref="half-turn" text="An arc with an arrowhead runs counterclockwise from x to T of x through the angle pi, a half turn"/>
+              </annotation>
+            </annotations>
+          </diagram>
+        </prefigure>
+      </image>
+    </figure>
+
     <example xml:id="eg-projection-x-axis">
       <title>Projection into the <m>x</m>-Axis</title>
       <p>
@@ -574,6 +801,48 @@
         <m>y</m>.
       </p>
     </example>
+
+    <figure xml:id="fig-projection-x-axis">
+      <caption>
+        Projection into the <m>x</m>-axis. The vectors
+        <m>\vec{x} = \begin{bmatrix} 2 \\ \frac{3}{2} \end{bmatrix}</m> and
+        <m>\vec{w} = \begin{bmatrix} 2 \\ -1 \end{bmatrix}</m> end on the same vertical
+        line, so they have the same image
+        <m>\begin{bmatrix} 2 \\ 0 \end{bmatrix}</m>.
+      </caption>
+      <image width="48%">
+        <prefigure label="pf-projection-x-axis" xmlns="https://prefigure.org">
+          <diagram dimensions="(306,251)" margins="10">
+            <coordinates bbox="(-0.9,-1.8,4.3,2.4)">
+              <group at="projection-x-axis">
+                <axes xlabel="x" ylabel="y" arrows="2" hticks="(1,1,3)" vticks="(-1,1,2)" hlabels="(1,1,1)" vlabels="(-1,1,2)"/>
+                <line at="same-image-line" endpoints="((2,-1.7),(2,2.3))" stroke="#5E011C" thickness="1" dash="5 4"/>
+                <group at="vector-x">
+                  <line endpoints="((0,0),(2,1.5))" stroke="#4A5D23" thickness="2" arrows="1"/>
+                  <label p="(2,1.5)" alignment="e" offset="(7,2)" color="#4A5D23"><m>\vec{x}</m></label>
+                </group>
+                <group at="vector-w">
+                  <line endpoints="((0,0),(2,-1))" stroke="#876801" thickness="2" arrows="1"/>
+                  <label p="(2,-1)" alignment="e" offset="(7,-2)" color="#876801"><m>\vec{w}</m></label>
+                </group>
+                <group at="image-x">
+                  <line endpoints="((0,0),(2,0))" stroke="#5E011C" thickness="3" arrows="1"/>
+                  <label p="(2,0)" alignment="se" offset="(8,-6)" color="#5E011C"><m>T(\vec{x}) = T(\vec{w})</m></label>
+                </group>
+              </group>
+            </coordinates>
+            <annotations>
+              <annotation ref="projection-x-axis" text="Two vectors and their common image under projection into the x axis, drawn with the same scale on both axes">
+                <annotation ref="vector-x" text="The olive vector x, from the origin to the point 2 comma three halves, above the x axis"/>
+                <annotation ref="vector-w" text="The mustard vector w, from the origin to the point 2 comma minus 1, below the x axis"/>
+                <annotation ref="same-image-line" text="A dashed wine vertical line through 2 on the x axis; x and w both end on it, and every vector ending on it has the same image"/>
+                <annotation ref="image-x" text="The wine vector along the x axis from the origin to the point 2 comma 0, the image of both x and w"/>
+              </annotation>
+            </annotations>
+          </diagram>
+        </prefigure>
+      </image>
+    </figure>
 
     <figure xml:id="fig-projection-x-interactive">
       <caption>
@@ -704,6 +973,63 @@
       </solution>
     </example>
 
+    <figure xml:id="fig-projection-from-directions">
+      <caption>
+        The projection for <m>m = -\frac{1}{2}</m>. The vector
+        <m>\vec{x} = \begin{bmatrix} 4 \\ 1 \end{bmatrix}
+        = 2 \begin{bmatrix} 1 \\ 1 \end{bmatrix}
+        + 2 \begin{bmatrix} 1 \\ -\frac{1}{2} \end{bmatrix}</m> is carried to
+        <m>T(\vec{x}) = 2 \begin{bmatrix} 1 \\ 1 \end{bmatrix}</m>: its part along the
+        line <m>y = mx</m> is removed, so <m>\vec{x}</m> slides parallel to that line
+        until it reaches the line <m>y = x</m>.
+      </caption>
+      <image width="53%">
+        <prefigure label="pf-projection-from-directions" xmlns="https://prefigure.org">
+          <diagram dimensions="(335,275)" margins="10">
+            <coordinates bbox="(-1.3,-1.8,5.0,3.3)">
+              <group at="oblique-projection">
+                <axes xlabel="x" ylabel="y" arrows="2" hticks="(1,1,4)" vticks="(-1,1,3)" hlabels="(1,1,4)" vlabels="(-1,1,3)"/>
+                <group at="range-line">
+                  <line endpoints="((-1.1,-1.1),(3.1,3.1))" stroke="#4A5D23" thickness="1.5"/>
+                  <label p="(3.1,3.1)" alignment="e" offset="(5,0)" color="#4A5D23"><m>y=x</m></label>
+                </group>
+                <group at="collapsed-line">
+                  <line endpoints="((-1.2,0.6),(3.4,-1.7))" stroke="#5E011C" thickness="1.5"/>
+                  <label p="(3.4,-1.7)" alignment="e" offset="(5,2)" color="#5E011C"><m>y=mx</m></label>
+                </group>
+                <group at="parallelogram-sides">
+                  <line endpoints="((4,1),(2,2))" stroke="#606060" thickness="1" dash="4 3"/>
+                  <line endpoints="((4,1),(2,-1))" stroke="#606060" thickness="1" dash="4 3"/>
+                </group>
+                <group at="image-x">
+                  <line endpoints="((0,0),(2,2))" stroke="#4A5D23" thickness="3" arrows="1"/>
+                  <label p="(2,2)" alignment="nw" offset="(-6,4)" color="#4A5D23"><m>T(\vec{x})</m></label>
+                </group>
+                <group at="removed-part">
+                  <line endpoints="((0,0),(2,-1))" stroke="#5E011C" thickness="3" arrows="1"/>
+                  <label p="(2,-1)" alignment="sw" offset="(2,-6)" color="#5E011C"><m>\vec{x}-T(\vec{x})</m></label>
+                </group>
+                <group at="vector-x">
+                  <line endpoints="((0,0),(4,1))" stroke="#876801" thickness="2" arrows="1"/>
+                  <label p="(4,1)" alignment="e" offset="(6,2)" color="#876801"><m>\vec{x}</m></label>
+                </group>
+              </group>
+            </coordinates>
+            <annotations>
+              <annotation ref="oblique-projection" text="A vector x split into a part along the line y equals x and a part along the line y equals m x, for m equal to minus one half, drawn with the same scale on both axes">
+                <annotation ref="range-line" text="The olive line y equals x through the origin, the range of the projection; every vector on it is left where it is"/>
+                <annotation ref="collapsed-line" text="The wine line y equals m x through the origin, sloping down to the right; every vector on it is sent to zero"/>
+                <annotation ref="vector-x" text="The mustard vector x, from the origin to the point 4 comma 1"/>
+                <annotation ref="image-x" text="The thick olive vector T of x along the line y equals x, from the origin to the point 2 comma 2"/>
+                <annotation ref="removed-part" text="The thick wine vector x minus T of x along the line y equals m x, from the origin to the point 2 comma minus 1; this is the part that the projection removes"/>
+                <annotation ref="parallelogram-sides" text="Two dashed segments from the tip of x complete a parallelogram: one runs parallel to the line y equals m x and ends at the tip of T of x, the other runs parallel to the line y equals x and ends at the tip of the removed part"/>
+              </annotation>
+            </annotations>
+          </diagram>
+        </prefigure>
+      </image>
+    </figure>
+
     <example xml:id="eg-vertical-shear">
       <title>Vertical Shear</title>
       <p>
@@ -725,27 +1051,73 @@
 
     <figure xml:id="fig-vertical-shear">
       <caption>
-        A vertical shear with <m>k \lt 0</m> carries the unit square to a parallelogram.
+        A vertical shear with <m>k \lt 0</m> carries the unit square (left) to a
+        parallelogram (right). The vector <m>\vec{e}_2</m> stays where it is, and
+        <m>\vec{e}_1</m> is tilted downward because <m>k \lt 0</m>. The dashed outline
+        shows where the square was.
       </caption>
-      <image width="72%">
+      <image width="80%">
         <prefigure label="pf-vertical-shear" xmlns="https://prefigure.org">
-          <diagram dimensions="(450,195)" margins="10">
-            <coordinates bbox="(-1.2,-1.6,7.4,1.9)">
+          <diagram dimensions="(503,202)" margins="10">
+            <coordinates bbox="(-0.6,-1.0,6.3,1.6)">
               <group at="vertical-shear">
-                <polygon at="unit-square" points="((0,0),(1,0),(1,1),(0,1))" fill="#5E011C" stroke="#5E011C" thickness="1"/>
-                <axes xlabel="x" ylabel="y" arrows="2" decorations="no"/>
-                <polygon at="parallelogram" points="((5,0),(6,-0.8),(6,0.2),(5,1))" fill="#5E011C" stroke="#5E011C" thickness="1"/>
-                <group at="image-e1">
-                  <line endpoints="((5,0),(6,-0.8))" stroke="#4A5D23" thickness="2" arrows="1"/>
-                  <label p="(5.9,-0.9)" alignment="se" offset="(4,-4)" color="#4A5D23"><m>T(\vec{e}_1)</m></label>
+                <group at="before">
+                  <polygon at="unit-square" points="((0,0),(1,0),(1,1),(0,1))" closed="yes" fill="#DDE2CF" stroke="#4A5D23" thickness="1.5"/>
+                  <group at="before-axes">
+                    <line endpoints="((-0.5,0),(1.9,0))" stroke="black" thickness="2" arrows="2"/>
+                    <line endpoints="((0,-0.9),(0,1.5))" stroke="black" thickness="2" arrows="2"/>
+                    <label p="(1.9,0)" alignment="nw" offset="(-3,3)"><m>x</m></label>
+                    <label p="(0,1.5)" alignment="se" offset="(4,-4)"><m>y</m></label>
+                  </group>
+                  <group at="vector-e1">
+                    <line endpoints="((0,0),(1,0))" stroke="#4A5D23" thickness="3" arrows="1"/>
+                    <label p="(1,0)" alignment="s" offset="(0,-8)" color="#4A5D23"><m>\vec{e}_1</m></label>
+                  </group>
+                  <group at="vector-e2">
+                    <line endpoints="((0,0),(0,1))" stroke="#4A5D23" thickness="3" arrows="1"/>
+                    <label p="(0,1)" alignment="w" offset="(-7,0)" color="#4A5D23"><m>\vec{e}_2</m></label>
+                  </group>
+                </group>
+                <group at="shear-arrow">
+                  <line endpoints="((2.2,0.25),(3.0,0.25))" stroke="#606060" thickness="2" arrows="1"/>
+                  <label p="(2.6,0.25)" alignment="n" offset="(0,5)" color="#606060"><m>T</m></label>
+                </group>
+                <group at="after">
+                  <polygon at="parallelogram" points="((3.6,0),(4.6,-0.6),(4.6,0.4),(3.6,1))" closed="yes" fill="#D9BFC5" stroke="#5E011C" thickness="1.5"/>
+                  <polygon at="square-outline" points="((3.6,0),(4.6,0),(4.6,1),(3.6,1))" closed="yes" stroke="#606060" thickness="1" dash="4 3"/>
+                  <group at="after-axes">
+                    <line endpoints="((3.1,0),(5.5,0))" stroke="black" thickness="2" arrows="2"/>
+                    <line endpoints="((3.6,-0.9),(3.6,1.5))" stroke="black" thickness="2" arrows="2"/>
+                    <label p="(5.5,0)" alignment="nw" offset="(-3,3)"><m>x</m></label>
+                    <label p="(3.6,1.5)" alignment="se" offset="(4,-4)"><m>y</m></label>
+                  </group>
+                  <group at="image-e1">
+                    <line endpoints="((3.6,0),(4.6,-0.6))" stroke="#5E011C" thickness="3" arrows="1"/>
+                    <label p="(4.6,-0.6)" alignment="e" offset="(7,0)" color="#5E011C"><m>T(\vec{e}_1) = \begin{bmatrix} 1 \\ k \end{bmatrix}</m></label>
+                  </group>
+                  <group at="image-e2">
+                    <line endpoints="((3.6,0),(3.6,1))" stroke="#876801" thickness="3" arrows="1"/>
+                    <label p="(3.6,1)" alignment="w" offset="(-7,0)" color="#876801"><m>T(\vec{e}_2) = \vec{e}_2</m></label>
+                  </group>
                 </group>
               </group>
             </coordinates>
             <annotations>
-              <annotation ref="vertical-shear" text="A unit square on the left and, drawn further to the right for comparison, the parallelogram that a vertical shear with negative k makes of it">
-                <annotation ref="unit-square" text="The unit square, with its lower left corner at the origin and sides along the two axes"/>
-                <annotation ref="parallelogram" text="The image of the square: its left and right sides are still vertical and of length 1, but the right side has slid down, so the bottom and top edges slope down to the right"/>
-                <annotation ref="image-e1" text="The olive vector T of e 1 runs along the bottom edge of the parallelogram: one unit to the right and k units up, which is down because k is negative"/>
+              <annotation ref="vertical-shear" text="Two pictures side by side with the same scale on both axes: the unit square on the left and its image under a vertical shear with negative k on the right">
+                <annotation ref="before" text="Left picture: the unit square before the shear">
+                  <annotation ref="before-axes" text="The x axis and the y axis of the left picture"/>
+                  <annotation ref="unit-square" text="The unit square, shaded pale olive, with its lower left corner at the origin and sides along the two axes"/>
+                  <annotation ref="vector-e1" text="The olive vector e 1 along the bottom side of the square, from the origin to the point 1 comma 0"/>
+                  <annotation ref="vector-e2" text="The olive vector e 2 along the left side of the square, from the origin to the point 0 comma 1"/>
+                </annotation>
+                <annotation ref="shear-arrow" text="A grey arrow labelled T points from the left picture to the right picture"/>
+                <annotation ref="after" text="Right picture: the image of the square">
+                  <annotation ref="after-axes" text="The x axis and the y axis of the right picture"/>
+                  <annotation ref="parallelogram" text="The image of the square, a parallelogram shaded pale wine: its left and right sides are still vertical and of length 1, but the right side has slid down, so the bottom and top sides slope down to the right"/>
+                  <annotation ref="square-outline" text="A dashed outline of the original unit square, for comparison; it shares its left side with the parallelogram"/>
+                  <annotation ref="image-e1" text="The wine vector T of e 1 along the bottom side of the parallelogram, from the origin to the point 1 comma k, which is below the x axis because k is negative"/>
+                  <annotation ref="image-e2" text="The mustard vector T of e 2 along the left side, from the origin to the point 0 comma 1; it equals e 2"/>
+                </annotation>
               </annotation>
             </annotations>
           </diagram>
@@ -762,6 +1134,104 @@
         (olive green) is all of <m>\R^2</m>, so a shear is one-to-one and onto.
       </caption>
       <interactive xml:id="int-shear-interactive" iframe="demos-manim/axb.html?mat=1,0:1,1&amp;x=2,1&amp;show=true" width="100%" aspect="5:4"/>
+    </figure>
+
+    <example xml:id="eg-horizontal-shear">
+      <title>Horizontal Shear</title>
+      <p>
+        A horizontal shear <m>T : \R^2 \to \R^2</m> fixes <m>\vec{e}_1</m> and tilts
+        <m>\vec{e}_2</m>:
+        <md>
+          T(\vec{e}_1) = \vec{e}_1, \qquad
+          T(\vec{e}_2) = \begin{bmatrix} k \\ 1 \end{bmatrix},
+        </md>
+        so that
+        <md>
+          A = \begin{bmatrix} 1 \amp k \\ 0 \amp 1 \end{bmatrix},
+          \qquad
+          A \begin{bmatrix} x \\ y \end{bmatrix}
+          = \begin{bmatrix} x + ky \\ y \end{bmatrix}.
+        </md>
+        This time it is the horizontal direction that is left alone: each point slides
+        horizontally by an amount proportional to its <m>y</m>-coordinate, and a square
+        is again carried to a parallelogram of the same area.
+      </p>
+    </example>
+
+    <figure xml:id="fig-horizontal-shear">
+      <caption>
+        A horizontal shear with <m>k \gt 0</m> carries the unit square (left) to a
+        parallelogram (right). The vector <m>\vec{e}_1</m> stays where it is, and
+        <m>\vec{e}_2</m> is tilted to the right because <m>k \gt 0</m>. The dashed
+        outline shows where the square was.
+      </caption>
+      <image width="77%">
+        <prefigure label="pf-horizontal-shear" xmlns="https://prefigure.org">
+          <diagram dimensions="(482,188)" margins="10">
+            <coordinates bbox="(-0.6,-0.6,6.0,1.8)">
+              <group at="horizontal-shear">
+                <group at="before">
+                  <polygon at="unit-square" points="((0,0),(1,0),(1,1),(0,1))" closed="yes" fill="#DDE2CF" stroke="#4A5D23" thickness="1.5"/>
+                  <group at="before-axes">
+                    <line endpoints="((-0.5,0),(2.0,0))" stroke="black" thickness="2" arrows="2"/>
+                    <line endpoints="((0,-0.45),(0,1.5))" stroke="black" thickness="2" arrows="2"/>
+                    <label p="(2.0,0)" alignment="nw" offset="(-3,3)"><m>x</m></label>
+                    <label p="(0,1.5)" alignment="se" offset="(4,-4)"><m>y</m></label>
+                  </group>
+                  <group at="vector-e1">
+                    <line endpoints="((0,0),(1,0))" stroke="#4A5D23" thickness="3" arrows="1"/>
+                    <label p="(1,0)" alignment="s" offset="(0,-8)" color="#4A5D23"><m>\vec{e}_1</m></label>
+                  </group>
+                  <group at="vector-e2">
+                    <line endpoints="((0,0),(0,1))" stroke="#4A5D23" thickness="3" arrows="1"/>
+                    <label p="(0,1)" alignment="w" offset="(-7,0)" color="#4A5D23"><m>\vec{e}_2</m></label>
+                  </group>
+                </group>
+                <group at="shear-arrow">
+                  <line endpoints="((2.3,0.5),(3.1,0.5))" stroke="#606060" thickness="2" arrows="1"/>
+                  <label p="(2.7,0.5)" alignment="n" offset="(0,5)" color="#606060"><m>T</m></label>
+                </group>
+                <group at="after">
+                  <polygon at="parallelogram" points="((3.7,0),(4.7,0),(5.3,1),(4.3,1))" closed="yes" fill="#D9BFC5" stroke="#5E011C" thickness="1.5"/>
+                  <polygon at="square-outline" points="((3.7,0),(4.7,0),(4.7,1),(3.7,1))" closed="yes" stroke="#606060" thickness="1" dash="4 3"/>
+                  <group at="after-axes">
+                    <line endpoints="((3.2,0),(5.9,0))" stroke="black" thickness="2" arrows="2"/>
+                    <line endpoints="((3.7,-0.45),(3.7,1.5))" stroke="black" thickness="2" arrows="2"/>
+                    <label p="(5.9,0)" alignment="nw" offset="(-3,3)"><m>x</m></label>
+                    <label p="(3.7,1.5)" alignment="se" offset="(4,-4)"><m>y</m></label>
+                  </group>
+                  <group at="image-e1">
+                    <line endpoints="((3.7,0),(4.7,0))" stroke="#5E011C" thickness="3" arrows="1"/>
+                    <label p="(4.7,0)" alignment="s" offset="(0,-8)" color="#5E011C"><m>T(\vec{e}_1) = \vec{e}_1</m></label>
+                  </group>
+                  <group at="image-e2">
+                    <line endpoints="((3.7,0),(4.3,1))" stroke="#876801" thickness="3" arrows="1"/>
+                    <label p="(4.3,1)" alignment="ne" offset="(2,6)" color="#876801"><m>T(\vec{e}_2) = \begin{bmatrix} k \\ 1 \end{bmatrix}</m></label>
+                  </group>
+                </group>
+              </group>
+            </coordinates>
+            <annotations>
+              <annotation ref="horizontal-shear" text="Two pictures side by side with the same scale on both axes: the unit square on the left and its image under a horizontal shear with positive k on the right">
+                <annotation ref="before" text="Left picture: the unit square before the shear">
+                  <annotation ref="before-axes" text="The x axis and the y axis of the left picture"/>
+                  <annotation ref="unit-square" text="The unit square, shaded pale olive, with its lower left corner at the origin and sides along the two axes"/>
+                  <annotation ref="vector-e1" text="The olive vector e 1 along the bottom side of the square, from the origin to the point 1 comma 0"/>
+                  <annotation ref="vector-e2" text="The olive vector e 2 along the left side of the square, from the origin to the point 0 comma 1"/>
+                </annotation>
+                <annotation ref="shear-arrow" text="A grey arrow labelled T points from the left picture to the right picture"/>
+                <annotation ref="after" text="Right picture: the image of the square">
+                  <annotation ref="after-axes" text="The x axis and the y axis of the right picture"/>
+                  <annotation ref="parallelogram" text="The image of the square, a parallelogram shaded pale wine: its bottom and top sides are still horizontal and of length 1, but the top side has slid to the right, so the left and right sides lean to the right"/>
+                  <annotation ref="square-outline" text="A dashed outline of the original unit square, for comparison; it shares its bottom side with the parallelogram"/>
+                  <annotation ref="image-e1" text="The wine vector T of e 1 along the bottom side, from the origin to the point 1 comma 0; it equals e 1"/>
+                  <annotation ref="image-e2" text="The mustard vector T of e 2 along the left side of the parallelogram, from the origin to the point k comma 1, which is to the right of the y axis because k is positive"/>
+                </annotation>
+              </annotation>
+            </annotations>
+          </diagram>
+        </prefigure>
+      </image>
     </figure>
   </subsection>
 </section>

@@ -194,8 +194,82 @@
     return v;
   }
 
+  // When the range is a plane in the 3D output pane, that plane is drawn as far
+  // as the walls of the output box, and x is kept where b = Ax stays inside the
+  // box. So b never reaches past the drawn part of the plane.
+  var KEEP = (m === 3 && rank === 2) ? RANGE : Infinity;
+  function outSize(v) {
+    var w = apply(v), s = 0, i;
+    for (i = 0; i < m; i++) s = Math.max(s, Math.abs(w[i]));
+    return s;
+  }
+  function fitX(v) {                    // pull v straight back toward the origin
+    var s = outSize(v);
+    if (s <= KEEP * (1 + 1e-12)) return v;
+    s = KEEP / s;
+    return [v[0] * s, v[1] * s, v[2] * s];
+  }
+  function stepWithin(from, to) {       // go from `from` toward `to`, stop at a wall
+    if (KEEP === Infinity) return to;
+    var bf = apply(from), bt = apply(to), tau = 1, i, d;
+    for (i = 0; i < m; i++) {
+      d = bt[i] - bf[i];
+      if (d > 1e-12) tau = Math.min(tau, (KEEP - bf[i]) / d);
+      else if (d < -1e-12) tau = Math.min(tau, (-KEEP - bf[i]) / d);
+    }
+    tau = Math.max(0, tau);
+    return [from[0] + tau * (to[0] - from[0]), from[1] + tau * (to[1] - from[1]),
+            from[2] + tau * (to[2] - from[2])];
+  }
+  // Cross-section of the plane {through + s e1 + t e2} with the box [-R, R]^3:
+  // a convex polygon, as (s, t) pairs in order around its boundary.
+  function boxSection(e1, e2, through, R) {
+    var nrm = [e1[1]*e2[2] - e1[2]*e2[1], e1[2]*e2[0] - e1[0]*e2[2],
+               e1[0]*e2[1] - e1[1]*e2[0]];
+    var d0 = dot(nrm, through), pts = [], i, k, a, c, da, dc, u;
+    function add(q) {
+      var v = [q[0]-through[0], q[1]-through[1], q[2]-through[2]];
+      var st = [dot(v, e1), dot(v, e2)], j;
+      for (j = 0; j < pts.length; j++)
+        if (Math.abs(pts[j][0]-st[0]) + Math.abs(pts[j][1]-st[1]) < 1e-7) return;
+      pts.push(st);
+    }
+    for (i = 0; i < 8; i++) for (k = 1; k < 8; k <<= 1) {
+      if (i & k) continue;              // each of the 12 edges once
+      a = [(i&1?R:-R), (i&2?R:-R), (i&4?R:-R)];
+      c = a.slice(); c[k === 1 ? 0 : k === 2 ? 1 : 2] = R;
+      da = dot(nrm, a) - d0; dc = dot(nrm, c) - d0;
+      if (Math.abs(da) < 1e-9) add(a);
+      if (Math.abs(dc) < 1e-9) add(c);
+      if (Math.abs(da) >= 1e-9 && Math.abs(dc) >= 1e-9 && da * dc < 0) {
+        u = da / (da - dc);
+        add([a[0] + u*(c[0]-a[0]), a[1] + u*(c[1]-a[1]), a[2] + u*(c[2]-a[2])]);
+      }
+    }
+    if (pts.length < 3) return [];
+    var cs = 0, ct = 0;
+    pts.forEach(function (q) { cs += q[0] / pts.length; ct += q[1] / pts.length; });
+    pts.sort(function (p, q) {
+      return Math.atan2(p[1]-ct, p[0]-cs) - Math.atan2(q[1]-ct, q[0]-cs); });
+    return pts;
+  }
+  // The part of the line {coordinate `ax` = c} inside a convex polygon:
+  // [lo, hi] in the other coordinate, or null.
+  function chord(poly, ax, c) {
+    var lo = Infinity, hi = -Infinity, i, p, q, v, o = 1 - ax;
+    for (i = 0; i < poly.length; i++) {
+      p = poly[i]; q = poly[(i + 1) % poly.length];
+      if ((p[ax] - c) * (q[ax] - c) > 0) continue;
+      if (Math.abs(q[ax] - p[ax]) < 1e-12) { lo = Math.min(lo, p[o], q[o]);
+        hi = Math.max(hi, p[o], q[o]); continue; }
+      v = p[o] + (c - p[ax]) / (q[ax] - p[ax]) * (q[o] - p[o]);
+      lo = Math.min(lo, v); hi = Math.max(hi, v);
+    }
+    return hi - lo > 1e-6 ? [lo, hi] : null;
+  }
+
   // ---------------- state ----------------
-  var x = pad(x0), b = apply(x), consistent = true;
+  var x = fitX(pad(x0)), b = apply(x), consistent = true;
 
   // ---------------- svg helpers ----------------
   function el(parent, tag, attrs) {
@@ -316,7 +390,9 @@
     P.subFace = el(gSub, "path", { "fill-opacity": 0.20,
       "stroke-opacity": 0.75, "stroke-width": 1.2 });
     P.subGrid = [];
-    for (i = 0; i < 10; i++) {
+    P.gridStep = RANGE * 0.31;
+    var perFamily = 2 * Math.floor(RANGE * Math.sqrt(3) / P.gridStep) + 1;
+    for (i = 0; i < Math.max(10, 2 * perFamily); i++) {
       var l = el(gSub, "line", { "stroke-opacity": 0.18, "stroke-width": 1 });
       P.subGrid.push(l);
     }
@@ -352,8 +428,9 @@
       });
     };
 
-    // subspace: onb (orthonormal basis), through point, colorVar; op = opacity
-    P.renderSub = function (onb, through, colorVar, op) {
+    // subspace: onb (orthonormal basis), through point, colorVar; op = opacity;
+    // toWalls: draw a plane in 3D as its whole cross-section with the box
+    P.renderSub = function (onb, through, colorVar, op, toWalls) {
       var d = onb.length, S1 = RANGE * 0.62, k;
       var hide = function () {
         P.subFace.setAttribute("opacity", 0); P.subDot.setAttribute("opacity", 0);
@@ -391,6 +468,29 @@
           through[0] + s*e1[0] + t*e2[0],
           through[1] + s*e1[1] + t*e2[1],
           through[2] + s*e1[2] + t*e2[2]]); }
+        var poly = toWalls ? boxSection(e1, e2, through, RANGE) : [];
+        if (poly.length >= 3) {
+          P.subFace.setAttribute("d", "M" + poly.map(function (q) {
+            var w = pt(q[0], q[1]); return w[0] + "," + w[1]; }).join("L") + "Z");
+          P.subFace.style.fill = "var(" + colorVar + ")";
+          P.subFace.style.stroke = "var(" + colorVar + ")";
+          P.subFace.setAttribute("opacity", op);
+          var used = 0, half = (P.subGrid.length / 2 - 1) / 2;
+          [0, 1].forEach(function (ax) {
+            for (var j = -half; j <= half; j++) {
+              var c0 = j * P.gridStep, seg = chord(poly, ax, c0);
+              if (!seg) continue;
+              var g1 = ax === 0 ? pt(c0, seg[0]) : pt(seg[0], c0);
+              var g2 = ax === 0 ? pt(c0, seg[1]) : pt(seg[1], c0);
+              var gl = P.subGrid[used++];
+              gl.setAttribute("x1", g1[0]); gl.setAttribute("y1", g1[1]);
+              gl.setAttribute("x2", g2[0]); gl.setAttribute("y2", g2[1]);
+              gl.style.stroke = "var(" + colorVar + ")";
+              gl.setAttribute("opacity", op);
+            }
+          });
+          return;
+        }
         var cs = [pt(-S1,-S1), pt(S1,-S1), pt(S1,S1), pt(-S1,S1)];
         P.subFace.setAttribute("d", "M" + cs.map(function (q) {
           return q[0] + "," + q[1]; }).join("L") + "Z");
@@ -485,7 +585,7 @@
     // input pane: solution set through x (null space translate)
     paneIn.renderSub(nullON, x, "--sol", SHOW ? grow.plane : 0);
     // output pane: range of T through origin
-    paneOut.renderSub(colON, [0, 0, 0], "--range", grow.plane * 0.9);
+    paneOut.renderSub(colON, [0, 0, 0], "--range", grow.plane * 0.9, true);
 
     var o = paneIn.map([0,0,0]), h = paneIn.map(x);
     var xop = grow.x * (consistent ? 1 : 0.15);
@@ -513,7 +613,7 @@
 
   // ---------------- animation loop ----------------
   var t0 = performance.now(), lastT = t0;
-  var demo = false, demoT = 0, demoFrom = null;
+  var demo = false, demoT = 0, demoFrom = null, demoFit = 1;
   var lastSpin = reduced ? Infinity : -1, spinPane = null, lastP = null;
 
   function stage(t, a, c) { return ease((t - a) / (c - a)); }
@@ -539,12 +639,12 @@
                demoFrom[1] + a1*nullON[0][1] + (nullON[1]?a2*nullON[1][1]:0),
                demoFrom[2] + a1*nullON[0][2] + (nullON[1]?a2*nullON[1][2]:0)];
       } else {
-        tgt = [0.5 + 2.4 * Math.cos(ang + 1.9), 0.9 + 2.4 * Math.sin(ang + 1.9),
-               demoFrom[2]];
+        tgt = [demoFit * (0.5 + 2.4 * Math.cos(ang + 1.9)),
+               demoFit * (0.9 + 2.4 * Math.sin(ang + 1.9)), demoFit * demoFrom[2]];
       }
-      x = [demoFrom[0] + (tgt[0]-demoFrom[0]) * blend,
+      x = fitX([demoFrom[0] + (tgt[0]-demoFrom[0]) * blend,
            demoFrom[1] + (tgt[1]-demoFrom[1]) * blend,
-           demoFrom[2] + (tgt[2]-demoFrom[2]) * blend];
+           demoFrom[2] + (tgt[2]-demoFrom[2]) * blend]);
       b = apply(x); consistent = true;
       if (u >= 1) setDemo(false);
     }
@@ -614,18 +714,20 @@
         var d = projOn([p[0]-xStart[0], p[1]-xStart[1], p[2]-xStart[2]], nullON);
         p = [xStart[0]+d[0], xStart[1]+d[1], xStart[2]+d[2]];
       }
-      x = clampV(p, n); b = apply(x); consistent = true;
+      x = fitX(clampV(p, n)); b = apply(x); consistent = true;
       ev.preventDefault();
     } else if (mode === "b") {
       var p = clampV(toWorld(paneOut, ev, bStart), m);
       var q = projOn(p, colON);
       var dd = Math.hypot(p[0]-q[0], p[1]-q[1], p[2]-q[2]);
       if (dd < 0.55) {
+        var qs = Math.max(Math.abs(q[0]), Math.abs(q[1]), Math.abs(q[2]));
+        if (qs > KEEP) q = [q[0] * KEEP / qs, q[1] * KEEP / qs, q[2] * KEEP / qs];
         b = q; consistent = true;
         var xp = solve(b);
         if (xp) {
           var dn = projOn([x[0]-xp[0], x[1]-xp[1], x[2]-xp[2]], nullON);
-          x = clampV([xp[0]+dn[0], xp[1]+dn[1], xp[2]+dn[2]], n);
+          x = fitX(clampV([xp[0]+dn[0], xp[1]+dn[1], xp[2]+dn[2]], n));
           b = apply(x);
         }
       } else { b = p; consistent = false; }
@@ -657,14 +759,25 @@
     if (!d) return;
     setDemo(false);
     if (LOCK && nullON.length > 0) d = projOn(d, nullON);
-    x = clampV([x[0]+d[0], x[1]+d[1], x[2]+d[2]], n);
+    x = stepWithin(x, clampV([x[0]+d[0], x[1]+d[1], x[2]+d[2]], n));
     b = apply(x); consistent = true;
     announce(); ev.preventDefault();
   });
 
   function setDemo(on) {
     demo = on;
-    if (on) { demoT = 0; demoFrom = x.slice(); }
+    if (on) {
+      demoT = 0; demoFrom = x.slice(); demoFit = 1;
+      if (KEEP !== Infinity) {          // largest loop whose images stay in the box
+        var far = 0, k, th;
+        for (k = 0; k < 180; k++) {
+          th = k * Math.PI / 90;
+          far = Math.max(far, outSize([0.5 + 2.4 * Math.cos(th),
+            0.9 + 2.4 * Math.sin(th), demoFrom[2]]));
+        }
+        if (far > KEEP) demoFit = KEEP / far;
+      }
+    }
     document.getElementById("btn-demo").classList.toggle("active", on);
   }
   document.getElementById("btn-demo").addEventListener("click", function () {
