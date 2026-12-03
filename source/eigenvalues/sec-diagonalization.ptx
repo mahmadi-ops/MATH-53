@@ -347,11 +347,135 @@
       </statement>
     </theorem>
 
+    <theorem xml:id="thm-eigenspace-bases">
+      <title>Bases of Eigenspaces and Diagonalizability</title>
+      <statement>
+        <p>
+          Let <m>\lambda_1, \ldots, \lambda_k</m> be distinct eigenvalues of an
+          <m>n \times n</m> matrix <m>A</m>.
+        </p>
+        <p>
+          <ol>
+            <li>
+              <p>
+                If <m>\vec{v}_1, \ldots, \vec{v}_k</m> are eigenvectors of <m>A</m>
+                corresponding to <m>\lambda_1, \ldots, \lambda_k</m>, then the set
+                <m>\{ \vec{v}_1, \ldots, \vec{v}_k \}</m> is linearly independent.
+              </p>
+            </li>
+            <li>
+              <p>
+                If <m>\mathcal{B}_1, \ldots, \mathcal{B}_k</m> are bases for the eigenspaces
+                <m>\operatorname{Nul}(\lambda_1 I - A), \ldots, \operatorname{Nul}(\lambda_k I - A)</m>,
+                then the set
+                <m>\mathcal{B} = \mathcal{B}_1 \cup \cdots \cup \mathcal{B}_k</m> of all
+                these basis vectors is linearly independent.
+              </p>
+            </li>
+            <li>
+              <p>
+                Suppose <m>\lambda_1, \ldots, \lambda_k</m> are all the distinct eigenvalues
+                of <m>A</m>. Then <m>A</m> is diagonalizable if and only if the set
+                <m>\mathcal{B}</m> of part 2 has exactly <m>n</m> vectors.
+              </p>
+            </li>
+          </ol>
+        </p>
+      </statement>
+      <proof>
+        <p>
+          <ol>
+            <li>
+              <p>
+                Let <m>T : \R^n \to \R^n</m> be the matrix transformation
+                <m>T(\vec{x}) = A\vec{x}</m>. The eigenvalues and eigenvectors of
+                <m>T</m> are those of <m>A</m>, so this is
+                <xref ref="thm-distinct-eigenvalues-independent" text="type-global" />.
+              </p>
+            </li>
+            <li>
+              <p>
+                No vector belongs to two of the sets <m>\mathcal{B}_i</m>. A vector
+                <m>\vec{v}</m> in both <m>\mathcal{B}_i</m> and <m>\mathcal{B}_j</m> with
+                <m>i \neq j</m> would satisfy
+                <m>\lambda_i \vec{v} = A\vec{v} = \lambda_j \vec{v}</m>, so
+                <m>(\lambda_i - \lambda_j)\vec{v} = \vec{0}</m>, which is impossible because
+                <m>\lambda_i \neq \lambda_j</m> and a basis vector is not the zero vector.
+              </p>
+              <p>
+                Now suppose a linear combination of the vectors of <m>\mathcal{B}</m> is
+                the zero vector. We show that all of its coefficients are zero. Collect
+                the terms that involve the vectors of <m>\mathcal{B}_i</m> into a single
+                vector <m>\vec{w}_i</m>. Then
+                <md>
+                  \vec{w}_1 + \vec{w}_2 + \cdots + \vec{w}_k = \vec{0},
+                </md>
+                and each <m>\vec{w}_i</m> is a linear combination of the vectors of
+                <m>\mathcal{B}_i</m>. So <m>\vec{w}_i</m> lies in the eigenspace of
+                <m>\lambda_i</m>, which means that <m>\vec{w}_i</m> is either the zero
+                vector or an eigenvector of <m>A</m> corresponding to <m>\lambda_i</m>.
+              </p>
+              <p>
+                If some of the vectors <m>\vec{w}_i</m> were not zero, the nonzero ones
+                would be eigenvectors corresponding to distinct eigenvalues, and their sum
+                would be the zero vector. That sum is a relation among them in which every
+                coefficient is <m>1</m>, so they would be linearly dependent, contradicting
+                part 1. Hence <m>\vec{w}_i = \vec{0}</m> for every <m>i</m>. Since
+                <m>\mathcal{B}_i</m> is a basis, it is linearly independent, so every
+                coefficient in <m>\vec{w}_i</m> is zero. This accounts for every
+                coefficient of the original combination, and
+                <xref ref="thm-independence-trivial-solution" text="type-global" /> shows
+                that <m>\mathcal{B}</m> is linearly independent.
+              </p>
+            </li>
+            <li>
+              <p>
+                Let <m>d_i</m> be the number of vectors in <m>\mathcal{B}_i</m>. By part 2,
+                <m>\mathcal{B}</m> consists of <m>d_1 + \cdots + d_k</m> linearly
+                independent eigenvectors of <m>A</m>.
+              </p>
+              <p>
+                Assume that <m>\mathcal{B}</m> has exactly <m>n</m> vectors. Then <m>A</m>
+                has <m>n</m> linearly independent eigenvectors, so <m>A</m> is
+                diagonalizable by
+                <xref ref="thm-diagonalizable-iff" text="type-global" />.
+              </p>
+              <p>
+                Conversely, assume that <m>A</m> is diagonalizable. We show that
+                <m>\mathcal{B}</m> has exactly <m>n</m> vectors. By
+                <xref ref="thm-diagonalizable-iff" text="type-global" />, <m>A</m> has
+                <m>n</m> linearly independent eigenvectors. Each of them corresponds to
+                one of <m>\lambda_1, \ldots, \lambda_k</m>, because these are all the
+                eigenvalues of <m>A</m>. Say <m>n_i</m> of them correspond to
+                <m>\lambda_i</m>, so that <m>n_1 + \cdots + n_k = n</m>. These <m>n_i</m>
+                vectors are linearly independent, and they lie in the eigenspace of
+                <m>\lambda_i</m>, which is spanned by the <m>d_i</m> vectors of
+                <m>\mathcal{B}_i</m>. So <m>n_i \leq d_i</m> by
+                <xref ref="thm-spanning-vs-independent" text="type-global" />, and adding
+                these inequalities gives
+                <md>
+                  n = n_1 + \cdots + n_k \leq d_1 + \cdots + d_k.
+                </md>
+                On the other hand, <m>\mathcal{B}</m> is a linearly independent set in
+                <m>\R^n</m>, so it has at most <m>n</m> vectors by
+                <xref ref="thm-too-many-vectors" text="type-global" />. Therefore
+                <m>\mathcal{B}</m> has exactly <m>n</m> vectors.
+              </p>
+            </li>
+          </ol>
+        </p>
+      </proof>
+    </theorem>
+
     <remark xml:id="rem-distinct-eigenvalues-diagonalizable">
       <p>
-        A special case of this result is when every eigenvalue of a matrix has
+        A special case of these results is when every eigenvalue of a matrix has
         multiplicity one. An <m>n \times n</m> matrix with <m>n</m> distinct eigenvalues
-        is diagonalizable.
+        is diagonalizable. In the language of
+        <xref ref="thm-eigenspace-bases" text="type-global" />, each of the <m>n</m>
+        eigenspaces contributes at least one vector to <m>\mathcal{B}</m>, so
+        <m>\mathcal{B}</m> has at least <m>n</m> vectors, and a linearly independent set
+        in <m>\R^n</m> cannot have more than <m>n</m>.
       </p>
     </remark>
   </subsection>
