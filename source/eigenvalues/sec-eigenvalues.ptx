@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<section xml:id="sec-eigenvalues" xmlns:xi="http://www.w3.org/2001/XInclude">
+<section xml:id="sec-eigenvalues" component="sec-eigenvalues" xmlns:xi="http://www.w3.org/2001/XInclude">
   <title>Eigenvalues and Eigenvectors</title>
 
   <subsection xml:id="subsec-eigenvector-geometry">
@@ -82,8 +82,8 @@
       the calculation below are the eigenvectors we just watched.
     </p>
     <p>
-      The same idea will explain the coupled oscillators in
-      <xref ref="subsec-oscillators-decoupling" text="type-global"/>. There,
+      The same idea will explain the coupled oscillators in the last section of
+      the next chapter. There,
       the eigenvectors <m>(1,1)</m> and <m>(1,-1)</m> describe two normal modes
       of the carts. Multiplication by <m>P^{-1}</m> converts cart displacements
       into mode coordinates, the diagonal system gives an independent
@@ -237,36 +237,56 @@
 
     <example xml:id="eg-eigenvector-check">
       <title>Verifying an Eigenvector</title>
-      <p>
-        Let <m>A = \begin{bmatrix} 2 \amp 3 \\ 2 \amp 3 \end{bmatrix}</m> and
-        <m>\vec{x} = \begin{bmatrix} 1 \\ 1 \end{bmatrix}</m>. Then
-        <md>
-          A\vec{x} = \begin{bmatrix} 2 \amp 3 \\ 2 \amp 3 \end{bmatrix}
-            \begin{bmatrix} 1 \\ 1 \end{bmatrix}
-          = \begin{bmatrix} 5 \\ 5 \end{bmatrix}
-          = 5 \begin{bmatrix} 1 \\ 1 \end{bmatrix} = 5\vec{x}.
-        </md>
-        This means <m>5</m> is an eigenvalue of <m>A</m> and
-        <m>\begin{bmatrix} 1 \\ 1 \end{bmatrix}</m> is an eigenvector of <m>A</m>
-        corresponding to eigenvalue <m>5</m>.
-      </p>
+      <statement>
+        <p>
+          Let <m>A = \begin{bmatrix} 2 \amp 3 \\ 2 \amp 3 \end{bmatrix}</m> and
+          <m>\vec{x} = \begin{bmatrix} 1 \\ 1 \end{bmatrix}</m>. Is <m>\vec{x}</m> an
+          eigenvector of <m>A</m>? If so, for which eigenvalue?
+        </p>
+      </statement>
+      <solution>
+        <p>
+          Let <m>A = \begin{bmatrix} 2 \amp 3 \\ 2 \amp 3 \end{bmatrix}</m> and
+          <m>\vec{x} = \begin{bmatrix} 1 \\ 1 \end{bmatrix}</m>. Then
+          <md>
+            A\vec{x} = \begin{bmatrix} 2 \amp 3 \\ 2 \amp 3 \end{bmatrix}
+              \begin{bmatrix} 1 \\ 1 \end{bmatrix}
+            = \begin{bmatrix} 5 \\ 5 \end{bmatrix}
+            = 5 \begin{bmatrix} 1 \\ 1 \end{bmatrix} = 5\vec{x}.
+          </md>
+          This means <m>5</m> is an eigenvalue of <m>A</m> and
+          <m>\begin{bmatrix} 1 \\ 1 \end{bmatrix}</m> is an eigenvector of <m>A</m>
+          corresponding to eigenvalue <m>5</m>.
+        </p>
+      </solution>
     </example>
 
     <example xml:id="eg-eigenvector-reflection">
       <title>A Geometric Eigenvector</title>
-      <p>
-        Consider reflection with respect to the <m>x</m>-axis in <m>\R^2</m>, with matrix
-        <m>A = \begin{bmatrix} 1 \amp 0 \\ 0 \amp -1 \end{bmatrix}</m>, and take
-        <m>\vec{x} = \vec{e}_1 = \begin{bmatrix} 1 \\ 0 \end{bmatrix}</m>. Then
-        <md>
-          \begin{bmatrix} 1 \amp 0 \\ 0 \amp -1 \end{bmatrix}
-          \begin{bmatrix} 1 \\ 0 \end{bmatrix}
-          = (1) \begin{bmatrix} 1 \\ 0 \end{bmatrix},
-        </md>
-        so <m>\begin{bmatrix} 1 \\ 0 \end{bmatrix}</m> is an eigenvector of <m>A</m> with
-        eigenvalue <m>\lambda = 1</m>. Geometrically this is obvious: points on the
-        <m>x</m>-axis do not move under this reflection.
-      </p>
+      <statement>
+        <p>
+          Consider reflection with respect to the <m>x</m>-axis in <m>\R^2</m>, with matrix
+          <m>A = \begin{bmatrix} 1 \amp 0 \\ 0 \amp -1 \end{bmatrix}</m>, and take
+          <m>\vec{x} = \vec{e}_1 = \begin{bmatrix} 1 \\ 0 \end{bmatrix}</m>. Is
+          <m>\vec{x}</m> an eigenvector of <m>A</m>? If so, for which eigenvalue? Explain the
+          answer geometrically.
+        </p>
+      </statement>
+      <solution>
+        <p>
+          Consider reflection with respect to the <m>x</m>-axis in <m>\R^2</m>, with matrix
+          <m>A = \begin{bmatrix} 1 \amp 0 \\ 0 \amp -1 \end{bmatrix}</m>, and take
+          <m>\vec{x} = \vec{e}_1 = \begin{bmatrix} 1 \\ 0 \end{bmatrix}</m>. Then
+          <md>
+            \begin{bmatrix} 1 \amp 0 \\ 0 \amp -1 \end{bmatrix}
+            \begin{bmatrix} 1 \\ 0 \end{bmatrix}
+            = (1) \begin{bmatrix} 1 \\ 0 \end{bmatrix},
+          </md>
+          so <m>\begin{bmatrix} 1 \\ 0 \end{bmatrix}</m> is an eigenvector of <m>A</m> with
+          eigenvalue <m>\lambda = 1</m>. Geometrically this is obvious: points on the
+          <m>x</m>-axis do not move under this reflection.
+        </p>
+      </solution>
     </example>
 
     <figure xml:id="fig-eigenvector-direction">
@@ -569,7 +589,7 @@
   <subsection xml:id="subsec-characteristic-polynomial">
     <title>The Characteristic Polynomial</title>
 
-    <p>
+    <p xml:id="p-eigenvalue-equation">
       <term>Question: How can we calculate the eigenvalues of a matrix?</term>
       Rearranging the defining equation,
       <md>

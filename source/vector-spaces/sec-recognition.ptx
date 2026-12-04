@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<section xml:id="sec-recognition" xmlns:xi="http://www.w3.org/2001/XInclude">
+<section xml:id="sec-recognition" component="sec-recognition" xmlns:xi="http://www.w3.org/2001/XInclude">
   <title>Finding the Cat: A First Look at Image Recognition</title>
 
   <introduction>
@@ -9,7 +9,7 @@
       them. This section puts that arithmetic to work on a question of a new kind: given
       a small patch of pixels, decide whether it was cut from the corner of the box where
       the cat's eye is, or from the same corner of the other photograph, where there is
-      nothing but wall (<xref ref="fig-recognition-two-photos" text="global" />). The
+      nothing but wall (<xref ref="fig-recognition-two-photos" text="type-global" />). The
       machine built here to decide it will not be clever. It will subtract, square, add,
       and compare<mdash />and that will be enough to recognize the eye through camera
       grain that all but buries it.
@@ -22,9 +22,9 @@
         <m>231</m> to <m>291</m> and rows <m>297</m> to <m>377</m> of the
         <m>520 \times 780</m> grid of pixels<mdash />and the faint lines inside it divide
         it into the <m>8 \times 6</m> array of <m>10 \times 10</m> blocks whose averages
-        are the entries of the matrix. In <xref ref="fig-recognition-alive" text="global" />
+        are the entries of the matrix. In <xref ref="fig-recognition-alive" text="type-global" />
         that rectangle holds the cat's left eye; in
-        <xref ref="fig-recognition-dead" text="global" /> the cat has left the corner and
+        <xref ref="fig-recognition-dead" text="type-global" /> the cat has left the corner and
         the very same rectangle holds nothing but wall.
       </caption>
       <sidebyside widths="44% 44%" margins="auto">
@@ -61,7 +61,7 @@
     </p>
     <p>
       A handful of symbols carry the whole story, and each is defined where it first
-      appears. <xref ref="tab-recognition-notation" text="global" /> collects them in one
+      appears. <xref ref="tab-recognition-notation" text="type-global" /> collects them in one
       place to return to.
     </p>
 
@@ -208,7 +208,7 @@
       picture by <m>c</m> scales its length by <m>|c|</m>.
     </p>
 
-    <p>
+    <p xml:id="p-picture-distance-example">
       Try <xref ref="def-picture-distance" text="type-global" /> on a
       <m>2 \times 2</m> example. Although the pictures
       <md>
@@ -235,7 +235,7 @@
       <xref ref="subsec-superposition-numbers" text="title" />: the patch <m>A_0</m>
       around the alive cat's left eye, and the patch <m>D_0</m> cut from the same corner
       of the dead-cat photograph, where the wall is bare<mdash />the rectangle marked in
-      <xref ref="fig-recognition-two-photos" text="global" />. Enter them, together with a
+      <xref ref="fig-recognition-two-photos" text="type-global" />. Enter them, together with a
       labelled version of the drawing helper from that section and the distance just
       defined. The cell prints the distance between the two corners and draws them side
       by side, each panel titled. Every later cell on this page depends on the names
@@ -295,7 +295,7 @@
           picture through its pixel entries<mdash />its coordinates with respect to the
           pixel basis <m>\mathcal{E}</m> of
           <xref ref="sec-superposition" text="title" />. But
-          <xref ref="tab-cat-coordinates" text="global" /> showed the same picture
+          <xref ref="tab-cat-coordinates" text="type-global" /> showed the same picture
           wearing different coordinates in a different basis. If we computed the same
           formula from those coordinates instead, would we get the same length?
         </p>
@@ -367,7 +367,7 @@
       </statement>
     </definition>
 
-    <p>
+    <p xml:id="p-nearest-blends">
       Take <m>P = A_0</m> with the label <em>cat</em> and <m>Q = D_0</m> with the label
       <em>empty wall</em>, and test the rule first on pictures whose right answer we can
       feel: the blends <m>S_{\lambda} = (1 - \lambda) A_0 + \lambda D_0</m> of
@@ -415,7 +415,7 @@
 
     <p>
       Blends are a tame test: they live on the line segment joining the two references,
-      drawn in coordinates in <xref ref="fig-cats-segment" text="global" />.
+      drawn in coordinates in <xref ref="fig-cats-segment" text="type-global" />.
       A real second photograph of either corner would not. Sensors add
       <term>grain</term><mdash />each pixel arrives a little brighter or darker than the
       scene, by an amount that differs from shot to shot. Model it in the simplest way:
@@ -499,7 +499,7 @@
   <subsection xml:id="subsec-recognition-score">
     <title>The Score and the Decision Boundary</title>
 
-    <p>
+    <p xml:id="p-score-inequality">
       The rule as stated computes two distances and compares them. Expanding both with
       the identity <xref ref="eq-expand-square" /> of
       <xref ref="subsec-recognition-distance" text="title" /> shows that it is secretly
@@ -516,7 +516,7 @@
       text="title" /> will watch exactly that change a verdict.
     </p>
 
-    <p>
+    <p xml:id="p-score">
       Two pictures built from the references turn that inequality into geometry. Let
       <md>
         M = \tfrac{1}{2}(P + Q)
@@ -646,7 +646,7 @@
       paragraph, is exactly the entries of <m>W</m> laid out in a row.
     </p>
 
-    <p>
+    <p xml:id="p-score-kernel">
       As in <xref ref="sec-matrix-of-transformation" text="title" />, the transformation
       <m>T</m> has a matrix with respect to the pixel basis: the <m>1 \times 48</m> row
       that lists the <m>48</m> weights. Because <m>W \neq 0</m>, that row is not the zero
@@ -688,7 +688,7 @@
       <m>\Delta</m> of <xref ref="sec-superposition" text="title" />. Its entries are
       near zero along the wall and the lighting that the two corners share, and largest
       in size at the eye, where they disagree (compare
-      <xref ref="fig-cat-difference" text="global" />). The machine was never told where
+      <xref ref="fig-cat-difference" text="type-global" />). The machine was never told where
       to look. Subtracting the two references built its attention for it: shared
       background cancels, and whatever remains is precisely what distinguishes the
       classes. The cell below draws <m>W</m>, shifted to mid-gray for display exactly as
@@ -740,7 +740,7 @@
       touching the score. The distance saw an enormous displacement; the score, which is
       all that decides, saw almost none. A far shorter disturbance aimed squarely along
       <m>W</m> would do what the grain could not.
-      <xref ref="fig-decision-boundary" text="global" /> is the whole story in two
+      <xref ref="fig-decision-boundary" text="type-global" /> is the whole story in two
       dimensions.
     </p>
 
@@ -943,7 +943,7 @@
       arithmetic.
     </p>
 
-    <p>
+    <p xml:id="p-split-along-w">
       Now specialize to the one direction the classifier watches. Since
       <m>\| cX \| = |c| \, \| X \|</m>, the picture
       <md>
@@ -1022,7 +1022,7 @@
       the side in its sign, and its absolute value <m>|s(X)| / \| W \|</m> is the
       distance itself. The references sit at
       <m>7839 / 125.2 \approx 62.6</m> units from it, half the <m>125.2</m> that separate
-      them<mdash /><xref ref="fig-decision-boundary" text="global" /> drawn to scale
+      them<mdash /><xref ref="fig-decision-boundary" text="type-global" /> drawn to scale
       rather than drawn as a suggestion.
     </p>
 
@@ -1325,7 +1325,7 @@
                 slightly<mdash />negligibly at <m>\sigma = 35</m>, about half a gray
                 level at the darkest pixel, and visibly only for the large
                 <m>\sigma</m> of <xref ref="fig-recognition-accuracy-curve"
-                text="global" />. The <m>k \to \infty</m> version of the same fact is
+                text="type-global" />. The <m>k \to \infty</m> version of the same fact is
                 the law of large numbers. It says nothing about the <em>shape</em> of the error
                 distribution; it is purely about its <em>size</em>. The central limit
                 theorem, which concerns shape, appears in
@@ -1356,7 +1356,7 @@
         better judge.
       </p>
       <p>
-        <xref ref="fig-recognition-mindmap" text="global" /> collects the whole story in
+        <xref ref="fig-recognition-mindmap" text="type-global" /> collects the whole story in
         one picture: how the machine decides, how its accuracy is measured, and what such
         a measurement does and does not establish.
       </p>
@@ -1500,7 +1500,7 @@
           <m>\Phi(\| W \| / 2\sigma) \approx 0.994</m> at <m>\sigma = 25</m> lives.
         </fn> An empty-wall photograph gives the same probability, because the
         two classes sit symmetrically about the decision boundary.
-        <xref ref="fig-recognition-score-distributions" text="global" /> draws the
+        <xref ref="fig-recognition-score-distributions" text="type-global" /> draws the
         calculation: each class of shots piles its scores into a bell curve centered on
         its reference's score, and the error probability is nothing but the area of the
         tail that spills across the boundary.
@@ -1619,7 +1619,7 @@
         calculation is exact for the unclipped Gaussian model with clean references.
         Once the references are themselves noisy learned prototypes, the formula becomes
         less transparent, and the held-out test experiment above is the clearer choice.
-        <xref ref="fig-recognition-accuracy-curve" text="global" /> puts formula and
+        <xref ref="fig-recognition-accuracy-curve" text="type-global" /> puts formula and
         experiment side by side across the whole range of grain sizes.
       </p>
 

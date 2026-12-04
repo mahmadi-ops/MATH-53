@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<section xml:id="sec-diagonalization" xmlns:xi="http://www.w3.org/2001/XInclude">
+<section xml:id="sec-diagonalization" component="sec-diagonalization" xmlns:xi="http://www.w3.org/2001/XInclude">
   <title>Multiplicity, Eigenspaces, and Diagonalization</title>
 
   <subsection xml:id="subsec-multiplicity">
@@ -166,7 +166,7 @@
       to different eigenvalues turn out to be linearly independent. This is not a
       coincidence.
     </p>
-    <p>
+    <p xml:id="p-eigen-of-transformation">
       The general fact is stated below for a linear transformation
       <m>T : \R^n \to \R^n</m>. If <m>A</m> is the matrix of <m>T</m>, so that
       <m>T(\vec{x}) = A\vec{x}</m>, then the eigenvalues and eigenvectors of <m>T</m> are
@@ -250,7 +250,7 @@
   <subsection xml:id="subsec-eigenspace">
     <title>Eigenspaces and Diagonalizability</title>
 
-    <p>
+    <p xml:id="p-basic-eigenvectors-span">
       Note that if an <m>n \times n</m> matrix <m>A</m> has <m>m</m> distinct basic
       eigenvectors <m>\vec{x}_1, \vec{x}_2, \ldots, \vec{x}_m</m>, then, as we have seen
       in the previous examples, the set
@@ -258,7 +258,7 @@
       (this follows from the definition of a basic eigenvector). Hence
       <m>\operatorname{Span}\{ \vec{x}_1, \ldots, \vec{x}_m \}</m> is a subspace.
     </p>
-    <p>
+    <p xml:id="p-eigenspace">
       In fact, since the vectors <m>\vec{x}_i</m> (<m>1 \leq i \leq m</m>) are solutions
       of <m>(\lambda I - A)\vec{x} = \vec{0}</m>, we know that
       <md>
@@ -565,28 +565,39 @@
 
     <example xml:id="eg-similar-matrices">
       <title>Two Similar Matrices</title>
-      <p>
-        Let
-        <m>A = \begin{bmatrix} 2 \amp 1 \\ 4 \amp 3 \end{bmatrix}</m>,
-        <m>B = \begin{bmatrix} 3 \amp 4 \\ 1 \amp 2 \end{bmatrix}</m>,
-        <m>P = \begin{bmatrix} 0 \amp 1 \\ 1 \amp 0 \end{bmatrix}</m>, so that
-        <m>P^{-1} = \begin{bmatrix} 0 \amp 1 \\ 1 \amp 0 \end{bmatrix}</m>. Then
-        <md>
-          P^{-1}BP
-          = \begin{bmatrix} 0 \amp 1 \\ 1 \amp 0 \end{bmatrix}
-            \begin{bmatrix} 3 \amp 4 \\ 1 \amp 2 \end{bmatrix}
-            \begin{bmatrix} 0 \amp 1 \\ 1 \amp 0 \end{bmatrix}
-          = \begin{bmatrix} 0 \amp 1 \\ 1 \amp 0 \end{bmatrix}
-            \begin{bmatrix} 4 \amp 3 \\ 2 \amp 1 \end{bmatrix}
-          = \begin{bmatrix} 2 \amp 1 \\ 4 \amp 3 \end{bmatrix} = A,
-        </md>
-        so <m>A</m> and <m>B</m> are similar matrices.
-      </p>
-      <p>
-        <term>Observation.</term> Here <m>P</m> is obtained from <m>I</m> by switching the
-        columns, and right-multiplying <m>B</m> by <m>P</m> switches the columns of
-        <m>B</m>.
-      </p>
+      <statement>
+        <p>
+          Let
+          <m>A = \begin{bmatrix} 2 \amp 1 \\ 4 \amp 3 \end{bmatrix}</m>,
+          <m>B = \begin{bmatrix} 3 \amp 4 \\ 1 \amp 2 \end{bmatrix}</m>, and
+          <m>P = \begin{bmatrix} 0 \amp 1 \\ 1 \amp 0 \end{bmatrix}</m>. Show that
+          <m>A</m> and <m>B</m> are similar.
+        </p>
+      </statement>
+      <solution>
+        <p>
+          Let
+          <m>A = \begin{bmatrix} 2 \amp 1 \\ 4 \amp 3 \end{bmatrix}</m>,
+          <m>B = \begin{bmatrix} 3 \amp 4 \\ 1 \amp 2 \end{bmatrix}</m>,
+          <m>P = \begin{bmatrix} 0 \amp 1 \\ 1 \amp 0 \end{bmatrix}</m>, so that
+          <m>P^{-1} = \begin{bmatrix} 0 \amp 1 \\ 1 \amp 0 \end{bmatrix}</m>. Then
+          <md>
+            P^{-1}BP
+            = \begin{bmatrix} 0 \amp 1 \\ 1 \amp 0 \end{bmatrix}
+              \begin{bmatrix} 3 \amp 4 \\ 1 \amp 2 \end{bmatrix}
+              \begin{bmatrix} 0 \amp 1 \\ 1 \amp 0 \end{bmatrix}
+            = \begin{bmatrix} 0 \amp 1 \\ 1 \amp 0 \end{bmatrix}
+              \begin{bmatrix} 4 \amp 3 \\ 2 \amp 1 \end{bmatrix}
+            = \begin{bmatrix} 2 \amp 1 \\ 4 \amp 3 \end{bmatrix} = A,
+          </md>
+          so <m>A</m> and <m>B</m> are similar matrices.
+        </p>
+        <p>
+          <term>Observation.</term> Here <m>P</m> is obtained from <m>I</m> by switching the
+          columns, and right-multiplying <m>B</m> by <m>P</m> switches the columns of
+          <m>B</m>.
+        </p>
+      </solution>
     </example>
 
     <theorem xml:id="thm-similar-same-eigenvalues">
@@ -725,7 +736,7 @@
       positive is diagonalizable over <m>\R</m>.</q> Construct a
       <m>3\times3</m> counterexample <m>A</m> satisfying all of these conditions:
     </p>
-    <p>
+    <p xml:id="p-counterexample-conditions">
       <ol>
         <li><p>Every entry of <m>A</m> is a nonzero integer.</p></li>
         <li>
@@ -736,7 +747,7 @@
         <li><p>The eigenspace for <m>\lambda=1</m> has dimension one.</p></li>
       </ol>
     </p>
-    <p>
+    <p xml:id="p-counterexample-verify">
       Verify your construction by computing the characteristic polynomial,
       finding a basis for each eigenspace, and explaining why <m>A</m> is
       invertible but not diagonalizable. Use
@@ -766,7 +777,7 @@
   </subsection>
   <subsection xml:id="subsec-predict-transient-growth">
     <title>Challenge: Predict, Then Animate</title>
-    <p>
+    <p xml:id="p-predict-setup">
       Let
       <md xml:id="eq-predict-growth-matrix">
         A_\varepsilon=\begin{bmatrix}
@@ -794,7 +805,7 @@
       and <m>v_n=2</m>, then <m>M_n=\max\{3,2\}=3</m>. This measure of size is
       called the <term>infinity norm</term> of <m>\vec{x}_n</m>.
     </p>
-    <p>
+    <p xml:id="p-predict-questions">
       Before playing the animation, record predictions and justify them:
       <ol>
         <li><p>For which values of <m>\varepsilon</m> is <m>A_\varepsilon</m> diagonalizable?</p></li>

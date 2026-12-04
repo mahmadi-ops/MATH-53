@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<section xml:id="sec-coordinates" xmlns:xi="http://www.w3.org/2001/XInclude">
+<section xml:id="sec-coordinates" component="sec-coordinates" xmlns:xi="http://www.w3.org/2001/XInclude">
   <title>Coordinates and Change of Basis</title>
 
   <subsection xml:id="subsec-coordinates">
@@ -36,181 +36,192 @@
 
     <example xml:id="eg-coordinates-two-bases">
       <title>The Same Vector in Two Coordinate Systems</title>
-      <p>
-        Let <m>\mathcal{B}_1 = \{ \vec{e}_1, \vec{e}_2 \}</m> be the standard basis of
-        <m>\R^2</m> and let <m>\mathcal{B}_2 = \{ \vec{b}_1, \vec{b}_2 \}</m> be a second
-        basis, related to the first by
-        <md>
-          \vec{e}_1 = \tfrac{1}{2}\vec{b}_1,
-          \qquad
-          \vec{e}_2 = \tfrac{1}{2}\vec{b}_1 + \vec{b}_2.
-        </md>
-      </p>
-      <p>
-        A vector <m>\vec{x}</m> with
-        <m>[\vec{x}]_{\mathcal{B}_1} = \begin{bmatrix} 1 \\ 2 \end{bmatrix}</m>, i.e.,
-        <m>\vec{x} = \vec{e}_1 + 2\vec{e}_2</m>, has
-        <md>
-          [\vec{x}]_{\mathcal{B}_2} = \begin{bmatrix} \frac{3}{2} \\ 2 \end{bmatrix},
-          \qquad \text{i.e.} \qquad
-          \vec{x} = \tfrac{3}{2}\vec{b}_1 + 2\vec{b}_2.
-        </md>
-        The vector <m>\vec{x}</m> has not moved; only the grid we measure it against has
-        changed.
-      </p>
-      <p>
-        Solving the two relations above for <m>\vec{b}_1</m> and <m>\vec{b}_2</m> gives
-        <md>
-          \vec{b}_1 = 2\vec{e}_1 = \begin{bmatrix} 2 \\ 0 \end{bmatrix},
-          \qquad
-          \vec{b}_2 = \vec{e}_2 - \vec{e}_1 = \begin{bmatrix} -1 \\ 1 \end{bmatrix},
-        </md>
-        so <m>\mathcal{B}_2</m> rules the plane with a grid of parallelograms rather than
-        squares.
-      </p>
+      <statement>
+        <p>
+          Let <m>\mathcal{B}_1 = \{ \vec{e}_1, \vec{e}_2 \}</m> be the standard basis of
+          <m>\R^2</m> and let <m>\mathcal{B}_2 = \{ \vec{b}_1, \vec{b}_2 \}</m> be a second
+          basis, related to the first by
+          <md>
+            \vec{e}_1 = \tfrac{1}{2}\vec{b}_1,
+            \qquad
+            \vec{e}_2 = \tfrac{1}{2}\vec{b}_1 + \vec{b}_2.
+          </md>
+        </p>
+        <p>
+          A vector <m>\vec{x}</m> has
+          <m>[\vec{x}]_{\mathcal{B}_1} = \begin{bmatrix} 1 \\ 2 \end{bmatrix}</m>. Find
+          <m>[\vec{x}]_{\mathcal{B}_2}</m>. Then write <m>\vec{b}_1</m> and <m>\vec{b}_2</m>
+          in standard coordinates, and sketch the grid that <m>\mathcal{B}_2</m> rules on the
+          plane.
+        </p>
+      </statement>
+      <solution>
+        <p>
+          A vector <m>\vec{x}</m> with
+          <m>[\vec{x}]_{\mathcal{B}_1} = \begin{bmatrix} 1 \\ 2 \end{bmatrix}</m>, i.e.,
+          <m>\vec{x} = \vec{e}_1 + 2\vec{e}_2</m>, has
+          <md>
+            [\vec{x}]_{\mathcal{B}_2} = \begin{bmatrix} \frac{3}{2} \\ 2 \end{bmatrix},
+            \qquad \text{i.e.} \qquad
+            \vec{x} = \tfrac{3}{2}\vec{b}_1 + 2\vec{b}_2.
+          </md>
+          The vector <m>\vec{x}</m> has not moved; only the grid we measure it against has
+          changed.
+        </p>
+        <p>
+          Solving the two relations above for <m>\vec{b}_1</m> and <m>\vec{b}_2</m> gives
+          <md>
+            \vec{b}_1 = 2\vec{e}_1 = \begin{bmatrix} 2 \\ 0 \end{bmatrix},
+            \qquad
+            \vec{b}_2 = \vec{e}_2 - \vec{e}_1 = \begin{bmatrix} -1 \\ 1 \end{bmatrix},
+          </md>
+          so <m>\mathcal{B}_2</m> rules the plane with a grid of parallelograms rather than
+          squares.
+        </p>
 
-      <figure xml:id="fig-two-coordinate-grids">
-        <caption>
-          The same vector <m>\vec{x}</m> measured against two different bases. Its
-          coordinates change because the grid changes, not because the vector moves. In each
-          panel the two scaled basis vectors are laid tip to tail, and <m>\vec{x}</m> is
-          the diagonal of the parallelogram they span.
-        </caption>
-        <sidebyside widths="44% 44%" margins="auto">
-          <figure xml:id="fig-standard-grid">
-            <caption>
-              In <m>\mathcal{B}_1</m>: <m>\vec{x} = \vec{e}_1 + 2\vec{e}_2</m>, so
-              <m>[\vec{x}]_{\mathcal{B}_1} = \begin{bmatrix} 1 \\ 2 \end{bmatrix}</m>.
-            </caption>
-            <image xml:id="img-standard-grid">
-              <prefigure xmlns="https://prefigure.org" label="pf-standard-grid">
-                <diagram dimensions="(350,300)" margins="8">
-                  <coordinates bbox="(-2.6,-1.7,3.6,3.6)">
-                    <group at="standard-grid">
-                      <grid-axes xlabel="x" ylabel="y"/>
-                      <group at="parallelogram">
-                        <line endpoints="((0,0),(0,2))" stroke="#777" thickness="1"/>
-                        <line endpoints="((0,2),(1,2))" stroke="#777" thickness="1"/>
+        <figure xml:id="fig-two-coordinate-grids">
+          <caption>
+            The same vector <m>\vec{x}</m> measured against two different bases. Its
+            coordinates change because the grid changes, not because the vector moves. In each
+            panel the two scaled basis vectors are laid tip to tail, and <m>\vec{x}</m> is
+            the diagonal of the parallelogram they span.
+          </caption>
+          <sidebyside widths="44% 44%" margins="auto">
+            <figure xml:id="fig-standard-grid">
+              <caption>
+                In <m>\mathcal{B}_1</m>: <m>\vec{x} = \vec{e}_1 + 2\vec{e}_2</m>, so
+                <m>[\vec{x}]_{\mathcal{B}_1} = \begin{bmatrix} 1 \\ 2 \end{bmatrix}</m>.
+              </caption>
+              <image xml:id="img-standard-grid">
+                <prefigure xmlns="https://prefigure.org" label="pf-standard-grid">
+                  <diagram dimensions="(350,300)" margins="8">
+                    <coordinates bbox="(-2.6,-1.7,3.6,3.6)">
+                      <group at="standard-grid">
+                        <grid-axes xlabel="x" ylabel="y"/>
+                        <group at="parallelogram">
+                          <line endpoints="((0,0),(0,2))" stroke="#777" thickness="1"/>
+                          <line endpoints="((0,2),(1,2))" stroke="#777" thickness="1"/>
+                        </group>
+                        <line at="arrow-e1" endpoints="((0,0),(1,0))" stroke="#876801" thickness="3" arrows="1"/>
+                        <line at="arrow-e2" endpoints="((0,0),(0,1))" stroke="#876801" thickness="3" arrows="1"/>
+                        <line at="arrow-2e2" endpoints="((1,0),(1,2))" stroke="#4A5D23" thickness="3" arrows="1"/>
+                        <line at="vector-x" endpoints="((0,0),(1,2))" stroke="#5E011C" thickness="3" arrows="1"/>
+                        <label anchor="(0.5,0)" alignment="s" offset="(0,-10)" scale="1.2" color="#876801"><m>\vec{e}_1</m></label>
+                        <label anchor="(0,0.5)" alignment="w" offset="(-10,0)" scale="1.2" color="#876801"><m>\vec{e}_2</m></label>
+                        <label anchor="(1,1)" alignment="e" offset="(10,0)" scale="1.2" color="#4A5D23"><m>2\vec{e}_2</m></label>
+                        <label anchor="(1,2)" alignment="nw" offset="(-6,10)" scale="1.2" color="#5E011C"><m>\vec{x}</m></label>
                       </group>
-                      <line at="arrow-e1" endpoints="((0,0),(1,0))" stroke="#876801" thickness="3" arrows="1"/>
-                      <line at="arrow-e2" endpoints="((0,0),(0,1))" stroke="#876801" thickness="3" arrows="1"/>
-                      <line at="arrow-2e2" endpoints="((1,0),(1,2))" stroke="#4A5D23" thickness="3" arrows="1"/>
-                      <line at="vector-x" endpoints="((0,0),(1,2))" stroke="#5E011C" thickness="3" arrows="1"/>
-                      <label anchor="(0.5,0)" alignment="s" offset="(0,-10)" scale="1.2" color="#876801"><m>\vec{e}_1</m></label>
-                      <label anchor="(0,0.5)" alignment="w" offset="(-10,0)" scale="1.2" color="#876801"><m>\vec{e}_2</m></label>
-                      <label anchor="(1,1)" alignment="e" offset="(10,0)" scale="1.2" color="#4A5D23"><m>2\vec{e}_2</m></label>
-                      <label anchor="(1,2)" alignment="nw" offset="(-6,10)" scale="1.2" color="#5E011C"><m>\vec{x}</m></label>
-                    </group>
-                  </coordinates>
-                  <annotations>
-                    <annotation ref="standard-grid" text="The vector x as the diagonal of a parallelogram built from the standard basis">
-                      <annotation ref="arrow-e1" text="The standard basis vector e 1 points one unit along the x axis, and is the first component of x"/>
-                      <annotation ref="arrow-e2" text="The standard basis vector e 2 points one unit along the y axis"/>
-                      <annotation ref="arrow-2e2" text="Twice e 2 is laid tip to tail from the end of e 1, rising two units to reach the point 1 comma 2"/>
-                      <annotation ref="parallelogram" text="Faint lines complete the parallelogram whose sides are e 1 and twice e 2"/>
-                      <annotation ref="vector-x" text="The vector x is the diagonal of that parallelogram, so x equals e 1 plus 2 e 2 and its coordinates in this basis are 1 and 2"/>
-                    </annotation>
-                  </annotations>
-                </diagram>
-              </prefigure>
+                    </coordinates>
+                    <annotations>
+                      <annotation ref="standard-grid" text="The vector x as the diagonal of a parallelogram built from the standard basis">
+                        <annotation ref="arrow-e1" text="The standard basis vector e 1 points one unit along the x axis, and is the first component of x"/>
+                        <annotation ref="arrow-e2" text="The standard basis vector e 2 points one unit along the y axis"/>
+                        <annotation ref="arrow-2e2" text="Twice e 2 is laid tip to tail from the end of e 1, rising two units to reach the point 1 comma 2"/>
+                        <annotation ref="parallelogram" text="Faint lines complete the parallelogram whose sides are e 1 and twice e 2"/>
+                        <annotation ref="vector-x" text="The vector x is the diagonal of that parallelogram, so x equals e 1 plus 2 e 2 and its coordinates in this basis are 1 and 2"/>
+                      </annotation>
+                    </annotations>
+                  </diagram>
+                </prefigure>
+              </image>
+            </figure>
+            <figure xml:id="fig-skew-grid">
+              <caption>
+                In <m>\mathcal{B}_2</m>: <m>\vec{x} = \tfrac{3}{2}\vec{b}_1 + 2\vec{b}_2</m>,
+                so <m>[\vec{x}]_{\mathcal{B}_2} = \begin{bmatrix} \frac{3}{2} \\ 2 \end{bmatrix}</m>.
+              </caption>
+              <image xml:id="img-skew-grid">
+                <prefigure xmlns="https://prefigure.org" label="pf-skew-grid">
+                  <diagram dimensions="(350,300)" margins="8">
+                    <coordinates bbox="(-2.6,-1.7,3.6,3.6)">
+                      <group at="skew-grid">
+                        <group at="lattice">
+                          <line endpoints="((-3,-1),(4,-1))" stroke="#c4cdb1" thickness="1"/>
+                          <line endpoints="((-3,1),(4,1))" stroke="#c4cdb1" thickness="1"/>
+                          <line endpoints="((-3,2),(4,2))" stroke="#c4cdb1" thickness="1"/>
+                          <line endpoints="((-3,3),(4,3))" stroke="#c4cdb1" thickness="1"/>
+                          <line endpoints="((-2,-2),(-8,4))" stroke="#c4cdb1" thickness="1"/>
+                          <line endpoints="((0,-2),(-6,4))" stroke="#c4cdb1" thickness="1"/>
+                          <line endpoints="((2,-2),(-4,4))" stroke="#c4cdb1" thickness="1"/>
+                          <line endpoints="((4,-2),(-2,4))" stroke="#c4cdb1" thickness="1"/>
+                          <line endpoints="((6,-2),(0,4))" stroke="#c4cdb1" thickness="1"/>
+                        </group>
+                        <axes xlabel="x" ylabel="y" arrows="2" decorations="no"/>
+                        <group at="parallelogram">
+                          <line endpoints="((0,0),(-2,2))" stroke="#777" thickness="1"/>
+                          <line endpoints="((-2,2),(1,2))" stroke="#777" thickness="1"/>
+                        </group>
+                        <line at="arrow-32b1" endpoints="((0,0),(3,0))" stroke="#4A5D23" thickness="3" arrows="1"/>
+                        <line at="arrow-b1" endpoints="((0,0),(2,0))" stroke="#876801" thickness="3" arrows="1"/>
+                        <line at="arrow-b2" endpoints="((0,0),(-1,1))" stroke="#876801" thickness="3" arrows="1"/>
+                        <line at="arrow-2b2" endpoints="((3,0),(1,2))" stroke="#4A5D23" thickness="3" arrows="1"/>
+                        <line at="vector-x" endpoints="((0,0),(1,2))" stroke="#5E011C" thickness="3" arrows="1"/>
+                        <label anchor="(1,0)" alignment="s" offset="(0,-10)" scale="1.2" color="#876801"><m>\vec{b}_1</m></label>
+                        <label anchor="(-0.7,0.7)" alignment="sw" offset="(-6,-8)" scale="1.2" color="#876801"><m>\vec{b}_2</m></label>
+                        <label anchor="(2.7,0)" alignment="s" offset="(0,-10)" scale="1.2" color="#4A5D23"><m>\tfrac{3}{2}\vec{b}_1</m></label>
+                        <label anchor="(2,1)" alignment="e" offset="(10,0)" scale="1.2" color="#4A5D23"><m>2\vec{b}_2</m></label>
+                        <label anchor="(1,2)" alignment="nw" offset="(-6,10)" scale="1.2" color="#5E011C"><m>\vec{x}</m></label>
+                      </group>
+                    </coordinates>
+                    <annotations>
+                      <annotation ref="skew-grid" text="The same vector x as the diagonal of a parallelogram built from the basis B 2">
+                        <annotation ref="lattice" text="A grid of parallelograms spanned by b 1 and b 2, replacing the square grid"/>
+                        <annotation ref="arrow-b1" text="The basis vector b 1 equals 2 e 1 and points two units along the x axis"/>
+                        <annotation ref="arrow-b2" text="The basis vector b 2 equals e 2 minus e 1 and points up and to the left"/>
+                        <annotation ref="arrow-32b1" text="Three halves of b 1 reaches the point 3 comma 0, and is the first component of x"/>
+                        <annotation ref="arrow-2b2" text="Twice b 2 is laid tip to tail from the end of three halves b 1, running up and to the left to reach the point 1 comma 2"/>
+                        <annotation ref="parallelogram" text="Faint lines complete the parallelogram whose sides are three halves b 1 and twice b 2"/>
+                        <annotation ref="vector-x" text="The vector x is the diagonal of that parallelogram, so x equals three halves b 1 plus 2 b 2 and its coordinates in this basis are three halves and 2"/>
+                      </annotation>
+                    </annotations>
+                  </diagram>
+                </prefigure>
+              </image>
+            </figure>
+          </sidebyside>
+        </figure>
+        <p>
+          <em>Predict before playing.</em> If the grid changes while the tip of
+          <m>\vec{x}=(1,2)</m> stays fixed, must its coordinate pair stay the same?
+        </p>
+        <p xml:id="intro-change-of-basis-animation">
+          <em>Animate the two coordinate systems.</em>
+          The wine vector stays fixed while the standard grid changes into the
+          grid for <m>\vec{b}_1=(2,0)</m> and <m>\vec{b}_2=(-1,1)</m>.
+          The olive and mustard contributions add head to tail to the same
+          vector at every stage. Use Play, the endpoint buttons, or the slider
+          to compare the two coordinate descriptions.
+        </p>
+        <interactive xml:id="int-change-of-basis" iframe="demos-manim/change-of-basis.html" width="100%" aspect="5:6">
+          <shortdescription>A two-dimensional basis grid changes smoothly while x = (1,2) remains fixed. Its coordinates change from (1,2) to (3/2,2).</shortdescription>
+          <static>
+            <image source="images/change-of-basis-static" width="95%">
+              <shortdescription>The fixed vector (1,2) is reached by (3/2)b1 = (3,0), followed by 2b2 = (-2,2), with the arrows placed head to tail.</shortdescription>
             </image>
-          </figure>
-          <figure xml:id="fig-skew-grid">
-            <caption>
-              In <m>\mathcal{B}_2</m>: <m>\vec{x} = \tfrac{3}{2}\vec{b}_1 + 2\vec{b}_2</m>,
-              so <m>[\vec{x}]_{\mathcal{B}_2} = \begin{bmatrix} \frac{3}{2} \\ 2 \end{bmatrix}</m>.
-            </caption>
-            <image xml:id="img-skew-grid">
-              <prefigure xmlns="https://prefigure.org" label="pf-skew-grid">
-                <diagram dimensions="(350,300)" margins="8">
-                  <coordinates bbox="(-2.6,-1.7,3.6,3.6)">
-                    <group at="skew-grid">
-                      <group at="lattice">
-                        <line endpoints="((-3,-1),(4,-1))" stroke="#c4cdb1" thickness="1"/>
-                        <line endpoints="((-3,1),(4,1))" stroke="#c4cdb1" thickness="1"/>
-                        <line endpoints="((-3,2),(4,2))" stroke="#c4cdb1" thickness="1"/>
-                        <line endpoints="((-3,3),(4,3))" stroke="#c4cdb1" thickness="1"/>
-                        <line endpoints="((-2,-2),(-8,4))" stroke="#c4cdb1" thickness="1"/>
-                        <line endpoints="((0,-2),(-6,4))" stroke="#c4cdb1" thickness="1"/>
-                        <line endpoints="((2,-2),(-4,4))" stroke="#c4cdb1" thickness="1"/>
-                        <line endpoints="((4,-2),(-2,4))" stroke="#c4cdb1" thickness="1"/>
-                        <line endpoints="((6,-2),(0,4))" stroke="#c4cdb1" thickness="1"/>
-                      </group>
-                      <axes xlabel="x" ylabel="y" arrows="2" decorations="no"/>
-                      <group at="parallelogram">
-                        <line endpoints="((0,0),(-2,2))" stroke="#777" thickness="1"/>
-                        <line endpoints="((-2,2),(1,2))" stroke="#777" thickness="1"/>
-                      </group>
-                      <line at="arrow-32b1" endpoints="((0,0),(3,0))" stroke="#4A5D23" thickness="3" arrows="1"/>
-                      <line at="arrow-b1" endpoints="((0,0),(2,0))" stroke="#876801" thickness="3" arrows="1"/>
-                      <line at="arrow-b2" endpoints="((0,0),(-1,1))" stroke="#876801" thickness="3" arrows="1"/>
-                      <line at="arrow-2b2" endpoints="((3,0),(1,2))" stroke="#4A5D23" thickness="3" arrows="1"/>
-                      <line at="vector-x" endpoints="((0,0),(1,2))" stroke="#5E011C" thickness="3" arrows="1"/>
-                      <label anchor="(1,0)" alignment="s" offset="(0,-10)" scale="1.2" color="#876801"><m>\vec{b}_1</m></label>
-                      <label anchor="(-0.7,0.7)" alignment="sw" offset="(-6,-8)" scale="1.2" color="#876801"><m>\vec{b}_2</m></label>
-                      <label anchor="(2.7,0)" alignment="s" offset="(0,-10)" scale="1.2" color="#4A5D23"><m>\tfrac{3}{2}\vec{b}_1</m></label>
-                      <label anchor="(2,1)" alignment="e" offset="(10,0)" scale="1.2" color="#4A5D23"><m>2\vec{b}_2</m></label>
-                      <label anchor="(1,2)" alignment="nw" offset="(-6,10)" scale="1.2" color="#5E011C"><m>\vec{x}</m></label>
-                    </group>
-                  </coordinates>
-                  <annotations>
-                    <annotation ref="skew-grid" text="The same vector x as the diagonal of a parallelogram built from the basis B 2">
-                      <annotation ref="lattice" text="A grid of parallelograms spanned by b 1 and b 2, replacing the square grid"/>
-                      <annotation ref="arrow-b1" text="The basis vector b 1 equals 2 e 1 and points two units along the x axis"/>
-                      <annotation ref="arrow-b2" text="The basis vector b 2 equals e 2 minus e 1 and points up and to the left"/>
-                      <annotation ref="arrow-32b1" text="Three halves of b 1 reaches the point 3 comma 0, and is the first component of x"/>
-                      <annotation ref="arrow-2b2" text="Twice b 2 is laid tip to tail from the end of three halves b 1, running up and to the left to reach the point 1 comma 2"/>
-                      <annotation ref="parallelogram" text="Faint lines complete the parallelogram whose sides are three halves b 1 and twice b 2"/>
-                      <annotation ref="vector-x" text="The vector x is the diagonal of that parallelogram, so x equals three halves b 1 plus 2 b 2 and its coordinates in this basis are three halves and 2"/>
-                    </annotation>
-                  </annotations>
-                </diagram>
-              </prefigure>
-            </image>
-          </figure>
-        </sidebyside>
-      </figure>
-      <p>
-        <em>Predict before playing.</em> If the grid changes while the tip of
-        <m>\vec{x}=(1,2)</m> stays fixed, must its coordinate pair stay the same?
-      </p>
-      <p xml:id="intro-change-of-basis-animation">
-        <em>Animate the two coordinate systems.</em>
-        The wine vector stays fixed while the standard grid changes into the
-        grid for <m>\vec{b}_1=(2,0)</m> and <m>\vec{b}_2=(-1,1)</m>.
-        The olive and mustard contributions add head to tail to the same
-        vector at every stage. Use Play, the endpoint buttons, or the slider
-        to compare the two coordinate descriptions.
-      </p>
-      <interactive xml:id="int-change-of-basis" iframe="demos-manim/change-of-basis.html" width="100%" aspect="5:6">
-        <shortdescription>A two-dimensional basis grid changes smoothly while x = (1,2) remains fixed. Its coordinates change from (1,2) to (3/2,2).</shortdescription>
-        <static>
-          <image source="images/change-of-basis-static" width="95%">
-            <shortdescription>The fixed vector (1,2) is reached by (3/2)b1 = (3,0), followed by 2b2 = (-2,2), with the arrows placed head to tail.</shortdescription>
-          </image>
-        </static>
-      </interactive>
-      <p>
-        To keep a valid basis throughout the motion, at progress <m>t</m> we use
-        <md>
-          \vec{b}_1(t)=(1+t,0),\qquad \vec{b}_2(t)=(-t,1),\qquad 0\le t\le1.
-        </md>
-        The determinant of these two columns is <m>1+t&gt;0</m>, so they are
-        always independent. The changing coordinates are
-        <md>
-          [\vec{x}]_{\mathcal{B}(t)}=
-          \begin{bmatrix}(1+2t)/(1+t) \\ 2\end{bmatrix}.
-        </md>
-        Indeed, their scaled arrows sum to
-        <md>
-          \frac{1+2t}{1+t}\vec{b}_1(t)+2\vec{b}_2(t)
-          =(1+2t,0)+(-2t,2)=(1,2).
-        </md>
-        At the end this reads <m>\vec{x}=\tfrac32\vec{b}_1+2\vec{b}_2</m>:
-        the new coordinates are <m>(3/2,2)</m>, and the geometric vector has
-        stayed in place.
-      </p>
-      <p><em>What changed—the vector, its coordinates, or both?</em></p>
+          </static>
+        </interactive>
+        <p>
+          To keep a valid basis throughout the motion, at progress <m>t</m> we use
+          <md>
+            \vec{b}_1(t)=(1+t,0),\qquad \vec{b}_2(t)=(-t,1),\qquad 0\le t\le1.
+          </md>
+          The determinant of these two columns is <m>1+t&gt;0</m>, so they are
+          always independent. The changing coordinates are
+          <md>
+            [\vec{x}]_{\mathcal{B}(t)}=
+            \begin{bmatrix}(1+2t)/(1+t) \\ 2\end{bmatrix}.
+          </md>
+          Indeed, their scaled arrows sum to
+          <md>
+            \frac{1+2t}{1+t}\vec{b}_1(t)+2\vec{b}_2(t)
+            =(1+2t,0)+(-2t,2)=(1,2).
+          </md>
+          At the end this reads <m>\vec{x}=\tfrac32\vec{b}_1+2\vec{b}_2</m>:
+          the new coordinates are <m>(3/2,2)</m>, and the geometric vector has
+          stayed in place.
+        </p>
+        <p><em>What changed—the vector, its coordinates, or both?</em></p>
+      </solution>
     </example>
 
     <example xml:id="eg-cartesian-polar">

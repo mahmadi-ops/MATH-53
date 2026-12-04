@@ -16,7 +16,8 @@ pretext build handouts --no-generate   # the handouts
 pretext build full --no-generate       # the complete book, on your computer only
 ```
 
-So far Chapters 1 to 6 have handouts and release labels.
+So far Chapters 1 to 9 have handouts and release labels. Chapter 10 has no
+sections, so it has neither.
 
 ## Handouts
 
@@ -46,7 +47,13 @@ standard basis vectors. In Chapters 4 to 6: the identity transformation (4.4),
 the reminder of the three elementary row operations and the shears H_a and V_b
 (4.5), a picture as three matrices and the grayscale matrix M with its figure
 (4.7), and the two paragraphs of 6.4 that set up the transformation
-T(x, y) = (u, v) and the linear map T(x) = Ax. Each has an xml:id in the book and a `<keep>`
+T(x, y) = (u, v) and the linear map T(x) = Ax. In Chapters 7 to 9: the remark
+that subspace and basis carry over to a vector space (7.2), the two pictures A
+and D with the row of blends (7.6), eigenvectors of a transformation, basic
+eigenvectors and the eigenspace, and the two challenge problems (8.2), the
+epidemic model (9.3), the graph model and the three kinds of surfer of
+PageRank (9.4), and the two carts with the names normal mode and natural
+frequency (9.5). Each has an xml:id in the book and a `<keep>`
 line in the settings.
 
 The handout source is **generated**. `scripts/make-handouts.py` reads the book
@@ -103,7 +110,14 @@ mathematics in a PDF reliably, and the first line of every handout says so.
   4.62, 5.27 and 5.32 and the remarks 4.69 and 5.22 asked as questions, the
   derivation of x = A^(-1)b (4.4), what each matrix operation does to a picture
   (4.7, which has no definitions, theorems or examples of its own), and the
-  derivation of the Jacobian determinant as an area factor (6.4). A remark
+  derivation of the Jacobian determinant as an area factor (6.4). Chapters 7
+  to 9 add the open questions of remarks 7.7, 8.5 and 9.3, remarks 7.12, 7.65,
+  8.19 and 8.22 asked, the plane of cats (7.6) and the distance, nearest
+  reference and score of the recognition section (7.7) worked as questions,
+  the characteristic equation (8.1), the verification and prediction parts of
+  the two challenges of 8.2, the transition matrix and steady states of the
+  epidemic (9.3), and the equations of motion of the coupled carts and their
+  decoupling (9.5). A remark
   keeps its title, name and number, and the content of the prompt replaces its
   body; a paragraph needs an xml:id in the book. The workspace goes on the last
   paragraph, since PreTeXt does not take one on a remark. `of` works as for
@@ -181,7 +195,7 @@ part shows instead depends on its kind:
   statement and room to write the proof; the instructions before the puzzles
   say so.
 
-The script stops if a part that needs a nudge has none. Chapters 1 to 6 have
+The script stops if a part that needs a nudge has none. Chapters 1 to 9 have
 no single-answer multiple-choice problem, so that path has not run on a real
 problem yet.
 
@@ -202,9 +216,11 @@ keeps it by name.
 
 A kept statement may refer to something the handouts do not contain. The script
 replaces such a reference by plain text ("Figure 1.11") and lists it in its
-report. Chapters 1 to 6 have two: Subsection 3.3.1, named in the example on
-rotations by shears (4.5), and Section 4.1, named in the kept paragraph on the
-grayscale matrix (4.7).
+report. Chapters 1 to 9 have five: Subsection 3.3.1, named in the example on
+rotations by shears (4.5); Section 4.1, named in the kept paragraph on the
+grayscale matrix (4.7); Section 4.7, named in a kept paragraph of 7.6; Section
+7.6 and Table 7.49, named in the question of 7.7; and Figure 9.28, the
+animation named in the example of 9.5.
 
 ### What the script refuses
 
@@ -219,9 +235,13 @@ It stops, naming the item, when
   counter of their own,
 - a chapter has an exercises division or a worksheet beside its sections.
 
+An exercises division inside a section (the Sage exercises of 9.3) is left out
+and listed as skipped in the report: its exercises are numbered within the
+division, so they cannot keep the book's numbers in a handout.
+
 Footnotes are not given placeholders, so a footnote in a kept statement could
-carry a different number than in the book. The one footnote of Chapters 1 to 6
-(4.5) is in a paragraph that the handout drops.
+carry a different number than in the book. The footnotes of Chapters 1 to 9
+(4.5, 7.6, 7.7) are all in paragraphs that the handout drops or rewords.
 
 ### Checks
 
@@ -283,7 +303,7 @@ print preview.
 
 ## Releasing a section
 
-Each section of Chapters 1 to 6 carries a `component` attribute; the label is
+Each section of Chapters 1 to 9 carries a `component` attribute; the label is
 the section's xml:id. The `web` target publishes a labelled section only if its
 label is in the release list of `publication/student.ptx`:
 
@@ -304,8 +324,8 @@ python3 scripts/check-release.py --strict
 
 - Release in book order. Skipping a section renumbers the sections after it,
   and a later section may refer back to the one skipped.
-- Content without a `component` attribute is always published. Chapters 7 to 10
-  have no labels yet, so they are public whatever the list says.
+- Content without a `component` attribute is always published. Chapter 10 has
+  no sections and no label, so it is public whatever the list says.
 - `include=""` withholds every labelled section. Leaving the `<version>`
   element out publishes everything.
 - Each staged chapter element carries the label of its *first* section, so the
@@ -322,25 +342,25 @@ error and fails the build. `scripts/check-release.py` reads the source and lists
 3. for the release list as it stands, every reference from published content
    into withheld content. This list must be empty.
 
-In Chapters 1 to 6 the references of kinds 1 and 2 have been reworded to name
+In Chapters 1 to 9 the references of kinds 1 and 2 have been reworded to name
 the later material in plain text ("when we study homogeneous systems in the
-next chapter"). Write new forward references the same way. The script counts
-one more of kind 1, in Chapter 8, to reword when that chapter is staged.
+next chapter"). Write new forward references the same way. The script now
+finds none.
 
 ### Before the first term: stage the other chapters
 
-Withholding sections of Chapters 1 to 6 while Chapters 7 to 10 stay public
-does not work yet, for two reasons:
+Withholding sections of Chapters 1 to 9 while Chapter 10 stays public does not
+work yet, for two reasons:
 
-- the later chapters refer back into the first six, and each such reference
-  becomes an error once its target is withheld (`check-release.py --released
-  ""` lists them);
-- with Chapters 1 to 6 hidden, Chapter 7 becomes "Chapter 1".
+- Chapter 10 refers back into the first nine, and each such reference becomes
+  an error once its target is withheld (`check-release.py --released ""` lists
+  eleven);
+- with Chapters 1 to 9 hidden, Chapter 10 becomes "Chapter 1".
 
-Both go away when every chapter is staged the same way and the book is released
-from the front: give each section `component="ITS-XML-ID"`, give each chapter
-the label of its first section, reword the forward references the script lists,
-and start the term with `include=""`.
+Both go away when Chapter 10 is staged too and the book is released from the
+front. Chapter 10 has no sections, so its chapter element would carry a label
+of its own (`component="ch-orthogonality"`), added to the list when the chapter
+is taught. Then start the term with `include=""`.
 
 ## Deploying
 

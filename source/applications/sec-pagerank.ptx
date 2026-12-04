@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<section xml:id="sec-pagerank" xmlns:xi="http://www.w3.org/2001/XInclude">
+<section xml:id="sec-pagerank" component="sec-pagerank" xmlns:xi="http://www.w3.org/2001/XInclude">
   <title>The PageRank Algorithm: The 25 Billion Dollar Eigenvector</title>
 
   <introduction>
@@ -11,7 +11,7 @@
       ranking the pages and thereby presenting to the user the most relevant and helpful
       pages first. Here, we will study a simplified version of this algorithm.
     </p>
-    <p>
+    <p xml:id="p-pagerank-graph-model">
       The PageRank algorithm models the internet with a directed graph. Each webpage is a
       node, and there is an edge from node <m>i</m> to node <m>j</m> if page <m>i</m>
       links to page <m>j</m>. Let <m>\operatorname{In}(i)</m> be the websites linking to
@@ -138,7 +138,7 @@
   <subsection xml:id="subsec-pagerank-probabilities">
     <title>The Random Surfer</title>
 
-    <p>
+    <p xml:id="p-random-surfer">
       The PageRank algorithm assumes that a surfer chooses a starting webpage randomly.
       Then, if the surfer is at page <m>i</m>, they randomly select a page from
       <m>\operatorname{Out}(i)</m> to visit next. This means that the surfer's chance of
@@ -277,7 +277,7 @@
   <subsection xml:id="subsec-dangling-links">
     <title>Pages with No Outbound Links</title>
 
-    <p>
+    <p xml:id="p-dangling-pages">
       On the Internet many pages are <term>dangling</term> or <term>sink links</term>,
       without any outbound links. What happens to the random surfer who visits such a
       page? The simplest thing is to imagine that the surfer chooses the next page
@@ -341,7 +341,7 @@
   <subsection xml:id="subsec-damping">
     <title>Making the Model More Realistic (Adding Boredom)</title>
 
-    <p>
+    <p xml:id="p-bored-surfer">
       Previously we assumed that the current page must link to the next page. However, the
       model is more realistic if we assume that the surfer sometimes gets bored and
       randomly picks a new starting page.

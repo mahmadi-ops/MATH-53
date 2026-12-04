@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<section xml:id="sec-markov-chains" xmlns:xi="http://www.w3.org/2001/XInclude">
+<section xml:id="sec-markov-chains" component="sec-markov-chains" xmlns:xi="http://www.w3.org/2001/XInclude">
   <title>Markov Chains and Steady States</title>
 
   <subsection xml:id="subsec-markov-motivation">
@@ -144,27 +144,44 @@
 
     <example xml:id="eg-regular">
       <title>A Regular Matrix</title>
-      <p>
-        <m>T = \begin{bmatrix} 0 \amp \frac{1}{4} \\ 1 \amp \frac{3}{4} \end{bmatrix}</m>
-        is a regular matrix, since
-        <md>
-          T^2 = \begin{bmatrix} \frac{1}{4} \amp \frac{3}{16} \\ \frac{3}{4} \amp \frac{13}{16} \end{bmatrix}
-        </md>
-        and all the entries of <m>T^2</m> are positive.
-      </p>
+      <statement>
+        <p>
+          Show that
+          <m>T = \begin{bmatrix} 0 \amp \frac{1}{4} \\ 1 \amp \frac{3}{4} \end{bmatrix}</m>
+          is a regular matrix.
+        </p>
+      </statement>
+      <solution>
+        <p>
+          <m>T = \begin{bmatrix} 0 \amp \frac{1}{4} \\ 1 \amp \frac{3}{4} \end{bmatrix}</m>
+          is a regular matrix, since
+          <md>
+            T^2 = \begin{bmatrix} \frac{1}{4} \amp \frac{3}{16} \\ \frac{3}{4} \amp \frac{13}{16} \end{bmatrix}
+          </md>
+          and all the entries of <m>T^2</m> are positive.
+        </p>
+      </solution>
     </example>
 
     <example xml:id="eg-not-regular">
       <title>A Matrix That Is Not Regular</title>
-      <p>
-        <m>P = \begin{bmatrix} 0 \amp 1 \\ 1 \amp 0 \end{bmatrix}</m> is not regular,
-        since <m>P^2 = \begin{bmatrix} 1 \amp 0 \\ 0 \amp 1 \end{bmatrix}</m>,
-        <m>P^3 = P</m>, <m>P^4 = I</m>, and so on. In other words,
-        <md>
-          P^n = \begin{cases} P \amp n \text{ odd} \\ I \amp n \text{ even,} \end{cases}
-        </md>
-        hence <m>P^n</m> always has zeros as its entries.
-      </p>
+      <statement>
+        <p>
+          Show that <m>P = \begin{bmatrix} 0 \amp 1 \\ 1 \amp 0 \end{bmatrix}</m> is not
+          regular.
+        </p>
+      </statement>
+      <solution>
+        <p>
+          <m>P = \begin{bmatrix} 0 \amp 1 \\ 1 \amp 0 \end{bmatrix}</m> is not regular,
+          since <m>P^2 = \begin{bmatrix} 1 \amp 0 \\ 0 \amp 1 \end{bmatrix}</m>,
+          <m>P^3 = P</m>, <m>P^4 = I</m>, and so on. In other words,
+          <md>
+            P^n = \begin{cases} P \amp n \text{ odd} \\ I \amp n \text{ even,} \end{cases}
+          </md>
+          hence <m>P^n</m> always has zeros as its entries.
+        </p>
+      </solution>
     </example>
 
     <definition xml:id="def-stochastic-matrix">
