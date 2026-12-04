@@ -244,7 +244,7 @@
       that has forgotten them.
     </p>
 
-    <sage>
+    <sage xml:id="sage-recognition-setup">
       <input>
         A0 = matrix(ZZ, [
         [ 65,  63,  80,  84,  81,  79],
@@ -388,7 +388,7 @@
       thing. Its first verdicts are the sensible ones.
     </p>
 
-    <sage>
+    <sage xml:id="sage-classify-blend">
       <input>
         @interact
         def classify_blend(lam=slider(0, 1, 0.05, default=0.3, label="lambda")):
@@ -446,7 +446,7 @@
       </p>
     </remark>
 
-    <sage>
+    <sage xml:id="sage-grainy-photographs">
       <input>
         set_random_seed(53)   # change me: any integer gives a different night of photographs
         sigma = 25            # change me: the typical size of the grain, in gray levels
@@ -695,7 +695,7 @@
       <m>\Delta</m> was, and confirms the scores.
     </p>
 
-    <sage>
+    <sage xml:id="sage-score">
       <input>
         W   = A0 - D0
         M   = (A0 + D0)/2
@@ -1078,7 +1078,7 @@
       its two pieces, each shifted to mid-gray for display exactly as <m>W</m> was.
     </p>
 
-    <sage>
+    <sage xml:id="sage-split-along-w">
       <input>
         def dotp(X, Y):
             return sum(a*b for a, b in zip(X.change_ring(RDF).list(),
@@ -1147,7 +1147,7 @@
       average of the six beside them.
     </p>
 
-    <sage>
+    <sage xml:id="sage-prototypes">
       <input>
         shots_cat  = [grainy(A0, 35) for _ in range(6)]   # change me: 35 is heavy grain
         shots_wall = [grainy(D0, 35) for _ in range(6)]
@@ -1257,7 +1257,7 @@
       rule using the prototypes.
     </p>
 
-    <sage>
+    <sage xml:id="sage-prototype-accuracy">
       <input>
         def accuracy(refC, refW, trials=200):
             correct = 0
@@ -1428,7 +1428,7 @@
       more stable.
     </p>
 
-    <sage>
+    <sage xml:id="sage-test-accuracy">
       <input>
         trials = 2000
         test_set = []
@@ -1772,7 +1772,7 @@
       from the left.
     </p>
 
-    <sage>
+    <sage xml:id="sage-failures">
       <input>
         t = 12        # change me: amount of darkening, in gray levels
         c = 0.85      # change me: exposure scale
@@ -1859,7 +1859,7 @@
       distance rule on all three failures.
     </p>
 
-    <sage>
+    <sage xml:id="sage-angle-rule">
       <input>
         def angle(X, Y):
             """The angle between two pictures, in degrees."""

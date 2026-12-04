@@ -56,6 +56,31 @@
 
   <remark xml:id="stub-fig-sca-detail"/>
 
+  <sage xml:id="sage-image-matrix"><input>
+# The Sage cells on this page share their variables: run them in order.
+# Fill in each line marked "your turn" before running the cells after it.
+
+# D: a 16 x 12 corner of the grayscale picture M, drawn one square per entry.
+D = matrix(ZZ, [
+[ 74,  66,  53,  52,  73,  78,  80,  82,  82,  78,  82,  77],
+[ 62,  56,  65,  84,  83,  87,  83,  89,  84,  80,  84,  74],
+[ 73,  67,  84,  87,  87,  89,  92,  89,  91,  86,  89,  81],
+[ 70,  80,  85,  87,  91,  91,  91,  82,  94,  90,  91,  86],
+[ 67,  84,  87,  92,  97,  95,  95,  82,  95,  91,  85,  86],
+[ 83,  90,  92,  87,  75,  76,  91,  93,  95,  91,  86,  86],
+[ 90,  90,  80,  47,  70,  75,  55,  87,  95,  93,  88,  90],
+[ 87,  88,  54,  89, 123,  36,  76,  59,  96,  95,  94,  91],
+[ 95, 106,  60, 116, 103,  27,  76,  74,  92,  94,  96,  89],
+[ 99, 111,  81, 108, 133,  49, 120,  78,  84,  95,  94,  86],
+[101, 107, 109,  72, 115, 132, 104,  48,  88, 102, 101,  83],
+[ 93, 100, 104, 111,  97,  86,  94,  86,  99, 106, 105,  90],
+[ 91,  94,  97, 102, 101,  99, 104,  95, 118, 120, 111,  91],
+[ 84,  91,  91,  98, 105, 110, 116,  85,  85,  83,  78,  62],
+[ 79,  94,  98, 100, 103, 115, 118,  79,  60,  79,  57,  51],
+[ 79,  84,  92,  85, 109, 113, 116, 116,  76,  64,  53,  90]])
+matrix_plot(D, cmap='gray', vmin=0, vmax=255)
+</input></sage>
+
   <p xml:id="p-image-brightness">
     What does multiplying <m>M</m> by a scalar <m>c \gt 1</m> do to the picture?
     What does a scalar <m>0 \lt c \lt 1</m> do? What goes wrong when an entry of
@@ -75,6 +100,14 @@
 
   <remark xml:id="stub-fig-sca-negative"/>
 
+  <sage xml:id="sage-image-negative"><input>
+m, n = D.nrows(), D.ncols()
+J = ones_matrix(ZZ, m, n)
+N =     # your turn: the negative of D
+graphics_array([matrix_plot(D, cmap='gray', vmin=0, vmax=255),
+                matrix_plot(N, cmap='gray', vmin=0, vmax=255)]).show()
+</input></sage>
+
   <p xml:id="p-image-transpose">
     What does transposing <m>M</m> do to the picture? Is the picture of <m>M^T</m> a
     rotation of the picture of <m>M</m>?
@@ -83,6 +116,12 @@
   <p workspace="2in"/>
 
   <remark xml:id="stub-fig-sca-transpose"/>
+
+  <sage xml:id="sage-image-transpose"><input>
+# your turn: draw D next to its transpose
+graphics_array([matrix_plot(D, cmap='gray', vmin=0, vmax=255),
+                matrix_plot(D, cmap='gray', vmin=0, vmax=255)]).show()
+</input></sage>
 
   <p xml:id="p-reversal-matrix">
     Let <m>K_n</m> be the <m>n \times n</m> matrix obtained from <m>I_n</m> by writing
@@ -112,6 +151,18 @@
 
   <remark xml:id="stub-fig-sca-flips"/>
 
+  <sage xml:id="sage-image-flips"><input>
+Km = matrix(ZZ, m, m, lambda i, j: 1 if i + j == m - 1 else 0)
+Kn = matrix(ZZ, n, n, lambda i, j: 1 if i + j == n - 1 else 0)
+pictures = [D]     # your turn: add D*Kn, Km*D, and a quarter turn of D
+graphics_array([matrix_plot(A, cmap='gray', vmin=0, vmax=255)
+                for A in pictures], nrows=1).show(figsize=8)
+</input></sage>
+
+  <sage xml:id="sage-reversal-check"><input>
+# your turn: what is Kn*Kn?
+</input></sage>
+
   <p xml:id="p-permutation-matrix">
     A <term>permutation matrix</term> is a matrix obtained from an identity matrix by
     rearranging its rows; <m>K_n</m> is one. If <m>P</m> is an <m>m \times m</m>
@@ -123,6 +174,15 @@
   <p workspace="2.5in"/>
 
   <remark xml:id="stub-fig-sca-scramble"/>
+
+  <sage xml:id="sage-image-scramble"><input>
+P = Permutations(m).random_element().to_matrix()
+scrambled = P*D
+restored = scrambled     # your turn: undo the shuffle
+print(restored == D)
+graphics_array([matrix_plot(A, cmap='gray', vmin=0, vmax=255)
+                for A in [D, scrambled, restored]], nrows=1).show(figsize=6)
+</input></sage>
 
   <remark xml:id="stub-rem-images-encryption"/>
 </handout>

@@ -251,7 +251,7 @@
       <m>H_0</m>.
     </p>
 
-    <sage>
+    <sage xml:id="sage-pagerank-h0">
       <input>
         H0 = matrix(QQ, [[0, 1, 0, 1/3, 1/3, 1/2, 1, 1],
                          [0, 0, 0, 0,   0,   0,   0, 0],
@@ -327,7 +327,7 @@
       previous cell, so evaluate that one first.)
     </p>
 
-    <sage>
+    <sage xml:id="sage-pagerank-dangling">
       <input>
         H = copy(H0)
         for i in range(8):
@@ -466,7 +466,7 @@
       that one first.)
     </p>
 
-    <sage>
+    <sage xml:id="sage-pagerank-iterate">
       <input>
         alpha = QQ(0.85)
         N = 8
@@ -487,7 +487,7 @@
       of its entries normalizes it into a probability vector.
     </p>
 
-    <sage>
+    <sage xml:id="sage-pagerank-kernel">
       <input>
         v = (T - 1).right_kernel().basis()[0]
         p_star = v / sum(v)

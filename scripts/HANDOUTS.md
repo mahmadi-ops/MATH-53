@@ -31,11 +31,14 @@ A handout keeps, in book order,
 - every true/false problem, checkpoint and Parsons problem, with blank space
   under each part,
 - a few remarks and derivations, asked as questions with space under them
-  (see `<prompt>` below).
+  (see `<prompt>` below),
+- on the web page only, every Sage cell, where the book has it; a cell that
+  would compute something the handout asks keeps its data and leaves those
+  lines to be typed in class (see Sage cells below).
 
 It drops everything else: introductions, connecting paragraphs, remarks,
-proofs, solutions, Sage cells and plain exercises. It contains no solution, no
-answer and no hint.
+proofs, solutions and plain exercises. It contains no solution, no answer and
+no hint.
 
 A few connecting paragraphs are kept by name, because a kept statement cannot
 be read without them: the shorthand for operations on equations (1.2) and on
@@ -190,10 +193,11 @@ part shows instead depends on its kind:
   nudge.
 - **Parsons**: every block gets an `order` number; without one, the LaTeX
   build lists the blocks in the correct order. On the web page the puzzle works
-  as in the book, in the book's colors. The print preview hides its blocks,
-  drop area and buttons (`assets/handouts.css`), so the paper copy shows the
-  statement and room to write the proof; the instructions before the puzzles
-  say so.
+  as in the book, in the book's colors, and its drop area is the workspace:
+  the writing space under it is hidden on the web page. The print preview
+  hides the blocks, drop area and buttons instead (`assets/handouts.css`), so
+  the paper copy shows the statement and room to write the proof; the
+  instructions before the puzzles say so.
 
 The script stops if a part that needs a nudge has none. Chapters 1 to 9 have
 no single-answer multiple-choice problem, so that path has not run on a real
@@ -211,6 +215,31 @@ refers to it, and never when it sits inside a solution or proof. Read the
 caption and the description of a kept figure once: they must say what is
 given, not the result. An interactive figure is kept only if `settings.xml`
 keeps it by name.
+
+### Sage cells
+
+Every Sage cell of a handout chapter has an xml:id in the book and a line in
+`settings.xml`, and the script stops at a cell that has neither:
+
+- `<sage ref="ID" />` keeps the cell as it is in the book. Use it when running
+  the cell answers nothing the handout asks: the data and helpers of a
+  section, and experiments on material the handout leaves out.
+- `<sage ref="ID" of="FINGERPRINT"><![CDATA[ code ]]></sage>` gives the
+  handout its own code. A cell that would compute an answer (a matrix the
+  handout asks for, a steady state, a picture a question asks about) keeps its
+  data lines, and each line it leaves out is replaced by a comment beginning
+  `# your turn:`, to be filled in during class; a cell that is nothing but the
+  answer becomes a single such comment. The same mechanism adds a one-line
+  comment to a data cell whose explaining paragraph the handout leaves out.
+  `of` is a fingerprint of the book's cell, as for `<statement>`.
+
+The first cell of each page starts with two comment lines saying that the
+cells share their variables, so they run in order, and that each "your turn"
+line is filled in before the cells after it. The print preview hides every
+Sage cell, and the browser check confirms it, and that each page has as many
+cells as its source. Of the 35 cells in Chapters 1 to 9, 12 are kept as in the
+book, 3 are data cells with a comment added, and 20 leave their answer lines
+for class.
 
 ### Cross-references
 
@@ -256,8 +285,8 @@ temporary folder and looks for anything that reveals an answer, and compares
 the name and number of every kept item with the complete book. The second also
 opens every handout and its print preview in headless Chromium: placeholders
 invisible and absent from the accessibility tree, every workspace at its set
-height on the web page and present in the print preview, nothing
-answered, no feedback showing, mathematics typeset, headings in order, images
+height on the web page and present in the print preview, every Sage cell on
+the web page and none in the print preview, nothing answered, no feedback showing, mathematics typeset, headings in order, images
 described, links with text. It saves each print preview as a PDF. Look at one.
 On a machine that cannot reach the CDN, add `--mathjax-dir node_modules` after
 `npm install mathjax@4 @mathjax/mathjax-pagella-font@4`.

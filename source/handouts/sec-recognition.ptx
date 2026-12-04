@@ -43,6 +43,45 @@
 
   <p workspace="1.5in"/>
 
+  <sage xml:id="sage-recognition-setup">
+      <input>
+        # The Sage cells on this page share their variables: run them in order.
+        # Fill in each line marked "your turn" before running the cells after it.
+
+        A0 = matrix(ZZ, [
+        [ 65,  63,  80,  84,  81,  79],
+        [ 73,  86,  90,  88,  90,  87],
+        [ 81,  89,  86,  90,  93,  86],
+        [ 89,  68,  76,  69,  95,  91],
+        [103,  91,  78,  87,  91,  91],
+        [100,  99, 108,  83,  99,  94],
+        [ 90,  97, 104, 100, 102,  86],
+        [ 84,  94, 110, 107,  70,  63]])
+        D0 = matrix(ZZ, [
+        [71, 69, 69, 65, 64, 62],
+        [74, 72, 71, 67, 66, 65],
+        [77, 74, 73, 70, 68, 66],
+        [78, 76, 73, 71, 69, 68],
+        [82, 78, 76, 73, 70, 69],
+        [82, 80, 77, 75, 72, 71],
+        [85, 82, 79, 76, 74, 72],
+        [86, 82, 79, 77, 75, 72]])
+
+        def show_pictures(*labelled):
+            """Draw pictures in a row, each panel carrying a visible label."""
+            plots = [matrix_plot(pic.change_ring(RDF), cmap='gray',
+                                 vmin=0, vmax=255, title=label)
+                     for label, pic in labelled]
+            graphics_array(plots, nrows=1).show(figsize=[3*len(plots), 3])
+
+        def dist(X, Y):
+            return sqrt(sum(p^2 for p in (X - Y).list()))
+
+        print("distance between the two corners:", n(dist(A0, D0), digits=4))
+        show_pictures(("clean cat corner", A0), ("clean empty corner", D0))
+      </input>
+    </sage>
+
   <question xml:id="rem-recognition-which-basis" workspace="2.5in">
     <title>Whose Coordinates Does the Distance Use?</title>
     <statement>
@@ -86,7 +125,49 @@
 
   <p workspace="2.5in"/>
 
+  <sage xml:id="sage-classify-blend"><input>
+@interact
+def classify_blend(lam=slider(0, 1, 0.05, default=0.3, label="lambda")):
+    S = (1 - lam)*A0 + lam*D0
+    # your turn: print dist(S, A0), dist(S, D0), and the verdict of the rule
+    show_pictures(("blend at lambda = %s" % lam, S))
+</input></sage>
+
   <remark xml:id="stub-rem-recognition-probability-signpost"/>
+
+  <sage xml:id="sage-grainy-photographs">
+      <input>
+        set_random_seed(53)   # change me: any integer gives a different night of photographs
+        sigma = 25            # change me: the typical size of the grain, in gray levels
+
+        def grainy(X, sigma):
+            noise = matrix(RDF, 8, 6, [normalvariate(0, sigma) for _ in range(48)])
+            shot  = X.change_ring(RDF) + noise
+            # gray levels live in [0, 255]: clip whatever the grain pushed outside
+            return matrix(RDF, 8, 6, [min(255.0, max(0.0, v)) for v in shot.list()])
+
+        def verdict(d_cat, d_wall):
+            """The nearest-reference rule, given how far a picture is from each reference."""
+            if d_cat &lt; d_wall:
+                return "cat"
+            if d_wall &lt; d_cat:
+                return "empty wall"
+            return "undecided"    # equal: the rule declines to answer
+
+        trials, correct = 200, 0
+        for k in range(trials):
+            corner = A0 if k % 2 == 0 else D0
+            truth  = "cat" if corner is A0 else "empty wall"
+            shot   = grainy(corner, sigma)
+            # a verdict of "undecided" counts as incorrect
+            correct += (verdict(dist(shot, A0), dist(shot, D0)) == truth)
+        print(correct, "correct out of", trials)
+        print("typical distance the grain moves a shot:",
+              n(sigma*sqrt(48), digits=4))
+        show_pictures(("grainy cat photograph", grainy(A0, sigma)),
+                      ("clean reference", A0))
+      </input>
+    </sage>
 
   <p xml:id="p-score-inequality">
     Expand both sides of <m>\| X - P \|^2 \lt \| X - Q \|^2</m> to show that a
@@ -131,6 +212,22 @@
   <p workspace="2.5in"/>
 
   <remark xml:id="stub-rem-recognition-level-sets"/>
+
+  <sage xml:id="sage-score"><input>
+W   = A0 - D0
+M   = (A0 + D0)/2
+tau = sum(m*w for m, w in zip(M.list(), W.list()))   # tau = M . W
+
+def score(X):
+    return sum(x*w for x, w in zip(X.list(), W.list())) - tau
+
+print("tau =", tau)
+print("score of the cat corner:  ", score(A0))
+print("score of the empty corner:", score(D0))
+
+J = ones_matrix(ZZ, 8, 6)
+show_pictures(("weight picture W, mid-gray = 0", 128*J + W))
+</input></sage>
 
   <remark xml:id="stub-fig-decision-boundary"/>
 
@@ -184,6 +281,62 @@
 
   <p workspace="2.5in"/>
 
+  <sage xml:id="sage-split-along-w">
+      <input>
+        def dotp(X, Y):
+            return sum(a*b for a, b in zip(X.change_ring(RDF).list(),
+                                           Y.change_ring(RDF).list()))
+
+        normW = sqrt(dotp(W, W))
+        What  = W.change_ring(RDF)/normW      # W scaled to length 1
+
+        def split(X):
+            """Split X into its part along W and its part perpendicular to W."""
+            along = dotp(X, What)*What
+            return along, X.change_ring(RDF) - along
+
+        def report(name, X):
+            par, perp = split(X)
+            print(name)
+            print("   ||X||                      =", n(sqrt(dotp(X, X)), digits=5))
+            print("   X . What                   =", n(dotp(X, What), digits=5))
+            print("   ||X_par||                  =", n(sqrt(dotp(par, par)), digits=5))
+            print("   ||X_perp||                 =", n(sqrt(dotp(perp, perp)), digits=5))
+            print("   ||X_par||^2 + ||X_perp||^2 =",
+                  n(dotp(par, par) + dotp(perp, perp), digits=6),
+                  "  vs  ||X||^2 =", n(dotp(X, X), digits=6))
+            print("   change in score, X . W     =", n(dotp(X, W), digits=5))
+
+        sigma = 25    # change me: the size of the grain being dissected
+        G = matrix(RDF, 8, 6, [normalvariate(0, sigma) for _ in range(48)])
+
+        report("one grain sample G", G)
+        report("the darkening -12J", -12*J.change_ring(RDF))
+
+        Gpar, Gperp = split(G)
+        show_pictures(("grain G, mid-gray = 0", 128*J + G),
+                      ("its part along W", 128*J + Gpar),
+                      ("its part perpendicular to W", 128*J + Gperp))
+      </input>
+    </sage>
+
+  <sage xml:id="sage-prototypes">
+      <input>
+        shots_cat  = [grainy(A0, 35) for _ in range(6)]   # change me: 35 is heavy grain
+        shots_wall = [grainy(D0, 35) for _ in range(6)]
+        proto_cat  = sum(shots_cat)/6     # the prototypes: averages, as in the theorem
+        proto_wall = sum(shots_wall)/6
+
+        print("distance from one shot to the true corner:", n(dist(shots_cat[0], A0), digits=4))
+        print("distance from the average of six to it:   ", n(dist(proto_cat, A0), digits=4))
+        show_pictures(("grainy photograph 1", shots_cat[0]),
+                      ("grainy photograph 2", shots_cat[1]),
+                      ("grainy photograph 3", shots_cat[2]),
+                      ("average of six photographs", proto_cat),
+                      ("clean reference", A0))
+      </input>
+    </sage>
+
   <theorem xml:id="thm-average-prototype">
     <title>The Average Is the Best Single Reference</title>
     <statement>
@@ -205,13 +358,75 @@
 
   <remark xml:id="stub-rem-recognition-residuals"/>
 
+  <sage xml:id="sage-prototype-accuracy">
+      <input>
+        def accuracy(refC, refW, trials=200):
+            correct = 0
+            for k in range(trials):
+                corner = A0 if k % 2 == 0 else D0
+                truth  = "cat" if corner is A0 else "empty wall"
+                shot   = grainy(corner, 35)
+                correct += (verdict(dist(shot, refC), dist(shot, refW)) == truth)
+            return correct/trials
+
+        print("one grainy photograph as each reference:",
+              n(accuracy(shots_cat[0], shots_wall[0]), digits=3))
+        print("the average of six as each prototype:   ",
+              n(accuracy(proto_cat, proto_wall), digits=3))
+        show_pictures(("single-photograph reference", shots_cat[0]),
+                      ("prototype: average of six", proto_cat),
+                      ("clean reference", A0))
+      </input>
+    </sage>
+
   <remark xml:id="stub-rem-recognition-average-summary"/>
 
   <remark xml:id="stub-fig-recognition-mindmap"/>
 
+  <sage xml:id="sage-test-accuracy">
+      <input>
+        trials = 2000
+        test_set = []
+        for k in range(trials):
+            true_cat = (k % 2 == 0)
+            corner = A0 if true_cat else D0
+            test_set.append((grainy(corner, 35), true_cat))
+
+        def test_accuracy(ref_cat, ref_wall, data):
+            correct = 0
+            for shot, true_cat in data:
+                truth = "cat" if true_cat else "empty wall"
+                correct += (verdict(dist(shot, ref_cat), dist(shot, ref_wall)) == truth)
+            return correct / len(data)
+
+        print("single-reference test accuracy:",
+              n(test_accuracy(shots_cat[0], shots_wall[0], test_set), digits=4))
+        print("prototype test accuracy:       ",
+              n(test_accuracy(proto_cat, proto_wall, test_set), digits=4))
+      </input>
+    </sage>
+
   <remark xml:id="stub-fig-recognition-score-distributions"/>
 
   <remark xml:id="stub-fig-recognition-accuracy-curve"/>
+
+  <sage xml:id="sage-failures">
+      <input>
+        t = 12        # change me: amount of darkening, in gray levels
+        c = 0.85      # change me: exposure scale
+        darker = A0 - t*J
+        scaled = c*A0.change_ring(RDF)
+        # the eye one column right: column 0 is repeated and column 5 dropped
+        slid   = A0.matrix_from_columns([0, 0, 1, 2, 3, 4])
+
+        for name, X in [("darkened", darker), ("scaled", scaled), ("slid", slid)]:
+            print(name, "  distance moved:", n(dist(X, A0), digits=4),
+                  "  score:", n(score(X), digits=5),
+                  "  verdict:", verdict(dist(X, A0), dist(X, D0)))
+        show_pictures(("darkened image", darker), ("scaled image", scaled),
+                      ("one-column-shifted image", slid), ("clean reference", A0))
+      </input>
+    </sage>
 
   <definition xml:id="def-picture-angle">
     <title>The Angle Between Two Pictures</title>
@@ -226,4 +441,25 @@
       </p>
     </statement>
   </definition>
+
+  <sage xml:id="sage-angle-rule">
+      <input>
+        def angle(X, Y):
+            """The angle between two pictures, in degrees."""
+            c = dotp(X, Y)/(sqrt(dotp(X, X))*sqrt(dotp(Y, Y)))
+            c = min(1.0, max(-1.0, c))   # keep rounding out of arccos
+            return n(arccos(c)*180/pi, digits=4)
+
+        row = "%-10s %11s %11s  %-12s %11s %11s  %-12s"
+        print(row % ("", "dist to A0", "dist to D0", "distance rule",
+                     "angle to A0", "angle to D0", "angle rule"))
+        for name, X in [("darkened", darker), ("scaled", scaled), ("slid", slid)]:
+            dA, dD = dist(X, A0), dist(X, D0)
+            aA, aD = angle(X, A0), angle(X, D0)
+            print(row % (name,
+                         n(dA, digits=4), n(dD, digits=4), verdict(dA, dD),
+                         aA, aD, verdict(aA, aD)))
+        print("for comparison, the angle between the two references:", angle(A0, D0))
+      </input>
+    </sage>
 </handout>

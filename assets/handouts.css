@@ -149,6 +149,13 @@ html.dark-mode .handout:not(.printout) :is(article.example-like, article.activit
 .handout .runestone.parsons_section .parsons-controls button:hover { background: #EDF0E6 !important; }
 .handout .parsons :is(.block, [role="button"], button):focus-visible { outline: 3px solid #4A5D23; outline-offset: 3px; }
 .handout.printout .parsons :is(pre.parsonsblocks, .sortable-code-container, .parsons-controls) { display: none !important; }
+/* On the web page the puzzle's drop area is where the work happens, so the
+   writing space under a Parsons problem is for paper only.  The problem
+   still fills the screen on a projector. */
+.handout:not(.printout) article.exercise-like:has(.parsons) > .workspace { display: none; }
+
+/* Sage cells are for the web page only: the print preview hides them. */
+.handout.printout .ptx-sagecell { display: none !important; }
 
 /* Print preview: Runestone draws its problems a moment after the page loads,
    and PreTeXt lays out the pages either before or after that.  The plain
@@ -203,9 +210,9 @@ html:has(.handout:not(.printout)) {
    problem, a checkpoint, an example with tasks) stops at its title and then
    at each part, since a stop on a block taller than the screen lets the
    browser scroll through it freely.  A proof has no stop of its own: it
-   follows its theorem.  scroll-snap-stop keeps Page Down from passing over
-   a stop. */
-.handout:not(.printout) > :is(article, .para, figure):not(.proof):not(:has(article.task)):not(.para:has(> .workspace)),
+   follows its theorem.  A Sage cell is a stop too.  scroll-snap-stop keeps
+   Page Down from passing over a stop. */
+.handout:not(.printout) > :is(article, .para, figure, .ptx-sagecell):not(.proof):not(:has(article.task)):not(.para:has(> .workspace)),
 .handout:not(.printout) > article:has(article.task) > .heading,
 .handout:not(.printout) article.task {
     scroll-snap-align: start;

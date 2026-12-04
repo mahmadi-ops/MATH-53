@@ -160,6 +160,18 @@
     </statement>
   </example>
 
+  <sage xml:id="sage-pagerank-h0"><input>
+# The Sage cells on this page share their variables: run them in order.
+# Fill in each line marked "your turn" before running the cells after it.
+
+# your turn: enter the matrix H0 of Question 3, row by row
+H0 = matrix(QQ, [
+])
+p0 = vector(QQ, [1/8]*8)
+print(H0 * p0)
+print([sum(col) for col in H0.columns()])
+</input></sage>
+
   <p xml:id="p-dangling-pages">
     On the Internet many pages are <term>dangling</term> or <term>sink links</term>,
     without any outbound links. What happens to the random surfer who visits such a
@@ -177,6 +189,13 @@
       </p>
     </statement>
   </example>
+
+  <sage xml:id="sage-pagerank-dangling"><input>
+H = copy(H0)
+# your turn: change the column of the page with no outbound links, as in Question 4
+print(H)
+print([sum(col) for col in H.columns()])
+</input></sage>
 
   <p xml:id="p-bored-surfer">
     Previously we assumed that the current page must link to the next page. However, the
@@ -215,4 +234,16 @@
       </p>
     </statement>
   </example>
+
+  <sage xml:id="sage-pagerank-iterate"><input>
+alpha = QQ(0.85)
+N = 8
+T =     # your turn: the transition matrix of Question 6
+print([sum(col) for col in T.columns()])
+# your turn: iterate from the uniform start p(0) to approach the steady state
+</input></sage>
+
+  <sage xml:id="sage-pagerank-kernel"><input>
+# your turn: find the steady state by solving (T - I) p = 0
+</input></sage>
 </handout>

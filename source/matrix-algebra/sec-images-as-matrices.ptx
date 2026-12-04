@@ -131,7 +131,7 @@
       given number always produces the same shade.
     </p>
 
-    <sage>
+    <sage xml:id="sage-image-matrix">
       <input>
         D = matrix(ZZ, [
         [ 74,  66,  53,  52,  73,  78,  80,  82,  82,  78,  82,  77],
@@ -213,7 +213,7 @@
       <c>ones_matrix</c> builds the matrix <m>J</m> of that same size.
     </p>
 
-    <sage>
+    <sage xml:id="sage-image-negative">
       <input>
         m, n = D.nrows(), D.ncols()
         J = ones_matrix(ZZ, m, n)
@@ -261,7 +261,7 @@
       requires a transposition <em>and</em> a flip.
     </p>
 
-    <sage>
+    <sage xml:id="sage-image-transpose">
       <input>
         graphics_array([matrix_plot(D, cmap='gray', vmin=0, vmax=255),
                         matrix_plot(D.transpose(), cmap='gray', vmin=0, vmax=255)]).show()
@@ -351,7 +351,7 @@
       turn.
     </p>
 
-    <sage>
+    <sage xml:id="sage-image-flips">
       <input>
         Km = matrix(ZZ, m, m, lambda i, j: 1 if i + j == m - 1 else 0)
         Kn = matrix(ZZ, n, n, lambda i, j: 1 if i + j == n - 1 else 0)
@@ -366,7 +366,7 @@
       original picture, which says that <m>K_n K_n = I_n</m>. Sage agrees:
     </p>
 
-    <sage>
+    <sage xml:id="sage-reversal-check">
       <input>
         Kn*Kn == identity_matrix(ZZ, n)
       </input>
@@ -428,7 +428,7 @@
       permutation matrix. The last line checks that the transpose really is the inverse.
     </p>
 
-    <sage>
+    <sage xml:id="sage-image-scramble">
       <input>
         P = Permutations(m).random_element().to_matrix()
         scrambled = P*D
