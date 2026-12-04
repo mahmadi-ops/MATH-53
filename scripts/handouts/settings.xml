@@ -12,6 +12,8 @@
   <!-- chapter gets one handout.  Add a chapter here to give it handouts.     -->
   <chapters>
     <chapter ref="ch-linear-systems" />
+    <chapter ref="ch-vectors" />
+    <chapter ref="ch-linear-transformations" />
   </chapters>
 
   <!-- Blank space under an example statement.  An example that is not listed -->
@@ -51,6 +53,60 @@
     <space ref="eg-law-of-cosines" value="5in" />
     <space ref="eg-magic-square-two" value="3in" />
     <space ref="eg-magic-square-three" value="4in" />
+    <!-- 2.1 Vectors in R^n -->
+    <space ref="eg-vector-scalar" value="2in" />
+    <space ref="eg-recovering-two-vectors" value="5in" />
+    <!-- 2.2 Vector and Matrix Forms of a Linear System -->
+    <space ref="eg-vector-form" value="2in" />
+    <space ref="eg-matrix-form" value="2in" />
+    <space ref="eg-reordering-unknowns" value="3.5in" />
+    <!-- 2.3 Homogeneous Systems -->
+    <space ref="eg-homogeneous-basic" value="4.5in" />
+    <space ref="eg-basic-solutions" value="2.5in" />
+    <space ref="eg-two-parameters-enough" value="4in" />
+    <space ref="eg-homogeneous-parameter" value="4.5in" />
+    <space ref="eg-structure-comparison" value="5in" />
+    <space ref="eg-compatible-right-hand-sides" value="6in" />
+    <!-- 2.4 Span of a Set of Vectors -->
+    <space ref="eg-span-plane" value="3in" />
+    <space ref="eg-span-adding-vector" value="2.5in" />
+    <space ref="eg-same-span-more-ways" value="5in" />
+    <space ref="eg-span-parameter" value="5in" />
+    <!-- 2.5 Linear Independence -->
+    <space ref="eg-independence-by-definition" value="3.5in" />
+    <space ref="eg-one-check-enough" value="5in" />
+    <space ref="eg-express-as-combination" value="4.5in" />
+    <space ref="eg-independence-sums" value="4.5in" />
+    <!-- 3.1 Transformations and Linear Transformations -->
+    <space ref="eg-matrix-transformation" value="3in" />
+    <space ref="eg-attainable-outputs" value="5in" />
+    <space ref="eg-transformation-by-multiplication" value="2.5in" />
+    <space ref="eg-recovering-the-input" value="5.5in" />
+    <space ref="eg-transformation-from-values" value="4in" />
+    <space ref="eg-not-a-matrix-transformation" value="2.5in" />
+    <space ref="eg-incomplete-linearity-test" value="5in" />
+    <!-- 3.2 One-to-One and Onto Transformations -->
+    <space ref="eg-which-are-injections" value="3.5in" />
+    <space ref="eg-injective-geometric" value="3in" />
+    <space ref="eg-not-injective-geometric" value="3in" />
+    <space ref="eg-surjection-simple" value="2.5in" />
+    <space ref="eg-which-are-surjections" value="3.5in" />
+    <space ref="eg-surjective-geometric" value="6in" />
+    <space ref="eg-not-surjective-geometric" value="6in" />
+    <space ref="eg-neither-injective-nor-surjective" value="3.5in" />
+    <space ref="eg-projection-xy-plane" value="3in" />
+    <space ref="eg-both-injective-and-surjective" value="3.5in" />
+    <!-- 3.3 Special Transformations of R^2 -->
+    <space ref="eg-rotation-quarter-turn" value="2.5in" />
+    <space ref="eg-half-turn-twice" value="5in" />
+    <space ref="eg-reflection-x-axis" value="3in" />
+    <space ref="eg-reflection-y-mx" value="5in" />
+    <space ref="eg-mirror-from-pair" value="5in" />
+    <space ref="eg-reflection-origin" value="2in" />
+    <space ref="eg-projection-x-axis" value="2in" />
+    <space ref="eg-projection-from-directions" value="5.5in" />
+    <space ref="eg-vertical-shear" value="3in" />
+    <space ref="eg-horizontal-shear" value="3in" />
   </workspace>
 
   <!-- KEEP: carry into the handout something it would otherwise drop.  The   -->
@@ -69,6 +125,12 @@
   <keep ref="fig-law-of-cosines" />
   <!-- 1.6: defines a magic square, for the two examples that follow. -->
   <keep ref="p-magic-square-definition" />
+  <!-- 2.3: defines the trivial solution and nontrivial solutions, which the examples -->
+  <!-- and theorems of Chapters 2 and 3 use. -->
+  <keep ref="rem-trivial-solution" />
+  <!-- 3.3: the matrix of a transformation of the plane is determined by the images of -->
+  <!-- e_1 and e_2; every "find the matrix" example of the section rests on it. -->
+  <keep ref="p-matrix-from-basis-images" />
 
   <!-- DROP: leave out something the handout would otherwise keep, or record  -->
   <!-- why an interactive figure is left out.  The text is the reason; it is  -->
@@ -87,6 +149,16 @@
   <title ref="eg-no-solution-rr">A Second System to Solve</title>
   <!-- Book: "A System with Infinitely Many Solutions" -->
   <title ref="eg-infinitely-many-rr">A Third System to Solve</title>
+  <!-- Book: "A One-to-One Transformation, Seen Geometrically" -->
+  <title ref="eg-injective-geometric">A Transformation from <m>\R^2</m> to <m>\R^3</m>, Seen Geometrically</title>
+  <!-- Book: "A Transformation That Is Not One-to-One, Seen Geometrically" -->
+  <title ref="eg-not-injective-geometric">A Transformation from <m>\R^3</m> to <m>\R^2</m>, Seen Geometrically</title>
+  <!-- Book: "A Transformation That Is Not Onto" -->
+  <title ref="eg-surjection-simple">Is This Transformation Onto?</title>
+  <!-- Book: "An Onto Transformation, and What One More Measurement Adds" -->
+  <title ref="eg-surjective-geometric">Every Input for an Output, and What One More Measurement Adds</title>
+  <!-- Book: "One-to-One but Not Onto: What the Output Remembers" -->
+  <title ref="eg-not-surjective-geometric">What the Output Remembers</title>
 
   <!-- STATEMENT: a statement for the handout only, where the book's          -->
   <!-- statement gives an answer away.  The book keeps its own statement.     -->
@@ -125,6 +197,52 @@
           -x_1 + 3x_2 + 6x_3 \amp = 0.
         </mrow>
       </md>
+    </p>
+  </statement>
+
+  <!-- The book's statement says "where the span of u and v was the           -->
+  <!-- yz-plane", which is the answer to the example before it.               -->
+  <statement ref="eg-span-adding-vector" of="a88fe2ba5914">
+    <p>
+      Consider the previous example, on the span of <m>\vec{u}</m> and
+      <m>\vec{v}</m>. Suppose we add another vector
+      <m>\vec{w}</m>, and consider the span of <m>\vec{u}</m>, <m>\vec{v}</m>, and
+      <m>\vec{w}</m>. What would happen to the span?
+    </p>
+  </statement>
+
+  <!-- The book's statement opens with the formula T(x, y, z) = (x + 2y,      -->
+  <!-- 2x + y), which the example it refers to asks for.                      -->
+  <statement ref="eg-recovering-the-input" of="80f8e14edecb">
+    <p>
+      Let <m>T</m> be the transformation of
+      <xref ref="eg-transformation-by-multiplication" text="type-global" />, with
+      inputs written <m>(x, y, z)</m>, and suppose that only the output
+      <m>\begin{bmatrix} p \\ q \end{bmatrix}</m> is observed.
+    </p>
+    <p>
+      <ol marker="(a)">
+        <li>
+          <p>
+            Find every input whose output is
+            <m>\begin{bmatrix} p \\ q \end{bmatrix}</m>. Which coordinate of the
+            input cannot be recovered, and which are determined?
+          </p>
+        </li>
+        <li>
+          <p>
+            A second instrument records <m>m = x - y + z</m>. Do the three numbers
+            <m>p</m>, <m>q</m>, <m>m</m> determine the input? Give formulas for it
+            and verify them.
+          </p>
+        </li>
+        <li>
+          <p>
+            Explain why recording <m>m = x - y</m> instead would not repair the loss
+            of information.
+          </p>
+        </li>
+      </ol>
     </p>
   </statement>
 

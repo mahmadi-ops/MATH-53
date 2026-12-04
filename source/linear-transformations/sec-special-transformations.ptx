@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<section xml:id="sec-special-transformations" xmlns:xi="http://www.w3.org/2001/XInclude">
+<section xml:id="sec-special-transformations" component="sec-special-transformations" xmlns:xi="http://www.w3.org/2001/XInclude">
   <title>Special Transformations of <m>\R^2</m></title>
 
   <introduction>
-    <p>
+    <p xml:id="p-matrix-from-basis-images">
       Rotations, reflections, projections, and shears are the geometric transformations of
       the plane one meets most often. Each is linear, and so each is given by a
       <m>2 \times 2</m> matrix. Because a linear transformation preserves linear
@@ -334,38 +334,51 @@
 
     <example xml:id="eg-reflection-x-axis">
       <title>Reflection in the <m>x</m>-Axis and in the Line <m>y = x</m></title>
-      <p>
-        Two reflections can be read directly from what they do to coordinates. In each
-        case the columns of the matrix are <m>T(\vec{e}_1)</m> and <m>T(\vec{e}_2)</m>.
-      </p>
-      <p>
-        <ul>
-          <li>
-            <p>
-              <term>Reflection in the <m>x</m>-axis</term> transforms
-              <m>\begin{bmatrix} a \\ b \end{bmatrix}</m> to
-              <m>\begin{bmatrix} a \\ -b \end{bmatrix}</m>. Here
-              <m>T(\vec{e}_1) = \begin{bmatrix} 1 \\ 0 \end{bmatrix}</m> and
-              <m>T(\vec{e}_2) = \begin{bmatrix} 0 \\ -1 \end{bmatrix}</m>, so
-              <m>A = \begin{bmatrix} 1 \amp 0 \\ 0 \amp -1 \end{bmatrix}</m>.
-            </p>
-          </li>
-          <li>
-            <p>
-              <term>Reflection in the line <m>y = x</m></term> transforms
-              <m>\begin{bmatrix} a \\ b \end{bmatrix}</m> to
-              <m>\begin{bmatrix} b \\ a \end{bmatrix}</m>. Here
-              <m>T(\vec{e}_1) = \begin{bmatrix} 0 \\ 1 \end{bmatrix}</m> and
-              <m>T(\vec{e}_2) = \begin{bmatrix} 1 \\ 0 \end{bmatrix}</m>, so
-              <m>A = \begin{bmatrix} 0 \amp 1 \\ 1 \amp 0 \end{bmatrix}</m>.
-            </p>
-          </li>
-        </ul>
-      </p>
-      <p>
-        Both are matrix transformations, <m>T_A(\vec{x}) = A\vec{x}</m> with
-        <m>\vec{x} \in \R^2</m>.
-      </p>
+      <statement>
+        <p>
+          <term>Reflection in the <m>x</m>-axis</term> transforms
+          <m>\begin{bmatrix} a \\ b \end{bmatrix}</m> to
+          <m>\begin{bmatrix} a \\ -b \end{bmatrix}</m>, and
+          <term>reflection in the line <m>y = x</m></term> transforms
+          <m>\begin{bmatrix} a \\ b \end{bmatrix}</m> to
+          <m>\begin{bmatrix} b \\ a \end{bmatrix}</m>. Find the matrix <m>A</m> of each
+          reflection.
+        </p>
+      </statement>
+      <solution>
+        <p>
+          Two reflections can be read directly from what they do to coordinates. In each
+          case the columns of the matrix are <m>T(\vec{e}_1)</m> and <m>T(\vec{e}_2)</m>.
+        </p>
+        <p>
+          <ul>
+            <li>
+              <p>
+                <term>Reflection in the <m>x</m>-axis</term> transforms
+                <m>\begin{bmatrix} a \\ b \end{bmatrix}</m> to
+                <m>\begin{bmatrix} a \\ -b \end{bmatrix}</m>. Here
+                <m>T(\vec{e}_1) = \begin{bmatrix} 1 \\ 0 \end{bmatrix}</m> and
+                <m>T(\vec{e}_2) = \begin{bmatrix} 0 \\ -1 \end{bmatrix}</m>, so
+                <m>A = \begin{bmatrix} 1 \amp 0 \\ 0 \amp -1 \end{bmatrix}</m>.
+              </p>
+            </li>
+            <li>
+              <p>
+                <term>Reflection in the line <m>y = x</m></term> transforms
+                <m>\begin{bmatrix} a \\ b \end{bmatrix}</m> to
+                <m>\begin{bmatrix} b \\ a \end{bmatrix}</m>. Here
+                <m>T(\vec{e}_1) = \begin{bmatrix} 0 \\ 1 \end{bmatrix}</m> and
+                <m>T(\vec{e}_2) = \begin{bmatrix} 1 \\ 0 \end{bmatrix}</m>, so
+                <m>A = \begin{bmatrix} 0 \amp 1 \\ 1 \amp 0 \end{bmatrix}</m>.
+              </p>
+            </li>
+          </ul>
+        </p>
+        <p>
+          Both are matrix transformations, <m>T_A(\vec{x}) = A\vec{x}</m> with
+          <m>\vec{x} \in \R^2</m>.
+        </p>
+      </solution>
     </example>
 
     <figure xml:id="fig-reflections-axis-diagonal">
@@ -729,19 +742,27 @@
 
     <example xml:id="eg-reflection-origin">
       <title>Reflection through the Origin</title>
-      <p>
-        Reflection through the origin sends
-        <m>\vec{x} = \begin{bmatrix} x \\ y \end{bmatrix}</m> to
-        <m>T(\vec{x}) = \begin{bmatrix} -x \\ -y \end{bmatrix}</m>, so
-        <md>
-          A = \begin{bmatrix} -1 \amp 0 \\ 0 \amp -1 \end{bmatrix}.
-        </md>
-        This can also be thought of as <m>R_\pi</m>, since
-        <md>
-          R_\pi = \begin{bmatrix} \cos\pi \amp -\sin\pi \\ \sin\pi \amp \cos\pi \end{bmatrix}
-                = \begin{bmatrix} -1 \amp 0 \\ 0 \amp -1 \end{bmatrix}.
-        </md>
-      </p>
+      <statement>
+        <p>
+          Reflection through the origin sends
+          <m>\vec{x} = \begin{bmatrix} x \\ y \end{bmatrix}</m> to
+          <m>T(\vec{x}) = \begin{bmatrix} -x \\ -y \end{bmatrix}</m>. Find its matrix
+          <m>A</m>. Which rotation is this transformation?
+        </p>
+      </statement>
+      <solution>
+        <p>
+          The matrix is
+          <md>
+            A = \begin{bmatrix} -1 \amp 0 \\ 0 \amp -1 \end{bmatrix}.
+          </md>
+          This can also be thought of as <m>R_\pi</m>, since
+          <md>
+            R_\pi = \begin{bmatrix} \cos\pi \amp -\sin\pi \\ \sin\pi \amp \cos\pi \end{bmatrix}
+                  = \begin{bmatrix} -1 \amp 0 \\ 0 \amp -1 \end{bmatrix}.
+          </md>
+        </p>
+      </solution>
     </example>
 
     <figure xml:id="fig-reflection-origin">
@@ -783,23 +804,31 @@
 
     <example xml:id="eg-projection-x-axis">
       <title>Projection into the <m>x</m>-Axis</title>
-      <p>
-        Projection into the <m>x</m>-axis sends
-        <m>\vec{x} = \begin{bmatrix} x \\ y \end{bmatrix}</m> to
-        <m>T(\vec{x}) = \begin{bmatrix} x \\ 0 \end{bmatrix}</m>, flattening the whole
-        plane onto the <m>x</m>-axis. Since
-        <m>T(\vec{e}_1) = \begin{bmatrix} 1 \\ 0 \end{bmatrix}</m> and
-        <m>T(\vec{e}_2) = \begin{bmatrix} 0 \\ 0 \end{bmatrix}</m>,
-        <md>
-          A = \begin{bmatrix} 1 \amp 0 \\ 0 \amp 0 \end{bmatrix}.
-        </md>
-      </p>
-      <p>
-        Note the contrast with <xref ref="eg-reflection-x-axis" text="type-global" />: a
-        reflection is one-to-one, while this projection is not, since every vector
-        <m>\begin{bmatrix} x \\ y \end{bmatrix}</m> has the same image regardless of
-        <m>y</m>.
-      </p>
+      <statement>
+        <p>
+          Projection into the <m>x</m>-axis sends
+          <m>\vec{x} = \begin{bmatrix} x \\ y \end{bmatrix}</m> to
+          <m>T(\vec{x}) = \begin{bmatrix} x \\ 0 \end{bmatrix}</m>, flattening the whole
+          plane onto the <m>x</m>-axis. Find its matrix <m>A</m>. Is this projection
+          one-to-one?
+        </p>
+      </statement>
+      <solution>
+        <p>
+          Since
+          <m>T(\vec{e}_1) = \begin{bmatrix} 1 \\ 0 \end{bmatrix}</m> and
+          <m>T(\vec{e}_2) = \begin{bmatrix} 0 \\ 0 \end{bmatrix}</m>,
+          <md>
+            A = \begin{bmatrix} 1 \amp 0 \\ 0 \amp 0 \end{bmatrix}.
+          </md>
+        </p>
+        <p>
+          Note the contrast with <xref ref="eg-reflection-x-axis" text="type-global" />: a
+          reflection is one-to-one, while this projection is not, since every vector
+          <m>\begin{bmatrix} x \\ y \end{bmatrix}</m> has the same image regardless of
+          <m>y</m>.
+        </p>
+      </solution>
     </example>
 
     <figure xml:id="fig-projection-x-axis">
@@ -1032,21 +1061,28 @@
 
     <example xml:id="eg-vertical-shear">
       <title>Vertical Shear</title>
-      <p>
-        A vertical shear <m>T : \R^2 \to \R^2</m> fixes <m>\vec{e}_2</m> and tilts
-        <m>\vec{e}_1</m>:
-        <md>
-          T(\vec{e}_2) = \vec{e}_2, \qquad
-          T(\vec{e}_1) = \begin{bmatrix} 1 \\ k \end{bmatrix},
-        </md>
-        so that
-        <md>
-          A = \begin{bmatrix} 1 \amp 0 \\ k \amp 1 \end{bmatrix}.
-        </md>
-        A shear leaves the vertical direction alone and slides each point vertically by an
-        amount proportional to its <m>x</m>-coordinate, carrying a square to a
-        parallelogram of the same area.
-      </p>
+      <statement>
+        <p>
+          A vertical shear <m>T : \R^2 \to \R^2</m> fixes <m>\vec{e}_2</m> and tilts
+          <m>\vec{e}_1</m>:
+          <md>
+            T(\vec{e}_2) = \vec{e}_2, \qquad
+            T(\vec{e}_1) = \begin{bmatrix} 1 \\ k \end{bmatrix}.
+          </md>
+          Find its matrix <m>A</m>, and describe what <m>T</m> does to the plane.
+        </p>
+      </statement>
+      <solution>
+        <p>
+          The matrix is
+          <md>
+            A = \begin{bmatrix} 1 \amp 0 \\ k \amp 1 \end{bmatrix}.
+          </md>
+          A shear leaves the vertical direction alone and slides each point vertically by an
+          amount proportional to its <m>x</m>-coordinate, carrying a square to a
+          parallelogram of the same area.
+        </p>
+      </solution>
     </example>
 
     <figure xml:id="fig-vertical-shear">
@@ -1138,24 +1174,33 @@
 
     <example xml:id="eg-horizontal-shear">
       <title>Horizontal Shear</title>
-      <p>
-        A horizontal shear <m>T : \R^2 \to \R^2</m> fixes <m>\vec{e}_1</m> and tilts
-        <m>\vec{e}_2</m>:
-        <md>
-          T(\vec{e}_1) = \vec{e}_1, \qquad
-          T(\vec{e}_2) = \begin{bmatrix} k \\ 1 \end{bmatrix},
-        </md>
-        so that
-        <md>
-          A = \begin{bmatrix} 1 \amp k \\ 0 \amp 1 \end{bmatrix},
-          \qquad
-          A \begin{bmatrix} x \\ y \end{bmatrix}
-          = \begin{bmatrix} x + ky \\ y \end{bmatrix}.
-        </md>
-        This time it is the horizontal direction that is left alone: each point slides
-        horizontally by an amount proportional to its <m>y</m>-coordinate, and a square
-        is again carried to a parallelogram of the same area.
-      </p>
+      <statement>
+        <p>
+          A horizontal shear <m>T : \R^2 \to \R^2</m> fixes <m>\vec{e}_1</m> and tilts
+          <m>\vec{e}_2</m>:
+          <md>
+            T(\vec{e}_1) = \vec{e}_1, \qquad
+            T(\vec{e}_2) = \begin{bmatrix} k \\ 1 \end{bmatrix}.
+          </md>
+          Find its matrix <m>A</m>, compute
+          <m>A \begin{bmatrix} x \\ y \end{bmatrix}</m>, and describe what <m>T</m> does
+          to the plane.
+        </p>
+      </statement>
+      <solution>
+        <p>
+          The matrix and the image of a vector are
+          <md>
+            A = \begin{bmatrix} 1 \amp k \\ 0 \amp 1 \end{bmatrix},
+            \qquad
+            A \begin{bmatrix} x \\ y \end{bmatrix}
+            = \begin{bmatrix} x + ky \\ y \end{bmatrix}.
+          </md>
+          This time it is the horizontal direction that is left alone: each point slides
+          horizontally by an amount proportional to its <m>y</m>-coordinate, and a square
+          is again carried to a parallelogram of the same area.
+        </p>
+      </solution>
     </example>
 
     <figure xml:id="fig-horizontal-shear">
