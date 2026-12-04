@@ -31,6 +31,12 @@ It drops everything else: introductions, connecting paragraphs, remarks,
 proofs, solutions, Sage cells and plain exercises. It contains no solution, no
 answer and no hint.
 
+A few connecting paragraphs are kept by name, because a kept statement cannot
+be read without them: the shorthand for operations on equations (1.2) and on
+rows (1.3), the set-up of the three equations for the cosines with its figure
+(1.6), and the definition of a magic square (1.6). Each has an xml:id in the
+book and a `<keep>` line in the settings.
+
 The handout source is **generated**. `scripts/make-handouts.py` reads the book
 and writes `source/handouts.ptx` and one file per section in
 `source/handouts/`. Those files are committed, because both workflows build
@@ -68,7 +74,16 @@ mathematics in a PDF reliably, and the first line of every handout says so.
 - `<drop ref="ID">reason</drop>` leaves out something that would be kept, and
   records why an interactive figure is left out.
 - `<title ref="EXAMPLE-ID">...</title>` gives an example another title in the
-  handout only, for a title that gives the answer away.
+  handout only, for a title that gives the answer away ("A System with a Unique
+  Solution" is "A First System to Solve" in the handout). The book keeps its
+  title.
+- `<statement ref="EXAMPLE-ID" of="FINGERPRINT">...</statement>` gives an
+  example another statement in the handout only, for a statement that gives an
+  answer away. The book keeps its statement. Because the handout then holds a
+  copy of the mathematics, `of` records a fingerprint of the book's statement:
+  when the book's statement changes, the script stops, shows the new
+  fingerprint, and asks you to compare the two. To add one, write it with any
+  `of` value and run the script; the message gives the value to use.
 
 ### Numbers match the book
 

@@ -215,6 +215,7 @@ class Settings:
         self.keep = {k.get("ref") for k in root.findall("keep")}
         self.drop = {d.get("ref"): (d.text or "").strip() for d in root.findall("drop")}
         self.titles = {t.get("ref"): t for t in root.findall("title")}
+        self.statements = {t.get("ref"): t for t in root.findall("statement")}
 
 
 def load_nudges(path):
@@ -348,7 +349,10 @@ class Generator:
         for el in section.iter():
             if not isinstance(el.tag, str) or has_ancestor(el, REVEALING, section):
                 continue
-            for part in self.kept_parts(el):
+            parts = self.kept_parts(el)
+            if local(el) == "p" and el.get(XML_ID) in self.settings.keep:
+                parts = [el]                     # a paragraph kept by settings.xml
+            for part in parts:
                 for xref in part.iter("xref"):
                     for ref in xref_refs(xref):
                         target = self.by_id.get(ref)
@@ -417,16 +421,45 @@ class Generator:
         else:
             new = self.pruned_copy(el, ("title", "statement", "idx"))
             new.set("workspace", self.workspace(ident))
-        self.set_title(new, ident)
+            self.set_statement(section, new, el)
+        self.set_title(new, ident, section)
         self.note(section, "example", ident,
                   "tasks" if tasks else f"workspace {new.get('workspace')}")
         return new
 
-    def set_title(self, new, ident):
+    def set_statement(self, section, new, el):
+        """A statement for the handout only, when settings.xml gives one.  The
+        override records a fingerprint of the book's statement, so that a
+        change to the book cannot leave a stale copy in the handout unnoticed."""
+        ident = el.get(XML_ID)
+        override = self.settings.statements.get(ident)
+        if override is None:
+            return
+        current = fingerprint(el.find("statement"))
+        if override.get("of") != current:
+            raise HandoutError(
+                f"settings.xml gives {ident} a handout-only statement written for "
+                f"another version of the book's statement (of=\"{override.get('of')}\"). "
+                f"Compare the two, update the handout-only statement if needed, and "
+                f"set of=\"{current}\".")
+        statement = new.find("statement")
+        indent = indent_before(statement)
+        pieces = [serialize(child, len(indent) - 1 + 2) for child in override if isinstance(child.tag, str)]
+        fresh = etree.fromstring("<statement>\n" + "\n".join(pieces) + indent + "</statement>")
+        for child in list(statement):
+            statement.remove(child)
+        statement.text = fresh.text
+        for child in fresh:
+            statement.append(child)
+        self.note(section, "handout-only statement", ident, "")
+
+    def set_title(self, new, ident, section=None):
         """A title for the handout only, when settings.xml gives one."""
         override = self.settings.titles.get(ident)
         if override is None:
             return
+        if section is not None:
+            self.note(section, "handout-only title", ident, text_of(override))
         title = new.find("title")
         if title is None:
             title = etree.Element("title")
@@ -477,7 +510,7 @@ class Generator:
             new = self.pruned_copy(el, ("title", "statement", "choices", "blocks", "feedback", "idx"))
             self.interactive_part(new)
         new.tag = "exercise"
-        self.set_title(new, ident)
+        self.set_title(new, ident, section)
         self.note(section, "interactive", ident,
                   f"{', '.join(sorted(kinds))}; {len(tasks) or 1} part(s), re-wrapped as an exercise")
         return new
@@ -813,6 +846,11 @@ class Generator:
 # ---------------------------------------------------------------------------
 # Small XML helpers
 # ---------------------------------------------------------------------------
+def fingerprint(el):
+    """A short fingerprint of the text of an element."""
+    return hashlib.sha256(text_of(el).encode()).hexdigest()[:12]
+
+
 def xref_refs(xref):
     out = []
     for name in ("ref", "first", "last"):
@@ -929,7 +967,8 @@ def print_report(gen):
         kinds = {}
         for kind, ident, detail in rows:
             kinds.setdefault(kind, []).append((ident, detail))
-        for kind in ("kept", "example", "interactive", "figure kept", "interactive figure kept",
+        for kind in ("kept", "example", "interactive", "handout-only title",
+                     "handout-only statement", "figure kept", "interactive figure kept",
                      "figure dropped", "interactive figure dropped",
                      "cross-reference made plain text", "skipped"):
             if kind in kinds:

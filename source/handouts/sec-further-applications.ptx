@@ -201,7 +201,89 @@
     </statement>
   </example>
 
-  <remark xml:id="stub-fig-law-of-cosines"/>
+  <p xml:id="p-law-of-cosines-setup">
+    In a triangle with sides <m>a</m>, <m>b</m>, <m>c</m>, let <m>\alpha</m>,
+    <m>\beta</m>, <m>\gamma</m> be the angles opposite those sides, as in
+    <xref ref="fig-law-of-cosines" text="type-global"/>. The perpendicular from the
+    vertex <m>A</m> meets the opposite side at a point <m>D</m> and cuts that side into
+    two pieces. The two right triangles in the figure show that the pieces have lengths
+    <m>c\cos\beta</m> and <m>b\cos\gamma</m>, so
+    <m>a = b\cos\gamma + c\cos\beta</m>. Dropping perpendiculars from the other two
+    vertices gives two more equations of the same kind:
+    <md>
+      <mrow>
+        c\cos\beta + b\cos\gamma \amp = a
+      </mrow>
+      <mrow>
+        c\cos\alpha + a\cos\gamma \amp = b
+      </mrow>
+      <mrow>
+        b\cos\alpha + a\cos\beta \amp = c
+      </mrow>
+    </md>
+    (If one of the angles is larger than <m>90^\circ</m>, a perpendicular lands outside
+    the triangle and one cosine is negative, but the three equations remain true.) Regard
+    the sides as known. Then these are three <em>linear</em> equations in the three
+    unknowns <m>\cos\alpha</m>, <m>\cos\beta</m>, <m>\cos\gamma</m>.
+  </p>
+
+  <figure xml:id="fig-law-of-cosines">
+    <caption>
+      The perpendicular from <m>A</m> cuts the side <m>a</m> into pieces of lengths
+      <m>c\cos\beta</m> and <m>b\cos\gamma</m>. The triangle is drawn with
+      <m>a = 14</m>, <m>b = 15</m>, <m>c = 13</m>; its height is <m>12</m>.
+    </caption>
+    <image width="58%">
+      <shortdescription>Triangle ABC with base BC of length a, left side c, right side b, and angles alpha at A, beta at B, gamma at C. A dashed perpendicular from A meets the base at D, dividing it into a left piece c cosine beta and a right piece b cosine gamma.</shortdescription>
+      <prefigure xmlns="https://prefigure.org" label="pf-law-of-cosines">
+        <diagram dimensions="(380,360)" margins="8">
+          <coordinates bbox="(-2,-3.7,16,13.3)">
+            <group at="cosine-triangle">
+              <polygon at="triangle-ABC" points="((0,0),(14,0),(5,12))" closed="yes" fill="#EDF0E6" stroke="#4A5D23" thickness="2.5"/>
+              <line at="altitude-AD" endpoints="((5,12),(5,0))" stroke="#606060" thickness="1.5" dash="6 4"/>
+              <angle-marker at="right-angle-D" points="((14,0),(5,0),(5,12))" radius="12" stroke="#606060" thickness="1.5"/>
+              <group at="angle-alpha">
+                <angle-marker points="((0,0),(5,12),(14,0))" radius="34" stroke="#5E011C" thickness="1.5"/>
+                <label anchor="(5.95,9.55)" alignment="center"><m>\alpha</m></label>
+              </group>
+              <angle-marker at="angle-beta" points="((14,0),(0,0),(5,12))" radius="28" stroke="#5E011C" thickness="1.5"><m>\beta</m></angle-marker>
+              <angle-marker at="angle-gamma" points="((5,12),(14,0),(0,0))" radius="34" stroke="#5E011C" thickness="1.5"><m>\gamma</m></angle-marker>
+              <group at="vertices">
+                <label anchor="(5,12)" alignment="north" offset="(0,4)"><m>A</m></label>
+                <label anchor="(0,0)" alignment="west" offset="(-5,0)"><m>B</m></label>
+                <label anchor="(14,0)" alignment="east" offset="(5,0)"><m>C</m></label>
+                <label anchor="(5,0)" alignment="south" offset="(0,-4)"><m>D</m></label>
+              </group>
+              <label at="side-c" anchor="(2.5,6)" alignment="northwest" offset="(-3,3)"><m>c</m></label>
+              <label at="side-b" anchor="(9.5,6)" alignment="northeast" offset="(3,3)"><m>b</m></label>
+              <label at="piece-BD" anchor="(2.4,0)" alignment="south" offset="(0,-5)"><m>c\cos\beta</m></label>
+              <label at="piece-DC" anchor="(9.5,0)" alignment="south" offset="(0,-5)"><m>b\cos\gamma</m></label>
+              <group at="side-a">
+                <line endpoints="((0,-2.6),(14,-2.6))" stroke="#606060" thickness="1" arrows="2"/>
+                <label anchor="(7,-2.6)" alignment="south" offset="(0,-3)"><m>a</m></label>
+              </group>
+            </group>
+          </coordinates>
+          <annotations>
+            <annotation ref="cosine-triangle" text="A triangle A B C with the perpendicular from A to the opposite side">
+              <annotation ref="triangle-ABC" text="Triangle with vertex B at the lower left, vertex C at the lower right, and vertex A at the top, to the left of center"/>
+              <annotation ref="vertices" text="The labels of the vertices A, B, C and of the point D on the base, directly below A"/>
+              <annotation ref="side-c" text="The left side, from A to B, has length c"/>
+              <annotation ref="side-b" text="The right side, from A to C, has length b"/>
+              <annotation ref="side-a" text="The base, from B to C, has length a"/>
+              <annotation ref="angle-alpha" text="The angle alpha at the top vertex A, opposite the base a"/>
+              <annotation ref="angle-beta" text="The angle beta at the vertex B, opposite the side b"/>
+              <annotation ref="angle-gamma" text="The angle gamma at the vertex C, opposite the side c"/>
+              <annotation ref="altitude-AD" text="A dashed perpendicular from A down to the point D on the base"/>
+              <annotation ref="right-angle-D" text="The perpendicular meets the base at a right angle at D"/>
+              <annotation ref="piece-BD" text="The piece of the base from B to D has length c times cosine beta"/>
+              <annotation ref="piece-DC" text="The piece of the base from D to C has length b times cosine gamma"/>
+            </annotation>
+          </annotations>
+        </diagram>
+      </prefigure>
+    </image>
+  </figure>
 
   <example xml:id="eg-law-of-cosines" workspace="5in">
     <title>Solving for the Cosines</title>
@@ -212,6 +294,16 @@
       </p>
     </statement>
   </example>
+
+  <p xml:id="p-magic-square-definition">
+    A <term>magic square</term> of size <m>n</m> is an <m>n \times n</m> array that
+    contains each of the whole numbers <m>1, 2, \ldots, n^2</m> exactly once, and in
+    which every row, every column, and both diagonals add up to the same number. That
+    common sum is forced. The entries add up to
+    <m>1 + 2 + \cdots + n^2 = \tfrac{1}{2}n^2(n^2+1)</m>, and this total is shared equally
+    among the <m>n</m> rows, so each row adds up to <m>\tfrac{1}{2}n(n^2+1)</m>. For
+    <m>n = 3</m> the magic sum is <m>15</m>.
+  </p>
 
   <example xml:id="eg-magic-square-two" workspace="3in">
     <title>No Magic Square of Size 2</title>
