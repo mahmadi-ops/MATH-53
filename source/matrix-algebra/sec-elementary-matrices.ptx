@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<section xml:id="sec-elementary-matrices" xmlns:xi="http://www.w3.org/2001/XInclude">
+<section xml:id="sec-elementary-matrices" component="sec-elementary-matrices" xmlns:xi="http://www.w3.org/2001/XInclude">
   <title>Elementary Matrices</title>
 
   <introduction>
@@ -37,46 +37,51 @@
 
     <example xml:id="eg-elementary-matrices">
       <title>Three Elementary Matrices</title>
-      <p>
-        Each of the following is obtained from <m>I_4</m> by a single elementary row
-        operation:
-        <md>
-          E = \begin{bmatrix}
-            1 \amp 0 \amp 0 \amp 0 \\
-            0 \amp 0 \amp 0 \amp 1 \\
-            0 \amp 0 \amp 1 \amp 0 \\
-            0 \amp 1 \amp 0 \amp 0
-          \end{bmatrix},
-          \quad
-          F = \begin{bmatrix}
-            1 \amp 0 \amp 0 \amp 0 \\
-            0 \amp 1 \amp 0 \amp 0 \\
-            0 \amp 0 \amp -2 \amp 0 \\
-            0 \amp 0 \amp 0 \amp 1
-          \end{bmatrix},
-          \quad
-          G = \begin{bmatrix}
-            1 \amp 0 \amp 0 \amp 0 \\
-            0 \amp 1 \amp 0 \amp 0 \\
-            -3 \amp 0 \amp 1 \amp 0 \\
-            0 \amp 0 \amp 0 \amp 1
-          \end{bmatrix}.
-        </md>
-      </p>
-      <p>
-        Specifically,
-        <md>
-          <mrow>
-            I_4 \amp \xrightarrow{\;R_2 \leftrightarrow R_4\;} E,
-          </mrow>
-          <mrow>
-            I_4 \amp \xrightarrow{\;-2R_3\;} F,
-          </mrow>
-          <mrow>
-            I_4 \amp \xrightarrow{\;-3R_1 + R_3\;} G.
-          </mrow>
-        </md>
-      </p>
+      <statement>
+        <p>
+          Each of the following is obtained from <m>I_4</m> by a single elementary row
+          operation:
+          <md>
+            E = \begin{bmatrix}
+              1 \amp 0 \amp 0 \amp 0 \\
+              0 \amp 0 \amp 0 \amp 1 \\
+              0 \amp 0 \amp 1 \amp 0 \\
+              0 \amp 1 \amp 0 \amp 0
+            \end{bmatrix},
+            \quad
+            F = \begin{bmatrix}
+              1 \amp 0 \amp 0 \amp 0 \\
+              0 \amp 1 \amp 0 \amp 0 \\
+              0 \amp 0 \amp -2 \amp 0 \\
+              0 \amp 0 \amp 0 \amp 1
+            \end{bmatrix},
+            \quad
+            G = \begin{bmatrix}
+              1 \amp 0 \amp 0 \amp 0 \\
+              0 \amp 1 \amp 0 \amp 0 \\
+              -3 \amp 0 \amp 1 \amp 0 \\
+              0 \amp 0 \amp 0 \amp 1
+            \end{bmatrix}.
+          </md>
+          Which operation gives each of them?
+        </p>
+      </statement>
+      <solution>
+        <p>
+          The three operations are
+          <md>
+            <mrow>
+              I_4 \amp \xrightarrow{\;R_2 \leftrightarrow R_4\;} E,
+            </mrow>
+            <mrow>
+              I_4 \amp \xrightarrow{\;-2R_3\;} F,
+            </mrow>
+            <mrow>
+              I_4 \amp \xrightarrow{\;-3R_1 + R_3\;} G.
+            </mrow>
+          </md>
+        </p>
+      </solution>
     </example>
 
     <example xml:id="eg-left-multiplication">
@@ -326,7 +331,7 @@
   <subsection xml:id="subsec-rotation-by-shears">
     <title>An Application: Rotating a Picture Using Only Shears</title>
 
-    <p>
+    <p xml:id="p-shear-matrices">
       The <m>2 \times 2</m> elementary matrices obtained by adding a multiple of one row
       to the other row are
       <md>
@@ -625,8 +630,8 @@
         mattered on the machines of the time. Today graphics hardware usually rotates a
         picture directly and blends neighbouring pixels.
       </fn>
-      A digital picture is a rectangular grid of pixels
-      (<xref ref="sec-images-as-matrices" text="type-global" />), and a shear is the
+      A digital picture is a rectangular grid of pixels (see the section on digital
+      images at the end of this chapter), and a shear is the
       simplest thing one can do to such a grid: a horizontal shear slides each row of
       pixels sideways, and a vertical shear slides each column up or down.
     </p>

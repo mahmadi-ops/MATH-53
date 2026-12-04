@@ -16,7 +16,7 @@ pretext build handouts --no-generate   # the handouts
 pretext build full --no-generate       # the complete book, on your computer only
 ```
 
-So far Chapters 1 to 3 have handouts and release labels.
+So far Chapters 1 to 6 have handouts and release labels.
 
 ## Handouts
 
@@ -27,7 +27,8 @@ A handout keeps, in book order,
   proof (and of every algorithm and principle); a theorem that has a proof in
   the book is followed by "Proof." and blank space to write it in class,
 - the title and statement of every example, followed by blank workspace,
-- every true/false problem and checkpoint, with blank space under each part,
+- every true/false problem, checkpoint and Parsons problem, with blank space
+  under each part,
 - a few remarks and derivations, asked as questions with space under them
   (see `<prompt>` below).
 
@@ -41,8 +42,12 @@ rows (1.3), the set-up of the three equations for the cosines with its figure
 (1.6), the definition of a magic square (1.6), the remark that defines the
 trivial solution (2.3), and the opening paragraph of 3.3, which says that the
 matrix of a transformation of the plane is determined by the images of the
-standard basis vectors. Each has an xml:id in the book and a `<keep>` line in
-the settings.
+standard basis vectors. In Chapters 4 to 6: the identity transformation (4.4),
+the reminder of the three elementary row operations and the shears H_a and V_b
+(4.5), a picture as three matrices and the grayscale matrix M with its figure
+(4.7), and the two paragraphs of 6.4 that set up the transformation
+T(x, y) = (u, v) and the linear map T(x) = Ax. Each has an xml:id in the book and a `<keep>`
+line in the settings.
 
 The handout source is **generated**. `scripts/make-handouts.py` reads the book
 and writes `source/handouts.ptx` and one file per section in
@@ -93,11 +98,19 @@ mathematics in a PDF reliably, and the first line of every handout says so.
   remark or a paragraph of the book into a question in the handout, with space
   under it: the claim of Remarks 3.27, 3.36 and 3.43 without the reason, the
   question of Remark 3.45, Remark 1.17 asked about Example 1.15, and the set-up
-  of the interpolation system (1.5) and of the rotation matrix (3.3). A remark
+  of the interpolation system (1.5) and of the rotation matrix (3.3). Chapters
+  4 to 6 add the question remarks 4.14, 4.29 and 4.32, the observations 4.60,
+  4.62, 5.27 and 5.32 and the remarks 4.69 and 5.22 asked as questions, the
+  derivation of x = A^(-1)b (4.4), what each matrix operation does to a picture
+  (4.7, which has no definitions, theorems or examples of its own), and the
+  derivation of the Jacobian determinant as an area factor (6.4). A remark
   keeps its title, name and number, and the content of the prompt replaces its
   body; a paragraph needs an xml:id in the book. The workspace goes on the last
   paragraph, since PreTeXt does not take one on a remark. `of` works as for
-  `<statement>` below.
+  `<statement>` below. With `workspace="none"` a prompt only rewords a
+  paragraph: the instructions of the Parsons problems of 4.4 and 4.6 say what
+  to do on paper, and those of 4.6 leave out the book's sentence on how each
+  converse goes.
 - `<statement ref="EXAMPLE-ID" of="FINGERPRINT">...</statement>` gives an
   example another statement in the handout only, for a statement that gives an
   answer away. The book keeps its statement. Because the handout then holds a
@@ -161,15 +174,21 @@ part shows instead depends on its kind:
 - **Multiple choice with one correct choice**: the choices are put in a fixed
   scrambled order, so the correct one is not always first, and each shows the
   nudge.
-- **Parsons**: every block gets an `order` number; without one, print lists
-  the blocks in the correct order.
+- **Parsons**: every block gets an `order` number; without one, the LaTeX
+  build lists the blocks in the correct order. On the web page the puzzle works
+  as in the book, in the book's colors. The print preview hides its blocks,
+  drop area and buttons (`assets/handouts.css`), so the paper copy shows the
+  statement and room to write the proof; the instructions before the puzzles
+  say so.
 
-The script stops if a part that needs a nudge has none. Chapters 1 to 3 have
-no single-answer multiple-choice and no Parsons problems, so those two paths
-have not run on real problems yet.
+The script stops if a part that needs a nudge has none. Chapters 1 to 6 have
+no single-answer multiple-choice problem, so that path has not run on a real
+problem yet.
 
 Each part gets a `label` of its own (`handout-` plus its xml:id), so that an
 answer saved on a handout page is not mixed up with one saved in the book.
+PreTeXt also uses the label as the HTML id, so a problem without parts (the
+Parsons problems) has the id `handout-...` on the handout page.
 
 ### Figures and interactive figures
 
@@ -183,7 +202,9 @@ keeps it by name.
 
 A kept statement may refer to something the handouts do not contain. The script
 replaces such a reference by plain text ("Figure 1.11") and lists it in its
-report. Chapters 1 to 3 have none.
+report. Chapters 1 to 6 have two: Subsection 3.3.1, named in the example on
+rotations by shears (4.5), and Section 4.1, named in the kept paragraph on the
+grayscale matrix (4.7).
 
 ### What the script refuses
 
@@ -199,7 +220,8 @@ It stops, naming the item, when
 - a chapter has an exercises division or a worksheet beside its sections.
 
 Footnotes are not given placeholders, so a footnote in a kept statement could
-carry a different number than in the book. Chapters 1 to 3 have no footnotes.
+carry a different number than in the book. The one footnote of Chapters 1 to 6
+(4.5) is in a paragraph that the handout drops.
 
 ### Checks
 
@@ -234,7 +256,16 @@ outline of a workspace on the web page. It also gives the open blocks of a
 handout the book's look: in the book, examples, checkpoints and proofs are
 folded (knowls), and `custom.css` colors only those, so the handouts repeat
 the olive panel and title of an example or checkpoint and the grey panel of a
-proof.
+proof. The Parsons problems get the colors and two-column layout they have in
+the book (custom.css ties those to the ids of the book's `<paragraphs>`
+wrappers, which a handout leaves out).
+
+In the print preview, Runestone draws its problems a moment after the page
+loads, and PreTeXt lays the pages out either before or after that. The plain
+markup of a true/false part lists the nudge under each choice, so a layout
+made before the drawing came out taller and squeezed the workspaces; that
+markup's feedback and the caption under each problem are hidden in the print
+preview, so the layout comes out the same either way.
 
 For the projector, every block that holds a workspace is at least as tall as
 the browser window below the navigation bar, and its workspace stretches to
@@ -252,7 +283,7 @@ print preview.
 
 ## Releasing a section
 
-Each section of Chapters 1 to 3 carries a `component` attribute; the label is
+Each section of Chapters 1 to 6 carries a `component` attribute; the label is
 the section's xml:id. The `web` target publishes a labelled section only if its
 label is in the release list of `publication/student.ptx`:
 
@@ -273,7 +304,7 @@ python3 scripts/check-release.py --strict
 
 - Release in book order. Skipping a section renumbers the sections after it,
   and a later section may refer back to the one skipped.
-- Content without a `component` attribute is always published. Chapters 4 to 10
+- Content without a `component` attribute is always published. Chapters 7 to 10
   have no labels yet, so they are public whatever the list says.
 - `include=""` withholds every labelled section. Leaving the `<version>`
   element out publishes everything.
@@ -291,21 +322,20 @@ error and fails the build. `scripts/check-release.py` reads the source and lists
 3. for the release list as it stands, every reference from published content
    into withheld content. This list must be empty.
 
-In Chapters 1 to 3 the references of kinds 1 and 2 have been reworded to name
+In Chapters 1 to 6 the references of kinds 1 and 2 have been reworded to name
 the later material in plain text ("when we study homogeneous systems in the
 next chapter"). Write new forward references the same way. The script counts
-three more of kind 1, in Chapters 4 and 8, to reword when those chapters are
-staged.
+one more of kind 1, in Chapter 8, to reword when that chapter is staged.
 
 ### Before the first term: stage the other chapters
 
-Withholding sections of Chapters 1 to 3 while Chapters 4 to 10 stay public
+Withholding sections of Chapters 1 to 6 while Chapters 7 to 10 stay public
 does not work yet, for two reasons:
 
-- the later chapters refer back into the first three, and each such reference
+- the later chapters refer back into the first six, and each such reference
   becomes an error once its target is withheld (`check-release.py --released
   ""` lists them);
-- with Chapters 1 to 3 hidden, Chapter 4 becomes "Chapter 1".
+- with Chapters 1 to 6 hidden, Chapter 7 becomes "Chapter 1".
 
 Both go away when every chapter is staged the same way and the book is released
 from the front: give each section `component="ITS-XML-ID"`, give each chapter

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<section xml:id="sec-subspaces" xmlns:xi="http://www.w3.org/2001/XInclude">
+<section xml:id="sec-subspaces" component="sec-subspaces" xmlns:xi="http://www.w3.org/2001/XInclude">
   <title>Subspaces</title>
 
   <introduction>
@@ -325,174 +325,202 @@ currentpicture.addBox((-3.4,-2.4,-3.4),(3.8,3.4,3.6));
 
     <example xml:id="eg-subspaces-of-r3">
       <title>Examples of Subspaces of <m>\R^3</m></title>
-      <p>
-        <term>(I)</term>
-        <m>H_1 = \left\{ \begin{bmatrix} x \\ y \\ z \end{bmatrix} \in \R^3 : x = y = z \right\}</m>.
-        Note that this is a line that passes through the origin and can be thought of as
-        <m>H_1 = \operatorname{Span}\left\{ \begin{bmatrix} 1 \\ 1 \\ 1 \end{bmatrix} \right\}</m>.
-        See <xref ref="fig-diagonal-line-subspace" text="type-global" />.
-      </p>
-      <figure xml:id="fig-diagonal-line-subspace">
-        <caption>
-          The subspace <m>H_1</m> is the line <m>x = y = z</m> through the origin. It is
-          spanned by <m>\begin{bmatrix} 1 \\ 1 \\ 1 \end{bmatrix}</m>, the corner of the
-          unit cube opposite the origin. In the web version the picture can be rotated.
-        </caption>
-        <image width="82%">
-          <description>
-            <p>
-              The three coordinate axes and a straight line H 1 through the origin that rises
-              away from all three axes at the same rate. A wine arrow from the origin along
-              the line ends at the point with entries 1, 1, 1. The edges of the unit cube are
-              dashed, and the arrow is the diagonal of the cube from the origin to the
-              opposite corner.
-            </p>
-          </description>
-          <asymptote label="asymptote-diagonal-line"><![CDATA[
-import graph3;
-texpreamble("\usepackage[T1]{fontenc}\usepackage[sc]{mathpazo}\usepackage{amsmath}");
-// Larger lettering, so that the labels stay readable on a phone.
-defaultpen(fontsize(13pt));
-viewportmargin=(16,16);
-// HTML remains rotatable; print output uses vector rendering.
-if(settings.outformat != "html") settings.render=0;
-size(10cm,9cm);
-currentprojection=orthographic(camera=(8.5,-4,3.4),up=Z);
-currentlight=nolight;
+      <statement>
+        <p>
+          Describe each of the following subspaces of <m>\R^3</m> geometrically, and write it
+          as the span of a set of vectors.
+          <ol marker="(I)">
+            <li>
+              <p>
+                <m>H_1 = \left\{ \begin{bmatrix} x \\ y \\ z \end{bmatrix} \in \R^3 : x = y = z \right\}</m>.
+              </p>
+            </li>
+            <li>
+              <p>
+                <m>H_2 = \left\{ \begin{bmatrix} x \\ y \\ z \end{bmatrix} \in \R^3 : x - y = 0 \right\}</m>.
+              </p>
+            </li>
+            <li>
+              <p>
+                <m>H_3 = \R^3</m>. Show that it is also the span of
+                <m>\begin{bmatrix} 1 \\ 1 \\ 0 \end{bmatrix}</m>,
+                <m>\begin{bmatrix} 0 \\ 0 \\ 1 \end{bmatrix}</m> and
+                <m>\begin{bmatrix} 1 \\ -1 \\ 0 \end{bmatrix}</m>.
+              </p>
+            </li>
+          </ol>
+        </p>
+      </statement>
+      <solution>
+        <p>
+          <term>(I)</term>
+          <m>H_1 = \left\{ \begin{bmatrix} x \\ y \\ z \end{bmatrix} \in \R^3 : x = y = z \right\}</m>.
+          Note that this is a line that passes through the origin and can be thought of as
+          <m>H_1 = \operatorname{Span}\left\{ \begin{bmatrix} 1 \\ 1 \\ 1 \end{bmatrix} \right\}</m>.
+          See <xref ref="fig-diagonal-line-subspace" text="type-global" />.
+        </p>
+        <figure xml:id="fig-diagonal-line-subspace">
+          <caption>
+            The subspace <m>H_1</m> is the line <m>x = y = z</m> through the origin. It is
+            spanned by <m>\begin{bmatrix} 1 \\ 1 \\ 1 \end{bmatrix}</m>, the corner of the
+            unit cube opposite the origin. In the web version the picture can be rotated.
+          </caption>
+          <image width="82%">
+            <description>
+              <p>
+                The three coordinate axes and a straight line H 1 through the origin that rises
+                away from all three axes at the same rate. A wine arrow from the origin along
+                the line ends at the point with entries 1, 1, 1. The edges of the unit cube are
+                dashed, and the arrow is the diagonal of the cube from the origin to the
+                opposite corner.
+              </p>
+            </description>
+            <asymptote label="asymptote-diagonal-line"><![CDATA[
+  import graph3;
+  texpreamble("\usepackage[T1]{fontenc}\usepackage[sc]{mathpazo}\usepackage{amsmath}");
+  // Larger lettering, so that the labels stay readable on a phone.
+  defaultpen(fontsize(13pt));
+  viewportmargin=(16,16);
+  // HTML remains rotatable; print output uses vector rendering.
+  if(settings.outformat != "html") settings.render=0;
+  size(10cm,9cm);
+  currentprojection=orthographic(camera=(8.5,-4,3.4),up=Z);
+  currentlight=nolight;
 
-// The book's colours.
-pen wine=rgb("5E011C"), olive=rgb("4A5D23"), mustard=rgb("876801"), slate=rgb("404040");
+  // The book's colours.
+  pen wine=rgb("5E011C"), olive=rgb("4A5D23"), mustard=rgb("876801"), slate=rgb("404040");
 
-// H_1 is the line x = y = z, spanned by d.
-triple d=(1,1,1);
+  // H_1 is the line x = y = z, spanned by d.
+  triple d=(1,1,1);
 
-// Coordinate axes.
-pen ax=gray(0.45)+linewidth(0.5pt);
-draw(Label("$x$",1),(-1.6,0,0)--(3.2,0,0),ax,Arrow3(size=5));
-draw(Label("$y$",1),(0,-1.6,0)--(0,3.2,0),ax,Arrow3(size=5));
-draw(Label("$z$",1),(0,0,-1.6)--(0,0,3.2),ax,Arrow3(size=5));
+  // Coordinate axes.
+  pen ax=gray(0.45)+linewidth(0.5pt);
+  draw(Label("$x$",1),(-1.6,0,0)--(3.2,0,0),ax,Arrow3(size=5));
+  draw(Label("$y$",1),(0,-1.6,0)--(0,3.2,0),ax,Arrow3(size=5));
+  draw(Label("$z$",1),(0,0,-1.6)--(0,0,3.2),ax,Arrow3(size=5));
 
-// The unit cube: d is the corner opposite the origin.
-pen guide=gray(0.45)+dashed+linewidth(0.5pt);
-draw((1,0,0)--(1,1,0)--(0,1,0),guide);
-draw((1,0,1)--(1,1,1)--(0,1,1),guide);
-draw((1,0,0)--(1,0,1)--(0,0,1)--(0,1,1)--(0,1,0),guide);
-draw((1,1,0)--(1,1,1),guide);
+  // The unit cube: d is the corner opposite the origin.
+  pen guide=gray(0.45)+dashed+linewidth(0.5pt);
+  draw((1,0,0)--(1,1,0)--(0,1,0),guide);
+  draw((1,0,1)--(1,1,1)--(0,1,1),guide);
+  draw((1,0,0)--(1,0,1)--(0,0,1)--(0,1,1)--(0,1,0),guide);
+  draw((1,1,0)--(1,1,1),guide);
 
-// The line H_1.
-draw((-1.3)*d--(2.5)*d,olive+linewidth(1pt));
-label("$H_1$",(2.5)*d,E,olive);
+  // The line H_1.
+  draw((-1.3)*d--(2.5)*d,olive+linewidth(1pt));
+  label("$H_1$",(2.5)*d,E,olive);
 
-// The vector that spans it.
-draw(O--d,wine+linewidth(2pt),Arrow3(size=8));
-label("$\begin{bmatrix}1\\1\\1\end{bmatrix}$",d,3*(1,-0.7),wine+fontsize(10pt));
-dot(O,black+linewidth(3pt));
+  // The vector that spans it.
+  draw(O--d,wine+linewidth(2pt),Arrow3(size=8));
+  label("$\begin{bmatrix}1\\1\\1\end{bmatrix}$",d,3*(1,-0.7),wine+fontsize(10pt));
+  dot(O,black+linewidth(3pt));
 
-// Reserve space around strokes and labels in the interactive viewport.
-currentpicture.addBox((-1.8,-1.8,-1.8),(3.4,3.4,3.4));
-]]></asymptote>
-        </image>
-      </figure>
-      <p>
-        <term>(II)</term>
-        <m>H_2 = \left\{ \begin{bmatrix} x \\ y \\ z \end{bmatrix} \in \R^3 : x - y = 0 \right\}</m>.
-        Note that this is a plane that passes through the origin and can be thought of as
-        <m>H_2 = \operatorname{Span}\left\{ \begin{bmatrix} 1 \\ 1 \\ 0 \end{bmatrix}, \begin{bmatrix} 0 \\ 0 \\ 1 \end{bmatrix} \right\}</m>.
-        See <xref ref="fig-plane-x-equals-y-subspace" text="type-global" />.
-      </p>
-      <figure xml:id="fig-plane-x-equals-y-subspace">
-        <caption>
-          The subspace <m>H_2</m> is the plane <m>x - y = 0</m> through the origin. It
-          contains the <m>z</m>-axis and is spanned by
-          <m>\begin{bmatrix} 1 \\ 1 \\ 0 \end{bmatrix}</m> and
-          <m>\begin{bmatrix} 0 \\ 0 \\ 1 \end{bmatrix}</m>. In the web version the picture
-          can be rotated.
-        </caption>
-        <image width="80%">
-          <description>
-            <p>
-              The three coordinate axes and a patch of a vertical plane H 2 through the
-              origin. The plane contains the z-axis and cuts the horizontal plane along the
-              line where x equals y. Two arrows start at the origin and lie in the plane: a
-              wine arrow to the point with entries 1, 1, 0, joined by dashed segments to the
-              point 1 on the x-axis and the point 1 on the y-axis, and a mustard arrow up the
-              z-axis to the point with entries 0, 0, 1. Faint lines parallel to the two
-              arrows cover the patch.
-            </p>
-          </description>
-          <asymptote label="asymptote-plane-x-equals-y"><![CDATA[
-import graph3;
-texpreamble("\usepackage[T1]{fontenc}\usepackage[sc]{mathpazo}\usepackage{amsmath}");
-// Larger lettering, so that the labels stay readable on a phone.
-defaultpen(fontsize(13pt));
-viewportmargin=(16,16);
-// HTML remains rotatable; print output uses vector rendering.
-if(settings.outformat != "html") settings.render=0;
-size(10cm,9cm);
-currentprojection=orthographic(camera=(8.5,-4,3.4),up=Z);
-currentlight=nolight;
+  // Reserve space around strokes and labels in the interactive viewport.
+  currentpicture.addBox((-1.8,-1.8,-1.8),(3.4,3.4,3.4));
+  ]]></asymptote>
+          </image>
+        </figure>
+        <p>
+          <term>(II)</term>
+          <m>H_2 = \left\{ \begin{bmatrix} x \\ y \\ z \end{bmatrix} \in \R^3 : x - y = 0 \right\}</m>.
+          Note that this is a plane that passes through the origin and can be thought of as
+          <m>H_2 = \operatorname{Span}\left\{ \begin{bmatrix} 1 \\ 1 \\ 0 \end{bmatrix}, \begin{bmatrix} 0 \\ 0 \\ 1 \end{bmatrix} \right\}</m>.
+          See <xref ref="fig-plane-x-equals-y-subspace" text="type-global" />.
+        </p>
+        <figure xml:id="fig-plane-x-equals-y-subspace">
+          <caption>
+            The subspace <m>H_2</m> is the plane <m>x - y = 0</m> through the origin. It
+            contains the <m>z</m>-axis and is spanned by
+            <m>\begin{bmatrix} 1 \\ 1 \\ 0 \end{bmatrix}</m> and
+            <m>\begin{bmatrix} 0 \\ 0 \\ 1 \end{bmatrix}</m>. In the web version the picture
+            can be rotated.
+          </caption>
+          <image width="80%">
+            <description>
+              <p>
+                The three coordinate axes and a patch of a vertical plane H 2 through the
+                origin. The plane contains the z-axis and cuts the horizontal plane along the
+                line where x equals y. Two arrows start at the origin and lie in the plane: a
+                wine arrow to the point with entries 1, 1, 0, joined by dashed segments to the
+                point 1 on the x-axis and the point 1 on the y-axis, and a mustard arrow up the
+                z-axis to the point with entries 0, 0, 1. Faint lines parallel to the two
+                arrows cover the patch.
+              </p>
+            </description>
+            <asymptote label="asymptote-plane-x-equals-y"><![CDATA[
+  import graph3;
+  texpreamble("\usepackage[T1]{fontenc}\usepackage[sc]{mathpazo}\usepackage{amsmath}");
+  // Larger lettering, so that the labels stay readable on a phone.
+  defaultpen(fontsize(13pt));
+  viewportmargin=(16,16);
+  // HTML remains rotatable; print output uses vector rendering.
+  if(settings.outformat != "html") settings.render=0;
+  size(10cm,9cm);
+  currentprojection=orthographic(camera=(8.5,-4,3.4),up=Z);
+  currentlight=nolight;
 
-// The book's colours.
-pen wine=rgb("5E011C"), olive=rgb("4A5D23"), mustard=rgb("876801"), slate=rgb("404040");
+  // The book's colours.
+  pen wine=rgb("5E011C"), olive=rgb("4A5D23"), mustard=rgb("876801"), slate=rgb("404040");
 
-// H_2 is the plane x - y = 0, spanned by p and q.
-triple p=(1,1,0), q=(0,0,1);
-triple P(real s, real t) {return s*p+t*q;}
+  // H_2 is the plane x - y = 0, spanned by p and q.
+  triple p=(1,1,0), q=(0,0,1);
+  triple P(real s, real t) {return s*p+t*q;}
 
-// A patch of H_2, with lines parallel to p and to q.
-real slo=-1.25, shi=2.25, tlo=-1.25, thi=2.75;
-path3 patch=P(slo,tlo)--P(shi,tlo)--P(shi,thi)--P(slo,thi)--cycle;
-draw(surface(patch),olive+opacity(0.16));
-draw(patch,olive+opacity(0.7)+linewidth(0.6pt));
-for(real k=-1; k<shi; k+=0.5)
-  draw(P(k,tlo)--P(k,thi),olive+opacity(0.28)+linewidth(0.3pt));
-for(real k=-1; k<thi; k+=0.5)
-  draw(P(slo,k)--P(shi,k),olive+opacity(0.28)+linewidth(0.3pt));
-label("$H_2$",P(shi-0.3,thi-0.3),olive);
+  // A patch of H_2, with lines parallel to p and to q.
+  real slo=-1.25, shi=2.25, tlo=-1.25, thi=2.75;
+  path3 patch=P(slo,tlo)--P(shi,tlo)--P(shi,thi)--P(slo,thi)--cycle;
+  draw(surface(patch),olive+opacity(0.16));
+  draw(patch,olive+opacity(0.7)+linewidth(0.6pt));
+  for(real k=-1; k<shi; k+=0.5)
+    draw(P(k,tlo)--P(k,thi),olive+opacity(0.28)+linewidth(0.3pt));
+  for(real k=-1; k<thi; k+=0.5)
+    draw(P(slo,k)--P(shi,k),olive+opacity(0.28)+linewidth(0.3pt));
+  label("$H_2$",P(shi-0.3,thi-0.3),olive);
 
-// Coordinate axes.
-pen ax=gray(0.45)+linewidth(0.5pt);
-draw(Label("$x$",1),(-2.2,0,0)--(3.6,0,0),ax,Arrow3(size=5));
-draw(Label("$y$",1),(0,-2.2,0)--(0,3.6,0),ax,Arrow3(size=5));
-draw(Label("$z$",1),(0,0,-1.8)--(0,0,3.4),ax,Arrow3(size=5));
+  // Coordinate axes.
+  pen ax=gray(0.45)+linewidth(0.5pt);
+  draw(Label("$x$",1),(-2.2,0,0)--(3.6,0,0),ax,Arrow3(size=5));
+  draw(Label("$y$",1),(0,-2.2,0)--(0,3.6,0),ax,Arrow3(size=5));
+  draw(Label("$z$",1),(0,0,-1.8)--(0,0,3.4),ax,Arrow3(size=5));
 
-// p has equal x and y entries.
-pen guide=gray(0.45)+dashed+linewidth(0.5pt);
-draw((1,0,0)--p--(0,1,0),guide);
+  // p has equal x and y entries.
+  pen guide=gray(0.45)+dashed+linewidth(0.5pt);
+  draw((1,0,0)--p--(0,1,0),guide);
 
-// The two spanning vectors.
-draw(O--p,wine+linewidth(2pt),Arrow3(size=8));
-draw(O--q,mustard+linewidth(2pt),Arrow3(size=8));
-label("$\begin{bmatrix}1\\1\\0\end{bmatrix}$",p,4*E,wine+fontsize(10pt));
-label("$\begin{bmatrix}0\\0\\1\end{bmatrix}$",q,4*W,mustard+fontsize(10pt));
-dot(O,black+linewidth(3pt));
+  // The two spanning vectors.
+  draw(O--p,wine+linewidth(2pt),Arrow3(size=8));
+  draw(O--q,mustard+linewidth(2pt),Arrow3(size=8));
+  label("$\begin{bmatrix}1\\1\\0\end{bmatrix}$",p,4*E,wine+fontsize(10pt));
+  label("$\begin{bmatrix}0\\0\\1\end{bmatrix}$",q,4*W,mustard+fontsize(10pt));
+  dot(O,black+linewidth(3pt));
 
-// Reserve space around strokes and labels in the interactive viewport.
-currentpicture.addBox((-2.4,-2.4,-2.0),(3.8,3.8,3.6));
-]]></asymptote>
-        </image>
-      </figure>
-      <p>
-        <term>(III)</term>
-        <md>
-          H_3 = \R^3
-          = \operatorname{Span}\left\{
-            \begin{bmatrix} 1 \\ 0 \\ 0 \end{bmatrix},
-            \begin{bmatrix} 0 \\ 1 \\ 0 \end{bmatrix},
-            \begin{bmatrix} 0 \\ 0 \\ 1 \end{bmatrix} \right\}
-          = \operatorname{Span}\left\{
-            \begin{bmatrix} 1 \\ 1 \\ 0 \end{bmatrix},
-            \begin{bmatrix} 0 \\ 0 \\ 1 \end{bmatrix},
-            \begin{bmatrix} 1 \\ -1 \\ 0 \end{bmatrix} \right\},
-        </md>
-        since
-        <md>
-          \begin{bmatrix} x \\ y \\ z \end{bmatrix}
-          = \left( \frac{x+y}{2} \right) \begin{bmatrix} 1 \\ 1 \\ 0 \end{bmatrix}
-          + \left( \frac{x-y}{2} \right) \begin{bmatrix} 1 \\ -1 \\ 0 \end{bmatrix}
-          + z \begin{bmatrix} 0 \\ 0 \\ 1 \end{bmatrix}.
-        </md>
-      </p>
+  // Reserve space around strokes and labels in the interactive viewport.
+  currentpicture.addBox((-2.4,-2.4,-2.0),(3.8,3.8,3.6));
+  ]]></asymptote>
+          </image>
+        </figure>
+        <p>
+          <term>(III)</term>
+          <md>
+            H_3 = \R^3
+            = \operatorname{Span}\left\{
+              \begin{bmatrix} 1 \\ 0 \\ 0 \end{bmatrix},
+              \begin{bmatrix} 0 \\ 1 \\ 0 \end{bmatrix},
+              \begin{bmatrix} 0 \\ 0 \\ 1 \end{bmatrix} \right\}
+            = \operatorname{Span}\left\{
+              \begin{bmatrix} 1 \\ 1 \\ 0 \end{bmatrix},
+              \begin{bmatrix} 0 \\ 0 \\ 1 \end{bmatrix},
+              \begin{bmatrix} 1 \\ -1 \\ 0 \end{bmatrix} \right\},
+          </md>
+          since
+          <md>
+            \begin{bmatrix} x \\ y \\ z \end{bmatrix}
+            = \left( \frac{x+y}{2} \right) \begin{bmatrix} 1 \\ 1 \\ 0 \end{bmatrix}
+            + \left( \frac{x-y}{2} \right) \begin{bmatrix} 1 \\ -1 \\ 0 \end{bmatrix}
+            + z \begin{bmatrix} 0 \\ 0 \\ 1 \end{bmatrix}.
+          </md>
+        </p>
+      </solution>
     </example>
   </subsection>
 

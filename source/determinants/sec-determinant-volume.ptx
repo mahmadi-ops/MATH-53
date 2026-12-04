@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<section xml:id="sec-determinant-volume" xmlns:xi="http://www.w3.org/2001/XInclude">
+<section xml:id="sec-determinant-volume" component="sec-determinant-volume" xmlns:xi="http://www.w3.org/2001/XInclude">
   <title>An Application: The Determinant as Volume</title>
 
   <introduction>
@@ -22,7 +22,7 @@
   <subsection xml:id="subsec-jacobian-2d">
     <title>Motivation: Rectangles into Parallelograms</title>
 
-    <p>
+    <p xml:id="p-curved-patch">
       Consider a transformation <mdash/> not necessarily linear <mdash/> that carries
       the Cartesian <m>xy</m>-plane to the <m>uv</m>-plane,
       <md>
@@ -38,7 +38,7 @@
       parallelogram</em>.
     </p>
 
-    <p>
+    <p xml:id="p-rectangle-edges">
       To see why, take the rectangle <m>R</m> with corner <m>(x_0, y_0)</m> and side
       lengths <m>\Delta x</m> and <m>\Delta y</m>. Its corner is sent to
       <m>(u_0, v_0) = T(x_0, y_0)</m>. Where do the two adjacent corners go? By the
@@ -162,7 +162,7 @@
       </image>
     </figure>
 
-    <p>
+    <p xml:id="p-parallelogram-area">
       Now compare areas. For this we need one fact of plane geometry, and we can
       establish it on the spot: <em>the parallelogram spanned by
       <m>\vec{a} = \begin{bmatrix} a_1 \\ a_2 \end{bmatrix}</m> and
@@ -250,7 +250,7 @@
       </image>
     </figure>
 
-    <p>
+    <p xml:id="p-jacobian-determinant">
       Applying this fact to our two edge vectors,
       <md>
         \text{area of parallelogram}
@@ -761,7 +761,7 @@
   <subsection xml:id="subsec-jacobian">
     <title>The Jacobian Determinant of a Linear Map</title>
 
-    <p>
+    <p xml:id="p-linear-jacobian">
       Let <m>T : \R^3 \to \R^3</m> be the linear transformation
       <m>T(\vec{x}) = A\vec{x}</m> with
       <m>A = \begin{bmatrix} a_{ij} \end{bmatrix}</m>. Its component functions are

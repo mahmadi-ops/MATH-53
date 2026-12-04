@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<section xml:id="sec-images-as-matrices" xmlns:xi="http://www.w3.org/2001/XInclude">
+<section xml:id="sec-images-as-matrices" component="sec-images-as-matrices" xmlns:xi="http://www.w3.org/2001/XInclude">
   <title>Digital Images as Matrices</title>
 
   <introduction>
@@ -25,7 +25,7 @@
   <subsection xml:id="subsec-images-grayscale">
     <title>A Photograph Is a Matrix</title>
 
-    <p>
+    <p xml:id="p-image-pixels">
       A digital image is a rectangular grid of <term>pixels</term>. A colour image
       records three numbers at each pixel <mdash /> the intensities of red, green, and
       blue <mdash /> so an image that is <m>m</m> pixels tall and <m>n</m> pixels wide
@@ -34,7 +34,7 @@
       none of that colour and <m>255</m> means as much as the display can produce.
     </p>
 
-    <p>
+    <p xml:id="p-grayscale">
       To convert the image to grayscale we must replace the three numbers at each pixel
       by a single number recording how bright that pixel is. The standard choice is the
       weighted average
@@ -163,7 +163,7 @@
   <subsection xml:id="subsec-images-scalar-addition">
     <title>Scalar Multiplication and Addition: Brightness and Negatives</title>
 
-    <p>
+    <p xml:id="p-image-brightness">
       Multiplying <m>M</m> by a scalar <m>c > 1</m> raises every intensity by the same
       factor and so brightens the picture, while <m>0 \lt c \lt 1</m> darkens it. There
       is a wrinkle: an intensity above <m>255</m> is not a colour any display can show,
@@ -173,7 +173,7 @@
       which is why an overexposed photograph cannot be repaired by darkening it.
     </p>
 
-    <p>
+    <p xml:id="p-image-negative">
       Addition is just as visible. Let <m>J</m> be the <m>m \times n</m> matrix all of
       whose entries are <m>1</m>, so that <m>255J</m> is a completely white image. Then
       <md>
@@ -233,7 +233,7 @@
   <subsection xml:id="subsec-images-transpose">
     <title>Transposition: Reflecting Across the Diagonal</title>
 
-    <p>
+    <p xml:id="p-image-transpose">
       Transposition interchanges the roles of the row index and the column index, so the
       pixel in row <m>i</m> and column <m>j</m> of <m>M^T</m> is the pixel in row
       <m>j</m> and column <m>i</m> of <m>M</m>. Geometrically, the picture is reflected
@@ -272,7 +272,7 @@
   <subsection xml:id="subsec-images-multiplication">
     <title>Matrix Multiplication: Flips and Crops</title>
 
-    <p>
+    <p xml:id="p-reversal-matrix">
       Multiplication is the operation whose visual meaning is least obvious, so we build
       it up from the identity matrix. Since <m>I_m M = M</m> and <m>M I_n = M</m>,
       multiplying by an identity matrix leaves the picture alone. Now permute the columns
@@ -301,7 +301,7 @@
       </p>
     </remark>
 
-    <p>
+    <p xml:id="p-quarter-turn">
       With both flips available we can say precisely what a rotation is. Reflecting
       across the diagonal and then reversing the order of the columns gives
       <md>
@@ -376,7 +376,7 @@
   <subsection xml:id="subsec-images-inverse">
     <title>Inverses: Scrambling a Picture and Putting It Back</title>
 
-    <p>
+    <p xml:id="p-permutation-matrix">
       The reversal matrix <m>K_n</m> is one example of a <term>permutation matrix</term>:
       a matrix obtained from an identity matrix by rearranging its rows. Every such
       matrix is a product of the row-swap elementary matrices of
