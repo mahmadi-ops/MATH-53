@@ -24,8 +24,12 @@ A handout keeps, in book order,
 
 - every definition,
 - the statement of every theorem, lemma, corollary and proposition, without its
-  proof (and of every algorithm and principle: see "Choices to review" below),
-- the title and statement of every example, followed by blank workspace.
+  proof (and of every algorithm and principle); a theorem that has a proof in
+  the book is followed by "Proof." and blank space to write it in class,
+- the title and statement of every example, followed by blank workspace,
+- every true/false problem and checkpoint, with blank space under each part,
+- a few remarks and derivations, asked as questions with space under them
+  (see `<prompt>` below).
 
 It drops everything else: introductions, connecting paragraphs, remarks,
 proofs, solutions, Sage cells and plain exercises. It contains no solution, no
@@ -67,10 +71,15 @@ mathematics in a PDF reliably, and the first line of every handout says so.
   chapter, add its xml:id and run the script. The script stops with a message
   if the chapter holds something it cannot handle yet; the cases are listed
   under "What the script refuses" below.
-- `<space ref="EXAMPLE-ID" value="4in">` sets the workspace under an example.
-  An example that is not listed gets the default, 2in. In the print preview the
-  browser stretches the workspaces of a page to fill the page, so the values
-  set proportions more than exact heights.
+- `<space ref="ID" value="4in">` sets the workspace of one item: an example,
+  a task, a theorem (the space for its proof), or a part of a true/false
+  problem or checkpoint. `value="none"` leaves it out. An item that is not
+  listed gets the default for its kind, set on the `<workspace>` element: 2in
+  under an example, 2.5in for a proof, 1in under a true/false part, 1.5in
+  under any other self-checking part. On the web page each
+  workspace is a dashed box of exactly that height. In the print preview the
+  browser stretches the workspaces of a page to fill the page, so there the
+  values set proportions more than exact heights.
 - `<keep ref="ID">` carries into the handout a figure, an interactive figure,
   a remark, or a paragraph that would be dropped (give the paragraph an xml:id
   in the book first). Nothing inside a solution or proof can be kept.
@@ -80,6 +89,15 @@ mathematics in a PDF reliably, and the first line of every handout says so.
   handout only, for a title that gives the answer away ("A System with a Unique
   Solution" is "A First System to Solve" in the handout). The book keeps its
   title.
+- `<prompt ref="ID" of="FINGERPRINT" workspace="2in">...</prompt>` turns a
+  remark or a paragraph of the book into a question in the handout, with space
+  under it: the claim of Remarks 3.27, 3.36 and 3.43 without the reason, the
+  question of Remark 3.45, Remark 1.17 asked about Example 1.15, and the set-up
+  of the interpolation system (1.5) and of the rotation matrix (3.3). A remark
+  keeps its title, name and number, and the content of the prompt replaces its
+  body; a paragraph needs an xml:id in the book. The workspace goes on the last
+  paragraph, since PreTeXt does not take one on a remark. `of` works as for
+  `<statement>` below.
 - `<statement ref="EXAMPLE-ID" of="FINGERPRINT">...</statement>` gives an
   example another statement in the handout only, for a statement that gives an
   answer away. The book keeps its statement. Because the handout then holds a
@@ -195,7 +213,8 @@ hint or proof; every feedback a nudge or the bare "Yes." of a correct blank), bu
 temporary folder and looks for anything that reveals an answer, and compares
 the name and number of every kept item with the complete book. The second also
 opens every handout and its print preview in headless Chromium: placeholders
-invisible and absent from the accessibility tree, workspace present, nothing
+invisible and absent from the accessibility tree, every workspace at its set
+height on the web page and present in the print preview, nothing
 answered, no feedback showing, mathematics typeset, headings in order, images
 described, links with text. It saves each print preview as a PDF. Look at one.
 On a machine that cannot reach the CDN, add `--mathjax-dir node_modules` after
@@ -210,7 +229,12 @@ and everything shown open instead of folded behind its title. The handouts load
 matching math font, the colors of definitions and theorems, and the styling of
 the true/false problems and the checkpoints (which is tied to the xml:ids of
 those problems, kept in the handouts). The rest of those files does nothing on a handout page.
-`assets/handouts.css` adds the rule that hides the placeholders.
+`assets/handouts.css` adds the rule that hides the placeholders and the dashed
+outline of a workspace on the web page. PreTeXt gives a workspace a height only
+in the print preview, so the script writes one rule per workspace size into
+`assets/handouts-workspace.css` (generated and committed, like the handout
+source) to give it its height on the web page as well. Neither touches the
+print preview.
 
 ## Releasing a section
 

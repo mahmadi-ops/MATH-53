@@ -11,3 +11,25 @@
 [id^="stub-"] {
     display: none !important;
 }
+
+/* Workspace on the web page.  PreTeXt gives a workspace its height only in
+   the print preview.  On the web page each one gets the height set for it in
+   scripts/handouts/settings.xml (the rules are generated into
+   handouts-workspace.css) and a light dashed outline, so it reads as space to
+   work in, on screen or on a tablet.  It is an empty element, so a screen
+   reader passes over it.  The print preview (section.printout) is left to
+   PreTeXt, which stretches the workspaces to fill each page. */
+.handout:not(.printout) .workspace {
+    box-sizing: border-box;
+    margin: 0.75em 0 0.25em;
+    border: 1px dashed #a3acb9;
+    border-radius: 4px;
+}
+html.dark-mode .handout:not(.printout) .workspace {
+    border-color: #5d6673;
+}
+@media print {
+    .handout:not(.printout) .workspace {
+        border: none;
+    }
+}

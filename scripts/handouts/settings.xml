@@ -16,9 +16,15 @@
     <chapter ref="ch-linear-transformations" />
   </chapters>
 
-  <!-- Blank space under an example statement.  An example that is not listed -->
-  <!-- gets the default.  Use "in" or "cm".                                   -->
-  <workspace default="2in">
+  <!-- Blank space to work in, on the web page and in print.  Use "in" or    -->
+  <!-- "cm", or "none" for no space.  A <space> line sets it for one item,    -->
+  <!-- by xml:id; an item that is not listed gets the default for its kind:   -->
+  <!--   default     under the statement of an example (or of each task)     -->
+  <!--   proof       under the statement of a theorem that has a proof in    -->
+  <!--               the book, headed "Proof." (keyed by the theorem's id)   -->
+  <!--   true-false  under each part of a true/false problem                 -->
+  <!--   part        under each other self-checking part (fill-in, choices)  -->
+  <workspace default="2in" proof="2.5in" true-false="1in" part="1.5in">
     <!-- 1.1 Systems of Linear Equations -->
     <space ref="eg-linear-nonlinear" value="1.5in" />
     <space ref="eg-system-vocabulary" value="1.5in" />
@@ -131,6 +137,8 @@
   <!-- 3.3: the matrix of a transformation of the plane is determined by the images of -->
   <!-- e_1 and e_2; every "find the matrix" example of the section rests on it. -->
   <keep ref="p-matrix-from-basis-images" />
+  <!-- 1.1: the goal of the chapter, stated with no argument. -->
+  <keep ref="rem-central-problem" />
 
   <!-- DROP: leave out something the handout would otherwise keep, or record  -->
   <!-- why an interactive figure is left out.  The text is the reason; it is  -->
@@ -245,5 +253,78 @@
       </ol>
     </p>
   </statement>
+
+  <!-- PROMPT: a remark or paragraph that the handout asks about instead of   -->
+  <!-- showing, with a workspace under it.  The book keeps its text.  A       -->
+  <!-- remark keeps its title, name and number; the content here replaces    -->
+  <!-- its body.  A paragraph needs an xml:id in the book.  "of" is a         -->
+  <!-- fingerprint of the book's text, as for STATEMENT above.                -->
+
+  <!-- 1.17: the book's remark answers this question. -->
+  <prompt ref="rem-geometric-interpretation" of="931f2f931363" workspace="2.5in">
+    <p>
+      What does the solution set of <xref ref="eg-parametric-solution" text="type-global"/>
+      look like? Each of its two equations describes a plane in three-dimensional
+      coordinate space. How do these two planes meet, and in what other ways can two
+      planes meet?
+    </p>
+  </prompt>
+
+  <!-- 1.5: the set-up of interpolation, worked out in class. -->
+  <prompt ref="p-interpolation-setup" of="d538dba8df75" workspace="3in">
+    <p>
+      Suppose we are given <m>n</m> data points
+      <md>
+        (x_1, y_1), \; (x_2, y_2), \; \ldots, \; (x_n, y_n),
+      </md>
+      where the <m>x_i</m> are distinct, and we look for a polynomial
+      <md>
+        p(x) = r_0 + r_1 x + r_2 x^2 + \cdots + r_{n-1} x^{n-1}
+      </md>
+      of degree at most <m>n - 1</m> satisfying <m>p(x_i) = y_i</m> for
+      <m>i = 1, 2, \ldots, n</m>. What are the unknowns, and what kind of system do
+      the <m>n</m> conditions give?
+    </p>
+  </prompt>
+
+  <!-- 3.27, 3.36, 3.43: the claim stays, the reason is left for class. -->
+  <prompt ref="rem-wide-never-injective" of="b12a1c662e8a" workspace="2in">
+    <p>
+      If <m>A</m> is an <m>m \times n</m> matrix with more columns than rows
+      (<m>n \gt m</m>), then the transformation <m>T(\vec{x}) = A\vec{x}</m> is
+      <em>never</em> one-to-one. Why?
+    </p>
+  </prompt>
+  <prompt ref="rem-tall-never-surjective" of="5e1d1c99fdfc" workspace="2in">
+    <p>
+      If <m>A</m> is an <m>m \times n</m> matrix with more rows than columns
+      (<m>m \gt n</m>), then the transformation <m>T(\vec{x}) = A\vec{x}</m> is
+      <em>never</em> onto. Why?
+    </p>
+  </prompt>
+  <prompt ref="rem-square-injective-iff-surjective" of="52aece403d1f" workspace="2.5in">
+    <p>
+      For an <m>n \times n</m> matrix <m>A</m>, the transformation
+      <m>T(\vec{x}) = A\vec{x}</m> is one-to-one if and only if it is onto. Why? Is
+      the same true for a matrix that is not square?
+    </p>
+  </prompt>
+
+  <!-- 3.45: the title asks the question; the book's body answers it. -->
+  <prompt ref="rem-rotation-is-linear" of="1c56ef6ba9e9" workspace="2.5in">
+    <p>
+      Justify your answer.
+    </p>
+  </prompt>
+
+  <!-- 3.3: the derivation of the rotation matrix, worked out in class. -->
+  <prompt ref="p-rotation-images" of="35072a556fe2" workspace="3.5in">
+    <p>
+      To find the matrix of <m>R_\theta</m>, we only need the images of
+      <m>\vec{e}_1</m> and <m>\vec{e}_2</m>. Find <m>R_\theta(\vec{e}_1)</m> and
+      <m>R_\theta(\vec{e}_2)</m>, and from them the matrix <m>A_{R_\theta}</m> of
+      <m>R_\theta</m>.
+    </p>
+  </prompt>
 
 </handouts>

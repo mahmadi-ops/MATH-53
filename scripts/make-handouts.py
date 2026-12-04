@@ -38,6 +38,7 @@ SOURCE = ROOT / "source"
 SETTINGS = ROOT / "scripts" / "handouts" / "settings.xml"
 NUDGES = ROOT / "scripts" / "handouts" / "nudges.xml"
 BOOK_PUBLICATION = ROOT / "publication" / "publication.ptx"
+WORKSPACE_CSS = ROOT / "assets" / "handouts-workspace.css"
 
 XML = "http://www.w3.org/XML/1998/namespace"
 XI = "http://www.w3.org/2001/XInclude"
@@ -211,11 +212,15 @@ class Settings:
         self.chapters = [c.get("ref") for c in root.findall("chapters/chapter")]
         ws = root.find("workspace")
         self.default_space = ws.get("default", "2in") if ws is not None else "2in"
+        self.proof_space = ws.get("proof", "2.5in") if ws is not None else "2.5in"
+        self.true_false_space = ws.get("true-false", "1in") if ws is not None else "1in"
+        self.part_space = ws.get("part", "1.5in") if ws is not None else "1.5in"
         self.space = {s.get("ref"): s.get("value") for s in root.findall("workspace/space")}
         self.keep = {k.get("ref") for k in root.findall("keep")}
         self.drop = {d.get("ref"): (d.text or "").strip() for d in root.findall("drop")}
         self.titles = {t.get("ref"): t for t in root.findall("title")}
         self.statements = {t.get("ref"): t for t in root.findall("statement")}
+        self.prompts = {t.get("ref"): t for t in root.findall("prompt")}
 
 
 def load_nudges(path):
@@ -290,6 +295,7 @@ class Generator:
         self.report = []          # (section id, kind of event, id, detail)
         self.used_nudges = set()
         self.stub_count = 0
+        self.spaces = set()       # workspace values used, for the web-page heights
 
     # -- assumptions about numbering -------------------------------------
     def check_counters(self):
@@ -323,8 +329,17 @@ class Generator:
         self.stub_count += 1
         return f"stub-{base}"
 
-    def workspace(self, ident):
-        return self.settings.space.get(ident, self.settings.default_space)
+    def workspace(self, ident, default=None):
+        """The workspace of an item: its <space> in settings.xml, else the
+        default for its kind.  None when settings.xml says "none"."""
+        value = self.settings.space.get(ident, default or self.settings.default_space)
+        if value == "none":
+            return None
+        if not re.fullmatch(r"\d+(\.\d+)?(in|cm)", value):
+            raise HandoutError(f'Workspace "{value}" for {ident} in settings.xml: '
+                               'write a number followed by "in" or "cm", such as 2in.')
+        self.spaces.add(value)
+        return value
 
     # -- which figures belong to a kept statement ---------------------------
     def kept_parts(self, el):
@@ -401,7 +416,17 @@ class Generator:
     def keep_statement_block(self, el):
         if el.find("statement") is None:
             raise HandoutError(f"{local(el)} {el.get(XML_ID)} has no <statement>.")
-        return self.pruned_copy(el, ("title", "statement", "idx", "notation", "creator"))
+        new = self.pruned_copy(el, ("title", "statement", "idx", "notation", "creator"))
+        if el.find("proof") is not None:
+            # Room to write the proof in lecture: an empty <proof>, which
+            # shows "Proof." and the workspace, and nothing of the book's proof.
+            space = self.workspace(el.get(XML_ID), self.settings.proof_space)
+            if space:
+                proof = etree.SubElement(new, "proof", workspace=space)
+                statement = new.find("statement")
+                proof.tail, statement.tail = statement.tail, indent_before(statement)
+                self.note_proof = getattr(self, "note_proof", 0) + 1
+        return new
 
     def keep_example(self, section, el):
         ident = el.get(XML_ID)
@@ -420,11 +445,54 @@ class Generator:
                 self.plain_task(task)
         else:
             new = self.pruned_copy(el, ("title", "statement", "idx"))
-            new.set("workspace", self.workspace(ident))
+            space = self.workspace(ident)
+            if space:
+                new.set("workspace", space)
             self.set_statement(section, new, el)
         self.set_title(new, ident, section)
         self.note(section, "example", ident,
                   "tasks" if tasks else f"workspace {new.get('workspace')}")
+        return new
+
+    def prompt(self, section, el):
+        """A remark or paragraph of the book given a handout-only wording in
+        settings.xml, so that it asks for what the book shows, with a
+        workspace under it.  A remark keeps its xml:id, its title and so its
+        name and number; a paragraph keeps its xml:id.  The workspace sits on
+        the last paragraph, which PreTeXt allows where it does not allow one
+        on a remark.  Like a handout-only statement, the prompt records a
+        fingerprint of the book's text and goes stale loudly."""
+        ident = el.get(XML_ID)
+        prompt = self.settings.prompts[ident]
+        current = fingerprint(el)
+        if prompt.get("of") != current:
+            raise HandoutError(
+                f"settings.xml gives {ident} a handout-only prompt written for another "
+                f"version of the book's text (of=\"{prompt.get('of')}\"). Compare the two, "
+                f"update the prompt if needed, and set of=\"{current}\".")
+        paragraphs = [copy.deepcopy(c) for c in prompt if isinstance(c.tag, str)]
+        if not paragraphs or any(local(c) != "p" for c in paragraphs):
+            raise HandoutError(f"The prompt for {ident} in settings.xml must hold one or more <p>.")
+        space = self.workspace(ident, prompt.get("workspace"))
+        if space:
+            paragraphs[-1].set("workspace", space)
+        name = local(el)
+        if name == "p":
+            if len(paragraphs) > 1:
+                raise HandoutError(f"The prompt for paragraph {ident} must be one <p>.")
+            para = paragraphs[0]
+            attrib = {XML_ID: ident, **dict(para.attrib)}
+            para.attrib.clear()
+            para.attrib.update(attrib)
+            self.note(section, "prompt", ident, f"paragraph, workspace {space}")
+            return para
+        if not numbered_block(el) or name not in REMARK_LIKE:
+            raise HandoutError(f"{ident}: a prompt can stand in for a remark or a paragraph, not a {name}.")
+        parts = ([serialize(self.clean_copy(el.find("title")), 2)] if el.find("title") is not None else [])
+        parts += [serialize(p, 2) for p in paragraphs]
+        new = etree.fromstring(f'<{name} xmlns:xml="{XML}" xml:id="{ident}">\n'
+                               + "\n".join(parts) + f"\n</{name}>")
+        self.note(section, "prompt", ident, f"{name} {self.numbers.get(el, '?')}, workspace {space}")
         return new
 
     def set_statement(self, section, new, el):
@@ -486,7 +554,9 @@ class Generator:
         else:
             if task.find("statement") is None:
                 raise HandoutError(f"Task {task.get(XML_ID)} has no <statement>.")
-            task.set("workspace", self.workspace(task.get(XML_ID)))
+            space = self.workspace(task.get(XML_ID))
+            if space:
+                task.set("workspace", space)
 
     # -- interactive problems -------------------------------------------------
     def keep_interactive(self, section, el, kinds):
@@ -567,6 +637,12 @@ class Generator:
             for feedback in part.findall("feedback"):
                 remove_keep_tail(feedback)
         tidy(part)
+        # Room to work the part out, after its choices or blanks.
+        default = (self.settings.true_false_space if kinds == {"true/false"}
+                   else self.settings.part_space)
+        space = self.workspace(ident, default)
+        if space:
+            part.set("workspace", space)
 
     def fill_feedback(self, feedback, ident):
         """Put the nudge of nudges.xml in place of whatever the element holds."""
@@ -705,6 +781,10 @@ class Generator:
                     self.note(section, "skipped", cid, f"{name} division")
                     continue
                 dropped = cid in self.settings.drop
+                if cid in self.settings.prompts and not has_ancestor(child, REVEALING, section):
+                    out.append(self.prompt(section, child))
+                    walk_numbers_only(child)       # placeholders for what it held
+                    continue
                 if name in PROJECT_LIKE:
                     raise HandoutError(
                         f"{name} {cid}: project-like items have a counter of their "
@@ -874,7 +954,26 @@ class Generator:
         if unused:
             raise HandoutError("nudges.xml has nudges for parts that no handout uses: " + ", ".join(unused))
         files[SOURCE / "handouts.ptx"] = self.main_file(chapter_xml)
+        files[WORKSPACE_CSS] = self.workspace_css()
         return files
+
+    def workspace_css(self):
+        """Heights of the workspaces on the web page.  PreTeXt gives a workspace
+        its height only in the print preview, where the page layout stretches
+        it to fill the page; on the web page it would have no height at all.
+        One rule per value used in settings.xml, keyed by the data-space
+        attribute PreTeXt writes.  The print preview (section.printout) is left
+        to PreTeXt."""
+        def number(value):
+            return float(value[:-2]) * (2.54 if value.endswith("in") else 1)
+        rules = "".join(
+            f'.handout:not(.printout) .workspace[data-space="{v}"] {{ min-height: {v}; }}\n'
+            for v in sorted(self.spaces, key=number))
+        return (
+            "/* GENERATED by scripts/make-handouts.py from scripts/handouts/settings.xml.\n"
+            "   Do not edit: change the workspace sizes there and run the script again.\n"
+            "   Heights of the workspaces on the web page of a handout; see\n"
+            "   assets/handouts.css and scripts/HANDOUTS.md. */\n" + rules)
 
     def main_file(self, chapter_xml):
         s = self.settings
@@ -1023,7 +1122,7 @@ def print_report(gen):
         for kind, ident, detail in rows:
             kinds.setdefault(kind, []).append((ident, detail))
         for kind in ("kept", "example", "interactive", "handout-only title",
-                     "handout-only statement", "figure kept", "interactive figure kept",
+                     "handout-only statement", "prompt", "figure kept", "interactive figure kept",
                      "figure dropped", "interactive figure dropped",
                      "cross-reference made plain text", "skipped"):
             if kind in kinds:

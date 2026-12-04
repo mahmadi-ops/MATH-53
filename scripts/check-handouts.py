@@ -17,7 +17,8 @@ The checks, in the order they run:
             `pretext build handouts --no-generate` first.
   browser   Each handout page and its print preview in headless Chromium: the
             placeholders are invisible and absent from the accessibility tree,
-            every example has its workspace, no self-checking part is answered
+            every workspace has its set height on the web page and some height
+            in the print preview, no self-checking part is answered
             and no feedback shows, the mathematics is typeset, headings are in
             order, images have descriptions, links have text.  With --pdf-dir
             it also saves each print preview as a PDF, to look at.
@@ -109,7 +110,7 @@ def check_source():
     else:
         fail("generated source is out of date: run scripts/make-handouts.py\n" + run.stdout + run.stderr)
     nudges = set(nudge_texts().values())
-    counts = {"feedback": 0, "stub": 0, "kept": 0, "yes": 0}
+    counts = {"feedback": 0, "stub": 0, "kept": 0, "yes": 0, "proofs": 0}
     for path in handout_files():
         root = etree.parse(str(path)).getroot()
         name = path.name
@@ -117,7 +118,9 @@ def check_source():
             if not isinstance(el.tag, str):
                 continue
             tag = local(el)
-            if tag in REVEALING:
+            if tag == "proof" and el.get("workspace") and len(el) == 0 and not (el.text or "").strip():
+                counts["proofs"] += 1      # an empty proof: "Proof." and room to write it
+            elif tag in REVEALING:
                 fail(f"{name}: holds a <{tag}> (line {el.sourceline})")
             if tag == "feedback":
                 counts["feedback"] += 1
@@ -144,7 +147,8 @@ def check_source():
         intro = root.find("introduction/p")
         if intro is None or "screen reader" not in "".join(intro.itertext()):
             fail(f"{name}: does not start with the line for screen-reader users")
-    ok(f"{len(handout_files())} handouts: no solution, answer, hint or proof; "
+    ok(f"{len(handout_files())} handouts: no solution, answer, hint or proof "
+       f"({counts['proofs']} empty proofs with room to write); "
        f"{counts['feedback']} feedbacks, all nudges (or the bare Yes. of a correct blank, "
        f"{counts['yes']} times); {counts['stub']} empty placeholders")
 
@@ -173,7 +177,7 @@ def check_latex(keep_dir=None):
         body = "\n".join(ln for ln in body.split("\n") if not ln.lstrip().startswith("%"))
         found = False
         for pattern, what in (
-                (r"\\begin\{(solution|answer|hint|proof)\}", "a solution, answer, hint or proof environment"),
+                (r"\\begin\{(solution|answer|hint)\}", "a solution, answer or hint environment"),
                 (r"\\textbf\{[^}]*\b(Answer|Solution|Hint)\b[^}]*\}", "an Answer, Solution or Hint heading"),
                 (r"\\blocktitlefont\{?(Answer|Solution|Hint)", "an Answer, Solution or Hint heading"),
                 (r"(?m)(^|[\s{])(True|False)\.(\s|$|\\|%|\})", 'a "True." or "False." line')):
@@ -181,6 +185,12 @@ def check_latex(keep_dir=None):
             if hits:
                 found = True
                 fail(f"handouts.tex contains {what} ({len(hits)} times)")
+        # A proof may only hold its workspace: \par\rule{...}{2.5in}%
+        for proof in re.findall(r"\\begin\{proof\}\{[^}]*\}\{[^}]*\}\{[^}]*\}(.*?)\\end\{proof\}", body, flags=re.S):
+            rest = re.sub(r"\\par|\\rule\{[^}]*\}\{[^}]*\}|\\vspace\*?\{[^}]*\}|%|\s", "", proof)
+            if rest:
+                found = True
+                fail(f"handouts.tex contains a proof with content: {rest[:80]}")
         flat = squash(body)
         for ref, phrase in nudge_phrases().items():
             if phrase in flat:
@@ -290,6 +300,10 @@ PAGE_FACTS = r"""() => {
     stubsNotRemoved: Array.from(document.querySelectorAll('[id^="stub-"]')).filter(e => getComputedStyle(e).display !== 'none').map(e => e.id),
     stubNumbers: Array.from(document.querySelectorAll('[id^="stub-"] .codenumber')).map(e => e.textContent.replace(/\.$/, '').trim()),
     workspaces: Array.from(main.querySelectorAll('.workspace')).map(w => Math.round(w.getBoundingClientRect().height)),
+    workspaceSizes: Array.from(main.querySelectorAll('.workspace')).map(w => ({
+        id: (w.closest('[id]') || {}).id, space: w.dataset.space || '',
+        height: w.getBoundingClientRect().height,
+        border: getComputedStyle(w).borderTopStyle })),
     examples: main.querySelectorAll('article.example-like, details.example-like').length,
     checked: main.querySelectorAll('.runestone input:checked').length,
     radios: main.querySelectorAll('.runestone input[type=radio], .runestone input[type=checkbox]').length,
@@ -309,7 +323,10 @@ PAGE_FACTS = r"""() => {
     lang: document.documentElement.getAttribute('lang'),
     title: document.title,
     pages: document.querySelectorAll('.onepage').length,
-    answersShown: main.querySelectorAll('.solution-like, .hint, .answer, .solution, .proof, .hiddenproof').length
+    // A proof shows only its heading and its workspace (room to write it).
+    answersShown: main.querySelectorAll('.solution-like, .hint, .answer, .solution, .hiddenproof').length
+        + Array.from(main.querySelectorAll('.proof')).filter(p => Array.from(p.children).some(c =>
+            !c.matches('.heading, .workspace, .workspace-container, .autopermalink'))).length
         + Array.from(main.querySelectorAll('.type')).filter(t => /^(Answer|Solution|Hint|Proof)$/.test(t.textContent.trim())).length,
   };
 }"""
@@ -396,6 +413,17 @@ def check_browser(handouts_dir, pdf_dir, mathjax_dir, chrome):
                     problems.append(f"mathematics not typeset: {facts['math']} formulas, "
                                     f"{facts['mathErrors']} errors, {facts['rawMath']} left raw")
                 if view == "page":
+                    # Each workspace has at least the height set in settings.xml.
+                    short = []
+                    for w in facts["workspaceSizes"]:
+                        m = re.fullmatch(r"([\d.]+)(in|cm)", w["space"])
+                        want = float(m.group(1)) * (96 if m.group(2) == "in" else 96 / 2.54) if m else None
+                        if want is None or w["height"] < want - 1:
+                            short.append(f"{w['id']} ({w['space'] or 'no size'}: {w['height']:.0f}px)")
+                    if short:
+                        problems.append(f"workspace missing or too small on the page: {short}")
+                    if not facts["workspaceSizes"] and facts["examples"]:
+                        problems.append("no workspace on the page")
                     if facts["headingJumps"]:
                         problems.append(f"heading levels skip: {facts['headingJumps']}")
                     if facts["h1"] != 1:
@@ -419,7 +447,8 @@ def check_browser(handouts_dir, pdf_dir, mathjax_dir, chrome):
                 else:
                     extra = (f"{facts['pages']} pages, workspace heights {facts['workspaces']} px"
                              if view == "print preview" else
-                             f"{facts['stubs']} placeholders hidden, {facts['math']} formulas, "
+                             f"{facts['stubs']} placeholders hidden, {len(facts['workspaceSizes'])} workspaces "
+                             f"at their set height, {facts['math']} formulas, "
                              f"{facts['radios']} unanswered choices, {facts['blanks']} empty blanks")
                     ok(f"{label}: {extra}")
                 if view == "print preview" and pdf_dir:
