@@ -68,9 +68,10 @@ mathematics in a PDF reliably, and the first line of every handout says so.
   if the chapter holds something it cannot handle yet; the cases are listed
   under "What the script refuses" below.
 - `<space ref="EXAMPLE-ID" value="4in">` sets the workspace under an example.
-  An example that is not listed gets the default, 2in. In the print preview the
-  browser stretches the workspaces of a page to fill the page, so the values
-  set proportions more than exact heights.
+  An example that is not listed gets the default, 2in. On the web page each
+  workspace is a dashed box of exactly that height. In the print preview the
+  browser stretches the workspaces of a page to fill the page, so there the
+  values set proportions more than exact heights.
 - `<keep ref="ID">` carries into the handout a figure, an interactive figure,
   a remark, or a paragraph that would be dropped (give the paragraph an xml:id
   in the book first). Nothing inside a solution or proof can be kept.
@@ -195,7 +196,8 @@ hint or proof; every feedback a nudge or the bare "Yes." of a correct blank), bu
 temporary folder and looks for anything that reveals an answer, and compares
 the name and number of every kept item with the complete book. The second also
 opens every handout and its print preview in headless Chromium: placeholders
-invisible and absent from the accessibility tree, workspace present, nothing
+invisible and absent from the accessibility tree, every workspace at its set
+height on the web page and present in the print preview, nothing
 answered, no feedback showing, mathematics typeset, headings in order, images
 described, links with text. It saves each print preview as a PDF. Look at one.
 On a machine that cannot reach the CDN, add `--mathjax-dir node_modules` after
@@ -210,7 +212,12 @@ and everything shown open instead of folded behind its title. The handouts load
 matching math font, the colors of definitions and theorems, and the styling of
 the true/false problems and the checkpoints (which is tied to the xml:ids of
 those problems, kept in the handouts). The rest of those files does nothing on a handout page.
-`assets/handouts.css` adds the rule that hides the placeholders.
+`assets/handouts.css` adds the rule that hides the placeholders and the dashed
+outline of a workspace on the web page. PreTeXt gives a workspace a height only
+in the print preview, so the script writes one rule per workspace size into
+`assets/handouts-workspace.css` (generated and committed, like the handout
+source) to give it its height on the web page as well. Neither touches the
+print preview.
 
 ## Releasing a section
 

@@ -17,7 +17,8 @@ The checks, in the order they run:
             `pretext build handouts --no-generate` first.
   browser   Each handout page and its print preview in headless Chromium: the
             placeholders are invisible and absent from the accessibility tree,
-            every example has its workspace, no self-checking part is answered
+            every workspace has its set height on the web page and some height
+            in the print preview, no self-checking part is answered
             and no feedback shows, the mathematics is typeset, headings are in
             order, images have descriptions, links have text.  With --pdf-dir
             it also saves each print preview as a PDF, to look at.
@@ -290,6 +291,10 @@ PAGE_FACTS = r"""() => {
     stubsNotRemoved: Array.from(document.querySelectorAll('[id^="stub-"]')).filter(e => getComputedStyle(e).display !== 'none').map(e => e.id),
     stubNumbers: Array.from(document.querySelectorAll('[id^="stub-"] .codenumber')).map(e => e.textContent.replace(/\.$/, '').trim()),
     workspaces: Array.from(main.querySelectorAll('.workspace')).map(w => Math.round(w.getBoundingClientRect().height)),
+    workspaceSizes: Array.from(main.querySelectorAll('.workspace')).map(w => ({
+        id: (w.closest('[id]') || {}).id, space: w.dataset.space || '',
+        height: w.getBoundingClientRect().height,
+        border: getComputedStyle(w).borderTopStyle })),
     examples: main.querySelectorAll('article.example-like, details.example-like').length,
     checked: main.querySelectorAll('.runestone input:checked').length,
     radios: main.querySelectorAll('.runestone input[type=radio], .runestone input[type=checkbox]').length,
@@ -396,6 +401,17 @@ def check_browser(handouts_dir, pdf_dir, mathjax_dir, chrome):
                     problems.append(f"mathematics not typeset: {facts['math']} formulas, "
                                     f"{facts['mathErrors']} errors, {facts['rawMath']} left raw")
                 if view == "page":
+                    # Each workspace has at least the height set in settings.xml.
+                    short = []
+                    for w in facts["workspaceSizes"]:
+                        m = re.fullmatch(r"([\d.]+)(in|cm)", w["space"])
+                        want = float(m.group(1)) * (96 if m.group(2) == "in" else 96 / 2.54) if m else None
+                        if want is None or w["height"] < want - 1:
+                            short.append(f"{w['id']} ({w['space'] or 'no size'}: {w['height']:.0f}px)")
+                    if short:
+                        problems.append(f"workspace missing or too small on the page: {short}")
+                    if not facts["workspaceSizes"] and facts["examples"]:
+                        problems.append("no workspace on the page")
                     if facts["headingJumps"]:
                         problems.append(f"heading levels skip: {facts['headingJumps']}")
                     if facts["h1"] != 1:
@@ -419,7 +435,8 @@ def check_browser(handouts_dir, pdf_dir, mathjax_dir, chrome):
                 else:
                     extra = (f"{facts['pages']} pages, workspace heights {facts['workspaces']} px"
                              if view == "print preview" else
-                             f"{facts['stubs']} placeholders hidden, {facts['math']} formulas, "
+                             f"{facts['stubs']} placeholders hidden, {len(facts['workspaceSizes'])} workspaces "
+                             f"at their set height, {facts['math']} formulas, "
                              f"{facts['radios']} unanswered choices, {facts['blanks']} empty blanks")
                     ok(f"{label}: {extra}")
                 if view == "print preview" and pdf_dir:
