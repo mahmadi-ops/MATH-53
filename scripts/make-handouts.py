@@ -220,6 +220,7 @@ class Settings:
         self.drop = {d.get("ref"): (d.text or "").strip() for d in root.findall("drop")}
         self.titles = {t.get("ref"): t for t in root.findall("title")}
         self.statements = {t.get("ref"): t for t in root.findall("statement")}
+        self.prompts = {t.get("ref"): t for t in root.findall("prompt")}
 
 
 def load_nudges(path):
@@ -451,6 +452,47 @@ class Generator:
         self.set_title(new, ident, section)
         self.note(section, "example", ident,
                   "tasks" if tasks else f"workspace {new.get('workspace')}")
+        return new
+
+    def prompt(self, section, el):
+        """A remark or paragraph of the book given a handout-only wording in
+        settings.xml, so that it asks for what the book shows, with a
+        workspace under it.  A remark keeps its xml:id, its title and so its
+        name and number; a paragraph keeps its xml:id.  The workspace sits on
+        the last paragraph, which PreTeXt allows where it does not allow one
+        on a remark.  Like a handout-only statement, the prompt records a
+        fingerprint of the book's text and goes stale loudly."""
+        ident = el.get(XML_ID)
+        prompt = self.settings.prompts[ident]
+        current = fingerprint(el)
+        if prompt.get("of") != current:
+            raise HandoutError(
+                f"settings.xml gives {ident} a handout-only prompt written for another "
+                f"version of the book's text (of=\"{prompt.get('of')}\"). Compare the two, "
+                f"update the prompt if needed, and set of=\"{current}\".")
+        paragraphs = [copy.deepcopy(c) for c in prompt if isinstance(c.tag, str)]
+        if not paragraphs or any(local(c) != "p" for c in paragraphs):
+            raise HandoutError(f"The prompt for {ident} in settings.xml must hold one or more <p>.")
+        space = self.workspace(ident, prompt.get("workspace"))
+        if space:
+            paragraphs[-1].set("workspace", space)
+        name = local(el)
+        if name == "p":
+            if len(paragraphs) > 1:
+                raise HandoutError(f"The prompt for paragraph {ident} must be one <p>.")
+            para = paragraphs[0]
+            attrib = {XML_ID: ident, **dict(para.attrib)}
+            para.attrib.clear()
+            para.attrib.update(attrib)
+            self.note(section, "prompt", ident, f"paragraph, workspace {space}")
+            return para
+        if not numbered_block(el) or name not in REMARK_LIKE:
+            raise HandoutError(f"{ident}: a prompt can stand in for a remark or a paragraph, not a {name}.")
+        parts = ([serialize(self.clean_copy(el.find("title")), 2)] if el.find("title") is not None else [])
+        parts += [serialize(p, 2) for p in paragraphs]
+        new = etree.fromstring(f'<{name} xmlns:xml="{XML}" xml:id="{ident}">\n'
+                               + "\n".join(parts) + f"\n</{name}>")
+        self.note(section, "prompt", ident, f"{name} {self.numbers.get(el, '?')}, workspace {space}")
         return new
 
     def set_statement(self, section, new, el):
@@ -739,6 +781,10 @@ class Generator:
                     self.note(section, "skipped", cid, f"{name} division")
                     continue
                 dropped = cid in self.settings.drop
+                if cid in self.settings.prompts and not has_ancestor(child, REVEALING, section):
+                    out.append(self.prompt(section, child))
+                    walk_numbers_only(child)       # placeholders for what it held
+                    continue
                 if name in PROJECT_LIKE:
                     raise HandoutError(
                         f"{name} {cid}: project-like items have a counter of their "
@@ -1076,7 +1122,7 @@ def print_report(gen):
         for kind, ident, detail in rows:
             kinds.setdefault(kind, []).append((ident, detail))
         for kind in ("kept", "example", "interactive", "handout-only title",
-                     "handout-only statement", "figure kept", "interactive figure kept",
+                     "handout-only statement", "prompt", "figure kept", "interactive figure kept",
                      "figure dropped", "interactive figure dropped",
                      "cross-reference made plain text", "skipped"):
             if kind in kinds:

@@ -27,7 +27,9 @@ A handout keeps, in book order,
   proof (and of every algorithm and principle); a theorem that has a proof in
   the book is followed by "Proof." and blank space to write it in class,
 - the title and statement of every example, followed by blank workspace,
-- every true/false problem and checkpoint, with blank space under each part.
+- every true/false problem and checkpoint, with blank space under each part,
+- a few remarks and derivations, asked as questions with space under them
+  (see `<prompt>` below).
 
 It drops everything else: introductions, connecting paragraphs, remarks,
 proofs, solutions, Sage cells and plain exercises. It contains no solution, no
@@ -87,6 +89,15 @@ mathematics in a PDF reliably, and the first line of every handout says so.
   handout only, for a title that gives the answer away ("A System with a Unique
   Solution" is "A First System to Solve" in the handout). The book keeps its
   title.
+- `<prompt ref="ID" of="FINGERPRINT" workspace="2in">...</prompt>` turns a
+  remark or a paragraph of the book into a question in the handout, with space
+  under it: the claim of Remarks 3.27, 3.36 and 3.43 without the reason, the
+  question of Remark 3.45, Remark 1.17 asked about Example 1.15, and the set-up
+  of the interpolation system (1.5) and of the rotation matrix (3.3). A remark
+  keeps its title, name and number, and the content of the prompt replaces its
+  body; a paragraph needs an xml:id in the book. The workspace goes on the last
+  paragraph, since PreTeXt does not take one on a remark. `of` works as for
+  `<statement>` below.
 - `<statement ref="EXAMPLE-ID" of="FINGERPRINT">...</statement>` gives an
   example another statement in the handout only, for a statement that gives an
   answer away. The book keeps its statement. Because the handout then holds a
