@@ -110,18 +110,23 @@ also hide the player on the web page behind a picture that has to be clicked.)
 
 ## Asymptote figures
 
-One figure is drawn with Asymptote: `fig-plane-subspace` in Section 5.1 (a plane
-through the origin with two vectors and a linear combination of them). Its code
-is in the source, in an `<asymptote label="asymptote-plane-subspace">` element,
-and follows the MATH 13 book: `import graph3`, vector rendering for print
-(`settings.render=0` unless the output is HTML), an `addBox` call to leave room
-in the interactive viewport, and the book's colours. The lettering is set in
-Palatino (`mathpazo`) at 13 pt so that it stays readable on a phone.
+Four figures are drawn with Asymptote, all in Section 5.1: `fig-plane-subspace`
+(a plane through the origin with two vectors and a linear combination of them),
+`fig-line-through-origin-subspace` (the line of the example "A Line through the
+Origin Is a Subspace", with two of its vectors and a linear combination), and
+`fig-diagonal-line-subspace` and `fig-plane-x-equals-y-subspace` (the line
+x = y = z and the plane x - y = 0 of the example "Examples of Subspaces of R^3").
+The code of each is in the source, in an `<asymptote label="asymptote-...">`
+element, and follows the MATH 13 book: `import graph3`, vector rendering for
+print (`settings.render=0` unless the output is HTML), an `addBox` call to leave
+room in the interactive viewport, and the book's colours. The lettering is set
+in Palatino (`mathpazo`) at 13 pt so that it stays readable on a phone; column
+vectors in labels need `amsmath` and are set at 10 pt.
 
-The web version is a WebGL page that the reader can rotate
-(`generated-assets/asymptote/asymptote-plane-subspace.html`); the print version
-is the PDF beside it. Both are committed, because the deploy build does not
-generate assets. To regenerate them:
+The web version of each is a WebGL page that the reader can rotate
+(`generated-assets/asymptote/asymptote-plane-subspace.html` and so on); the
+print version is the PDF beside it. Both are committed, because the deploy build
+does not generate assets. To regenerate them, for each figure:
 
 ```
 pretext generate asymptote -x fig-plane-subspace
