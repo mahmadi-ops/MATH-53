@@ -29,6 +29,7 @@ elements cannot be formatted and stays plain. The styles are in `book-theme.css`
 |------|----------------|-----------|
 | `line-family.html` | Section 1.1, after the example "One Family, All Three Cases" | The lines `x + y = 1` and `ax + y = b`: sliders for `a` and `b` show one solution, none, or infinitely many |
 | `solution-set.html` | Section 1.1, after the parametric solution example | Two planes, a moving solution, and a third equation leaving a point, a line, or the empty set |
+| `../demos/row-reduction-stepper.html` | Section 1.4, at the end of the subsection "The Three Possible Outcomes" | The reader chooses every elementary row operation on an augmented matrix; the page does only the exact arithmetic, records the steps in the book's notation, and says when the matrix reaches row-echelon form and reduced row-echelon form |
 | `translated-solutions.html` | Section 2.3, in the example "Comparing a Homogeneous System with Its Non-Homogeneous Partner" | Scaling `v_1` moves along the line of homogeneous solutions; adding a particular solution `p` carries it to the parallel line `p + s v_1` |
 | `transformation-geometry.html` | Section 3.1, before the first example | `T(x,y,z) = (x+2y, 2x+y)` sends the basis vectors to matrix columns and loses the z-coordinate |
 | `shear-rotation.html` | Section 4.5, in the application "Rotating a Picture Using Only Shears" | A rotation through `θ` carried out as three shears `H_a V_b H_a`, with `a = −tan(θ/2)` and `b = sin θ` |
@@ -189,6 +190,43 @@ and has a text fallback without JavaScript; PreTeXt supplies the static SVGs
 in `assets/images/ch1-*-planes.svg` for print.
 
     planes.html?sys=1,1,2,-1:2,1,3,0:0,-2,1,2&radius=3&yaw=38&pitch=24
+
+## row-reduction-stepper.html
+
+`../demos/row-reduction-stepper.html` (with `../demos/js/row-reduction-stepper.js`
+and `../demos/css/row-reduction-stepper.css`) is the figure at the end of the
+subsection "The Three Possible Outcomes" in Section 1.4. It lives beside the
+counterexample builder in `assets/demos/` and uses this directory's
+`book-theme.css`, `book-theme.js` and `book-math.js`.
+
+The reader chooses each elementary row operation: Interchange, Scaling (a nonzero
+`k`) or Replacement, the rows, and `k` as an integer or a fraction such as `-2/3`.
+The page does the arithmetic with exact fractions and never suggests or performs
+a step. The history writes each step in the book's notation (`r₁ ↔ r₂`,
+`(1/3)r₂`, `−2r₁ + r₃`, with fractions stacked as in the worked examples), and
+Undo and Reset take steps back. The page says when the matrix reaches
+row-echelon form and when it reaches reduced row-echelon form, and marks the
+pivots then; it then asks whether the system has no solution, a unique
+solution, or infinitely many, and confirms or corrects the answer with the
+reasoning of the Existence and Uniqueness theorem. If a replacement puts a
+nonzero entry back where the reader had made a zero in a pivot column, the page
+says so and lets the step stand.
+
+The menu holds the three worked systems of that subsection (`eg-unique-solution`,
+`eg-no-solution-rr`, `eg-infinitely-many-rr`) and "Enter your own", for an
+augmented matrix with up to 4 rows and 6 columns.
+
+| Param | Meaning |
+|-------|---------|
+| `mat` | starting augmented matrix: rows separated by `:`, entries by `,`; integers or fractions such as `5/3`; at most 4 rows and 2 to 6 columns, the last one for the constants |
+
+    ../demos/row-reduction-stepper.html?mat=1,2,-1,0:2,4,1,3
+
+All controls are native and labeled, each step is announced in a status region,
+and without JavaScript the page gives the three starting matrices as text. The
+print version is the screenshot
+`generated-assets/preview/int-row-reduction-stepper-preview.png` beside the QR
+code; `python scripts/check-row-reduction-stepper.py --write-preview` rewrites it.
 
 ## eigenvectors.html
 

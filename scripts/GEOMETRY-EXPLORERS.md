@@ -8,6 +8,7 @@ They require no external JavaScript libraries, narration, or video downloads.
 | `source/linear-systems/sec-systems-of-linear-equations.ptx` | `line-family.html` | After the example "One Family, All Three Cases" |
 | `source/linear-systems/sec-systems-of-linear-equations.ptx` | `solution-set.html` | After the parametric example and its geometric interpretation |
 | `source/linear-systems/sec-row-reduction.ptx` | `planes.html` (six embeds, parameterized by `?sys=`) | Inside the unique-solution, inconsistent, and infinitely-many-solutions examples, and after each part of the "Three Ways to Have No Common Point" example |
+| `source/linear-systems/sec-row-reduction.ptx` | `../demos/row-reduction-stepper.html` (in `assets/demos/`) | At the end of the subsection "The Three Possible Outcomes", after the Existence and Uniqueness theorem and the paragraph that follows it |
 | `source/vectors/sec-homogeneous-systems.ptx` | `translated-solutions.html` | Inside the example "Comparing a Homogeneous System with Its Non-Homogeneous Partner", after the figure "The picture to remember" |
 | `source/linear-transformations/sec-transformations.ptx` | `transformation-geometry.html` | Before the opening ℝ³ → ℝ⁴ example; refers to the existing matrix-multiplication example |
 | `source/matrix-algebra/sec-elementary-matrices.ptx` | `shear-rotation.html` | In the application "Rotating a Picture Using Only Shears", after the four-panel figure |
@@ -195,3 +196,44 @@ The static print fallbacks for these embeds are the SVGs written by
 `scripts/make-chapter-one-planes.py` (axis and equation labels use
 `x₁, x₂, x₃`, matching the examples); re-embed their fonts with
 `python scripts/build-book-figures.py --embed-only` after regenerating.
+
+## The row-reduction stepper
+
+`assets/demos/row-reduction-stepper.html` (with `js/row-reduction-stepper.js` and
+`css/row-reduction-stepper.css` there) is the figure at the end of the
+subsection "The Three Possible Outcomes" in Section 1.4. The reader chooses
+every elementary row operation and the page only does the arithmetic, with exact
+fractions. It is laid out like the counterexample builder but takes its theme,
+its math formatting and its frame fitting from `assets/demos-manim/`
+(`book-theme.css`, `book-math.js`, `book-theme.js`). Its presets are the first
+matrices of the examples `eg-unique-solution`, `eg-no-solution-rr` and
+`eg-infinitely-many-rr`; if one of those examples changes, change the matching
+`mat` in `PRESETS` and the matching line of the no-JavaScript text.
+
+```sh
+pretext build web --no-generate
+python scripts/check-row-reduction-stepper.py
+```
+
+The check blocks every external request and compares the page with arithmetic
+done separately with Python's `Fraction`. It reads the three examples from the
+source, operations included, checks that each printed matrix follows from the one
+before, and replays the examples in the page arrow by arrow, comparing every
+matrix and every line of the history with the book. The inconsistent example
+stops at a row-echelon form in the book, so the check carries it on to the
+reduced form. Each system is then reduced again with a different order of
+operations and must end at the same reduced matrix. It also checks 400 random
+operations, the two echelon-form tests on every 2 × 3 matrix with entries 0, 1, 2
+and every 3 × 3 matrix of zeros and ones, the classification, the message about
+a lost zero, Undo and Reset, rejected input, "Enter your own" and `?mat=`, a
+whole reduction from the keyboard, the 375-pixel layout, reduced motion, the
+no-JavaScript text, and the figure's place and frame in the built section.
+
+The figure is numbered, because the text refers to it; when it was added, the
+sixteen numbered items after it in Chapter 1 each moved up by one. Its print
+version is a screenshot and a QR code, both committed:
+
+```sh
+python scripts/check-row-reduction-stepper.py --write-preview
+pretext generate qrcode -x int-row-reduction-stepper
+```

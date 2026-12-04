@@ -756,6 +756,48 @@
       <m>n</m> variables must be free. We will meet this consequence again in
       <xref ref="sec-homogeneous-systems" text="type-global"/>.
     </p>
+
+    <p>
+      <em>Row reduce it yourself.</em> In
+      <xref ref="fig-row-reduction-stepper" text="type-global" /> you choose every
+      elementary row operation, and the figure does only the arithmetic, exactly, with
+      fractions; it never suggests a step. Redo
+      <xref ref="eg-unique-solution" text="type-global" /> with it. Then press Reset and
+      reduce the same matrix again with a different order of operations, starting, for
+      instance, with an interchange. The row-echelon matrices you pass through may differ
+      from the first time, as <xref ref="rem-forward-backward" text="type-global" />
+      warns. Compare the two reduced row-echelon matrices you end with, and explain what
+      you see using <xref ref="thm-rref-unique" text="type-global" />.
+    </p>
+
+    <figure xml:id="fig-row-reduction-stepper">
+      <caption>
+        Choose Interchange, Scaling, or Replacement, pick the rows, and type the scalar
+        <m>k</m>, an integer or a fraction (type <m>-\tfrac{2}{3}</m> as <c>-2/3</c>).
+        The history records each step as <m>r_i \leftrightarrow r_j</m>, <m>k\,r_i</m>,
+        or <m>k\,r_j + r_i</m>; Undo takes back the last step and Reset returns to the
+        starting matrix. The figure says when the matrix reaches row-echelon form and
+        when it reaches reduced row-echelon form, marks the pivots, and then asks you to
+        classify the system using
+        <xref ref="rem-free-variables-count" text="type-global" />. The menu holds the
+        systems of <xref ref="eg-unique-solution" text="type-global" />,
+        <xref ref="eg-no-solution-rr" text="type-global" />, and
+        <xref ref="eg-infinitely-many-rr" text="type-global" />; you can also enter an
+        augmented matrix of your own.
+      </caption>
+      <interactive xml:id="int-row-reduction-stepper"
+        iframe="demos/row-reduction-stepper.html" width="100%" aspect="5:6">
+        <shortdescription>
+          An augmented matrix with controls for the three elementary row operations. The
+          reader chooses each operation, its rows, and its scalar; the figure does the
+          exact arithmetic, lists the steps taken, and says when the matrix reaches
+          row-echelon form and reduced row-echelon form.
+        </shortdescription>
+      </interactive>
+    </figure>
+    <p>
+      <url href="external/demos/row-reduction-stepper.html">Open the stepper on its own.</url>
+    </p>
   </subsection>
 
   <subsection xml:id="subsec-systems-with-parameters">

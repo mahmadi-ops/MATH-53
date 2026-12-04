@@ -36,3 +36,11 @@ compile `demos/lib/demo2.coffee` with CoffeeScript 1.x (NOT bare mode — the
 concatenate `demos/css/demo.css`, `demos/vendor/katex.css`, and `mathbox.css`
 into `css/demo.css`, and render `demos/Axequalsb.mako` with Mako using a
 CoffeeScript filter for the inline script block.
+
+## Pages that are not part of the MathBox build
+
+`row-reduction-stepper.html`, like `counterexample-diagonalization.html` and
+`predict-transient-growth.html`, is one of the book's own pages. With its files in
+`css/` and `js/` it uses no third-party code and none of the libraries above. It
+is described in [the interactive figures notes](../demos-manim/README.md) and
+checked by `scripts/check-row-reduction-stepper.py`.
