@@ -17,6 +17,10 @@ see [geometry explorer previews and checks](scripts/GEOMETRY-EXPLORERS.md).
 For the self-checking checkpoints at the ends of six subsections, and how to add
 another, see [the checkpoint notes](scripts/CHECKPOINTS.md).
 
+For the lecture handouts, the release of the book section by section, and the
+three build targets (`web`, `handouts`, `full`), see
+[the handout and release notes](scripts/HANDOUTS.md).
+
 To deploy your output to GitHub pages, run `pretext deploy`.
 
 To compile a pdf, run `pretext build print`.

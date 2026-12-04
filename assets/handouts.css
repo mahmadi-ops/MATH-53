@@ -1,0 +1,13 @@
+/* Extra styles of the lecture handouts (target `handouts`).  Loaded after
+   custom.css, which gives the handouts the book's type and colors.
+   See scripts/HANDOUTS.md. */
+
+/* Numbering placeholders.  A handout shows the book's numbers, so for every
+   numbered item of the book that it leaves out, make-handouts.py writes an
+   empty item in the same place; its xml:id starts with "stub-".  They take a
+   number and are never shown: not on the page, not in the print preview, not
+   to a screen reader.  (display: none also removes them from the
+   accessibility tree.) */
+[id^="stub-"] {
+    display: none !important;
+}
