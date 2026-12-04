@@ -300,6 +300,14 @@ PAGE_FACTS = r"""() => {
     stubsNotRemoved: Array.from(document.querySelectorAll('[id^="stub-"]')).filter(e => getComputedStyle(e).display !== 'none').map(e => e.id),
     stubNumbers: Array.from(document.querySelectorAll('[id^="stub-"] .codenumber')).map(e => e.textContent.replace(/\.$/, '').trim()),
     workspaces: Array.from(main.querySelectorAll('.workspace')).map(w => Math.round(w.getBoundingClientRect().height)),
+    // Each block with a workspace fills the window below the sticky navigation bar.
+    screenShort: Array.from(document.querySelectorAll('.handout:not(.printout) :is(article:has(> .workspace), article:has(> .para > .workspace)), .handout:not(.printout) > .para:has(> .workspace)'))
+        .filter(b => b.getBoundingClientRect().height < innerHeight - (document.querySelector('.ptx-navbar') || {offsetHeight: 0}).offsetHeight - 1)
+        .map(b => b.id),
+    // The look of the book: olive panels for examples, true/false problems and checkpoints.
+    offTheme: Array.from(main.querySelectorAll('article.example-like, article.activity, article.exercise-like:not(.task)'))
+        .filter(b => !document.documentElement.classList.contains('dark-mode') && getComputedStyle(b).backgroundColor !== 'rgb(237, 240, 230)')
+        .map(b => b.id),
     workspaceSizes: Array.from(main.querySelectorAll('.workspace')).map(w => ({
         id: (w.closest('[id]') || {}).id, space: w.dataset.space || '',
         height: w.getBoundingClientRect().height,
@@ -422,6 +430,10 @@ def check_browser(handouts_dir, pdf_dir, mathjax_dir, chrome):
                             short.append(f"{w['id']} ({w['space'] or 'no size'}: {w['height']:.0f}px)")
                     if short:
                         problems.append(f"workspace missing or too small on the page: {short}")
+                    if facts["screenShort"]:
+                        problems.append(f"blocks that do not fill the window: {facts['screenShort']}")
+                    if facts["offTheme"]:
+                        problems.append(f"blocks without the book's olive panel: {facts['offTheme']}")
                     if not facts["workspaceSizes"] and facts["examples"]:
                         problems.append("no workspace on the page")
                     if facts["headingJumps"]:

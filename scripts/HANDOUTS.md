@@ -230,7 +230,21 @@ matching math font, the colors of definitions and theorems, and the styling of
 the true/false problems and the checkpoints (which is tied to the xml:ids of
 those problems, kept in the handouts). The rest of those files does nothing on a handout page.
 `assets/handouts.css` adds the rule that hides the placeholders and the dashed
-outline of a workspace on the web page. PreTeXt gives a workspace a height only
+outline of a workspace on the web page. It also gives the open blocks of a
+handout the book's look: in the book, examples, checkpoints and proofs are
+folded (knowls), and `custom.css` colors only those, so the handouts repeat
+the olive panel and title of an example or checkpoint and the grey panel of a
+proof.
+
+For the projector, every block that holds a workspace is at least as tall as
+the browser window below the navigation bar, and its workspace stretches to
+fill it: in full screen, a block scrolled to the top fills the screen alone.
+Scrolling always comes to rest at the start of a block (CSS scroll snapping),
+so Page Down, the arrow keys or a presentation clicker step from one block to
+the next. A true/false problem, a checkpoint or an example with parts stops at
+its title and then at each part. A theorem's stop shows the theorem with its
+proof space. A short block without a workspace, such as a definition, shares
+the screen with the top of the block after it. PreTeXt gives a workspace a height only
 in the print preview, so the script writes one rule per workspace size into
 `assets/handouts-workspace.css` (generated and committed, like the handout
 source) to give it its height on the web page as well. Neither touches the
