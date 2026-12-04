@@ -633,5 +633,190 @@
         </p>
       </solution>
     </example>
+
+    <exercise xml:id="ck-new-right-hand-side">
+      <title>Solutions for a New Right-Hand Side</title>
+      <introduction>
+        <p>
+          A matrix <m>A</m> has three columns. Its entries are not given, but two facts
+          about it are.
+          <ul>
+            <li>
+              <p>
+                The solution set of <m>A\vec{x} = \vec{b}</m> is the line of all vectors
+                <m>\vec{p} + s\vec{v}_1</m>, <m>s \in \R</m>, where
+                <m>\vec{p} = (1, 0, 2)</m> and <m>\vec{v}_1 = (-1, 1, 3)</m>.
+              </p>
+            </li>
+            <li>
+              <p>
+                For a second right-hand side <m>\vec{c}</m>, the vector
+                <m>\vec{q} = (2, 5, 0)</m> is a solution of <m>A\vec{x} = \vec{c}</m>.
+              </p>
+            </li>
+          </ul>
+          Answer each part, then select <em>Check Me</em> to see feedback. You can change
+          an answer and check again.
+        </p>
+      </introduction>
+      <task xml:id="ck-new-rhs-solution">
+        <statement>
+          <p>
+            Exactly one solution of <m>A\vec{x} = \vec{c}</m> has first entry <m>0</m>.
+            Its second entry is <fillin name="rhsSecond" mode="number" answer="7" width="5" /> and its
+            third entry is <fillin name="rhsThird" mode="number" answer="6" width="5" />.
+          </p>
+        </statement>
+        <evaluation>
+          <evaluate name="rhsSecond">
+            <test correct="yes">
+              <numcmp value="7" />
+              <feedback>
+                <p>
+                  Yes. By <xref ref="thm-particular-plus-homogeneous" text="type-global" />
+                  the solutions of <m>A\vec{x} = \vec{c}</m> are the vectors
+                  <m>\vec{q} + s\vec{v}_1 = (2 - s, \, 5 + s, \, 3s)</m>, and the first entry
+                  is <m>0</m> when <m>s = 2</m>.
+                </p>
+              </feedback>
+            </test>
+            <test>
+              <numcmp value="1" />
+              <feedback>
+                <p>
+                  The vector <m>(0, 1, 5) = \vec{p} + \vec{v}_1</m> solves
+                  <m>A\vec{x} = \vec{b}</m>, not <m>A\vec{x} = \vec{c}</m>. Start from
+                  <m>\vec{q}</m> instead of <m>\vec{p}</m>.
+                </p>
+              </feedback>
+            </test>
+            <test>
+              <numcmp value="5" />
+              <feedback>
+                <p>
+                  That is the second entry of <m>\vec{q}</m> itself, whose first entry is
+                  <m>2</m>. Which vectors can be added to <m>\vec{q}</m> without changing
+                  <m>A\vec{q} = \vec{c}</m>?
+                </p>
+              </feedback>
+            </test>
+            <test>
+              <numcmp min="-1000000" max="1000000" />
+              <feedback>
+                <p>
+                  Not yet. The line <m>s\vec{v}_1</m> is the solution set of
+                  <m>A\vec{x} = \vec{0}</m>, and that set does not depend on the right-hand
+                  side. Add a multiple of <m>\vec{v}_1</m> to <m>\vec{q}</m>.
+                </p>
+              </feedback>
+            </test>
+          </evaluate>
+          <evaluate name="rhsThird">
+            <test correct="yes">
+              <numcmp value="6" />
+              <feedback>
+                <p>
+                  Yes: <m>\vec{q} + 2\vec{v}_1 = (0, 7, 6)</m>, and
+                  <m>A(\vec{q} + 2\vec{v}_1) = \vec{c} + 2 \cdot \vec{0} = \vec{c}</m>.
+                </p>
+              </feedback>
+            </test>
+            <test>
+              <numcmp value="5" />
+              <feedback>
+                <p>
+                  The vector <m>(0, 1, 5) = \vec{p} + \vec{v}_1</m> solves
+                  <m>A\vec{x} = \vec{b}</m>, not <m>A\vec{x} = \vec{c}</m>. Start from
+                  <m>\vec{q}</m> instead of <m>\vec{p}</m>.
+                </p>
+              </feedback>
+            </test>
+            <test>
+              <numcmp min="-1000000" max="1000000" />
+              <feedback>
+                <p>
+                  Not yet. Every solution of <m>A\vec{x} = \vec{c}</m> is
+                  <m>\vec{q} + s\vec{v}_1 = (2 - s, \, 5 + s, \, 3s)</m> for some
+                  <m>s</m>. Which <m>s</m> makes the first entry <m>0</m>?
+                </p>
+              </feedback>
+            </test>
+          </evaluate>
+        </evaluation>
+      </task>
+      <task xml:id="ck-new-rhs-sum">
+        <statement>
+          <p>
+            Which of these vectors are solutions of
+            <m>A\vec{x} = \vec{b} + \vec{c}</m>? Select all of them.
+          </p>
+        </statement>
+        <choices multiple-correct="yes">
+          <choice correct="yes">
+            <statement>
+              <p><m>\vec{p} + \vec{q}</m></p>
+            </statement>
+            <feedback>
+              <p>
+                <m>\vec{p} + \vec{q}</m> is a solution:
+                <m>A(\vec{p} + \vec{q}) = A\vec{p} + A\vec{q} = \vec{b} + \vec{c}</m>.
+              </p>
+            </feedback>
+          </choice>
+          <choice correct="yes">
+            <statement>
+              <p><m>\vec{p} + \vec{q} - 4\vec{v}_1</m></p>
+            </statement>
+            <feedback>
+              <p>
+                <m>\vec{p} + \vec{q} - 4\vec{v}_1</m> is a solution: subtracting
+                <m>4\vec{v}_1</m> changes nothing, because <m>A\vec{v}_1 = \vec{0}</m>.
+              </p>
+            </feedback>
+          </choice>
+          <choice>
+            <statement>
+              <p><m>\vec{q} + \vec{v}_1</m></p>
+            </statement>
+            <feedback>
+              <p>
+                <m>\vec{q} + \vec{v}_1</m> is not a solution:
+                <m>A(\vec{q} + \vec{v}_1) = \vec{c}</m>, and
+                <m>\vec{c} \neq \vec{b} + \vec{c}</m> because <m>\vec{b} \neq \vec{0}</m>.
+                (If <m>\vec{b}</m> were <m>\vec{0}</m>, then <m>\vec{p}</m> would be a
+                multiple of <m>\vec{v}_1</m>, and it is not.)
+              </p>
+            </feedback>
+          </choice>
+          <choice>
+            <statement>
+              <p><m>2\vec{p}</m></p>
+            </statement>
+            <feedback>
+              <p>
+                <m>2\vec{p}</m> is not a solution: <m>A(2\vec{p}) = 2\vec{b}</m>, which
+                equals <m>\vec{b} + \vec{c}</m> only if <m>\vec{b} = \vec{c}</m>. That
+                cannot be, since <m>\vec{q}</m> is not on the line
+                <m>\vec{p} + s\vec{v}_1</m>.
+              </p>
+            </feedback>
+          </choice>
+          <choice>
+            <statement>
+              <p><m>\tfrac{1}{2}(\vec{p} + \vec{q})</m></p>
+            </statement>
+            <feedback>
+              <p>
+                <m>\tfrac{1}{2}(\vec{p} + \vec{q})</m> is not a solution: it gives
+                <m>\tfrac{1}{2}(\vec{b} + \vec{c})</m>, which equals
+                <m>\vec{b} + \vec{c}</m> only if <m>\vec{b} + \vec{c} = \vec{0}</m>. Then
+                <m>\vec{p} + \vec{q} = (3, 5, 2)</m> would be a multiple of
+                <m>\vec{v}_1</m>, and it is not.
+              </p>
+            </feedback>
+          </choice>
+        </choices>
+      </task>
+    </exercise>
   </subsection>
 </section>

@@ -324,6 +324,296 @@
         </p>
       </solution>
     </example>
+
+    <exercise xml:id="ck-coordinates-without-vectors">
+      <title>Coordinates Without the Vectors</title>
+      <introduction>
+        <p>
+          A vector space <m>V</m> has two ordered bases,
+          <m>\mathcal{B}_1 = \{ \vec{u}_1, \vec{u}_2 \}</m> and
+          <m>\mathcal{B}_2 = \{ \vec{v}_1, \vec{v}_2 \}</m>. We are not told what <m>V</m>
+          is or what these four vectors are, only how the two bases are related:
+          <md>
+            \vec{u}_1 = \vec{v}_1 + \vec{v}_2, \qquad \vec{u}_2 = 2\vec{v}_1 - \vec{v}_2.
+          </md>
+          Answer each part, then select <em>Check Me</em> to see feedback. You can change
+          an answer and check again.
+        </p>
+      </introduction>
+      <task xml:id="ck-coordinates-forward">
+        <statement>
+          <p>
+            A vector <m>\vec{x}</m> has
+            <m>[\vec{x}]_{\mathcal{B}_1} = \begin{bmatrix} 3 \\ 1 \end{bmatrix}</m>. Then
+            the first entry of <m>[\vec{x}]_{\mathcal{B}_2}</m> is
+            <fillin name="forwardFirst" mode="number" answer="5" width="5" /> and its
+            second entry is
+            <fillin name="forwardSecond" mode="number" answer="2" width="5" />.
+          </p>
+        </statement>
+        <evaluation>
+          <evaluate name="forwardFirst">
+            <test correct="yes">
+              <numcmp value="5" />
+              <feedback>
+                <p>
+                  Yes:
+                  <m>\vec{x} = 3\vec{u}_1 + \vec{u}_2
+                  = 3(\vec{v}_1 + \vec{v}_2) + (2\vec{v}_1 - \vec{v}_2)
+                  = 5\vec{v}_1 + 2\vec{v}_2</m>.
+                </p>
+              </feedback>
+            </test>
+            <test>
+              <numcmp value="3" />
+              <feedback>
+                <p>
+                  <m>3</m> is the weight on <m>\vec{u}_1</m>, not on <m>\vec{v}_1</m>.
+                  Start from <m>\vec{x} = 3\vec{u}_1 + \vec{u}_2</m> and substitute the
+                  two relations.
+                </p>
+              </feedback>
+            </test>
+            <test>
+              <numcmp value="4" />
+              <feedback>
+                <p>
+                  That pairs the weights <m>3</m> and <m>1</m> with the two coefficients
+                  of the first relation. Each relation expands one basis vector, so
+                  substitute instead:
+                  <m>\vec{x} = 3(\vec{v}_1 + \vec{v}_2) + (2\vec{v}_1 - \vec{v}_2)</m>,
+                  and collect the multiples of <m>\vec{v}_1</m>.
+                </p>
+              </feedback>
+            </test>
+            <test>
+              <numcmp min="-1000000" max="1000000" />
+              <feedback>
+                <p>
+                  By <xref ref="def-coordinate-vector" text="type-global" />,
+                  <m>\vec{x} = 3\vec{u}_1 + \vec{u}_2</m>. Replace <m>\vec{u}_1</m> and
+                  <m>\vec{u}_2</m> using the relations and collect the multiples of
+                  <m>\vec{v}_1</m>.
+                </p>
+              </feedback>
+            </test>
+          </evaluate>
+          <evaluate name="forwardSecond">
+            <test correct="yes">
+              <numcmp value="2" />
+              <feedback>
+                <p>
+                  Yes: the multiples of <m>\vec{v}_2</m> add up to
+                  <m>3(1) + 1(-1) = 2</m>, so
+                  <m>[\vec{x}]_{\mathcal{B}_2} = \begin{bmatrix} 5 \\ 2 \end{bmatrix}</m>.
+                </p>
+              </feedback>
+            </test>
+            <test>
+              <numcmp value="1" />
+              <feedback>
+                <p>
+                  <m>1</m> is the weight on <m>\vec{u}_2</m>, not on <m>\vec{v}_2</m>.
+                  Start from <m>\vec{x} = 3\vec{u}_1 + \vec{u}_2</m> and substitute the
+                  two relations.
+                </p>
+              </feedback>
+            </test>
+            <test>
+              <numcmp value="5" />
+              <feedback>
+                <p>
+                  That pairs the weights <m>3</m> and <m>1</m> with the two coefficients
+                  of the second relation. Each relation expands one basis vector, so
+                  substitute instead:
+                  <m>\vec{x} = 3(\vec{v}_1 + \vec{v}_2) + (2\vec{v}_1 - \vec{v}_2)</m>,
+                  and collect the multiples of <m>\vec{v}_2</m>.
+                </p>
+              </feedback>
+            </test>
+            <test>
+              <numcmp min="-1000000" max="1000000" />
+              <feedback>
+                <p>
+                  In <m>3(\vec{v}_1 + \vec{v}_2) + (2\vec{v}_1 - \vec{v}_2)</m>, collect
+                  the multiples of <m>\vec{v}_2</m>.
+                </p>
+              </feedback>
+            </test>
+          </evaluate>
+        </evaluation>
+      </task>
+      <task xml:id="ck-coordinates-backward">
+        <statement>
+          <p>
+            A vector <m>\vec{y}</m> has
+            <m>[\vec{y}]_{\mathcal{B}_2} = \begin{bmatrix} 4 \\ 1 \end{bmatrix}</m>. Then
+            the first entry of <m>[\vec{y}]_{\mathcal{B}_1}</m> is
+            <fillin name="backwardFirst" mode="number" answer="2" width="5" /> and its
+            second entry is
+            <fillin name="backwardSecond" mode="number" answer="1" width="5" />.
+          </p>
+        </statement>
+        <evaluation>
+          <evaluate name="backwardFirst">
+            <test correct="yes">
+              <numcmp value="2" />
+              <feedback>
+                <p>
+                  Yes. Write
+                  <m>\vec{y} = a\vec{u}_1 + b\vec{u}_2
+                  = (a + 2b)\vec{v}_1 + (a - b)\vec{v}_2</m>. Since
+                  <m>\vec{y} = 4\vec{v}_1 + \vec{v}_2</m> and coordinates are unique
+                  (<xref ref="thm-coordinates-unique" text="type-global" />),
+                  <m>a + 2b = 4</m> and <m>a - b = 1</m>, so <m>a = 2</m> and
+                  <m>b = 1</m>.
+                </p>
+              </feedback>
+            </test>
+            <test>
+              <numcmp value="6" />
+              <feedback>
+                <p>
+                  That is the substitution of part (a) again: it gives the
+                  <m>\mathcal{B}_2</m>-coordinates of <m>4\vec{u}_1 + \vec{u}_2</m>. Here
+                  the unknowns are the weights on <m>\vec{u}_1</m> and
+                  <m>\vec{u}_2</m>. Write <m>\vec{y} = a\vec{u}_1 + b\vec{u}_2</m> and
+                  solve for <m>a</m> and <m>b</m>.
+                </p>
+              </feedback>
+            </test>
+            <test>
+              <numcmp value="4" />
+              <feedback>
+                <p>
+                  <m>4</m> is the weight on <m>\vec{v}_1</m>, not on <m>\vec{u}_1</m>.
+                  Write <m>\vec{y} = a\vec{u}_1 + b\vec{u}_2</m>, substitute the
+                  relations, and compare with <m>4\vec{v}_1 + \vec{v}_2</m>.
+                </p>
+              </feedback>
+            </test>
+            <test>
+              <numcmp min="-1000000" max="1000000" />
+              <feedback>
+                <p>
+                  Write <m>\vec{y} = a\vec{u}_1 + b\vec{u}_2</m>, substitute the
+                  relations, and compare with
+                  <m>\vec{y} = 4\vec{v}_1 + \vec{v}_2</m>. You get two equations for
+                  <m>a</m> and <m>b</m>.
+                </p>
+              </feedback>
+            </test>
+          </evaluate>
+          <evaluate name="backwardSecond">
+            <test correct="yes">
+              <numcmp value="1" />
+              <feedback>
+                <p>
+                  Yes. As a check,
+                  <m>2\vec{u}_1 + \vec{u}_2
+                  = 2(\vec{v}_1 + \vec{v}_2) + (2\vec{v}_1 - \vec{v}_2)
+                  = 4\vec{v}_1 + \vec{v}_2</m>.
+                </p>
+              </feedback>
+            </test>
+            <test>
+              <numcmp value="3" />
+              <feedback>
+                <p>
+                  That is the substitution of part (a) again. Here the unknowns are the
+                  weights on <m>\vec{u}_1</m> and <m>\vec{u}_2</m>: solve
+                  <m>a + 2b = 4</m> and <m>a - b = 1</m>.
+                </p>
+              </feedback>
+            </test>
+            <test>
+              <numcmp min="-1000000" max="1000000" />
+              <feedback>
+                <p>
+                  From <m>\vec{y} = a\vec{u}_1 + b\vec{u}_2
+                  = (a + 2b)\vec{v}_1 + (a - b)\vec{v}_2</m>, solve <m>a + 2b = 4</m>
+                  and <m>a - b = 1</m>.
+                </p>
+              </feedback>
+            </test>
+          </evaluate>
+        </evaluation>
+      </task>
+      <task xml:id="ck-coordinates-statements">
+        <statement>
+          <p>
+            Which of these statements are true? Select all of them.
+          </p>
+        </statement>
+        <choices multiple-correct="yes">
+          <choice correct="yes">
+            <statement>
+              <p>
+                <m>[\vec{u}_2]_{\mathcal{B}_2} = \begin{bmatrix} 2 \\ -1 \end{bmatrix}</m>
+              </p>
+            </statement>
+            <feedback>
+              <p>
+                <m>[\vec{u}_2]_{\mathcal{B}_2}</m>: true. The relation
+                <m>\vec{u}_2 = 2\vec{v}_1 - \vec{v}_2</m> is exactly this statement.
+              </p>
+            </feedback>
+          </choice>
+          <choice correct="yes">
+            <statement>
+              <p>
+                <m>[\vec{u}_2]_{\mathcal{B}_1} = \begin{bmatrix} 0 \\ 1 \end{bmatrix}</m>
+              </p>
+            </statement>
+            <feedback>
+              <p>
+                <m>[\vec{u}_2]_{\mathcal{B}_1}</m>: true, because
+                <m>\vec{u}_2 = 0\vec{u}_1 + 1\vec{u}_2</m>. Relative to its own basis, a
+                basis vector always has a coordinate vector of this kind, whatever the
+                vector itself is.
+              </p>
+            </feedback>
+          </choice>
+          <choice>
+            <statement>
+              <p>
+                <m>[\vec{v}_1]_{\mathcal{B}_1} = \begin{bmatrix} 1 \\ 1 \end{bmatrix}</m>
+              </p>
+            </statement>
+            <feedback>
+              <p>
+                <m>[\vec{v}_1]_{\mathcal{B}_1}</m>: false. The vector whose
+                <m>\mathcal{B}_1</m>-coordinates are <m>1</m> and <m>1</m> is
+                <m>\vec{u}_1 + \vec{u}_2 = 3\vec{v}_1</m>. So
+                <m>\vec{v}_1 = \tfrac{1}{3}\vec{u}_1 + \tfrac{1}{3}\vec{u}_2</m>, and
+                both entries of <m>[\vec{v}_1]_{\mathcal{B}_1}</m> are
+                <m>\tfrac{1}{3}</m>.
+              </p>
+            </feedback>
+          </choice>
+          <choice>
+            <statement>
+              <p>
+                Some nonzero vector of <m>V</m> has the same coordinate vector relative
+                to <m>\mathcal{B}_1</m> as relative to <m>\mathcal{B}_2</m>.
+              </p>
+            </statement>
+            <feedback>
+              <p>
+                The same coordinates in both bases: false. If
+                <m>[\vec{x}]_{\mathcal{B}_1}</m> has entries <m>a</m> and <m>b</m>, then
+                <m>\vec{x} = a\vec{u}_1 + b\vec{u}_2
+                = (a + 2b)\vec{v}_1 + (a - b)\vec{v}_2</m>, so
+                <m>[\vec{x}]_{\mathcal{B}_2}</m> has entries <m>a + 2b</m> and
+                <m>a - b</m>. The two coordinate vectors agree only if
+                <m>a + 2b = a</m> and <m>a - b = b</m>, which forces <m>b = 0</m> and
+                then <m>a = 0</m>.
+              </p>
+            </feedback>
+          </choice>
+        </choices>
+      </task>
+    </exercise>
   </subsection>
 
   <subsection xml:id="subsec-change-of-basis">

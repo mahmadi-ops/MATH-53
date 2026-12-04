@@ -243,5 +243,201 @@
         </p>
       </solution>
     </example>
+
+    <exercise xml:id="ck-det-without-entries">
+      <title>Determinants Without the Entries</title>
+      <introduction>
+        <p>
+          A <m>3 \times 3</m> matrix <m>A</m> has rows
+          <m>\vec{r}_1, \vec{r}_2, \vec{r}_3</m>, and <m>\det A = 5</m>. Its entries are
+          not given. Answer each part, then select <em>Check Me</em> to see feedback. You
+          can change an answer and check again.
+        </p>
+      </introduction>
+      <task xml:id="ck-det-scale-replace">
+        <statement>
+          <p>
+            The determinant of <m>2A</m> is
+            <fillin name="detDouble" mode="number" answer="40" width="5" />. The matrix
+            with rows <m>\vec{r}_1 + 2\vec{r}_3, \; \vec{r}_2, \; \vec{r}_3</m> has
+            determinant <fillin name="detReplace" mode="number" answer="5" width="5" />.
+          </p>
+        </statement>
+        <evaluation>
+          <evaluate name="detDouble">
+            <test correct="yes">
+              <numcmp value="40" />
+              <feedback>
+                <p>
+                  Yes: <m>2A</m> has each of its three rows doubled, so
+                  <m>\det(2A) = 2^3 \cdot 5 = 40</m>
+                  (<xref ref="thm-det-scalar-multiple" text="type-global" />).
+                </p>
+              </feedback>
+            </test>
+            <test>
+              <numcmp value="10" />
+              <feedback>
+                <p>
+                  Doubling <em>one</em> row doubles the determinant. In <m>2A</m> all
+                  three rows are doubled; see
+                  <xref ref="thm-det-scalar-multiple" text="type-global" />.
+                </p>
+              </feedback>
+            </test>
+            <test>
+              <numcmp min="-1000000" max="1000000" />
+              <feedback>
+                <p>
+                  How many rows of <m>A</m> are multiplied by <m>2</m> to make
+                  <m>2A</m>? Each one contributes a factor of <m>2</m>, by part (2) of
+                  <xref ref="thm-row-ops-determinant" text="type-global" />.
+                </p>
+              </feedback>
+            </test>
+          </evaluate>
+          <evaluate name="detReplace">
+            <test correct="yes">
+              <numcmp value="5" />
+              <feedback>
+                <p>
+                  Yes: adding <m>2</m> times row <m>3</m> to row <m>1</m> is a
+                  single row operation of the kind that leaves the determinant
+                  unchanged, by part (3) of
+                  <xref ref="thm-row-ops-determinant" text="type-global" />.
+                </p>
+              </feedback>
+            </test>
+            <test>
+              <numcmp value="10" />
+              <feedback>
+                <p>
+                  No row of the matrix is scaled here. The <m>2</m> multiplies
+                  <m>\vec{r}_3</m> on its way into row <m>1</m>, and row <m>3</m> itself
+                  stays <m>\vec{r}_3</m>. Which part of
+                  <xref ref="thm-row-ops-determinant" text="type-global" /> applies?
+                </p>
+              </feedback>
+            </test>
+            <test>
+              <numcmp min="-1000000" max="1000000" />
+              <feedback>
+                <p>
+                  Which single row operation turns <m>A</m> into this matrix, and what
+                  does <xref ref="thm-row-ops-determinant" text="type-global" /> say it
+                  does to the determinant?
+                </p>
+              </feedback>
+            </test>
+          </evaluate>
+        </evaluation>
+      </task>
+      <task xml:id="ck-det-all-at-once">
+        <statement>
+          <p>
+            Now change all three rows at once. The matrix with rows
+            <m>\vec{r}_1 + \vec{r}_2, \; \vec{r}_2 + \vec{r}_3, \; \vec{r}_3 + \vec{r}_1</m>
+            has determinant <fillin name="detSums" mode="number" answer="10" width="5" />.
+            The matrix with rows
+            <m>\vec{r}_1 - \vec{r}_2, \; \vec{r}_2 - \vec{r}_3, \; \vec{r}_3 - \vec{r}_1</m>
+            has determinant <fillin name="detDifferences" mode="number" answer="0" width="5" />.
+          </p>
+        </statement>
+        <evaluation>
+          <evaluate name="detSums">
+            <test correct="yes">
+              <numcmp value="10" />
+              <feedback>
+                <p>
+                  Yes. Work back toward <m>A</m> one operation at a time: subtract
+                  row <m>1</m> from row <m>3</m>, then add row <m>2</m> to row <m>3</m>.
+                  Row <m>3</m> is now <m>2\vec{r}_3</m>. Factor out the <m>2</m>. Then
+                  subtracting row <m>3</m> from row <m>2</m>, and row <m>2</m> from row
+                  <m>1</m>, brings back <m>\vec{r}_1, \vec{r}_2, \vec{r}_3</m>. So the
+                  determinant is <m>2 \cdot 5 = 10</m>. The factor <m>2</m> is the
+                  determinant that appeared in
+                  <xref ref="eg-independence-sums" text="type-global" />.
+                </p>
+              </feedback>
+            </test>
+            <test>
+              <numcmp value="5" />
+              <feedback>
+                <p>
+                  These are not three row operations done one after another. Part (3) of
+                  <xref ref="thm-row-ops-determinant" text="type-global" /> adds a
+                  multiple of a row of the <em>current</em> matrix. Once row <m>1</m> has
+                  become <m>\vec{r}_1 + \vec{r}_2</m>, the vector <m>\vec{r}_1</m> is no
+                  longer a row, so row <m>3</m> cannot become
+                  <m>\vec{r}_3 + \vec{r}_1</m> in one step.
+                </p>
+              </feedback>
+            </test>
+            <test>
+              <numcmp min="-1000000" max="1000000" />
+              <feedback>
+                <p>
+                  Work from the new matrix back toward <m>A</m> one row operation at a
+                  time, and keep track of every factor. Start by subtracting row
+                  <m>1</m> from row <m>3</m>.
+                </p>
+              </feedback>
+            </test>
+          </evaluate>
+          <evaluate name="detDifferences">
+            <test correct="yes">
+              <numcmp value="0" />
+              <feedback>
+                <p>
+                  Yes. The three new rows add up to the zero vector, so adding rows
+                  <m>1</m> and <m>2</m> to row <m>3</m> leaves a row of zeros, and the
+                  determinant is <m>0</m>. By
+                  <xref ref="thm-det-nonzero-iff-invertible" text="type-global" />, the
+                  new matrix is not invertible, although <m>A</m> is.
+                </p>
+              </feedback>
+            </test>
+            <test>
+              <numcmp value="5" />
+              <feedback>
+                <p>
+                  As with the sums, these are not three row operations done one after
+                  another, so the determinant need not stay at <m>5</m>. Add the three
+                  new rows together. What do you get?
+                </p>
+              </feedback>
+            </test>
+            <test>
+              <numcmp min="-1000000" max="1000000" />
+              <feedback>
+                <p>
+                  Add the three new rows together. What does the result tell you about
+                  the matrix?
+                </p>
+              </feedback>
+            </test>
+          </evaluate>
+        </evaluation>
+      </task>
+      <task xml:id="ck-det-of-sum">
+        <statement correct="no">
+          <p>
+            Knowing only that <m>\det A = 5</m>, we can conclude that
+            <m>\det(A + I) = 6</m>.
+          </p>
+        </statement>
+        <feedback>
+          <p>
+            False. The determinant of a sum is not the sum of the determinants. In fact
+            <m>\det A</m> does not determine <m>\det(A + I)</m> at all. Let <m>A</m> have
+            <m>5, 1, 1</m> on its main diagonal and zeros elsewhere. By
+            <xref ref="thm-triangular-determinant" text="type-global" />,
+            <m>\det A = 5</m> and <m>\det(A + I) = 6 \cdot 2 \cdot 2 = 24</m>. If the
+            diagonal entries are <m>-5, -1, 1</m> instead, then <m>\det A = 5</m> again,
+            but <m>\det(A + I) = (-4)(0)(2) = 0</m>.
+          </p>
+        </feedback>
+      </task>
+    </exercise>
   </subsection>
 </section>

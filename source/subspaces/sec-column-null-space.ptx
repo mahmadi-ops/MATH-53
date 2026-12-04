@@ -458,6 +458,223 @@
         </figure>
       </solution>
     </example>
+
+    <exercise xml:id="ck-rank-without-entries">
+      <title>Rank and Nullity Without the Entries</title>
+      <introduction>
+        <p>
+          A matrix <m>A</m> has size <m>4 \times 6</m>. Its entries are not given. All we
+          know is that the solution set of <m>A\vec{x} = \vec{0}</m> is a plane through
+          the origin. Answer each part, then select <em>Check Me</em> to see feedback. You
+          can change an answer and check again.
+        </p>
+      </introduction>
+      <task xml:id="ck-rank-count">
+        <statement>
+          <p>
+            The null space <m>\operatorname{Nul} A</m> is a subspace of <m>\R^k</m>,
+            where <m>k</m> is <fillin name="nulAmbient" mode="number" answer="6" width="5" />.
+            The dimension of <m>\operatorname{Nul} A</m> is
+            <fillin name="nulDimension" mode="number" answer="2" width="5" />, and
+            <m>\operatorname{rank} A</m> is
+            <fillin name="rankValue" mode="number" answer="4" width="5" />.
+          </p>
+        </statement>
+        <evaluation>
+          <evaluate name="nulAmbient">
+            <test correct="yes">
+              <numcmp value="6" />
+              <feedback>
+                <p>
+                  Yes: <m>A\vec{x}</m> is defined only when <m>\vec{x}</m> has one
+                  entry for each of the <m>6</m> columns, so the plane lies in
+                  <m>\R^6</m>.
+                </p>
+              </feedback>
+            </test>
+            <test>
+              <numcmp value="4" />
+              <feedback>
+                <p>
+                  <m>4</m> is the number of rows, so the outputs <m>A\vec{x}</m> are in
+                  <m>\R^4</m>. The solutions <m>\vec{x}</m> themselves have one entry
+                  for each column.
+                </p>
+              </feedback>
+            </test>
+            <test>
+              <numcmp min="-1000000" max="1000000" />
+              <feedback>
+                <p>
+                  The question is how many entries each vector of the plane has. A
+                  solution <m>\vec{x}</m> of <m>A\vec{x} = \vec{0}</m> has one entry for
+                  each column of <m>A</m>.
+                </p>
+              </feedback>
+            </test>
+          </evaluate>
+          <evaluate name="nulDimension">
+            <test correct="yes">
+              <numcmp value="2" />
+              <feedback>
+                <p>
+                  Yes: a plane through the origin has a basis of two vectors.
+                </p>
+              </feedback>
+            </test>
+            <test>
+              <numcmp min="-1000000" max="1000000" />
+              <feedback>
+                <p>
+                  A plane through the origin is the span of two linearly independent
+                  vectors. How many vectors are in a basis of it?
+                </p>
+              </feedback>
+            </test>
+          </evaluate>
+          <evaluate name="rankValue">
+            <test correct="yes">
+              <numcmp value="4" />
+              <feedback>
+                <p>
+                  Yes. By <xref ref="thm-rank-nullity" text="type-global" />,
+                  <m>\operatorname{rank} A = n - \dim \operatorname{Nul} A = 6 - 2 = 4</m>.
+                </p>
+              </feedback>
+            </test>
+            <test>
+              <numcmp value="2" />
+              <feedback>
+                <p>
+                  That is <m>\dim \operatorname{Nul} A</m>. By
+                  <xref ref="thm-rank-nullity" text="type-global" />, the rank and
+                  <m>\dim \operatorname{Nul} A</m> add up to the number of columns,
+                  <m>n = 6</m>.
+                </p>
+              </feedback>
+            </test>
+            <test>
+              <numcmp value="6" />
+              <feedback>
+                <p>
+                  <m>A</m> has only <m>4</m> rows, so it has at most <m>4</m> pivots and
+                  its rank cannot be <m>6</m>. Use
+                  <xref ref="thm-rank-nullity" text="type-global" /> with <m>n = 6</m>.
+                </p>
+              </feedback>
+            </test>
+            <test>
+              <numcmp min="-1000000" max="1000000" />
+              <feedback>
+                <p>
+                  Use <xref ref="thm-rank-nullity" text="type-global" />, with <m>n</m>
+                  equal to the number of columns of <m>A</m>.
+                </p>
+              </feedback>
+            </test>
+          </evaluate>
+        </evaluation>
+      </task>
+      <task xml:id="ck-rank-consequences">
+        <statement>
+          <p>
+            Which of these statements must be true? Select all of them.
+          </p>
+        </statement>
+        <choices multiple-correct="yes">
+          <choice correct="yes">
+            <statement>
+              <p>
+                The equation <m>A\vec{x} = \vec{b}</m> is consistent for every
+                <m>\vec{b}</m> in <m>\R^4</m>.
+              </p>
+            </statement>
+            <feedback>
+              <p>
+                Consistent for every <m>\vec{b}</m>: this must be true. Since
+                <m>\operatorname{rank} A = 4</m>, there is a pivot in each of the four
+                rows of <m>A</m> (<xref ref="obs-rank-is-pivots" text="type-global" />),
+                so row reduction of
+                <m>\left[ \begin{array}{c|c} A \amp \vec{b} \end{array} \right]</m> can
+                never produce a row
+                <m>\left[ \begin{array}{ccc|c} 0 \amp \cdots \amp 0 \amp 1 \end{array} \right]</m>.
+                In other words, <m>\operatorname{Col} A = \R^4</m>.
+              </p>
+            </feedback>
+          </choice>
+          <choice>
+            <statement>
+              <p>
+                The transformation <m>T_A(\vec{x}) = A\vec{x}</m> is one-to-one.
+              </p>
+            </statement>
+            <feedback>
+              <p>
+                One-to-one: this is false. The plane
+                <m>\operatorname{Nul} A = \operatorname{Ker} T_A</m> contains nonzero
+                vectors, and <m>T_A</m> sends all of them to <m>\vec{0}</m>
+                (<xref ref="thm-injective-iff-trivial" text="type-global" />).
+              </p>
+            </feedback>
+          </choice>
+          <choice correct="yes">
+            <statement>
+              <p>
+                For every <m>\vec{b}</m> in <m>\R^4</m>, the equation
+                <m>A\vec{x} = \vec{b}</m> has infinitely many solutions.
+              </p>
+            </statement>
+            <feedback>
+              <p>
+                Infinitely many solutions for every <m>\vec{b}</m>: this must be true.
+                The equation is consistent, and adding any vector of the plane
+                <m>\operatorname{Nul} A</m> to one solution gives another solution
+                (<xref ref="thm-particular-plus-homogeneous" text="type-global" />).
+              </p>
+            </feedback>
+          </choice>
+          <choice correct="yes">
+            <statement>
+              <p>
+                Some four columns of <m>A</m> form a basis of <m>\R^4</m>.
+              </p>
+            </statement>
+            <feedback>
+              <p>
+                Some four columns form a basis of <m>\R^4</m>: this must be true. The
+                four pivot columns of <m>A</m> are a basis of
+                <m>\operatorname{Col} A</m>
+                (<xref ref="obs-rank-is-pivots" text="type-global" />), and
+                <m>\operatorname{Col} A = \R^4</m>.
+              </p>
+            </feedback>
+          </choice>
+          <choice>
+            <statement>
+              <p>
+                The first four columns of <m>A</m> form a basis of <m>\R^4</m>.
+              </p>
+            </statement>
+            <feedback>
+              <p>
+                The first four columns: this need not be true, because the pivots can be
+                in any four columns. For example,
+                <md>
+                  \begin{bmatrix}
+                    1 \amp 0 \amp 0 \amp 0 \amp 0 \amp 0 \\
+                    0 \amp 1 \amp 0 \amp 0 \amp 0 \amp 0 \\
+                    0 \amp 0 \amp 1 \amp 0 \amp 0 \amp 0 \\
+                    0 \amp 0 \amp 0 \amp 0 \amp 0 \amp 1
+                  \end{bmatrix}
+                </md>
+                has rank <m>4</m> and a plane for its null space, but its fourth column
+                is the zero vector.
+              </p>
+            </feedback>
+          </choice>
+        </choices>
+      </task>
+    </exercise>
   </subsection>
 
   <subsection xml:id="subsec-imt-continued">

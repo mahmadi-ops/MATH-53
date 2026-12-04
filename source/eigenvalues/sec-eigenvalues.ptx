@@ -319,6 +319,251 @@
         </prefigure>
       </image>
     </figure>
+
+    <exercise xml:id="ck-powers-without-matrix">
+      <title>Powers Without the Matrix</title>
+      <introduction>
+        <p>
+          The entries of a square matrix <m>A</m> are not given. We know only that two
+          nonzero vectors <m>\vec{v}_1</m> and <m>\vec{v}_2</m> satisfy
+          <md>
+            A\vec{v}_1 = 2\vec{v}_1, \qquad A\vec{v}_2 = -\vec{v}_2.
+          </md>
+          Let <m>\vec{x} = 3\vec{v}_1 + \vec{v}_2</m>. Answer each part, then select
+          <em>Check Me</em> to see feedback. You can change an answer and check again.
+        </p>
+      </introduction>
+      <task xml:id="ck-powers-apply">
+        <statement>
+          <p>
+            Applying <m>A</m> to <m>\vec{x}</m> one term at a time gives
+            <m>A\vec{x} = a\vec{v}_1 + b\vec{v}_2</m>, where <m>a</m> is
+            <fillin name="onceFirst" mode="number" answer="6" width="5" /> and <m>b</m> is
+            <fillin name="onceSecond" mode="number" answer="-1" width="5" />. Applying
+            <m>A</m> four times gives <m>A^4\vec{x} = c\vec{v}_1 + d\vec{v}_2</m>, where
+            <m>c</m> is <fillin name="fourthFirst" mode="number" answer="48" width="5" />
+            and <m>d</m> is
+            <fillin name="fourthSecond" mode="number" answer="1" width="5" />.
+          </p>
+        </statement>
+        <evaluation>
+          <evaluate name="onceFirst">
+            <test correct="yes">
+              <numcmp value="6" />
+              <feedback>
+                <p>
+                  Yes:
+                  <m>A(3\vec{v}_1) = 3A\vec{v}_1 = 3 \cdot 2\vec{v}_1 = 6\vec{v}_1</m>.
+                </p>
+              </feedback>
+            </test>
+            <test>
+              <numcmp value="3" />
+              <feedback>
+                <p>
+                  <m>A</m> does not leave <m>\vec{v}_1</m> alone:
+                  <m>A\vec{v}_1 = 2\vec{v}_1</m>, so
+                  <m>A(3\vec{v}_1) = 3 \cdot 2\vec{v}_1</m>.
+                </p>
+              </feedback>
+            </test>
+            <test>
+              <numcmp min="-1000000" max="1000000" />
+              <feedback>
+                <p>
+                  Since multiplication by <m>A</m> is linear,
+                  <m>A(3\vec{v}_1 + \vec{v}_2) = 3A\vec{v}_1 + A\vec{v}_2</m>. Now use
+                  <m>A\vec{v}_1 = 2\vec{v}_1</m>.
+                </p>
+              </feedback>
+            </test>
+          </evaluate>
+          <evaluate name="onceSecond">
+            <test correct="yes">
+              <numcmp value="-1" />
+              <feedback>
+                <p>
+                  Yes: <m>A\vec{v}_2 = -\vec{v}_2</m>.
+                </p>
+              </feedback>
+            </test>
+            <test>
+              <numcmp value="1" />
+              <feedback>
+                <p>
+                  <m>A\vec{v}_2 = -\vec{v}_2</m>, so the weight on <m>\vec{v}_2</m>
+                  changes sign.
+                </p>
+              </feedback>
+            </test>
+            <test>
+              <numcmp min="-1000000" max="1000000" />
+              <feedback>
+                <p>
+                  The <m>\vec{v}_2</m> term of <m>A\vec{x}</m> is <m>A\vec{v}_2</m>,
+                  which the given information tells you directly.
+                </p>
+              </feedback>
+            </test>
+          </evaluate>
+          <evaluate name="fourthFirst">
+            <test correct="yes">
+              <numcmp value="48" />
+              <feedback>
+                <p>
+                  Yes: each application of <m>A</m> multiplies the
+                  <m>\vec{v}_1</m> term by <m>2</m>, so the weight is
+                  <m>3 \cdot 2^4 = 48</m>.
+                </p>
+              </feedback>
+            </test>
+            <test>
+              <numcmp value="24" />
+              <feedback>
+                <p>
+                  <m>24 = 3 \cdot 2 \cdot 4</m>. Each application of <m>A</m> multiplies
+                  the weight on <m>\vec{v}_1</m> by <m>2</m>, so four applications
+                  multiply it by <m>2^4</m>, not by <m>2 \cdot 4</m>.
+                </p>
+              </feedback>
+            </test>
+            <test>
+              <numcmp value="16" />
+              <feedback>
+                <p>
+                  <m>16 = 2^4</m> is the right factor. Do not lose the weight <m>3</m>
+                  that <m>\vec{x}</m> puts on <m>\vec{v}_1</m>.
+                </p>
+              </feedback>
+            </test>
+            <test>
+              <numcmp min="-1000000" max="1000000" />
+              <feedback>
+                <p>
+                  Apply <m>A</m> four times. What happens to the weight on
+                  <m>\vec{v}_1</m> each time?
+                </p>
+              </feedback>
+            </test>
+          </evaluate>
+          <evaluate name="fourthSecond">
+            <test correct="yes">
+              <numcmp value="1" />
+              <feedback>
+                <p>
+                  Yes: <m>(-1)^4 = 1</m>. Notice that <m>A</m> itself never had to
+                  be written down, let alone multiplied by itself.
+                </p>
+              </feedback>
+            </test>
+            <test>
+              <numcmp value="-1" />
+              <feedback>
+                <p>
+                  The sign of the <m>\vec{v}_2</m> term flips with each application of
+                  <m>A</m>, and four flips give <m>(-1)^4 = 1</m>.
+                </p>
+              </feedback>
+            </test>
+            <test>
+              <numcmp value="-4" />
+              <feedback>
+                <p>
+                  Four applications of <m>A</m> multiply the weight on
+                  <m>\vec{v}_2</m> by <m>(-1)^4</m>, not by <m>4 \cdot (-1)</m>.
+                </p>
+              </feedback>
+            </test>
+            <test>
+              <numcmp min="-1000000" max="1000000" />
+              <feedback>
+                <p>
+                  Each application of <m>A</m> multiplies the weight on
+                  <m>\vec{v}_2</m> by <m>-1</m>. Do that four times.
+                </p>
+              </feedback>
+            </test>
+          </evaluate>
+        </evaluation>
+      </task>
+      <task xml:id="ck-powers-eigenvectors">
+        <statement>
+          <p>
+            Which of these vectors are eigenvectors of <m>A</m>? Select all of them.
+          </p>
+        </statement>
+        <choices multiple-correct="yes">
+          <choice correct="yes">
+            <statement>
+              <p><m>5\vec{v}_1</m></p>
+            </statement>
+            <feedback>
+              <p>
+                <m>5\vec{v}_1</m> is an eigenvector: it is not <m>\vec{0}</m>, and
+                <m>A(5\vec{v}_1) = 5(2\vec{v}_1) = 2(5\vec{v}_1)</m>. Every nonzero
+                multiple of an eigenvector is an eigenvector for the same eigenvalue.
+              </p>
+            </feedback>
+          </choice>
+          <choice>
+            <statement>
+              <p><m>\vec{v}_1 + \vec{v}_2</m></p>
+            </statement>
+            <feedback>
+              <p>
+                <m>\vec{v}_1 + \vec{v}_2</m> is not an eigenvector. If
+                <m>A(\vec{v}_1 + \vec{v}_2) = \lambda(\vec{v}_1 + \vec{v}_2)</m>, then
+                <m>2\vec{v}_1 - \vec{v}_2 = \lambda\vec{v}_1 + \lambda\vec{v}_2</m>, so
+                <m>(2 - \lambda)\vec{v}_1 = (1 + \lambda)\vec{v}_2</m>. For
+                <m>\lambda = 2</m> this says <m>3\vec{v}_2 = \vec{0}</m>, which is
+                impossible. For any other <m>\lambda</m> it makes <m>\vec{v}_1</m> a
+                multiple of <m>\vec{v}_2</m>, so that <m>A\vec{v}_1 = -\vec{v}_1</m>;
+                together with <m>A\vec{v}_1 = 2\vec{v}_1</m> this forces
+                <m>\vec{v}_1 = \vec{0}</m>, which is also impossible.
+              </p>
+            </feedback>
+          </choice>
+          <choice correct="yes">
+            <statement>
+              <p><m>A\vec{v}_1</m></p>
+            </statement>
+            <feedback>
+              <p>
+                <m>A\vec{v}_1</m> is an eigenvector: it equals <m>2\vec{v}_1</m>, a
+                nonzero multiple of <m>\vec{v}_1</m>.
+              </p>
+            </feedback>
+          </choice>
+          <choice>
+            <statement>
+              <p><m>A\vec{v}_2 + \vec{v}_2</m></p>
+            </statement>
+            <feedback>
+              <p>
+                <m>A\vec{v}_2 + \vec{v}_2</m> is not an eigenvector: it equals
+                <m>-\vec{v}_2 + \vec{v}_2 = \vec{0}</m>, and
+                <xref ref="def-eigenvalue" text="type-global" /> requires an eigenvector
+                to be nonzero.
+              </p>
+            </feedback>
+          </choice>
+          <choice correct="yes">
+            <statement>
+              <p><m>A\vec{x} - 2\vec{x}</m></p>
+            </statement>
+            <feedback>
+              <p>
+                <m>A\vec{x} - 2\vec{x}</m> is an eigenvector:
+                <m>A\vec{x} - 2\vec{x}
+                = (6\vec{v}_1 - \vec{v}_2) - (6\vec{v}_1 + 2\vec{v}_2) = -3\vec{v}_2</m>,
+                a nonzero multiple of <m>\vec{v}_2</m>. Subtracting <m>2\vec{x}</m>
+                removed the <m>\vec{v}_1</m> part of <m>A\vec{x}</m>.
+              </p>
+            </feedback>
+          </choice>
+        </choices>
+      </task>
+    </exercise>
   </subsection>
 
   <subsection xml:id="subsec-characteristic-polynomial">

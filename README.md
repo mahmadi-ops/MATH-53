@@ -14,6 +14,9 @@ For the book's static graph fonts, palette, and regeneration commands, see
 For the interactive solution-set, transformation, and change-of-basis additions,
 see [geometry explorer previews and checks](scripts/GEOMETRY-EXPLORERS.md).
 
+For the self-checking checkpoints at the ends of six subsections, and how to add
+another, see [the checkpoint notes](scripts/CHECKPOINTS.md).
+
 To deploy your output to GitHub pages, run `pretext deploy`.
 
 To compile a pdf, run `pretext build print`.

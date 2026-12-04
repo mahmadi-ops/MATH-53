@@ -458,5 +458,230 @@
         </p>
       </solution>
     </example>
+
+    <exercise xml:id="ck-one-relation">
+      <title>What One Relation Tells You</title>
+      <introduction>
+        <p>
+          Four vectors <m>\vec{u}_1, \vec{u}_2, \vec{u}_3, \vec{u}_4</m> in <m>\R^n</m>
+          satisfy
+          <md>
+            2\vec{u}_1 - \vec{u}_2 + 3\vec{u}_4 = \vec{0}.
+          </md>
+          Nothing else is known about them. Answer each part, then select
+          <em>Check Me</em> to see feedback. You can change an answer and check again.
+        </p>
+      </introduction>
+      <task xml:id="ck-one-relation-weights">
+        <statement>
+          <p>
+            Let <m>A</m> be the matrix whose columns are
+            <m>\vec{u}_1, \vec{u}_2, \vec{u}_3, \vec{u}_4</m>, in that order. The weights
+            in the relation, read in the same order, form a nontrivial solution of
+            <m>A\vec{x} = \vec{0}</m>. Its four entries are
+            <fillin name="relFirst" mode="number" answer="2" width="5" />,
+            <fillin name="relSecond" mode="number" answer="-1" width="5" />,
+            <fillin name="relThird" mode="number" answer="0" width="5" />, and
+            <fillin name="relFourth" mode="number" answer="3" width="5" />.
+          </p>
+        </statement>
+        <evaluation>
+          <evaluate name="relFirst">
+            <test correct="yes">
+              <numcmp value="2" />
+              <feedback>
+                <p>
+                  Yes: the weight on <m>\vec{u}_1</m> is <m>2</m>.
+                </p>
+              </feedback>
+            </test>
+            <test>
+              <numcmp min="-1000000" max="1000000" />
+              <feedback>
+                <p>
+                  The first entry is the weight on <m>\vec{u}_1</m> in the relation.
+                </p>
+              </feedback>
+            </test>
+          </evaluate>
+          <evaluate name="relSecond">
+            <test correct="yes">
+              <numcmp value="-1" />
+              <feedback>
+                <p>
+                  Yes: the relation contains <m>-\vec{u}_2</m>, so the weight on
+                  <m>\vec{u}_2</m> is <m>-1</m>.
+                </p>
+              </feedback>
+            </test>
+            <test>
+              <numcmp value="1" />
+              <feedback>
+                <p>
+                  Watch the sign: the relation contains <m>-\vec{u}_2</m>, so the weight
+                  on <m>\vec{u}_2</m> is <m>-1</m>.
+                </p>
+              </feedback>
+            </test>
+            <test>
+              <numcmp min="-1000000" max="1000000" />
+              <feedback>
+                <p>
+                  The second entry is the weight on <m>\vec{u}_2</m> in the relation,
+                  sign included.
+                </p>
+              </feedback>
+            </test>
+          </evaluate>
+          <evaluate name="relThird">
+            <test correct="yes">
+              <numcmp value="0" />
+              <feedback>
+                <p>
+                  Yes: <m>\vec{u}_3</m> does not appear, so its weight is <m>0</m>.
+                  The solution is still nontrivial, because other entries are not
+                  <m>0</m>.
+                </p>
+              </feedback>
+            </test>
+            <test>
+              <numcmp value="3" />
+              <feedback>
+                <p>
+                  The <m>3</m> is the weight on <m>\vec{u}_4</m>. The vector
+                  <m>\vec{u}_3</m> does not appear in the relation; what weight does
+                  that correspond to?
+                </p>
+              </feedback>
+            </test>
+            <test>
+              <numcmp min="-1000000" max="1000000" />
+              <feedback>
+                <p>
+                  The vector <m>\vec{u}_3</m> does not appear in the relation. What
+                  weight does that correspond to?
+                </p>
+              </feedback>
+            </test>
+          </evaluate>
+          <evaluate name="relFourth">
+            <test correct="yes">
+              <numcmp value="3" />
+              <feedback>
+                <p>
+                  Yes: the weight on <m>\vec{u}_4</m> is <m>3</m>. By
+                  <xref ref="thm-independence-trivial-solution" text="type-global" />,
+                  one nontrivial solution of <m>A\vec{x} = \vec{0}</m> is enough to make
+                  the four vectors linearly dependent.
+                </p>
+              </feedback>
+            </test>
+            <test>
+              <numcmp min="-1000000" max="1000000" />
+              <feedback>
+                <p>
+                  The fourth entry is the weight on <m>\vec{u}_4</m>, the last vector in
+                  the relation.
+                </p>
+              </feedback>
+            </test>
+          </evaluate>
+        </evaluation>
+      </task>
+      <task xml:id="ck-one-relation-consequences">
+        <statement>
+          <p>
+            Which of these statements must be true, whatever the four vectors are? Select
+            all of them.
+          </p>
+        </statement>
+        <choices multiple-correct="yes">
+          <choice correct="yes">
+            <statement>
+              <p>
+                The set <m>\{ \vec{u}_1, \vec{u}_2, \vec{u}_4 \}</m> is linearly
+                dependent.
+              </p>
+            </statement>
+            <feedback>
+              <p>
+                <m>\{ \vec{u}_1, \vec{u}_2, \vec{u}_4 \}</m> must be linearly dependent:
+                the relation combines just these three vectors, with weights
+                <m>2, -1, 3</m> that are not all zero.
+              </p>
+            </feedback>
+          </choice>
+          <choice correct="yes">
+            <statement>
+              <p>
+                The vector <m>\vec{u}_1</m> is in
+                <m>\operatorname{Span}\{ \vec{u}_2, \vec{u}_4 \}</m>.
+              </p>
+            </statement>
+            <feedback>
+              <p>
+                <m>\vec{u}_1</m> must be in
+                <m>\operatorname{Span}\{ \vec{u}_2, \vec{u}_4 \}</m>: solving the
+                relation gives
+                <m>\vec{u}_1 = \tfrac{1}{2}\vec{u}_2 - \tfrac{3}{2}\vec{u}_4</m>. Any
+                vector whose weight in the relation is not <m>0</m> can be solved for in
+                this way.
+              </p>
+            </feedback>
+          </choice>
+          <choice>
+            <statement>
+              <p>
+                The vector <m>\vec{u}_3</m> is in
+                <m>\operatorname{Span}\{ \vec{u}_1, \vec{u}_2, \vec{u}_4 \}</m>.
+              </p>
+            </statement>
+            <feedback>
+              <p>
+                <m>\vec{u}_3</m> need not be in
+                <m>\operatorname{Span}\{ \vec{u}_1, \vec{u}_2, \vec{u}_4 \}</m>. Its
+                weight in the relation is <m>0</m>, so the relation says nothing about
+                it. For example,
+                <m>\vec{u}_1 = (1,0,0)</m>, <m>\vec{u}_2 = (2,3,0)</m>,
+                <m>\vec{u}_3 = (0,0,1)</m>, <m>\vec{u}_4 = (0,1,0)</m> satisfy the
+                relation, and every combination of the other three has third entry
+                <m>0</m>.
+              </p>
+            </feedback>
+          </choice>
+          <choice correct="yes">
+            <statement>
+              <p>
+                <m>\operatorname{Span}\{ \vec{u}_1, \vec{u}_3, \vec{u}_4 \}
+                = \operatorname{Span}\{ \vec{u}_1, \vec{u}_2, \vec{u}_3, \vec{u}_4 \}</m>.
+              </p>
+            </statement>
+            <feedback>
+              <p>
+                The two spans must be equal: <m>\vec{u}_2 = 2\vec{u}_1 + 3\vec{u}_4</m>
+                is already a combination of <m>\vec{u}_1</m> and <m>\vec{u}_4</m>, so
+                leaving it out of the list does not shrink the span.
+              </p>
+            </feedback>
+          </choice>
+          <choice>
+            <statement>
+              <p>
+                The set <m>\{ \vec{u}_1, \vec{u}_2 \}</m> is linearly dependent.
+              </p>
+            </statement>
+            <feedback>
+              <p>
+                <m>\{ \vec{u}_1, \vec{u}_2 \}</m> need not be linearly dependent. With
+                <m>\vec{u}_1 = (1,0,0)</m>, <m>\vec{u}_4 = (0,1,0)</m>, and
+                <m>\vec{u}_2 = 2\vec{u}_1 + 3\vec{u}_4 = (2,3,0)</m>, the relation
+                holds, yet <m>\vec{u}_2</m> is not a multiple of <m>\vec{u}_1</m>. A
+                linearly dependent set can contain linearly independent subsets.
+              </p>
+            </feedback>
+          </choice>
+        </choices>
+      </task>
+    </exercise>
   </subsection>
 </section>

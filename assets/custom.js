@@ -239,3 +239,75 @@
         }
     } catch (e) {}
 })();
+
+/* Checkpoint blanks: say the math in each blank's accessible name.
+
+   Runestone names a blank after the sentence around it ("Blank 1 of 2. The
+   determinant of ... is blank 1."), but it reads that sentence from the page
+   and skips typeset formulas, so the 2A in "the determinant of 2A" is lost.
+   MathJax attaches a spoken form to every formula it typesets; this puts that
+   spoken form back into the name. It changes nothing until every formula in
+   the sentence has one, and it leaves Runestone's grading alone. */
+(function () {
+    var checkpoints = document.querySelectorAll('.exercise[id^="ck-"]');
+    if (!checkpoints.length || !window.MutationObserver) return;
+    var frame = null;
+
+    function spoken(node, blanks, words) {
+        if (node.nodeType === Node.TEXT_NODE) {
+            if (node.nodeValue.indexOf("\\(") !== -1) return false;   // not typeset yet
+            words.push(node.nodeValue);
+            return true;
+        }
+        if (node.nodeType !== Node.ELEMENT_NODE) return true;
+        var tag = node.tagName.toLowerCase();
+        if (tag === "mjx-container") {
+            var speech = node.getAttribute("data-semantic-speech-none");
+            if (!speech) return false;                               // no spoken form yet
+            words.push(" " + speech + " ");
+            return true;
+        }
+        if (node.getAttribute("aria-hidden") === "true" || tag === "script" || tag === "style") {
+            return true;
+        }
+        var index = blanks.indexOf(node);
+        if (index !== -1) {
+            words.push(" blank " + (index + 1) + " ");
+            return true;
+        }
+        return Array.prototype.every.call(node.childNodes, function (child) {
+            return spoken(child, blanks, words);
+        });
+    }
+
+    function name() {
+        frame = null;
+        checkpoints.forEach(function (checkpoint) {
+            checkpoint.querySelectorAll('.runestone > [role="group"]').forEach(function (group) {
+                var blanks = Array.prototype.slice.call(
+                    group.querySelectorAll('.exercise-statement input[type="number"]'));
+                blanks.forEach(function (blank, index) {
+                    var sentence = blank.closest(".para") || blank.parentNode;
+                    var words = [];
+                    if (!spoken(sentence, blanks, words)) return;
+                    var text = words.join("").replace(/\s+/g, " ")
+                        .replace(/\s+([,.;:!?)\]}])/g, "$1").trim();
+                    var label = blanks.length === 1
+                        ? "Fill in the blank. " + text
+                        : "Blank " + (index + 1) + " of " + blanks.length + ". " + text;
+                    if (blank.getAttribute("aria-label") !== label) {
+                        blank.setAttribute("aria-label", label);
+                    }
+                });
+            });
+        });
+    }
+
+    var observer = new MutationObserver(function () {
+        if (frame === null) frame = window.requestAnimationFrame(name);
+    });
+    checkpoints.forEach(function (checkpoint) {
+        observer.observe(checkpoint, { subtree: true, childList: true, attributes: true,
+            attributeFilter: ["aria-label", "data-semantic-speech-none"] });
+    });
+})();
