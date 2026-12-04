@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<section xml:id="sec-coupled-oscillators" xmlns:xi="http://www.w3.org/2001/XInclude">
+<section xml:id="sec-coupled-oscillators" component="sec-coupled-oscillators" xmlns:xi="http://www.w3.org/2001/XInclude">
   <title>Coupled Oscillators and Normal Modes</title>
 
   <introduction>
@@ -33,7 +33,7 @@
   <subsection xml:id="subsec-oscillators-setup">
     <title>The Equations of Motion</title>
 
-    <p>
+    <p xml:id="p-carts-setup">
       Two carts, each of mass <m>m</m>, sit on a frictionless track between two walls.
       Three identical springs, each with stiffness <m>k</m>, connect wall to cart,
       cart to cart, and cart to wall. Write <m>u_1(t)</m> and <m>u_2(t)</m> for the
@@ -41,7 +41,7 @@
       counted as positive for both. When both displacements are zero, every spring is
       relaxed and nothing moves.
     </p>
-    <p>
+    <p xml:id="p-carts-forces">
       Now displace the carts and account for the forces, as in
       <xref ref="fig-spring-forces" text="type-global"/>. A spring pushes or pulls in
       proportion to how much it is stretched, with proportionality constant
@@ -219,7 +219,7 @@
         </prefigure>
       </image>
     </figure>
-    <p>
+    <p xml:id="p-carts-matrix">
       The two equations are <em>coupled</em>: <m>u_2</m> appears in the equation for
       <m>u_1</m> and vice versa, because the middle spring ties the carts together.
       Neither equation can be solved on its own. But the system is begging to be
@@ -241,7 +241,7 @@
   <subsection xml:id="subsec-oscillators-decoupling">
     <title>Diagonalization Decouples the Equations</title>
 
-    <p>
+    <p xml:id="p-carts-diagonalize">
       If <m>A</m> were diagonal, the two equations would not talk to each other at
       all, and each would be the familiar equation of a single mass on a single
       spring. So we diagonalize. The characteristic polynomial of <m>A</m> is
@@ -264,7 +264,7 @@
         A = PDP^{-1}.
       </me>
     </p>
-    <p>
+    <p xml:id="p-carts-decouple">
       Now use the change of coordinates from
       <xref ref="subsec-eigenvector-geometry" text="type-global"/>: take the
       eigenvectors as the coordinate directions. Define
@@ -293,7 +293,7 @@
       </md>
       for constants <m>a_1, b_1, a_2, b_2</m> determined by how the motion starts.
     </p>
-    <p>
+    <p xml:id="p-carts-general">
       Translating back with <m>\vec{u} = P\vec{w} = w_1 \vec{x}_1 + w_2 \vec{x}_2</m>,
       <em>every</em> motion of the two carts has the form
       <md>
@@ -651,7 +651,7 @@
         </prefigure>
       </image>
     </figure>
-    <p>
+    <p xml:id="p-normal-modes">
       These special patterns of motion are called the <term>normal modes</term> of the
       system, and their frequencies <m>\omega_1, \omega_2</m> are its <term>natural
       frequencies</term>. The dictionary between the physics and the linear algebra is

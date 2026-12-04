@@ -226,7 +226,7 @@ def numbers_in(output_dir):
                 number = cand.xpath('.//span[@class="codenumber"]/text()')
                 if owner is el and number and (kind or cand.tag == "figcaption"):
                     # A subfigure's caption has a number, "(a)", but no type.
-                    blocks[ident] = ((kind[0].strip() if kind else ""), number[0].strip())
+                    blocks[ident] = ((kind[0].strip() if kind else "Subfigure"), number[0].strip())
                     tags[ident] = re.findall(r"\\tag\{([^}]*)\}", html.tostring(el, encoding="unicode"))
                     break
     return blocks, tags
@@ -254,6 +254,8 @@ def check_numbers(full_dir, handouts_dir):
         if ident not in hand and "handout-" + ident in hand:
             hand[ident] = hand["handout-" + ident]
             hand_tags[ident] = hand_tags.get("handout-" + ident, [])
+        if ident not in hand and ident not in book:
+            continue  # unnumbered in both, such as a display in a kept paragraph
         if ident not in hand:
             fail(f"{name}: {tag} {ident} has no number on the handout page")
             bad += 1

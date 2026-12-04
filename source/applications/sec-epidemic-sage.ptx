@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<section xml:id="sec-epidemic-sage" xmlns:xi="http://www.w3.org/2001/XInclude">
+<section xml:id="sec-epidemic-sage" component="sec-epidemic-sage" xmlns:xi="http://www.w3.org/2001/XInclude">
   <title>Epidemic Dynamics</title>
 
   <introduction>
@@ -16,7 +16,7 @@
   <subsection xml:id="subsec-epidemic-model">
     <title>The Model</title>
 
-    <p>
+    <p xml:id="p-epidemic-states">
       A disease is introduced into a population. In each period (say, days) we count the
       fraction of the population that is in four different infection states:
       <ul>
@@ -44,7 +44,7 @@
       </ul>
     </p>
 
-    <p>
+    <p xml:id="p-epidemic-state-vector">
       Let <m>s_k</m>, <m>i_k</m>, <m>r_k</m>, and <m>d_k</m> be the fractions of the
       population in each of the four states on day <m>k</m>, and collect them into the
       state vector
@@ -59,7 +59,7 @@
       and add up to one, so <m>\vec{S}_k</m> is a probability vector.
     </p>
 
-    <p>
+    <p xml:id="p-epidemic-rules">
       Our model assumes the following happens over each day.
       <ul>
         <li>
@@ -85,7 +85,7 @@
       </ul>
     </p>
 
-    <p>
+    <p xml:id="p-epidemic-equations">
       Let us translate these rules into equations. Tomorrow's susceptible individuals
       are today's susceptible individuals who did not become infected, which is
       <m>0.95\,s_k</m>, plus today's infected individuals who recovered without
@@ -275,7 +275,7 @@
       </input>
     </sage>
 
-    <p>
+    <p xml:id="p-epidemic-steady-states">
       Sage reports the eigenvalue <m>\lambda = 1</m> with multiplicity <em>two</em>,
       together with the two independent eigenvectors
       <md>

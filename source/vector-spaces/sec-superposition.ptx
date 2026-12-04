@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<section xml:id="sec-superposition" xmlns:xi="http://www.w3.org/2001/XInclude">
+<section xml:id="sec-superposition" component="sec-superposition" xmlns:xi="http://www.w3.org/2001/XInclude">
   <title>A Plane of Cats: Linear Combinations of Images</title>
 
   <introduction>
@@ -37,7 +37,7 @@
   <subsection xml:id="subsec-superposition-pictures">
     <title>A Picture Is a Vector</title>
 
-    <p>
+    <p xml:id="p-mmn-vector-space">
       Let <m>\mathbb{M}_{mn}</m> denote the set of all <m>m \times n</m> matrices with
       real entries. The verification in
       <xref ref="eg-m22-vector-space" text="type-global" /> used nothing about the size
@@ -49,13 +49,13 @@
       <m>c_{ij}</m>, and that matrix is zero exactly when every <m>c_{ij}</m> is zero.
     </p>
 
-    <p>
+    <p xml:id="p-cat-pictures">
       A grayscale picture is an element of this space. As in
       <xref ref="sec-images-as-matrices" text="title" />, a picture <m>m</m> pixels tall
       and <m>n</m> pixels wide is the <m>m \times n</m> matrix whose <m>(i,j)</m> entry is
       the brightness of the pixel in row <m>i</m> and column <m>j</m>, on a scale where
       <m>0</m> is black and <m>255</m> is white. The two pictures in
-      <xref ref="fig-cat-basis" text="global" /> are <m>780</m> pixels tall and
+      <xref ref="fig-cat-basis" text="type-global" /> are <m>780</m> pixels tall and
       <m>520</m> pixels wide, so each is a vector in <m>\mathbb{M}_{780,520}</m>, a space
       of dimension <m>405{,}600</m>. Call them
       <md>
@@ -85,7 +85,7 @@
       </sidebyside>
     </figure>
 
-    <p>
+    <p xml:id="p-cats-independent">
       These two vectors are linearly independent. If one were a scalar multiple of the
       other, say <m>A = cD</m>, then the same <m>c</m> would have to work at every pixel.
       The pixel in row <m>337</m> and column <m>256</m>, in the cat's left eye, has
@@ -102,7 +102,7 @@
   <subsection xml:id="subsec-superposition-blend">
     <title>Blending the Two Images</title>
 
-    <p>
+    <p xml:id="p-cat-blend">
       The simplest linear combinations of <m>A</m> and <m>D</m> are the ones a screen can
       show. For a <term>blend parameter</term> <m>\lambda</m> between <m>0</m> and
       <m>1</m>, define
@@ -119,7 +119,7 @@
     </p>
 
     <table xml:id="tab-cat-blends">
-      <title>The five blends drawn in <xref ref="fig-cat-blend" text="global" />.</title>
+      <title>The five blends drawn in <xref ref="fig-cat-blend" text="type-global" />.</title>
       <tabular halign="center" top="minor" bottom="minor">
         <row header="yes" bottom="medium">
           <cell><m>\lambda</m></cell>
@@ -260,7 +260,7 @@
         \end{bmatrix},
       </md>
       rounded to integers. Every entry sits halfway between the two originals, which is
-      why the eye in <xref ref="fig-cat-blocks" text="global" /> survives the blend at
+      why the eye in <xref ref="fig-cat-blocks" text="type-global" /> survives the blend at
       half strength. In <m>A_0</m> the pupil entry <m>68</m> lies <m>21</m> below the
       <m>89</m> directly above it; in the average, <m>72</m> lies <m>10</m> below
       <m>82</m>. The contrast, like everything else, has been halved.
@@ -296,7 +296,7 @@
 
     <p>
       Enter the two blocks in Sage. The helper <c>show_pictures</c> defined here draws
-      each matrix the way <xref ref="fig-cat-blocks" text="global" /> is drawn, with
+      each matrix the way <xref ref="fig-cat-blocks" text="type-global" /> is drawn, with
       <c>vmin=0, vmax=255</c> pinning the ends of the scale so that a given number always
       produces the same shade.
     </p>
@@ -369,7 +369,7 @@
   <subsection xml:id="subsec-superposition-span">
     <title>From Blends to Span</title>
 
-    <p>
+    <p xml:id="p-plane-of-cats">
       That experiment separates three sets of pictures, each larger than the last. The
       blends themselves are the line segment
       <md>
@@ -392,7 +392,7 @@
       that plane.
     </p>
 
-    <p>
+    <p xml:id="p-cats-coordinates">
       Two dimensions means two coordinates. With <m>\mathcal{B} = \{A, D\}</m>, the
       coordinate vector of <m>X = xA + yD</m> in the sense of
       <xref ref="def-coordinate-vector" text="type-global" /> is
@@ -405,7 +405,7 @@
       the plane of cats <em>is</em> <m>\R^2</m> for every purpose that involves adding and
       scaling. Carrying the three sets of pictures across that isomorphism turns each one
       into a familiar subset of <m>\R^2</m>, as in
-      <xref ref="fig-cats-coordinates" text="global" />: the blends become the segment
+      <xref ref="fig-cats-coordinates" text="type-global" />: the blends become the segment
       joining <m>\begin{bmatrix} 1 \\ 0 \end{bmatrix}</m> to
       <m>\begin{bmatrix} 0 \\ 1 \end{bmatrix}</m>, the combinations with <m>x + y = 1</m>
       become the whole line through those two points, and <m>W</m> becomes all of
@@ -591,7 +591,7 @@
   <subsection xml:id="subsec-superposition-basis">
     <title>Average and Difference</title>
 
-    <p>
+    <p xml:id="p-average-difference">
       A plane has more than one basis, and a second one is worth having here because its
       vectors mean something about images. Set
       <md>
@@ -599,13 +599,13 @@
         \Delta = \frac{1}{2}\left( A - D \right).
       </md>
       The <term>average</term> <m>M</m> is the middle picture of
-      <xref ref="fig-cat-blend" text="global" />, the blend at <m>\lambda = \frac{1}{2}</m>.
+      <xref ref="fig-cat-blend" text="type-global" />, the blend at <m>\lambda = \frac{1}{2}</m>.
       The <term>difference</term> <m>\Delta</m> records where the two pictures disagree:
       its entries are close to zero on the box, the label, and the lighting, which the two
       pictures very nearly share, and they are largest where a cat is. Its entries run from
       <m>-52</m> to <m>76</m>, so it is not itself displayable: it is negative wherever
       the dead picture is the brighter of the two. For that reason
-      <xref ref="fig-cat-difference" text="global" /> shows <m>128J + \Delta</m>, where
+      <xref ref="fig-cat-difference" text="type-global" /> shows <m>128J + \Delta</m>, where
       <m>J</m> is the matrix of all ones; mid-gray then marks the pixels where the two
       pictures agree.
     </p>
@@ -634,7 +634,7 @@
         S_{\lambda} = (1 - \lambda)(M + \Delta) + \lambda(M - \Delta)
         = M + (1 - 2\lambda) \Delta.
       </md>
-      Read in this basis, the row of pictures in <xref ref="fig-cat-blend" text="global" />
+      Read in this basis, the row of pictures in <xref ref="fig-cat-blend" text="type-global" />
       does one thing only: the average component stays fixed at <m>M</m> while the
       difference coefficient <m>1 - 2\lambda</m> slides from <m>+1</m> down to <m>-1</m>.
       At <m>\lambda = \frac{1}{2}</m> the difference coefficient is <m>0</m>, and the
@@ -735,7 +735,7 @@
       </sidebyside>
     </figure>
 
-    <p>
+    <p xml:id="p-cats-change-of-basis">
       The same substitution works for any vector of <m>W</m>, not just a blend. For
       <m>X = xA + yD</m>,
       <md>
@@ -750,7 +750,7 @@
       This <m>P</m> satisfies <m>P^2 = 2 I_2</m>, so the return trip is
       <m>P^{-1} = \frac{1}{2} P</m>: halving the sum and difference of the
       <m>\mathcal{C}</m>-coordinates recovers <m>x</m> and <m>y</m>.
-      <xref ref="tab-cat-coordinates" text="global" /> puts the two descriptions of the
+      <xref ref="tab-cat-coordinates" text="type-global" /> puts the two descriptions of the
       same picture side by side.
     </p>
 
@@ -789,7 +789,7 @@
     <p>
       The cell below builds <m>M</m> and <m>\Delta</m> out of the blocks, checks that
       <m>P</m> really does convert coordinates, and draws both. The second picture needs
-      the shift used in <xref ref="fig-cat-difference" text="global" />.
+      the shift used in <xref ref="fig-cat-difference" text="type-global" />.
     </p>
 
     <sage>
@@ -887,7 +887,7 @@
           <p>
             <term>A superposition is not a blurred picture.</term> Opening the box
             produces one cat or the other, never the blend in the middle of
-            <xref ref="fig-cat-blend" text="global" />. A faded picture depicts the
+            <xref ref="fig-cat-blend" text="type-global" />. A faded picture depicts the
             coefficients, not what anyone would see.
           </p>
         </li>
