@@ -63,6 +63,15 @@ html.dark-mode .handout:not(.printout) .workspace {
     font-weight: 700;
     font-style: normal;
 }
+/* The theme draws the teal title bar of an open checkpoint (an inline
+   exercise) with a rule more specific than the one above; this one outweighs
+   it. */
+.handout:not(.printout) article.exercise-like:not(.task):not(.knowl__content) > .heading:first-child {
+    display: block;
+    margin: 0 0 0.75em;
+    padding: 0;
+    background: none;
+}
 .handout:not(.printout) :is(article.example-like, article.activity,
                              article.exercise-like:not(.task), article.proof) > .heading * {
     color: inherit;
@@ -97,6 +106,59 @@ html.dark-mode .handout:not(.printout) :is(article.example-like, article.activit
 .handout:not(.printout) :is(article.activity, article.exercise-like:not(.task)) article.task {
     background: none;
 }
+
+/* Parsons problems (the proof puzzles of 4.4 and 4.6) in the colors and
+   layout of the book.  custom.css styles them through the ids of the book's
+   <paragraphs> wrappers, which a handout does not have.  On the web page the
+   puzzle works as in the book.  In the print preview its blocks, drop area
+   and buttons are hidden, before and after Runestone draws them, so the
+   paper copy shows the statement and room to write the proof. */
+.handout article.exercise-like:has(.parsons) {
+    --questionBgColor: #EDF0E6;
+    --componentBorderColor: #c4cdb1;
+    --parsonsBgColor: white;
+    --parsonsBorderColor: #4A5D23;
+    --parsonsCorrectBgColor: #EDF0E6;
+    --parsonsCorrectBorderColor: #4A5D23;
+    --parsonsIncorrectBgColor: #f9f3f4;
+    --parsonsIncorrectBorderColor: #5E011C;
+}
+.handout :is(.parsons_section, .parsons) { box-sizing: border-box; max-width: 100%; background: transparent !important; }
+.handout .runestone.parsons_section > .parsons .sortable-code-container {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: 14px;
+    width: 100% !important;
+    position: relative;
+}
+.handout .runestone.parsons_section > .parsons .parsons-keyboard-application { position: absolute; }
+.handout .runestone.parsons_section > .parsons .sortable-code { display: block; width: 100%; min-width: 0; margin: 0; }
+.handout .runestone.parsons_section > .parsons :is(.source, .answer) { box-sizing: border-box; width: 100% !important; min-height: 64px; }
+.handout .parsons, .handout .parsons :is(.block, button) { font-family: var(--font-body); }
+.handout .parsons .block { width: calc(100% - 24px) !important; background-color: white; border-color: #c4cdb1; }
+.handout .parsons .block.incorrectPosition { background-color: #f9f3f4; border-color: #5E011C; }
+.handout .runestone.parsons_section .parsons-controls button {
+    min-height: 44px;
+    color: #4A5D23 !important;
+    background: white !important;
+    border: 1px solid #4A5D23 !important;
+    border-radius: 5px;
+    margin: 6px 8px 6px 0;
+}
+.handout .runestone.parsons_section .parsons-controls button:hover { background: #EDF0E6 !important; }
+.handout .parsons :is(.block, [role="button"], button):focus-visible { outline: 3px solid #4A5D23; outline-offset: 3px; }
+.handout.printout .parsons :is(pre.parsonsblocks, .sortable-code-container, .parsons-controls) { display: none !important; }
+
+/* Print preview: Runestone draws its problems a moment after the page loads,
+   and PreTeXt lays out the pages either before or after that.  The plain
+   markup of a true/false part lists the nudge under each choice, which the
+   drawn problem hides, so a layout made before the drawing came out taller
+   and squeezed the workspaces.  Hiding that feedback, and the caption under a
+   problem ("Multiple Choice", "Parsons"), keeps the two sizes close, so the
+   layout comes out the same either way.  Neither is of use on paper. */
+.handout.printout ul[data-component="multiplechoice"] > li[data-component="feedback"],
+.handout.printout .runestone_caption { display: none !important; }
 
 /* ------------------------------------------------------------------------
    One thing at a time on a projector.  Each block that holds a workspace

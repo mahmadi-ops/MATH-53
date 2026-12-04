@@ -224,8 +224,9 @@ def numbers_in(output_dir):
                     owner = owner.getparent()
                 kind = cand.xpath('.//span[@class="type"]/text()')
                 number = cand.xpath('.//span[@class="codenumber"]/text()')
-                if owner is el and kind and number:
-                    blocks[ident] = (kind[0].strip(), number[0].strip())
+                if owner is el and number and (kind or cand.tag == "figcaption"):
+                    # A subfigure's caption has a number, "(a)", but no type.
+                    blocks[ident] = ((kind[0].strip() if kind else ""), number[0].strip())
                     tags[ident] = re.findall(r"\\tag\{([^}]*)\}", html.tostring(el, encoding="unicode"))
                     break
     return blocks, tags
@@ -248,6 +249,11 @@ def check_numbers(full_dir, handouts_dir):
     bad = 0
     compared = []
     for name, tag, ident in kept:
+        # A self-checking problem without parts carries a label of its own,
+        # "handout-" plus its xml:id, and PreTeXt uses the label as its HTML id.
+        if ident not in hand and "handout-" + ident in hand:
+            hand[ident] = hand["handout-" + ident]
+            hand_tags[ident] = hand_tags.get("handout-" + ident, [])
         if ident not in hand:
             fail(f"{name}: {tag} {ident} has no number on the handout page")
             bad += 1
@@ -307,7 +313,11 @@ PAGE_FACTS = r"""() => {
     // The look of the book: olive panels for examples, true/false problems and checkpoints.
     offTheme: Array.from(main.querySelectorAll('article.example-like, article.activity, article.exercise-like:not(.task)'))
         .filter(b => !document.documentElement.classList.contains('dark-mode') && getComputedStyle(b).backgroundColor !== 'rgb(237, 240, 230)')
-        .map(b => b.id),
+        .map(b => b.id)
+        // ... and their titles in the panel's color, with no bar of the theme.
+        .concat(Array.from(main.querySelectorAll(':is(article.example-like, article.activity, article.exercise-like:not(.task), article.proof) > .heading'))
+            .filter(h => getComputedStyle(h).backgroundColor !== 'rgba(0, 0, 0, 0)')
+            .map(h => h.parentElement.id + ' (title bar)')),
     workspaceSizes: Array.from(main.querySelectorAll('.workspace')).map(w => ({
         id: (w.closest('[id]') || {}).id, space: w.dataset.space || '',
         height: w.getBoundingClientRect().height,
@@ -331,8 +341,14 @@ PAGE_FACTS = r"""() => {
     lang: document.documentElement.getAttribute('lang'),
     title: document.title,
     pages: document.querySelectorAll('.onepage').length,
-    // A proof shows only its heading and its workspace (room to write it).
-    answersShown: main.querySelectorAll('.solution-like, .hint, .answer, .solution, .hiddenproof').length
+    // A Parsons problem starts with no block in its drop area, and on paper
+    // (the print preview) shows none of its blocks.
+    parsonsPlaced: main.querySelectorAll('.parsons .answer .block').length,
+    parsonsPrinted: Array.from(main.querySelectorAll('.printout .parsons :is(.block, pre.parsonsblocks)')).filter(visible).length,
+    // A proof shows only its heading and its workspace (room to write it).  The
+    // empty drop area of a Parsons problem is a div.answer of Runestone; it is
+    // checked by parsonsPlaced instead.
+    answersShown: main.querySelectorAll('.solution-like, .hint, .answer:not(.parsons .answer), .solution, .hiddenproof').length
         + Array.from(main.querySelectorAll('.proof')).filter(p => Array.from(p.children).some(c =>
             !c.matches('.heading, .workspace, .workspace-container, .autopermalink'))).length
         + Array.from(main.querySelectorAll('.type')).filter(t => /^(Answer|Solution|Hint|Proof)$/.test(t.textContent.trim())).length,
@@ -417,6 +433,10 @@ def check_browser(handouts_dir, pdf_dir, mathjax_dir, chrome):
                         problems.append(f"the nudge of {ref} shows before any answer")
                 if facts["answersShown"]:
                     problems.append("an answer, solution, hint or proof block is on the page")
+                if facts["parsonsPlaced"]:
+                    problems.append(f"{facts['parsonsPlaced']} Parsons blocks are already in place")
+                if facts["parsonsPrinted"]:
+                    problems.append(f"{facts['parsonsPrinted']} Parsons blocks show in the print preview")
                 if facts["mathErrors"] or facts["rawMath"] or not facts["math"]:
                     problems.append(f"mathematics not typeset: {facts['math']} formulas, "
                                     f"{facts['mathErrors']} errors, {facts['rawMath']} left raw")
