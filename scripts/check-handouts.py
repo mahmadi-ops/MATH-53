@@ -110,7 +110,7 @@ def check_source():
     else:
         fail("generated source is out of date: run scripts/make-handouts.py\n" + run.stdout + run.stderr)
     nudges = set(nudge_texts().values())
-    counts = {"feedback": 0, "stub": 0, "kept": 0, "yes": 0}
+    counts = {"feedback": 0, "stub": 0, "kept": 0, "yes": 0, "proofs": 0}
     for path in handout_files():
         root = etree.parse(str(path)).getroot()
         name = path.name
@@ -118,7 +118,9 @@ def check_source():
             if not isinstance(el.tag, str):
                 continue
             tag = local(el)
-            if tag in REVEALING:
+            if tag == "proof" and el.get("workspace") and len(el) == 0 and not (el.text or "").strip():
+                counts["proofs"] += 1      # an empty proof: "Proof." and room to write it
+            elif tag in REVEALING:
                 fail(f"{name}: holds a <{tag}> (line {el.sourceline})")
             if tag == "feedback":
                 counts["feedback"] += 1
@@ -145,7 +147,8 @@ def check_source():
         intro = root.find("introduction/p")
         if intro is None or "screen reader" not in "".join(intro.itertext()):
             fail(f"{name}: does not start with the line for screen-reader users")
-    ok(f"{len(handout_files())} handouts: no solution, answer, hint or proof; "
+    ok(f"{len(handout_files())} handouts: no solution, answer, hint or proof "
+       f"({counts['proofs']} empty proofs with room to write); "
        f"{counts['feedback']} feedbacks, all nudges (or the bare Yes. of a correct blank, "
        f"{counts['yes']} times); {counts['stub']} empty placeholders")
 
@@ -174,7 +177,7 @@ def check_latex(keep_dir=None):
         body = "\n".join(ln for ln in body.split("\n") if not ln.lstrip().startswith("%"))
         found = False
         for pattern, what in (
-                (r"\\begin\{(solution|answer|hint|proof)\}", "a solution, answer, hint or proof environment"),
+                (r"\\begin\{(solution|answer|hint)\}", "a solution, answer or hint environment"),
                 (r"\\textbf\{[^}]*\b(Answer|Solution|Hint)\b[^}]*\}", "an Answer, Solution or Hint heading"),
                 (r"\\blocktitlefont\{?(Answer|Solution|Hint)", "an Answer, Solution or Hint heading"),
                 (r"(?m)(^|[\s{])(True|False)\.(\s|$|\\|%|\})", 'a "True." or "False." line')):
@@ -182,6 +185,12 @@ def check_latex(keep_dir=None):
             if hits:
                 found = True
                 fail(f"handouts.tex contains {what} ({len(hits)} times)")
+        # A proof may only hold its workspace: \par\rule{...}{2.5in}%
+        for proof in re.findall(r"\\begin\{proof\}\{[^}]*\}\{[^}]*\}\{[^}]*\}(.*?)\\end\{proof\}", body, flags=re.S):
+            rest = re.sub(r"\\par|\\rule\{[^}]*\}\{[^}]*\}|\\vspace\*?\{[^}]*\}|%|\s", "", proof)
+            if rest:
+                found = True
+                fail(f"handouts.tex contains a proof with content: {rest[:80]}")
         flat = squash(body)
         for ref, phrase in nudge_phrases().items():
             if phrase in flat:
@@ -314,7 +323,10 @@ PAGE_FACTS = r"""() => {
     lang: document.documentElement.getAttribute('lang'),
     title: document.title,
     pages: document.querySelectorAll('.onepage').length,
-    answersShown: main.querySelectorAll('.solution-like, .hint, .answer, .solution, .proof, .hiddenproof').length
+    // A proof shows only its heading and its workspace (room to write it).
+    answersShown: main.querySelectorAll('.solution-like, .hint, .answer, .solution, .hiddenproof').length
+        + Array.from(main.querySelectorAll('.proof')).filter(p => Array.from(p.children).some(c =>
+            !c.matches('.heading, .workspace, .workspace-container, .autopermalink'))).length
         + Array.from(main.querySelectorAll('.type')).filter(t => /^(Answer|Solution|Hint|Proof)$/.test(t.textContent.trim())).length,
   };
 }"""

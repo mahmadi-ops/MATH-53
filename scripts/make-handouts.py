@@ -212,6 +212,9 @@ class Settings:
         self.chapters = [c.get("ref") for c in root.findall("chapters/chapter")]
         ws = root.find("workspace")
         self.default_space = ws.get("default", "2in") if ws is not None else "2in"
+        self.proof_space = ws.get("proof", "2.5in") if ws is not None else "2.5in"
+        self.true_false_space = ws.get("true-false", "1in") if ws is not None else "1in"
+        self.part_space = ws.get("part", "1.5in") if ws is not None else "1.5in"
         self.space = {s.get("ref"): s.get("value") for s in root.findall("workspace/space")}
         self.keep = {k.get("ref") for k in root.findall("keep")}
         self.drop = {d.get("ref"): (d.text or "").strip() for d in root.findall("drop")}
@@ -325,8 +328,12 @@ class Generator:
         self.stub_count += 1
         return f"stub-{base}"
 
-    def workspace(self, ident):
-        value = self.settings.space.get(ident, self.settings.default_space)
+    def workspace(self, ident, default=None):
+        """The workspace of an item: its <space> in settings.xml, else the
+        default for its kind.  None when settings.xml says "none"."""
+        value = self.settings.space.get(ident, default or self.settings.default_space)
+        if value == "none":
+            return None
         if not re.fullmatch(r"\d+(\.\d+)?(in|cm)", value):
             raise HandoutError(f'Workspace "{value}" for {ident} in settings.xml: '
                                'write a number followed by "in" or "cm", such as 2in.')
@@ -408,7 +415,17 @@ class Generator:
     def keep_statement_block(self, el):
         if el.find("statement") is None:
             raise HandoutError(f"{local(el)} {el.get(XML_ID)} has no <statement>.")
-        return self.pruned_copy(el, ("title", "statement", "idx", "notation", "creator"))
+        new = self.pruned_copy(el, ("title", "statement", "idx", "notation", "creator"))
+        if el.find("proof") is not None:
+            # Room to write the proof in lecture: an empty <proof>, which
+            # shows "Proof." and the workspace, and nothing of the book's proof.
+            space = self.workspace(el.get(XML_ID), self.settings.proof_space)
+            if space:
+                proof = etree.SubElement(new, "proof", workspace=space)
+                statement = new.find("statement")
+                proof.tail, statement.tail = statement.tail, indent_before(statement)
+                self.note_proof = getattr(self, "note_proof", 0) + 1
+        return new
 
     def keep_example(self, section, el):
         ident = el.get(XML_ID)
@@ -427,7 +444,9 @@ class Generator:
                 self.plain_task(task)
         else:
             new = self.pruned_copy(el, ("title", "statement", "idx"))
-            new.set("workspace", self.workspace(ident))
+            space = self.workspace(ident)
+            if space:
+                new.set("workspace", space)
             self.set_statement(section, new, el)
         self.set_title(new, ident, section)
         self.note(section, "example", ident,
@@ -493,7 +512,9 @@ class Generator:
         else:
             if task.find("statement") is None:
                 raise HandoutError(f"Task {task.get(XML_ID)} has no <statement>.")
-            task.set("workspace", self.workspace(task.get(XML_ID)))
+            space = self.workspace(task.get(XML_ID))
+            if space:
+                task.set("workspace", space)
 
     # -- interactive problems -------------------------------------------------
     def keep_interactive(self, section, el, kinds):
@@ -574,6 +595,12 @@ class Generator:
             for feedback in part.findall("feedback"):
                 remove_keep_tail(feedback)
         tidy(part)
+        # Room to work the part out, after its choices or blanks.
+        default = (self.settings.true_false_space if kinds == {"true/false"}
+                   else self.settings.part_space)
+        space = self.workspace(ident, default)
+        if space:
+            part.set("workspace", space)
 
     def fill_feedback(self, feedback, ident):
         """Put the nudge of nudges.xml in place of whatever the element holds."""

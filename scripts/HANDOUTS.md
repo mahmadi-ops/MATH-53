@@ -24,8 +24,10 @@ A handout keeps, in book order,
 
 - every definition,
 - the statement of every theorem, lemma, corollary and proposition, without its
-  proof (and of every algorithm and principle: see "Choices to review" below),
-- the title and statement of every example, followed by blank workspace.
+  proof (and of every algorithm and principle); a theorem that has a proof in
+  the book is followed by "Proof." and blank space to write it in class,
+- the title and statement of every example, followed by blank workspace,
+- every true/false problem and checkpoint, with blank space under each part.
 
 It drops everything else: introductions, connecting paragraphs, remarks,
 proofs, solutions, Sage cells and plain exercises. It contains no solution, no
@@ -67,8 +69,12 @@ mathematics in a PDF reliably, and the first line of every handout says so.
   chapter, add its xml:id and run the script. The script stops with a message
   if the chapter holds something it cannot handle yet; the cases are listed
   under "What the script refuses" below.
-- `<space ref="EXAMPLE-ID" value="4in">` sets the workspace under an example.
-  An example that is not listed gets the default, 2in. On the web page each
+- `<space ref="ID" value="4in">` sets the workspace of one item: an example,
+  a task, a theorem (the space for its proof), or a part of a true/false
+  problem or checkpoint. `value="none"` leaves it out. An item that is not
+  listed gets the default for its kind, set on the `<workspace>` element: 2in
+  under an example, 2.5in for a proof, 1in under a true/false part, 1.5in
+  under any other self-checking part. On the web page each
   workspace is a dashed box of exactly that height. In the print preview the
   browser stretches the workspaces of a page to fill the page, so there the
   values set proportions more than exact heights.
