@@ -16,7 +16,7 @@ pretext build handouts --no-generate   # the handouts
 pretext build full --no-generate       # the complete book, on your computer only
 ```
 
-So far only Chapter 1 has handouts and release labels.
+So far Chapters 1 to 3 have handouts and release labels.
 
 ## Handouts
 
@@ -34,8 +34,11 @@ answer and no hint.
 A few connecting paragraphs are kept by name, because a kept statement cannot
 be read without them: the shorthand for operations on equations (1.2) and on
 rows (1.3), the set-up of the three equations for the cosines with its figure
-(1.6), and the definition of a magic square (1.6). Each has an xml:id in the
-book and a `<keep>` line in the settings.
+(1.6), the definition of a magic square (1.6), the remark that defines the
+trivial solution (2.3), and the opening paragraph of 3.3, which says that the
+matrix of a transformation of the plane is determined by the images of the
+standard basis vectors. Each has an xml:id in the book and a `<keep>` line in
+the settings.
 
 The handout source is **generated**. `scripts/make-handouts.py` reads the book
 and writes `source/handouts.ptx` and one file per section in
@@ -104,30 +107,51 @@ figures and inline exercises share one counter that restarts in each chapter,
 and equations have another. The script reads that file and stops if figures are
 ever given a counter of their own.
 
-### True/false and other self-checking problems
+### True/false problems, checkpoints, and other self-checking problems
 
-In the book the true/false items are tasks of an `<example>`. PreTeXt ignores
-the answer switches there, and print would show "Answer. True." and the
-feedback. So the script writes such an example as an `<exercise>`, with the
-same introduction and tasks, and `publication/handouts.ptx` switches hints,
-answers and solutions off for every kind of exercise. A `<rename>` in
-`source/handouts.ptx` makes it read "Example", with the book's number.
+`publication/handouts.ptx` switches hints, answers and solutions off for every
+kind of exercise and for activities. Two kinds of self-checking problem occur.
 
-The book's feedback gives the argument, so a handout never copies it. Each part
-shows a **nudge** instead, from `scripts/handouts/nudges.xml`, keyed by the
-xml:id of the part. PreTeXt shows the same feedback whichever answer the reader
-picks, so a nudge must not say True or False and must not give the argument. It
-points to the definition or theorem to reread, or says what to check. The
-script stops if a part has no nudge.
+**An example with self-checking parts** (the true/false examples). In the book
+its parts are tasks of an `<example>`. PreTeXt ignores the answer switches
+there, and print would show "Answer. True." and the feedback. So the script
+writes such an example as an `<activity>`, with the same introduction and
+tasks. A `<rename>` in `source/handouts.ptx` makes it read "Example", and
+`publication/handouts.ptx` has no `<projects>` line, so an activity takes its
+number from the counter of the examples: name and number are the book's. (The
+book itself has no projects or activities; the script stops if it ever gets
+one.)
+
+**A checkpoint**, an inline `<exercise>` of the book, stays an `<exercise>`
+and reads "Checkpoint", as in the book.
+
+The book's feedback gives the argument, so a handout never copies it. What a
+part shows instead depends on its kind:
+
+- **True/false**: a **nudge** from `scripts/handouts/nudges.xml`, keyed by the
+  xml:id of the part. PreTeXt shows the same feedback whichever answer the
+  reader picks, so a nudge must not say True or False and must not give the
+  argument. It points to the definition or theorem to reread, or says what to
+  check.
+- **Fill-in**: a correct blank is answered with a bare "Yes.", any other
+  entry with the part's nudge. The tests aimed at particular wrong answers,
+  whose feedback explains the solution, are removed.
+- **Select all that apply**: no feedback per choice. Runestone lists the
+  feedback of every ticked choice, which would repeat a nudge, and its own
+  message already says how many of the ticked choices are right. The choices
+  are put in a fixed scrambled order.
+- **Multiple choice with one correct choice**: the choices are put in a fixed
+  scrambled order, so the correct one is not always first, and each shows the
+  nudge.
+- **Parsons**: every block gets an `order` number; without one, print lists
+  the blocks in the correct order.
+
+The script stops if a part that needs a nudge has none. Chapters 1 to 3 have
+no single-answer multiple-choice and no Parsons problems, so those two paths
+have not run on real problems yet.
 
 Each part gets a `label` of its own (`handout-` plus its xml:id), so that an
 answer saved on a handout page is not mixed up with one saved in the book.
-
-The script also handles multiple-choice problems (the choices are put in a
-fixed scrambled order, so the correct one is not always first, and each gets
-the nudge) and Parsons problems (every block gets an `order` number; without
-one, print lists the blocks in the correct order). Chapter 1 has neither, so
-that part of the script has not run on real problems yet.
 
 ### Figures and interactive figures
 
@@ -141,7 +165,7 @@ keeps it by name.
 
 A kept statement may refer to something the handouts do not contain. The script
 replaces such a reference by plain text ("Figure 1.11") and lists it in its
-report. Chapter 1 has none.
+report. Chapters 1 to 3 have none.
 
 ### What the script refuses
 
@@ -151,14 +175,13 @@ It stops, naming the item, when
   the book first),
 - a self-checking part has no nudge, or `nudges.xml` holds a nudge nothing uses,
 - an example or exercise holds a kind of self-checking problem it does not
-  handle yet (fill-in, matching, and so on), as the checkpoints of the later
-  chapters do,
+  handle yet (matching, card sort, clickable area, and so on),
 - the book uses a project, activity, exploration or investigation, which have a
   counter of their own,
 - a chapter has an exercises division or a worksheet beside its sections.
 
 Footnotes are not given placeholders, so a footnote in a kept statement could
-carry a different number than in the book. Chapter 1 has no footnotes.
+carry a different number than in the book. Chapters 1 to 3 have no footnotes.
 
 ### Checks
 
@@ -168,7 +191,7 @@ python3 scripts/check-handouts.py --build --browser --pdf-dir /tmp/handout-pdfs
 ```
 
 The first command checks the generated source (up to date; no solution, answer,
-hint or proof; every feedback a nudge), builds the handouts as LaTeX in a
+hint or proof; every feedback a nudge or the bare "Yes." of a correct blank), builds the handouts as LaTeX in a
 temporary folder and looks for anything that reveals an answer, and compares
 the name and number of every kept item with the complete book. The second also
 opens every handout and its print preview in headless Chromium: placeholders
@@ -185,14 +208,14 @@ On a machine that cannot reach the CDN, add `--mathjax-dir node_modules` after
 and everything shown open instead of folded behind its title. The handouts load
 `assets/custom.css` and `assets/custom.js` whole, for the book's type, the
 matching math font, the colors of definitions and theorems, and the styling of
-the true/false problems (which is tied to the xml:ids of those two problems,
-kept in the handouts). The rest of those files does nothing on a handout page.
+the true/false problems and the checkpoints (which is tied to the xml:ids of
+those problems, kept in the handouts). The rest of those files does nothing on a handout page.
 `assets/handouts.css` adds the rule that hides the placeholders.
 
 ## Releasing a section
 
-Each section of Chapter 1 carries a `component` attribute; the label is the
-section's xml:id. The `web` target publishes a labelled section only if its
+Each section of Chapters 1 to 3 carries a `component` attribute; the label is
+the section's xml:id. The `web` target publishes a labelled section only if its
 label is in the release list of `publication/student.ptx`:
 
 ```xml
@@ -212,12 +235,12 @@ python3 scripts/check-release.py --strict
 
 - Release in book order. Skipping a section renumbers the sections after it,
   and a later section may refer back to the one skipped.
-- Content without a `component` attribute is always published. Chapters 2 to 10
+- Content without a `component` attribute is always published. Chapters 4 to 10
   have no labels yet, so they are public whatever the list says.
 - `include=""` withholds every labelled section. Leaving the `<version>`
   element out publishes everything.
-- The chapter element of Chapter 1 carries the label of its *first* section, so
-  the chapter, with its title and introduction, appears when Section 1.1 is
+- Each staged chapter element carries the label of its *first* section, so the
+  chapter, with its title and introduction, appears when that section is
   released and not before. No extra step is needed.
 
 ### Cross-references
@@ -230,19 +253,21 @@ error and fails the build. `scripts/check-release.py` reads the source and lists
 3. for the release list as it stands, every reference from published content
    into withheld content. This list must be empty.
 
-In Chapter 1 the references of kinds 1 and 2 have been reworded to name the
-later material in plain text ("when we study homogeneous systems in the next
-chapter"). Write new forward references the same way. The script counts ten
-more of kind 1 in Chapters 2 to 8, to reword when those chapters are staged.
+In Chapters 1 to 3 the references of kinds 1 and 2 have been reworded to name
+the later material in plain text ("when we study homogeneous systems in the
+next chapter"). Write new forward references the same way. The script counts
+three more of kind 1, in Chapters 4 and 8, to reword when those chapters are
+staged.
 
 ### Before the first term: stage the other chapters
 
-Withholding sections of Chapter 1 while Chapters 2 to 10 stay public does not
-work yet, for two reasons the script shows:
+Withholding sections of Chapters 1 to 3 while Chapters 4 to 10 stay public
+does not work yet, for two reasons:
 
-- three places in the later chapters refer back into Chapter 1 (Sections 2.1,
-  2.2 and 10.5), and each becomes an error once its target is withheld;
-- with Chapter 1 hidden, Chapter 2 becomes "Chapter 1".
+- the later chapters refer back into the first three, and each such reference
+  becomes an error once its target is withheld (`check-release.py --released
+  ""` lists them);
+- with Chapters 1 to 3 hidden, Chapter 4 becomes "Chapter 1".
 
 Both go away when every chapter is staged the same way and the book is released
 from the front: give each section `component="ITS-XML-ID"`, give each chapter

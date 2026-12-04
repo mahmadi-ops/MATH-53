@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<section xml:id="sec-transformations" xmlns:xi="http://www.w3.org/2001/XInclude">
+<section xml:id="sec-transformations" component="sec-transformations" xmlns:xi="http://www.w3.org/2001/XInclude">
   <title>Transformations and Linear Transformations</title>
 
   <subsection xml:id="subsec-transformations">
@@ -89,31 +89,40 @@
 
     <example xml:id="eg-matrix-transformation">
       <title>A Matrix Transformation from <m>\R^3</m> to <m>\R^4</m></title>
-      <p>
-        Consider <m>T : \R^3 \to \R^4</m> defined by
-        <md>
-          T \begin{bmatrix} x \\ y \\ z \end{bmatrix}
-          = \begin{bmatrix} x + y \\ y \\ y - z \\ -y + z \end{bmatrix}.
-        </md>
-        For instance, <m>T</m> transforms
-        <m>\begin{bmatrix} 1 \\ 0 \\ 2 \end{bmatrix} \in \R^3</m> to
-        <m>\begin{bmatrix} 1 \\ 0 \\ -2 \\ 2 \end{bmatrix} \in \R^4</m>. Separating the
-        three variables shows that <m>T</m> is a matrix transformation:
-        <md>
-          T(\vec{x})
-          = x \begin{bmatrix} 1 \\ 0 \\ 0 \\ 0 \end{bmatrix}
-          + y \begin{bmatrix} 1 \\ 1 \\ 1 \\ -1 \end{bmatrix}
-          + z \begin{bmatrix} 0 \\ 0 \\ -1 \\ 1 \end{bmatrix}
-          = \underbrace{\begin{bmatrix}
-              1 \amp 1 \amp 0 \\
-              0 \amp 1 \amp 0 \\
-              0 \amp 1 \amp -1 \\
-              0 \amp -1 \amp 1
-            \end{bmatrix}}_{A}
-          \underbrace{\begin{bmatrix} x \\ y \\ z \end{bmatrix}}_{\vec{x}}
-          = T_A(\vec{x}).
-        </md>
-      </p>
+      <statement>
+        <p>
+          Consider <m>T : \R^3 \to \R^4</m> defined by
+          <md>
+            T \begin{bmatrix} x \\ y \\ z \end{bmatrix}
+            = \begin{bmatrix} x + y \\ y \\ y - z \\ -y + z \end{bmatrix}.
+          </md>
+          Find the vector that <m>T</m> transforms
+          <m>\begin{bmatrix} 1 \\ 0 \\ 2 \end{bmatrix} \in \R^3</m> to, and show that
+          <m>T</m> is a matrix transformation.
+        </p>
+      </statement>
+      <solution>
+        <p>
+          <m>T</m> transforms
+          <m>\begin{bmatrix} 1 \\ 0 \\ 2 \end{bmatrix} \in \R^3</m> to
+          <m>\begin{bmatrix} 1 \\ 0 \\ -2 \\ 2 \end{bmatrix} \in \R^4</m>. Separating the
+          three variables shows that <m>T</m> is a matrix transformation:
+          <md>
+            T(\vec{x})
+            = x \begin{bmatrix} 1 \\ 0 \\ 0 \\ 0 \end{bmatrix}
+            + y \begin{bmatrix} 1 \\ 1 \\ 1 \\ -1 \end{bmatrix}
+            + z \begin{bmatrix} 0 \\ 0 \\ -1 \\ 1 \end{bmatrix}
+            = \underbrace{\begin{bmatrix}
+                1 \amp 1 \amp 0 \\
+                0 \amp 1 \amp 0 \\
+                0 \amp 1 \amp -1 \\
+                0 \amp -1 \amp 1
+              \end{bmatrix}}_{A}
+            \underbrace{\begin{bmatrix} x \\ y \\ z \end{bmatrix}}_{\vec{x}}
+            = T_A(\vec{x}).
+          </md>
+        </p>
+      </solution>
     </example>
 
     <example xml:id="eg-attainable-outputs">
@@ -220,7 +229,7 @@
         <p>
           Two separate facts appeared here: every output that occurs comes from only one
           input, and not every vector of the codomain occurs.
-          <xref ref="sec-injections-surjections" text="type-global" /> gives each of them
+          The next section gives each of them
           a name.
         </p>
       </solution>
@@ -458,7 +467,7 @@
       <xref ref="fig-rotation-is-linear" text="type-global" /> checks the two properties of
       <xref ref="def-linear-transformation" text="type-global" /> for <m>R_\theta</m>,
       using only what a rotation does to a picture. Rotations return in
-      <xref ref="sec-special-transformations" text="type-global" />, where the matrix of
+      the last section of this chapter, where the matrix of
       <m>R_\theta</m> is found.
     </p>
 

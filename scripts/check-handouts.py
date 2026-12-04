@@ -109,7 +109,7 @@ def check_source():
     else:
         fail("generated source is out of date: run scripts/make-handouts.py\n" + run.stdout + run.stderr)
     nudges = set(nudge_texts().values())
-    counts = {"feedback": 0, "stub": 0, "kept": 0}
+    counts = {"feedback": 0, "stub": 0, "kept": 0, "yes": 0}
     for path in handout_files():
         root = etree.parse(str(path)).getroot()
         name = path.name
@@ -121,7 +121,13 @@ def check_source():
                 fail(f"{name}: holds a <{tag}> (line {el.sourceline})")
             if tag == "feedback":
                 counts["feedback"] += 1
-                if squash("".join(el.itertext())) not in nudges:
+                text = squash("".join(el.itertext()))
+                right_blank = local(el.getparent()) == "test" and el.getparent().get("correct") == "yes"
+                if right_blank:
+                    counts["yes"] += 1
+                    if text != "Yes.":       # a correct blank is answered with a bare "Yes."
+                        fail(f"{name}: the feedback of a correct blank says more than Yes. (line {el.sourceline})")
+                elif text not in nudges:
                     fail(f"{name}: a <feedback> is not a nudge of nudges.xml (line {el.sourceline})")
             ident = el.get(XML_ID) or ""
             if ident.startswith("stub-"):
@@ -139,7 +145,8 @@ def check_source():
         if intro is None or "screen reader" not in "".join(intro.itertext()):
             fail(f"{name}: does not start with the line for screen-reader users")
     ok(f"{len(handout_files())} handouts: no solution, answer, hint or proof; "
-       f"{counts['feedback']} feedbacks, all nudges; {counts['stub']} empty placeholders")
+       f"{counts['feedback']} feedbacks, all nudges (or the bare Yes. of a correct blank, "
+       f"{counts['yes']} times); {counts['stub']} empty placeholders")
 
 
 # ---------------------------------------------------------------------------
@@ -280,10 +287,14 @@ PAGE_FACTS = r"""() => {
   return {
     stubs: document.querySelectorAll('[id^="stub-"]').length,
     stubsVisible: Array.from(document.querySelectorAll('[id^="stub-"]')).filter(visible).map(e => e.id),
+    stubsNotRemoved: Array.from(document.querySelectorAll('[id^="stub-"]')).filter(e => getComputedStyle(e).display !== 'none').map(e => e.id),
+    stubNumbers: Array.from(document.querySelectorAll('[id^="stub-"] .codenumber')).map(e => e.textContent.replace(/\.$/, '').trim()),
     workspaces: Array.from(main.querySelectorAll('.workspace')).map(w => Math.round(w.getBoundingClientRect().height)),
     examples: main.querySelectorAll('article.example-like, details.example-like').length,
     checked: main.querySelectorAll('.runestone input:checked').length,
     radios: main.querySelectorAll('.runestone input[type=radio], .runestone input[type=checkbox]').length,
+    blanksFilled: Array.from(main.querySelectorAll('.runestone input[type=number], .runestone input[type=text]')).filter(i => i.value !== '').length,
+    blanks: main.querySelectorAll('.runestone input[type=number], .runestone input[type=text]').length,
     feedbackShown: Array.from(main.querySelectorAll('[id$="_feedback"], .alert, [role=status]')).filter(e => visible(e) && e.textContent.trim()).map(e => e.textContent.trim().slice(0, 80)),
     math: main.querySelectorAll('mjx-container').length,
     mathErrors: main.querySelectorAll('mjx-merror, [data-mjx-error]').length,
@@ -360,8 +371,11 @@ def check_browser(handouts_dir, pdf_dir, mathjax_dir, chrome):
                 problems = []
                 if facts["stubsVisible"]:
                     problems.append(f"placeholders visible: {facts['stubsVisible']}")
-                if re.search(r"\bRemark \d", text):
-                    problems.append('the text of a placeholder ("Remark n.n") shows')
+                if facts["stubsNotRemoved"]:
+                    problems.append(f"placeholders not removed with display: none: {facts['stubsNotRemoved']}")
+                shown = [n for n in facts["stubNumbers"] if re.search(rf"\bRemark {re.escape(n)}(?!\d)", text)]
+                if shown:
+                    problems.append(f"the heading of a placeholder shows: Remark {shown}")
                 if view == "print preview":
                     if facts["pages"] < 1:
                         problems.append("the print preview made no pages")
@@ -369,6 +383,8 @@ def check_browser(handouts_dir, pdf_dir, mathjax_dir, chrome):
                         problems.append(f"a workspace is collapsed: {facts['workspaces']}")
                 if facts["checked"]:
                     problems.append(f"{facts['checked']} choices are already selected")
+                if facts["blanksFilled"]:
+                    problems.append(f"{facts['blanksFilled']} blanks are already filled in")
                 if facts["feedbackShown"]:
                     problems.append(f"feedback shows: {facts['feedbackShown']}")
                 for ref, phrase in nudges.items():
@@ -394,8 +410,9 @@ def check_browser(handouts_dir, pdf_dir, mathjax_dir, chrome):
                         problems.append("the page does not declare its language")
                     # What a screen reader is given: the accessibility tree.
                     tree = page.locator("body").aria_snapshot()
-                    if "stub-" in tree or re.search(r"Remark \d+\.\d+", tree):
-                        problems.append("a placeholder is in the accessibility tree")
+                    heard = [n for n in facts["stubNumbers"] if re.search(rf"Remark {re.escape(n)}(?!\d)", tree)]
+                    if "stub-" in tree or heard:
+                        problems.append(f"a placeholder is in the accessibility tree: Remark {heard}")
                 if problems:
                     for p in problems:
                         fail(f"{label}: {p}")
@@ -403,7 +420,7 @@ def check_browser(handouts_dir, pdf_dir, mathjax_dir, chrome):
                     extra = (f"{facts['pages']} pages, workspace heights {facts['workspaces']} px"
                              if view == "print preview" else
                              f"{facts['stubs']} placeholders hidden, {facts['math']} formulas, "
-                             f"{facts['radios']} unanswered choices")
+                             f"{facts['radios']} unanswered choices, {facts['blanks']} empty blanks")
                     ok(f"{label}: {extra}")
                 if view == "print preview" and pdf_dir:
                     out = Path(pdf_dir) / f"{name}.pdf"

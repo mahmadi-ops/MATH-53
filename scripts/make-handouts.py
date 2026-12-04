@@ -253,7 +253,7 @@ def interactive_kinds(el):
     return kinds
 
 
-SUPPORTED_INTERACTIVE = {"true/false", "multiple choice", "Parsons"}
+SUPPORTED_INTERACTIVE = {"true/false", "multiple choice", "Parsons", "fill-in"}
 
 
 def stable_permutation(n, key):
@@ -490,10 +490,15 @@ class Generator:
 
     # -- interactive problems -------------------------------------------------
     def keep_interactive(self, section, el, kinds):
-        """An example or inline exercise with self-checking parts becomes an
-        <exercise>.  PreTeXt honours the hint/answer/solution switches of the
-        publication file for an exercise but not for the tasks of an example,
-        where print would show "Answer. True." and the feedback."""
+        """A self-checking problem.  An inline exercise of the book (a
+        checkpoint) stays an <exercise>.  An example with self-checking parts
+        becomes an <activity>: PreTeXt honours the hint/answer/solution
+        switches of the publication file for an exercise and for an activity,
+        but not for the tasks of an example, where print would show
+        "Answer. True." and the feedback.  source/handouts.ptx renames
+        "Activity" to "Example", and publication/handouts.ptx lets activities
+        share the counter of the examples, so name and number stay the
+        book's."""
         ident = el.get(XML_ID)
         unsupported = kinds - SUPPORTED_INTERACTIVE
         if unsupported:
@@ -507,12 +512,15 @@ class Generator:
             for task in new.findall("task"):
                 self.interactive_part(task)
         else:
-            new = self.pruned_copy(el, ("title", "statement", "choices", "blocks", "feedback", "idx"))
+            new = self.pruned_copy(el, ("title", "statement", "choices", "blocks", "evaluation", "feedback", "idx"))
             self.interactive_part(new)
-        new.tag = "exercise"
+        rewrapped = local(el) in EXAMPLE_LIKE
+        if rewrapped:
+            new.tag = "activity"
         self.set_title(new, ident, section)
         self.note(section, "interactive", ident,
-                  f"{', '.join(sorted(kinds))}; {len(tasks) or 1} part(s), re-wrapped as an exercise")
+                  f"{', '.join(sorted(kinds))}; {len(tasks) or 1} part(s)"
+                  + (", an example re-wrapped as an activity" if rewrapped else ", a checkpoint"))
         return new
 
     def interactive_part(self, part):
@@ -538,9 +546,11 @@ class Generator:
         # name, and the book and the handouts are served from the same site.
         part.set("label", "handout-" + ident)
         for child in list(part):
-            if isinstance(child.tag, str) and local(child) not in ("title", "statement", "choices", "blocks", "feedback"):
+            if isinstance(child.tag, str) and local(child) not in ("title", "statement", "choices", "blocks", "evaluation", "feedback"):
                 remove_keep_tail(child)
         tidy(part)
+        if "fill-in" in kinds:
+            self.fill_in(part, ident)
         if "true/false" in kinds:
             feedback = part.find("feedback")
             if feedback is None:
@@ -548,11 +558,11 @@ class Generator:
                 statement = part.find("statement")
                 feedback.tail, statement.tail = statement.tail, indent_before(statement)
             self.fill_feedback(feedback, ident)
-        elif "multiple choice" in kinds:
+        if "multiple choice" in kinds:
             self.scramble_choices(part.find("choices"), ident)
             for feedback in part.findall("feedback"):
                 remove_keep_tail(feedback)
-        elif "Parsons" in kinds:
+        if "Parsons" in kinds:
             self.order_blocks(part.find("blocks"), ident)
             for feedback in part.findall("feedback"):
                 remove_keep_tail(feedback)
@@ -576,10 +586,50 @@ class Generator:
         for child in fresh:
             feedback.append(child)
 
+    def fill_in(self, part, ident):
+        """A fill-in part.  Each blank keeps the test that marks it correct,
+        answered with a bare "Yes.", and its last test (by the convention of
+        scripts/CHECKPOINTS.md the one that accepts anything else), answered
+        with the nudge.  The tests in between carry feedback aimed at
+        particular wrong answers, which explains the solution; they go."""
+        evaluation = part.find("evaluation")
+        if evaluation is None:
+            raise HandoutError(f"Fill-in part {ident} has no <evaluation>.")
+        for evaluate in evaluation.findall("evaluate"):
+            tests = evaluate.findall("test")
+            if not tests:
+                continue
+            last = tests[-1]
+            for test in tests:
+                correct = test.get("correct") == "yes"
+                if not correct and test is not last:
+                    remove_keep_tail(test)
+                    continue
+                feedback = test.find("feedback")
+                if feedback is None:
+                    feedback = etree.SubElement(test, "feedback")
+                    feedback.tail = "\n"
+                if correct:
+                    indent = indent_before(feedback)
+                    for child in list(feedback):
+                        feedback.remove(child)
+                    yes = etree.SubElement(feedback, "p")
+                    yes.text = "Yes."
+                    feedback.text = indent + "  "
+                    yes.tail = indent
+                else:
+                    self.fill_feedback(feedback, ident)
+            tidy(evaluate)
+
     def scramble_choices(self, choices, ident):
         """Choices in a fixed scrambled order, so that the correct one is not
-        always first, each with the nudge in place of its own feedback."""
+        always first.  With one correct choice, each choice shows the nudge in
+        place of its own feedback.  A select-all question shows no feedback
+        per choice: Runestone lists the feedback of every ticked choice, which
+        would repeat the nudge, and its own message already says how many of
+        the ticked choices are right."""
         choices.attrib.pop("randomize", None)
+        select_all = choices.get("multiple-correct") == "yes"
         items = choices.findall("choice")
         order = stable_permutation(len(items), ident)
         tails = [c.tail for c in items]
@@ -590,6 +640,11 @@ class Generator:
             choice.tail = tail
             choices.append(choice)
             feedback = choice.find("feedback")
+            if select_all:
+                if feedback is not None:
+                    remove_keep_tail(feedback)
+                    tidy(choice)
+                continue
             if feedback is None and choice.find("statement") is not None:
                 feedback = etree.SubElement(choice, "feedback")
                 statement = choice.find("statement")
@@ -834,9 +889,9 @@ class Generator:
             "    <!-- The macros and the figure preambles are those of the book. They are   -->\n"
             "    <!-- read from main.ptx, so they are written in one place only.           -->\n"
             f'    <xi:include href="main.ptx" xpointer="{pointer}" />\n'
-            "    <!-- A true/false problem is an <exercise> here (see scripts/HANDOUTS.md). -->\n"
-            "    <!-- It keeps the name it has in the book.                                 -->\n"
-            '    <rename element="exercise-inline">Example</rename>\n'
+            "    <!-- An example with self-checking parts is an <activity> here (see        -->\n"
+            "    <!-- scripts/HANDOUTS.md).  It keeps the name it has in the book.           -->\n"
+            '    <rename element="activity">Example</rename>\n'
             "  </docinfo>\n\n"
             f'  <book xml:id="{s.book_id}">\n'
             f"    <title>{s.title}</title>\n" + "".join(chapter_xml) +
