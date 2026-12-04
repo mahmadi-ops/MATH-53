@@ -1,0 +1,251 @@
+# Lecture handouts and staged release
+
+One source gives three outputs. The targets are in `project.ptx`.
+
+| Target | What it is | Publication file | Published at |
+| --- | --- | --- | --- |
+| `web` | The student notes: the book, with only the sections that have been released | `publication/student.ptx` | the site root, as before |
+| `handouts` | One handout per section, given out before the lecture | `publication/handouts.ptx` | `handouts/` |
+| `full` | The complete book | `publication/publication.ptx` | nowhere; it has no `deploy-dir` |
+
+The existing `print` target is unchanged; it builds the complete book as a PDF.
+
+```sh
+pretext build web --no-generate        # the student notes
+pretext build handouts --no-generate   # the handouts
+pretext build full --no-generate       # the complete book, on your computer only
+```
+
+So far only Chapter 1 has handouts and release labels.
+
+## Handouts
+
+A handout keeps, in book order,
+
+- every definition,
+- the statement of every theorem, lemma, corollary and proposition, without its
+  proof (and of every algorithm and principle: see "Choices to review" below),
+- the title and statement of every example, followed by blank workspace.
+
+It drops everything else: introductions, connecting paragraphs, remarks,
+proofs, solutions, Sage cells and plain exercises. It contains no solution, no
+answer and no hint.
+
+The handout source is **generated**. `scripts/make-handouts.py` reads the book
+and writes `source/handouts.ptx` and one file per section in
+`source/handouts/`. Those files are committed, because both workflows build
+what is in the repository. Do not edit them: change the book, the settings or
+the nudges, then
+
+```sh
+python3 scripts/make-handouts.py            # regenerate
+python3 scripts/make-handouts.py --report   # the same, and list what was kept and dropped
+python3 scripts/make-handouts.py --check    # write nothing; fail if the files are out of date
+```
+
+and commit the result with the change that caused it. The macros and the figure
+preambles are not copied: `source/handouts.ptx` reads them from
+`source/main.ptx`, so they are written in one place.
+
+The web page is the accessible version of a handout. The print icon beside its
+title opens the print preview; *Print*, then *Save as PDF*, gives the paper
+copy. The PDF is a print copy only, since screen readers do not read
+mathematics in a PDF reliably, and the first line of every handout says so.
+
+### Settings: `scripts/handouts/settings.xml`
+
+- `<chapter ref="...">` lists the chapters that have handouts. To add a
+  chapter, add its xml:id and run the script. The script stops with a message
+  if the chapter holds something it cannot handle yet; the cases are listed
+  under "What the script refuses" below.
+- `<space ref="EXAMPLE-ID" value="4in">` sets the workspace under an example.
+  An example that is not listed gets the default, 2in. In the print preview the
+  browser stretches the workspaces of a page to fill the page, so the values
+  set proportions more than exact heights.
+- `<keep ref="ID">` carries into the handout a figure, an interactive figure,
+  a remark, or a paragraph that would be dropped (give the paragraph an xml:id
+  in the book first). Nothing inside a solution or proof can be kept.
+- `<drop ref="ID">reason</drop>` leaves out something that would be kept, and
+  records why an interactive figure is left out.
+- `<title ref="EXAMPLE-ID">...</title>` gives an example another title in the
+  handout only, for a title that gives the answer away.
+
+### Numbers match the book
+
+Handout 1.4 is Section 1.4, and Example 1.38 is Example 1.38 in both. For
+every numbered item of the book that a handout leaves out, the script writes an
+empty placeholder in the same place: an empty `<remark>` for a remark, figure,
+table or inline exercise, and a paragraph with one numbered equation for a
+numbered equation. That includes the items inside dropped solutions and proofs.
+A handout therefore shows gaps: 1.9, 1.12, 1.14.
+
+Every placeholder has an xml:id that starts with `stub-`, and one rule in
+`assets/handouts.css` hides them, on the page, in the print preview and from
+screen readers. They do show in a LaTeX build of the handouts, which is not
+published.
+
+This mirrors `publication/publication.ptx`, where theorems, examples, remarks,
+figures and inline exercises share one counter that restarts in each chapter,
+and equations have another. The script reads that file and stops if figures are
+ever given a counter of their own.
+
+### True/false and other self-checking problems
+
+In the book the true/false items are tasks of an `<example>`. PreTeXt ignores
+the answer switches there, and print would show "Answer. True." and the
+feedback. So the script writes such an example as an `<exercise>`, with the
+same introduction and tasks, and `publication/handouts.ptx` switches hints,
+answers and solutions off for every kind of exercise. A `<rename>` in
+`source/handouts.ptx` makes it read "Example", with the book's number.
+
+The book's feedback gives the argument, so a handout never copies it. Each part
+shows a **nudge** instead, from `scripts/handouts/nudges.xml`, keyed by the
+xml:id of the part. PreTeXt shows the same feedback whichever answer the reader
+picks, so a nudge must not say True or False and must not give the argument. It
+points to the definition or theorem to reread, or says what to check. The
+script stops if a part has no nudge.
+
+Each part gets a `label` of its own (`handout-` plus its xml:id), so that an
+answer saved on a handout page is not mixed up with one saved in the book.
+
+The script also handles multiple-choice problems (the choices are put in a
+fixed scrambled order, so the correct one is not always first, and each gets
+the nudge) and Parsons problems (every block gets an `order` number; without
+one, print lists the blocks in the correct order). Chapter 1 has neither, so
+that part of the script has not run on real problems yet.
+
+### Figures and interactive figures
+
+A figure is kept when it sits inside a kept statement or a kept statement
+refers to it, and never when it sits inside a solution or proof. Read the
+caption and the description of a kept figure once: they must say what is
+given, not the result. An interactive figure is kept only if `settings.xml`
+keeps it by name.
+
+### Cross-references
+
+A kept statement may refer to something the handouts do not contain. The script
+replaces such a reference by plain text ("Figure 1.11") and lists it in its
+report. Chapter 1 has none.
+
+### What the script refuses
+
+It stops, naming the item, when
+
+- an example has no `<statement>` (split it into a statement and a solution in
+  the book first),
+- a self-checking part has no nudge, or `nudges.xml` holds a nudge nothing uses,
+- an example or exercise holds a kind of self-checking problem it does not
+  handle yet (fill-in, matching, and so on), as the checkpoints of the later
+  chapters do,
+- the book uses a project, activity, exploration or investigation, which have a
+  counter of their own,
+- a chapter has an exercises division or a worksheet beside its sections.
+
+Footnotes are not given placeholders, so a footnote in a kept statement could
+carry a different number than in the book. Chapter 1 has no footnotes.
+
+### Checks
+
+```sh
+python3 scripts/check-handouts.py --build
+python3 scripts/check-handouts.py --build --browser --pdf-dir /tmp/handout-pdfs
+```
+
+The first command checks the generated source (up to date; no solution, answer,
+hint or proof; every feedback a nudge), builds the handouts as LaTeX in a
+temporary folder and looks for anything that reveals an answer, and compares
+the name and number of every kept item with the complete book. The second also
+opens every handout and its print preview in headless Chromium: placeholders
+invisible and absent from the accessibility tree, workspace present, nothing
+answered, no feedback showing, mathematics typeset, headings in order, images
+described, links with text. It saves each print preview as a PDF. Look at one.
+On a machine that cannot reach the CDN, add `--mathjax-dir node_modules` after
+`npm install mathjax@4 @mathjax/mathjax-pagella-font@4`.
+
+### Styles
+
+`publication/handouts.ptx` is `publication.ptx` with these changes: the address
+`.../MATH-53/handouts/`, no hints, answers or solutions for any exercise type,
+and everything shown open instead of folded behind its title. The handouts load
+`assets/custom.css` and `assets/custom.js` whole, for the book's type, the
+matching math font, the colors of definitions and theorems, and the styling of
+the true/false problems (which is tied to the xml:ids of those two problems,
+kept in the handouts). The rest of those files does nothing on a handout page.
+`assets/handouts.css` adds the rule that hides the placeholders.
+
+## Releasing a section
+
+Each section of Chapter 1 carries a `component` attribute; the label is the
+section's xml:id. The `web` target publishes a labelled section only if its
+label is in the release list of `publication/student.ptx`:
+
+```xml
+<version include="
+    sec-systems-of-linear-equations
+    sec-elementary-operations
+"/>
+```
+
+**To release a section after its lecture: add its label to the end of that
+list, run the check below, and push to `main`.** The workflow rebuilds and
+publishes the site.
+
+```sh
+python3 scripts/check-release.py --strict
+```
+
+- Release in book order. Skipping a section renumbers the sections after it,
+  and a later section may refer back to the one skipped.
+- Content without a `component` attribute is always published. Chapters 2 to 10
+  have no labels yet, so they are public whatever the list says.
+- `include=""` withholds every labelled section. Leaving the `<version>`
+  element out publishes everything.
+- The chapter element of Chapter 1 carries the label of its *first* section, so
+  the chapter, with its title and introduction, appears when Section 1.1 is
+  released and not before. No extra step is needed.
+
+### Cross-references
+
+A cross-reference from published content into withheld content is a PreTeXt
+error and fails the build. `scripts/check-release.py` reads the source and lists
+
+1. references from a section to a later section,
+2. references from outside any section (a chapter introduction) into a section,
+3. for the release list as it stands, every reference from published content
+   into withheld content. This list must be empty.
+
+In Chapter 1 the references of kinds 1 and 2 have been reworded to name the
+later material in plain text ("when we study homogeneous systems in the next
+chapter"). Write new forward references the same way. The script counts ten
+more of kind 1 in Chapters 2 to 8, to reword when those chapters are staged.
+
+### Before the first term: stage the other chapters
+
+Withholding sections of Chapter 1 while Chapters 2 to 10 stay public does not
+work yet, for two reasons the script shows:
+
+- three places in the later chapters refer back into Chapter 1 (Sections 2.1,
+  2.2 and 10.5), and each becomes an error once its target is withheld;
+- with Chapter 1 hidden, Chapter 2 becomes "Chapter 1".
+
+Both go away when every chapter is staged the same way and the book is released
+from the front: give each section `component="ITS-XML-ID"`, give each chapter
+the label of its first section, reword the forward references the script lists,
+and start the term with `include=""`.
+
+## Deploying
+
+Both deployed targets have a `deploy-dir`: `.` for `web`, so the book stays at
+the addresses it has now, and `handouts` for the handouts. With a `deploy-dir`
+on `handouts` alone the CLI drops the book from the site. The `site/` folder
+(it holds an empty `.nojekyll`) must stay: without it the CLI generates a
+landing page of its own at the site root.
+
+```sh
+pretext build --deploys --no-generate
+pretext deploy --stage-only      # then look at output/stage
+```
+
+The workflows are unchanged. Never run `pretext deploy` without `--stage-only`
+from a branch.

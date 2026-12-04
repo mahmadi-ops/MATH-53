@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Settings of the lecture handouts.  Read by scripts/make-handouts.py; see -->
+<!-- scripts/HANDOUTS.md.  After any change here, run the script again.       -->
+<handouts>
+
+  <!-- The handouts book: its title, its xml:id, and its document-id. -->
+  <book xml:id="math53-handouts" document-id="math53-handouts">
+    <title>MATH 53 Lecture Handouts</title>
+  </book>
+
+  <!-- Chapters that have handouts, by xml:id.  Every section of a listed     -->
+  <!-- chapter gets one handout.  Add a chapter here to give it handouts.     -->
+  <chapters>
+    <chapter ref="ch-linear-systems" />
+  </chapters>
+
+  <!-- Blank space under an example statement.  An example that is not listed -->
+  <!-- gets the default.  Use "in" or "cm".                                   -->
+  <workspace default="2in">
+    <!-- 1.1 Systems of Linear Equations -->
+    <space ref="eg-linear-nonlinear" value="1.5in" />
+    <space ref="eg-system-vocabulary" value="1.5in" />
+    <space ref="eg-standard-form" value="2in" />
+    <space ref="eg-checking-solutions" value="2.5in" />
+    <space ref="eg-inconsistent" value="1.5in" />
+    <space ref="eg-two-lines" value="2.5in" />
+    <space ref="eg-family-of-lines" value="4in" />
+    <space ref="eg-parametric-solution" value="3in" />
+    <!-- 1.2 Elementary Operations -->
+    <space ref="eg-equivalent-systems" value="2in" />
+    <space ref="eg-elementary-operations" value="3.5in" />
+    <!-- 1.3 The Augmented Matrix and Echelon Forms -->
+    <space ref="eg-augmented-matrix" value="2in" />
+    <space ref="eg-row-operations" value="3in" />
+    <space ref="eg-row-equivalence-test" value="4in" />
+    <space ref="eg-identifying-pivots" value="2in" />
+    <space ref="eg-echelon-parameters" value="4.5in" />
+    <!-- 1.4 The Row Reduction Algorithm -->
+    <space ref="eg-unique-solution" value="5in" />
+    <space ref="eg-no-solution-rr" value="4in" />
+    <space ref="eg-inconsistent-configurations" value="6in" />
+    <space ref="eg-infinitely-many-rr" value="5in" />
+    <space ref="eg-parameters-abc" value="7in" />
+    <!-- 1.5 A First Application: Polynomial Interpolation -->
+    <space ref="eg-interpolation-quadratic" value="5in" />
+    <space ref="eg-interpolation-cubic" value="5in" />
+    <space ref="eg-interpolation-parameter" value="7in" />
+    <!-- 1.6 Further Applications -->
+    <space ref="eg-heat-plate" value="6in" />
+    <space ref="eg-lever-mobile" value="5in" />
+    <space ref="eg-law-of-cosines" value="5in" />
+    <space ref="eg-magic-square-two" value="3in" />
+    <space ref="eg-magic-square-three" value="4in" />
+  </workspace>
+
+  <!-- KEEP: carry into the handout something it would otherwise drop.  The   -->
+  <!-- ref is the xml:id of a figure, an interactive figure, a remark, or a   -->
+  <!-- paragraph (give the paragraph an xml:id in the book first).  Nothing   -->
+  <!-- inside a solution or a proof can be kept.                              -->
+  <!--   <keep ref="fig-echelon-shapes" />                                    -->
+
+  <!-- DROP: leave out something the handout would otherwise keep, or record  -->
+  <!-- why an interactive figure is left out.  The text is the reason; it is  -->
+  <!-- shown in the report of the script.                                     -->
+  <drop ref="int-line-family">its readout names the case and gives the exact solution for every a and b, which is the answer to the example "One Family, All Three Cases"</drop>
+  <drop ref="int-solution-set-explorer">it shows that the solution set is one line and what each third equation does to it, which answers parts of the true/false problem "Combining Two Known Solutions"</drop>
+  <drop ref="int-row-reduction-stepper">it has no static image, so print shows a screenshot: the matrix of the example "A System with a Unique Solution" after two steps, in row-echelon form with the pivots marked. Live, it says when a matrix reaches echelon form and checks the classification of the systems of three examples</drop>
+
+  <!-- TITLE: a title for the handout only, where the book's title gives the  -->
+  <!-- answer away.  The book keeps its own title.                            -->
+  <!--   <title ref="eg-unique-solution">Solving a System</title>             -->
+
+</handouts>
