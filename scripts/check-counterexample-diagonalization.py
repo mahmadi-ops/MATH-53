@@ -4,6 +4,9 @@
 Uses the authoring environment's Playwright and installed Chromium. All external
 requests are blocked: the widget, including its Pagella font, must work offline.
 The book page's unrelated external-service errors do not affect these checks.
+
+--write-preview also saves the screenshot that the print version of the figure
+uses, generated-assets/preview/int-counterexample-diagonalization-preview.png.
 """
 import argparse
 from fractions import Fraction
@@ -24,6 +27,7 @@ GOOD = [[-1, 1, 1], [-2, 2, 1], [-3, 1, 3]]
 NEAR_MISS = [[3, 2, -3], [2, 3, -3], [2, 2, -2]]
 WRONG = [[1, 1, 1], [1, 1, 1], [1, 1, 1]]
 GREEN = 'rgb(237, 240, 230)'
+PREVIEW = ROOT / 'generated-assets/preview/int-counterexample-diagonalization-preview.png'
 
 
 class QuietHandler(SimpleHTTPRequestHandler):
@@ -146,10 +150,23 @@ def check_exact_api(page, matrices):
                 assert_basis(matrix, eigenvalue, [list(map(int, vector)) for vector in actual[f'basisE{eigenvalue}']])
 
 
+def write_preview(browser, base):
+    """The picture that stands for the figure in print: the builder as a reader first meets it, with no entries filled in."""
+    context = browser.new_context(viewport={'width': 560, 'height': 700}, device_scale_factor=2, reduced_motion='reduce')
+    page = context.new_page()
+    page.route('**/*', lambda route: route.continue_() if route.request.url.startswith(base) else route.abort())
+    page.goto(base + WIDGET, wait_until='networkidle')
+    page.evaluate('document.fonts.ready')
+    page.screenshot(path=str(PREVIEW), full_page=True)
+    context.close()
+    print(f'Wrote {PREVIEW.relative_to(ROOT)}', flush=True)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--site-root', type=Path, default=ROOT / 'output/web', help='Built or downloaded website directory')
     parser.add_argument('--screenshot-dir', type=Path, default=Path('/tmp'))
+    parser.add_argument('--write-preview', action='store_true', help='Also save the print preview image of the figure')
     args = parser.parse_args()
     assert (args.site_root / WIDGET).is_file(), args.site_root / WIDGET
     assert (args.site_root / 'sec-diagonalization.html').is_file(), args.site_root
@@ -301,6 +318,8 @@ def main():
                 frame_fits()
                 context.close()
                 print(f'PASS: {width}px, offline widget, rejection/acceptance, exact eigenvectors, keyboard/accessibility, reset and book iframe', flush=True)
+            if args.write_preview:
+                write_preview(browser, base)
             browser.close()
             print('PASS: characteristic polynomials, determinants and nullspaces agree with independent exact Python arithmetic', flush=True)
     finally:

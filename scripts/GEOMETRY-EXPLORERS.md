@@ -73,7 +73,9 @@ export command. All mathematical and browser checks still run.
 The export option additionally uses `scripts/requirements-figures.txt`. It
 writes the three `assets/images/*-static.svg` files with embedded Pagella subsets
 and `generated-assets/preview/int-*-preview.png` screenshots. The static SVGs are
-also the no-JavaScript fallbacks and the PreTeXt print representations. The
+also the no-JavaScript fallbacks and the PreTeXt print representations; the
+print build reads them as PDFs, so run `python scripts/make-image-pdfs.py`
+after the export (see "Print versions" in [FIGURES.md](FIGURES.md)). The
 adjacent source paragraphs and demo guided steps explain each diagram in text.
 Commit generated assets with source changes; publishing uses these reviewed
 assets without rerunning browser or figure generation.

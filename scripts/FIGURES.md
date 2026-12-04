@@ -46,7 +46,8 @@ examples, with scalar equations and their common points or lines; three more
 are the print versions of the interactive figures in the example "Three Ways to
 Have No Common Point". Regenerate them with
 `python scripts/make-chapter-one-planes.py`, then use `--embed-only` as above to
-embed the book fonts. Direct plane labels and highlighted common solutions identify
+embed the book fonts, and `python scripts/make-image-pdfs.py` to write the PDF
+beside each of the six SVGs (see "Print versions" below). Direct plane labels and highlighted common solutions identify
 what each drawing represents; the inconsistent example includes a slice at x1=0
 to separate the pairwise intersections. The script checks that its plane vertices and highlighted
 solutions satisfy the corresponding equations.
@@ -61,6 +62,51 @@ book fonts (a full run of the script does this too). At present there are four:
 `ch4-shear-rotation`, for the three-shear explorer of Section 4.5,
 `ch5-two-bases`, for the two-bases explorer of Section 5.2, and
 `ch5-kernel`, for the kernel explorer of Section 5.3.
+
+## Print versions
+
+`pretext build print --no-generate` is the test: it stops at the first figure
+whose print file is missing. Three kinds of file have to be committed for it.
+
+**Images.** LaTeX cannot read an SVG. Name an SVG image in the source without
+its extension, `<image source="images/NAME">`; the web build then reads
+`assets/images/NAME.svg` and the print build `NAME.pdf`. A source that says
+`NAME.svg` stops the print build. For the SVGs that no other generator writes a
+PDF for (the six chapter-one plane drawings, the three `*-static.svg` pictures
+of the geometry explorers, and the recognition mind map),
+
+```sh
+python scripts/make-image-pdfs.py            # all ten, or name some: ... ch1-unique-planes
+python scripts/make-image-pdfs.py --check    # no browser: does every image have its files?
+```
+
+prints each SVG from headless Chromium on a page of its own size, so the PDF
+shows what a browser shows. cairosvg is not used for these: it draws the white
+halo of the labels over the letters and has no glyphs for the subscripts in
+`x₁, x₂, x₃`. Run the script after regenerating one of those SVGs and commit the
+PDF with it.
+
+**Interactive figures.** An `<interactive>` with a `<static>` child prints that
+image. One without it prints a screenshot,
+`generated-assets/preview/ID-preview.png`, beside its QR code, and both must
+exist. The check script of each such figure writes the screenshot:
+
+```sh
+python scripts/check-counterexample-diagonalization.py --write-preview
+python scripts/check-predict-transient-growth.py --write-preview
+python scripts/check-row-reduction-stepper.py --write-preview
+pretext generate qrcode -x int-row-reduction-stepper     # the QR code of a new figure
+```
+
+The two challenges of Section 8.2 are shown as a reader first meets them, with
+nothing filled in.
+
+**Videos.** A YouTube video prints its thumbnail,
+`generated-assets/youtube/ID.jpg`. The one for `video-feynman-lecture` is a
+stand-in, PreTeXt's generic play-button picture, made where YouTube could not be
+reached; `pretext generate youtube -x video-feynman-lecture` replaces it with
+the video's own thumbnail. (Giving the video `preview="generic"` instead would
+also hide the player on the web page behind a picture that has to be clicked.)
 
 ## Asymptote figures
 

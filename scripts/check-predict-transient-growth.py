@@ -4,6 +4,9 @@
 Uses the authoring environment's Playwright and Chromium. The widget must work
 with every external request blocked. Optional online book services are outside
 the iframe integration check. Screenshots go to /tmp unless overridden.
+
+--write-preview also saves the screenshot that the print version of the figure
+uses, generated-assets/preview/int-predict-transient-growth-preview.png.
 """
 import argparse
 from fractions import Fraction
@@ -24,6 +27,7 @@ WIDGET = 'external/demos/predict-transient-growth.html'
 FRAME = '#int-predict-transient-growth'
 FIELDS = ('#predict-diagonalizable', '#predict-behavior', '#predict-peak', '#predict-unbounded')
 GREEN = 'rgb(237, 240, 230)'
+PREVIEW = ROOT / 'generated-assets/preview/int-predict-transient-growth-preview.png'
 
 
 class QuietHandler(SimpleHTTPRequestHandler):
@@ -338,10 +342,23 @@ def check_iframe(page, base):
     fits()
 
 
+def write_preview(browser, base):
+    """The picture that stands for the figure in print: the challenge before any prediction is recorded."""
+    context = browser.new_context(viewport={'width': 560, 'height': 700}, device_scale_factor=2, reduced_motion='reduce')
+    page = context.new_page()
+    page.route('**/*', lambda route: route.continue_() if route.request.url.startswith(base) else route.abort())
+    page.goto(base + WIDGET, wait_until='networkidle')
+    page.evaluate('document.fonts.ready')
+    page.screenshot(path=str(PREVIEW), full_page=True)
+    context.close()
+    print(f'Wrote {PREVIEW.relative_to(ROOT)}', flush=True)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--site-root', type=Path, default=ROOT / 'output/web', help='Built or downloaded website directory')
     parser.add_argument('--screenshot-dir', type=Path, default=Path('/tmp'))
+    parser.add_argument('--write-preview', action='store_true', help='Also save the print preview image of the figure')
     args = parser.parse_args()
     check_source()
     assert (args.site_root / WIDGET).is_file(), args.site_root / WIDGET
@@ -400,6 +417,8 @@ def main():
             page.wait_for_timeout(650)
             assert state(page)['n'] == 0 and not state(page)['playing']
             context.close()
+            if args.write_preview:
+                write_preview(browser, base)
             browser.close()
             print('PASS: prediction commitment, incorrect-answer acceptance, play/pause/end stop, keyboard, live status and reduced-motion no-autoplay', flush=True)
     finally:
