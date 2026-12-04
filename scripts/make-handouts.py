@@ -27,6 +27,7 @@ Requires lxml, which the pretext package installs.
 import argparse
 import copy
 import hashlib
+import textwrap
 import re
 import sys
 from pathlib import Path
@@ -221,6 +222,7 @@ class Settings:
         self.titles = {t.get("ref"): t for t in root.findall("title")}
         self.statements = {t.get("ref"): t for t in root.findall("statement")}
         self.prompts = {t.get("ref"): t for t in root.findall("prompt")}
+        self.sage = {t.get("ref"): t for t in root.findall("sage")}
 
 
 def load_nudges(path):
@@ -822,6 +824,9 @@ class Generator:
                     else:
                         out.append(self.block_stub(section, child))
                         walk_numbers_only(child)
+                elif name == "sage":
+                    if not has_ancestor(child, REVEALING, section):
+                        out.append(self.sage_cell(section, child))
                 elif name == "interactive":
                     if cid in self.settings.keep and not has_ancestor(child, REVEALING, section):
                         out.append(self.clean_copy(child))
@@ -851,7 +856,66 @@ class Generator:
                     walk_numbers_only(d)
 
         walk(section)
+        self.sage_header(out)
         return out
+
+    # -- Sage cells -------------------------------------------------------------
+    def sage_cell(self, section, el):
+        """A Sage cell of the book, for the web page of the handout (the print
+        preview hides it).  settings.xml decides each one: kept as it is, or
+        given handout-only code, which leaves out the lines that would compute
+        something the handout asks.  Handout-only code records a fingerprint
+        of the book's cell and goes stale loudly, like a handout-only prompt."""
+        ident = el.get(XML_ID)
+        if not ident:
+            raise HandoutError(
+                f"A Sage cell in {section.get(XML_ID)} has no xml:id. Give it one, then "
+                "decide in settings.xml whether the handout keeps it as it is or gives it "
+                "code of its own.")
+        rule = self.settings.sage.get(ident)
+        if rule is None:
+            raise HandoutError(
+                f"Sage cell {ident}: settings.xml says nothing about it. Keep it as it is "
+                f"(<sage ref=\"{ident}\" />) if running it answers nothing the handout asks, "
+                f"or give the handout its own code (<sage ref=\"{ident}\" of=\"{fingerprint(el)}\">"
+                "...</sage>).")
+        if rule.get("of") is None:
+            self.note(section, "Sage cell kept", ident, "as in the book")
+            return self.clean_copy(el)
+        current = fingerprint(el)
+        if rule.get("of") != current:
+            raise HandoutError(
+                f"The book's Sage cell {ident} has changed since settings.xml gave the handout "
+                f"its own code for it (of=\"{rule.get('of')}\"). Compare the two, update the "
+                f"handout code if needed, and set of=\"{current}\".")
+        cell = etree.Element("sage")
+        cell.set(XML_ID, ident)
+        code = textwrap.dedent((rule.text or "").strip("\n")).rstrip()
+        etree.SubElement(cell, "input").text = ("\n" + code + "\n") if code else "\n"
+        self.note(section, "Sage cell with handout code", ident,
+                  "empty" if not code else f"{len(code.splitlines())} lines")
+        return cell
+
+    SAGE_HEADER = ("# The Sage cells on this page share their variables: run them in order.\n"
+                   "# Fill in each line marked \"your turn\" before running the cells after it.\n")
+
+    def sage_header(self, out):
+        """The first Sage cell of a page says how the cells work together (the
+        book says so in a paragraph that the handout leaves out)."""
+        cells = list(out.iter("sage"))
+        if not cells:
+            return
+        first = cells[0].find("input")
+        if first is None:
+            first = etree.SubElement(cells[0], "input")
+        text = first.text or ""
+        lines = text.split("\n")
+        body = [l for l in lines if l.strip()]
+        indent = min((len(l) - len(l.lstrip()) for l in body), default=0)
+        header = "".join(" " * indent + l + "\n" for l in self.SAGE_HEADER.splitlines())
+        stripped = text.lstrip("\n")
+        lead = text[: len(text) - len(stripped)] or "\n"
+        first.text = lead + header + ("\n" if body else "") + stripped
 
     def placeholders_inside(self, section, block, out, kept):
         """After a kept block: placeholders for the numbered items in the parts

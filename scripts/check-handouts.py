@@ -320,7 +320,10 @@ PAGE_FACTS = r"""() => {
         .concat(Array.from(main.querySelectorAll(':is(article.example-like, article.activity, article.exercise-like:not(.task), article.proof) > .heading'))
             .filter(h => getComputedStyle(h).backgroundColor !== 'rgba(0, 0, 0, 0)')
             .map(h => h.parentElement.id + ' (title bar)')),
-    workspaceSizes: Array.from(main.querySelectorAll('.workspace')).map(w => ({
+    // The writing space under a Parsons problem is for paper only.
+    parsonsSpaceShown: Array.from(main.querySelectorAll('.handout:not(.printout) article.exercise-like:has(.parsons) > .workspace'))
+        .filter(visible).map(w => w.parentElement.id),
+    workspaceSizes: Array.from(main.querySelectorAll('.workspace:not(article.exercise-like:has(.parsons) > .workspace)')).map(w => ({
         id: (w.closest('[id]') || {}).id, space: w.dataset.space || '',
         height: w.getBoundingClientRect().height,
         border: getComputedStyle(w).borderTopStyle })),
@@ -346,6 +349,9 @@ PAGE_FACTS = r"""() => {
     // A Parsons problem starts with no block in its drop area, and on paper
     // (the print preview) shows none of its blocks.
     parsonsPlaced: main.querySelectorAll('.parsons .answer .block').length,
+    // Sage cells: all of them on the page, none in the print preview.
+    sageCells: main.querySelectorAll('.ptx-sagecell').length,
+    sagePrinted: Array.from(main.querySelectorAll('.printout .ptx-sagecell')).filter(visible).length,
     parsonsPrinted: Array.from(main.querySelectorAll('.printout .parsons :is(.block, pre.parsonsblocks)')).filter(visible).length,
     // A proof shows only its heading and its workspace (room to write it).  The
     // empty drop area of a Parsons problem is a div.answer of Runestone; it is
@@ -367,6 +373,7 @@ def check_browser(handouts_dir, pdf_dir, mathjax_dir, chrome):
         return
     nudges = nudge_phrases()
     pages = [p.stem for p in handout_files()]
+    sage_count = {p.stem: sum(1 for e in etree.parse(str(p)).getroot().iter("sage")) for p in handout_files()}
     httpd = serve(handouts_dir)
     base = f"http://127.0.0.1:{httpd.server_address[1]}/"
     root = Path(mathjax_dir) if mathjax_dir else None
@@ -439,6 +446,11 @@ def check_browser(handouts_dir, pdf_dir, mathjax_dir, chrome):
                     problems.append(f"{facts['parsonsPlaced']} Parsons blocks are already in place")
                 if facts["parsonsPrinted"]:
                     problems.append(f"{facts['parsonsPrinted']} Parsons blocks show in the print preview")
+                if facts["sagePrinted"]:
+                    problems.append(f"{facts['sagePrinted']} Sage cells show in the print preview")
+                if view == "page" and facts["sageCells"] != sage_count[name]:
+                    problems.append(f"{facts['sageCells']} Sage cells on the page, "
+                                    f"{sage_count[name]} in the handout")
                 if facts["mathErrors"] or facts["rawMath"] or not facts["math"]:
                     problems.append(f"mathematics not typeset: {facts['math']} formulas, "
                                     f"{facts['mathErrors']} errors, {facts['rawMath']} left raw")
@@ -452,6 +464,8 @@ def check_browser(handouts_dir, pdf_dir, mathjax_dir, chrome):
                             short.append(f"{w['id']} ({w['space'] or 'no size'}: {w['height']:.0f}px)")
                     if short:
                         problems.append(f"workspace missing or too small on the page: {short}")
+                    if facts["parsonsSpaceShown"]:
+                        problems.append(f"writing space under a Parsons problem on the web page: {facts['parsonsSpaceShown']}")
                     if facts["screenShort"]:
                         problems.append(f"blocks that do not fill the window: {facts['screenShort']}")
                     if facts["offTheme"]:
@@ -483,7 +497,8 @@ def check_browser(handouts_dir, pdf_dir, mathjax_dir, chrome):
                              if view == "print preview" else
                              f"{facts['stubs']} placeholders hidden, {len(facts['workspaceSizes'])} workspaces "
                              f"at their set height, {facts['math']} formulas, "
-                             f"{facts['radios']} unanswered choices, {facts['blanks']} empty blanks")
+                             f"{facts['radios']} unanswered choices, {facts['blanks']} empty blanks"
+                             + (f", {facts['sageCells']} Sage cells" if facts['sageCells'] else ""))
                     ok(f"{label}: {extra}")
                 if view == "print preview" and pdf_dir:
                     out = Path(pdf_dir) / f"{name}.pdf"

@@ -77,4 +77,49 @@
       </p>
     </statement>
   </example>
+
+  <sage xml:id="sage-interpolation-rref"><input>
+# The Sage cells on this page share their variables: run them in order.
+# Fill in each line marked "your turn" before running the cells after it.
+
+# The augmented matrix of the cubic through (-1, 4), (0, 3), (1, 2), (2, 7).
+# your turn: enter it row by row, then row reduce it
+A = matrix(QQ, [
+])
+A.rref()
+</input></sage>
+
+  <sage xml:id="sage-interpolation-plot"><input>
+p(x) =     # your turn: the interpolating polynomial you found
+data = [(-1, 4), (0, 3), (1, 2), (2, 7)]
+from matplotlib import rcParams
+rcParams['font.family'] = 'serif'
+rcParams['font.serif'] = ['TeX Gyre Pagella', 'Palatino', 'DejaVu Serif']
+graph = plot(p, (x, -1.5, 2.5), thickness=2, color='#4A5D23')
+graph = graph + points(data, color='#5E011C', size=50)
+show(graph)
+</input></sage>
+
+  <sage xml:id="sage-ten-points-rref"><input>
+# Ten measurements: the polynomial of degree at most nine through all of them.
+data = [(0, 5), (1, 3), (2, 4), (3, 8), (4, 10),
+        (5, 7), (6, 4), (7, 6), (8, 9), (9, 5)]
+n = len(data)
+M = matrix(QQ, [[xi^j for j in range(n)] + [yi] for (xi, yi) in data])
+M.rref()
+</input></sage>
+
+  <sage xml:id="sage-ten-points-plot">
+    <input>
+      coeffs = M.rref().column(n)
+      p(x) = sum(coeffs[j] * x^j for j in range(n))
+      show(p(x))
+      from matplotlib import rcParams
+      rcParams['font.family'] = 'serif'
+      rcParams['font.serif'] = ['TeX Gyre Pagella', 'Palatino', 'DejaVu Serif']
+      graph = plot(p, (x, 0, 9), thickness=2, color='#4A5D23')
+      graph = graph + points(data, color='#5E011C', size=50)
+      show(graph)
+    </input>
+  </sage>
 </handout>

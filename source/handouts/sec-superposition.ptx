@@ -118,6 +118,52 @@
 
   <remark xml:id="stub-fig-cat-blocks"/>
 
+  <sage xml:id="sage-cat-blocks"><input>
+# The Sage cells on this page share their variables: run them in order.
+# Fill in each line marked "your turn" before running the cells after it.
+
+# A0, D0: the two pictures averaged down to 8 x 6 blocks of the same corner.
+A0 = matrix(ZZ, [
+[ 65,  63,  80,  84,  81,  79],
+[ 73,  86,  90,  88,  90,  87],
+[ 81,  89,  86,  90,  93,  86],
+[ 89,  68,  76,  69,  95,  91],
+[103,  91,  78,  87,  91,  91],
+[100,  99, 108,  83,  99,  94],
+[ 90,  97, 104, 100, 102,  86],
+[ 84,  94, 110, 107,  70,  63]])
+D0 = matrix(ZZ, [
+[71, 69, 69, 65, 64, 62],
+[74, 72, 71, 67, 66, 65],
+[77, 74, 73, 70, 68, 66],
+[78, 76, 73, 71, 69, 68],
+[82, 78, 76, 73, 70, 69],
+[82, 80, 77, 75, 72, 71],
+[85, 82, 79, 76, 74, 72],
+[86, 82, 79, 77, 75, 72]])
+
+def show_pictures(*pictures):
+    plots = [matrix_plot(M.change_ring(RDF), cmap='gray', vmin=0, vmax=255)
+             for M in pictures]
+    graphics_array(plots, nrows=1).show(figsize=[3*len(plots), 3])
+
+show_pictures(A0, (1/2)*A0 + (1/2)*D0, D0)
+</input></sage>
+
+  <sage xml:id="sage-blend-slider">
+      <input>
+        @interact
+        def blend(lam=slider(0, 1, 0.05, default=0.5, label="lambda")):
+            S = (1 - lam)*A0 + lam*D0
+            print("coefficient of A0 =", n(1 - lam, digits=3),
+                  "   coefficient of D0 =", n(lam, digits=3),
+                  "   sum =", n((1 - lam) + lam, digits=3))
+            print("entries run from", n(min(S.list()), digits=4),
+                  "to", n(max(S.list()), digits=4))
+            show_pictures(A0, S, D0)
+      </input>
+    </sage>
+
   <p xml:id="p-plane-of-cats">
     The blends form the line segment
     <m>L = \left\{ (1 - \lambda) A + \lambda D \; \middle| \; 0 \leq \lambda \leq 1 \right\}</m>.
@@ -140,6 +186,19 @@
   <p workspace="2.5in"/>
 
   <remark xml:id="stub-fig-cats-coordinates"/>
+
+  <sage xml:id="sage-plane-report"><input>
+def report(x, y):
+    X = x*A0 + y*D0
+    lo, hi = min(X.list()), max(X.list())
+    print("x =", x, "  y =", y,
+          "  entries from", n(lo, digits=4), "to", n(hi, digits=4),
+          "  displayable?", bool(0 &lt;= lo and hi &lt;= 255))
+    show_pictures(X)
+
+report(3/4, 1/4)   # a blend: x, y are nonnegative and x + y = 1
+# your turn: try other x and y
+</input></sage>
 
   <question xml:id="rem-superposition-not-subspace" workspace="2.5in">
     <title>Do Displayable Pictures Form a Subspace?</title>
@@ -181,6 +240,24 @@
   <p workspace="2.5in"/>
 
   <remark xml:id="stub-tab-cat-coordinates"/>
+
+  <sage xml:id="sage-average-difference"><input>
+M0     = (A0 + D0).change_ring(RDF)/2
+Delta0 = (A0 - D0).change_ring(RDF)/2
+P =     # your turn: the matrix with [X]_C = P [X]_B
+
+x, y = RDF(0.75), RDF(0.25)     # change me: any two coefficients at all
+X = x*A0 + y*D0
+coordsB = vector(RDF, [x, y])
+coordsC = P*coordsB
+print("coordinates in B:", coordsB)
+print("coordinates in C:", coordsC)
+print("same picture?",
+      (coordsC[0]*M0 + coordsC[1]*Delta0 - X).norm() &lt; 1e-9)
+
+J = ones_matrix(RDF, 8, 6)
+show_pictures(M0, 128*J + Delta0)
+</input></sage>
 
   <remark xml:id="stub-rem-superposition-quantum"/>
 

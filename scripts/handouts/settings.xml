@@ -1029,4 +1029,259 @@
     </p>
   </prompt>
 
+  <!-- Sage cells (web page only; the print preview hides them).  Each cell of
+       a handout chapter has a line here: <sage ref="ID" /> keeps it as in the
+       book; <sage ref="ID" of="FINGERPRINT">code</sage> gives the handout its
+       own code, leaving out the lines that compute what the handout asks.   -->
+  <!-- the augmented matrix and its reduced form are the solution of the cubic example -->
+  <sage ref="sage-interpolation-rref" of="72cded2b7199"><![CDATA[
+    # The augmented matrix of the cubic through (-1, 4), (0, 3), (1, 2), (2, 7).
+    # your turn: enter it row by row, then row reduce it
+    A = matrix(QQ, [
+    ])
+    A.rref()
+  ]]></sage>
+  <!-- its first line is the answer of the cubic example -->
+  <sage ref="sage-interpolation-plot" of="a3415a0e0764"><![CDATA[
+    p(x) =     # your turn: the interpolating polynomial you found
+    data = [(-1, 4), (0, 3), (1, 2), (2, 7)]
+    from matplotlib import rcParams
+    rcParams['font.family'] = 'serif'
+    rcParams['font.serif'] = ['TeX Gyre Pagella', 'Palatino', 'DejaVu Serif']
+    graph = plot(p, (x, -1.5, 2.5), thickness=2, color='#4A5D23')
+    graph = graph + points(data, color='#5E011C', size=50)
+    show(graph)
+  ]]></sage>
+  <!-- not asked in the handout; a comment says what the cell is about -->
+  <sage ref="sage-ten-points-rref" of="cc8b4009139c"><![CDATA[
+    # Ten measurements: the polynomial of degree at most nine through all of them.
+    data = [(0, 5), (1, 3), (2, 4), (3, 8), (4, 10),
+            (5, 7), (6, 4), (7, 6), (8, 9), (9, 5)]
+    n = len(data)
+    M = matrix(QQ, [[xi^j for j in range(n)] + [yi] for (xi, yi) in data])
+    M.rref()
+  ]]></sage>
+  <!-- not asked in the handout -->
+  <sage ref="sage-ten-points-plot" />
+  <!-- the augmented matrix and its reduced form solve the example -->
+  <sage ref="sage-magic-square" of="b587b9b424f0"><![CDATA[
+    # The seven equations of the magic square with top row 4, 9, 2,
+    # unknowns in the order a, b, c, d, e, f.
+    # your turn: enter the augmented matrix row by row, then row reduce it
+    M = matrix(QQ, [
+    ])
+    M.rref()
+  ]]></sage>
+  <!-- data; a comment says what D is -->
+  <sage ref="sage-image-matrix" of="064db907938c"><![CDATA[
+    # D: a 16 x 12 corner of the grayscale picture M, drawn one square per entry.
+    D = matrix(ZZ, [
+    [ 74,  66,  53,  52,  73,  78,  80,  82,  82,  78,  82,  77],
+    [ 62,  56,  65,  84,  83,  87,  83,  89,  84,  80,  84,  74],
+    [ 73,  67,  84,  87,  87,  89,  92,  89,  91,  86,  89,  81],
+    [ 70,  80,  85,  87,  91,  91,  91,  82,  94,  90,  91,  86],
+    [ 67,  84,  87,  92,  97,  95,  95,  82,  95,  91,  85,  86],
+    [ 83,  90,  92,  87,  75,  76,  91,  93,  95,  91,  86,  86],
+    [ 90,  90,  80,  47,  70,  75,  55,  87,  95,  93,  88,  90],
+    [ 87,  88,  54,  89, 123,  36,  76,  59,  96,  95,  94,  91],
+    [ 95, 106,  60, 116, 103,  27,  76,  74,  92,  94,  96,  89],
+    [ 99, 111,  81, 108, 133,  49, 120,  78,  84,  95,  94,  86],
+    [101, 107, 109,  72, 115, 132, 104,  48,  88, 102, 101,  83],
+    [ 93, 100, 104, 111,  97,  86,  94,  86,  99, 106, 105,  90],
+    [ 91,  94,  97, 102, 101,  99, 104,  95, 118, 120, 111,  91],
+    [ 84,  91,  91,  98, 105, 110, 116,  85,  85,  83,  78,  62],
+    [ 79,  94,  98, 100, 103, 115, 118,  79,  60,  79,  57,  51],
+    [ 79,  84,  92,  85, 109, 113, 116, 116,  76,  64,  53,  90]])
+    matrix_plot(D, cmap='gray', vmin=0, vmax=255)
+  ]]></sage>
+  <!-- the question asks what picture 255J - M is -->
+  <sage ref="sage-image-negative" of="a89ae1effee0"><![CDATA[
+    m, n = D.nrows(), D.ncols()
+    J = ones_matrix(ZZ, m, n)
+    N =     # your turn: the negative of D
+    graphics_array([matrix_plot(D, cmap='gray', vmin=0, vmax=255),
+                    matrix_plot(N, cmap='gray', vmin=0, vmax=255)]).show()
+  ]]></sage>
+  <!-- the question asks what transposing does to the picture -->
+  <sage ref="sage-image-transpose" of="bdfe236c73ad"><![CDATA[
+    # your turn: draw D next to its transpose
+    graphics_array([matrix_plot(D, cmap='gray', vmin=0, vmax=255),
+                    matrix_plot(D, cmap='gray', vmin=0, vmax=255)]).show()
+  ]]></sage>
+  <!-- the questions ask what D K_n and K_m D do, and how to make a quarter turn -->
+  <sage ref="sage-image-flips" of="8d699a2d9b75"><![CDATA[
+    Km = matrix(ZZ, m, m, lambda i, j: 1 if i + j == m - 1 else 0)
+    Kn = matrix(ZZ, n, n, lambda i, j: 1 if i + j == n - 1 else 0)
+    pictures = [D]     # your turn: add D*Kn, Km*D, and a quarter turn of D
+    graphics_array([matrix_plot(A, cmap='gray', vmin=0, vmax=255)
+                    for A in pictures], nrows=1).show(figsize=8)
+  ]]></sage>
+  <!-- the permutation question asks for the inverse of K_4 -->
+  <sage ref="sage-reversal-check" of="637477a74204"><![CDATA[
+    # your turn: what is Kn*Kn?
+  ]]></sage>
+  <!-- the question asks how to recover the picture and what the inverse of P is -->
+  <sage ref="sage-image-scramble" of="d76db49e4bea"><![CDATA[
+    P = Permutations(m).random_element().to_matrix()
+    scrambled = P*D
+    restored = scrambled     # your turn: undo the shuffle
+    print(restored == D)
+    graphics_array([matrix_plot(A, cmap='gray', vmin=0, vmax=255)
+                    for A in [D, scrambled, restored]], nrows=1).show(figsize=6)
+  ]]></sage>
+  <!-- data; a comment says what A0 and D0 are -->
+  <sage ref="sage-cat-blocks" of="c358f7e2b2c7"><![CDATA[
+    # A0, D0: the two pictures averaged down to 8 x 6 blocks of the same corner.
+    A0 = matrix(ZZ, [
+    [ 65,  63,  80,  84,  81,  79],
+    [ 73,  86,  90,  88,  90,  87],
+    [ 81,  89,  86,  90,  93,  86],
+    [ 89,  68,  76,  69,  95,  91],
+    [103,  91,  78,  87,  91,  91],
+    [100,  99, 108,  83,  99,  94],
+    [ 90,  97, 104, 100, 102,  86],
+    [ 84,  94, 110, 107,  70,  63]])
+    D0 = matrix(ZZ, [
+    [71, 69, 69, 65, 64, 62],
+    [74, 72, 71, 67, 66, 65],
+    [77, 74, 73, 70, 68, 66],
+    [78, 76, 73, 71, 69, 68],
+    [82, 78, 76, 73, 70, 69],
+    [82, 80, 77, 75, 72, 71],
+    [85, 82, 79, 76, 74, 72],
+    [86, 82, 79, 77, 75, 72]])
+
+    def show_pictures(*pictures):
+        plots = [matrix_plot(M.change_ring(RDF), cmap='gray', vmin=0, vmax=255)
+                 for M in pictures]
+        graphics_array(plots, nrows=1).show(figsize=[3*len(plots), 3])
+
+    show_pictures(A0, (1/2)*A0 + (1/2)*D0, D0)
+  ]]></sage>
+  <!-- shows the range of entries of a blend; the question asks why -->
+  <sage ref="sage-blend-slider" />
+  <!-- the last two calls answer Question 7.46 -->
+  <sage ref="sage-plane-report" of="170f24fd5c0e"><![CDATA[
+    def report(x, y):
+        X = x*A0 + y*D0
+        lo, hi = min(X.list()), max(X.list())
+        print("x =", x, "  y =", y,
+              "  entries from", n(lo, digits=4), "to", n(hi, digits=4),
+              "  displayable?", bool(0 <= lo and hi <= 255))
+        show_pictures(X)
+
+    report(3/4, 1/4)   # a blend: x, y are nonnegative and x + y = 1
+    # your turn: try other x and y
+  ]]></sage>
+  <!-- the question asks for P and its inverse -->
+  <sage ref="sage-average-difference" of="d75960c7e939"><![CDATA[
+    M0     = (A0 + D0).change_ring(RDF)/2
+    Delta0 = (A0 - D0).change_ring(RDF)/2
+    P =     # your turn: the matrix with [X]_C = P [X]_B
+
+    x, y = RDF(0.75), RDF(0.25)     # change me: any two coefficients at all
+    X = x*A0 + y*D0
+    coordsB = vector(RDF, [x, y])
+    coordsC = P*coordsB
+    print("coordinates in B:", coordsB)
+    print("coordinates in C:", coordsC)
+    print("same picture?",
+          (coordsC[0]*M0 + coordsC[1]*Delta0 - X).norm() < 1e-9)
+
+    J = ones_matrix(RDF, 8, 6)
+    show_pictures(M0, 128*J + Delta0)
+  ]]></sage>
+  <!-- data and helpers -->
+  <sage ref="sage-recognition-setup" />
+  <!-- the question asks what the rule says for each lambda -->
+  <sage ref="sage-classify-blend" of="2d572e259989"><![CDATA[
+    @interact
+    def classify_blend(lam=slider(0, 1, 0.05, default=0.3, label="lambda")):
+        S = (1 - lam)*A0 + lam*D0
+        # your turn: print dist(S, A0), dist(S, D0), and the verdict of the rule
+        show_pictures(("blend at lambda = %s" % lam, S))
+  ]]></sage>
+  <!-- an experiment the handout does not ask about -->
+  <sage ref="sage-grainy-photographs" />
+  <!-- the score of the midpoint and of a blend answer the question on where s(X) = 0 -->
+  <sage ref="sage-score" of="22ba368a3f2e"><![CDATA[
+    W   = A0 - D0
+    M   = (A0 + D0)/2
+    tau = sum(m*w for m, w in zip(M.list(), W.list()))   # tau = M . W
+
+    def score(X):
+        return sum(x*w for x, w in zip(X.list(), W.list())) - tau
+
+    print("tau =", tau)
+    print("score of the cat corner:  ", score(A0))
+    print("score of the empty corner:", score(D0))
+
+    J = ones_matrix(ZZ, 8, 6)
+    show_pictures(("weight picture W, mid-gray = 0", 128*J + W))
+  ]]></sage>
+  <!-- a numerical check of what the question asks to prove -->
+  <sage ref="sage-split-along-w" />
+  <!-- illustrates a theorem the handout states -->
+  <sage ref="sage-prototypes" />
+  <!-- an experiment the handout does not ask about -->
+  <sage ref="sage-prototype-accuracy" />
+  <!-- an experiment the handout does not ask about -->
+  <sage ref="sage-test-accuracy" />
+  <!-- an experiment the handout does not ask about -->
+  <sage ref="sage-failures" />
+  <!-- an experiment the handout does not ask about -->
+  <sage ref="sage-angle-rule" />
+  <!-- T is the answer of the first question -->
+  <sage ref="sage-epidemic-enter" of="bb83733bc9cc"><![CDATA[
+    # your turn: enter the transition matrix T you found, row by row
+    T = matrix(QQ, [
+    ])
+    S0 = vector(QQ, [1, 0, 0, 0])     # day 0: everyone is susceptible
+    T
+  ]]></sage>
+  <!-- the question asks whether T is stochastic -->
+  <sage ref="sage-epidemic-stochastic" of="ee9c015bebc8"><![CDATA[
+    # your turn: check that every column of T sums to 1
+  ]]></sage>
+  <!-- the first five days, not asked -->
+  <sage ref="sage-epidemic-first-days" />
+  <!-- the simulation, not asked -->
+  <sage ref="sage-epidemic-plot" />
+  <!-- shows which steady state the population approaches -->
+  <sage ref="sage-epidemic-long-run" of="86e1fd57aa2c"><![CDATA[
+    # your turn: compute a state far in the future
+  ]]></sage>
+  <!-- the eigenvectors answer the steady-state question -->
+  <sage ref="sage-epidemic-eigenvectors" of="f4bf11ca232a"><![CDATA[
+    # your turn: find the eigenvalues and eigenvectors of T
+  ]]></sage>
+  <!-- H0 is the answer of Question 3 -->
+  <sage ref="sage-pagerank-h0" of="966ea9ab74d4"><![CDATA[
+    # your turn: enter the matrix H0 of Question 3, row by row
+    H0 = matrix(QQ, [
+    ])
+    p0 = vector(QQ, [1/8]*8)
+    print(H0 * p0)
+    print([sum(col) for col in H0.columns()])
+  ]]></sage>
+  <!-- the new column is the answer of Question 4 -->
+  <sage ref="sage-pagerank-dangling" of="4e9e0ca0ec9e"><![CDATA[
+    H = copy(H0)
+    # your turn: change the column of the page with no outbound links, as in Question 4
+    print(H)
+    print([sum(col) for col in H.columns()])
+  ]]></sage>
+  <!-- T answers Question 6, and the iteration answers Question 7 -->
+  <sage ref="sage-pagerank-iterate" of="4eda4cbbc969"><![CDATA[
+    alpha = QQ(0.85)
+    N = 8
+    T =     # your turn: the transition matrix of Question 6
+    print([sum(col) for col in T.columns()])
+    # your turn: iterate from the uniform start p(0) to approach the steady state
+  ]]></sage>
+  <!-- answers Question 7 -->
+  <sage ref="sage-pagerank-kernel" of="32f64e9ebec4"><![CDATA[
+    # your turn: find the steady state by solving (T - I) p = 0
+  ]]></sage>
+
 </handouts>
