@@ -459,8 +459,9 @@ class Generator:
         settings.xml, so that it asks for what the book shows, with a
         workspace under it.  A remark keeps its xml:id, its title and so its
         name and number; a paragraph keeps its xml:id.  The workspace sits on
-        the last paragraph, which PreTeXt allows where it does not allow one
-        on a remark.  Like a handout-only statement, the prompt records a
+        an empty paragraph after the text (PreTeXt does not take one on a
+        remark), so that the web page can stretch it to fill the screen
+        without touching the layout of the text.  Returns a list.  Like a handout-only statement, the prompt records a
         fingerprint of the book's text and goes stale loudly."""
         ident = el.get(XML_ID)
         prompt = self.settings.prompts[ident]
@@ -475,17 +476,17 @@ class Generator:
             raise HandoutError(f"The prompt for {ident} in settings.xml must hold one or more <p>.")
         space = self.workspace(ident, prompt.get("workspace"))
         if space:
-            paragraphs[-1].set("workspace", space)
+            paragraphs.append(etree.Element("p", workspace=space))
         name = local(el)
         if name == "p":
-            if len(paragraphs) > 1:
+            if len(paragraphs) > 2 or (len(paragraphs) == 2 and not space):
                 raise HandoutError(f"The prompt for paragraph {ident} must be one <p>.")
             para = paragraphs[0]
             attrib = {XML_ID: ident, **dict(para.attrib)}
             para.attrib.clear()
             para.attrib.update(attrib)
             self.note(section, "prompt", ident, f"paragraph, workspace {space}")
-            return para
+            return paragraphs
         if not numbered_block(el) or name not in REMARK_LIKE:
             raise HandoutError(f"{ident}: a prompt can stand in for a remark or a paragraph, not a {name}.")
         parts = ([serialize(self.clean_copy(el.find("title")), 2)] if el.find("title") is not None else [])
@@ -493,7 +494,7 @@ class Generator:
         new = etree.fromstring(f'<{name} xmlns:xml="{XML}" xml:id="{ident}">\n'
                                + "\n".join(parts) + f"\n</{name}>")
         self.note(section, "prompt", ident, f"{name} {self.numbers.get(el, '?')}, workspace {space}")
-        return new
+        return [new]
 
     def set_statement(self, section, new, el):
         """A statement for the handout only, when settings.xml gives one.  The
@@ -782,7 +783,7 @@ class Generator:
                     continue
                 dropped = cid in self.settings.drop
                 if cid in self.settings.prompts and not has_ancestor(child, REVEALING, section):
-                    out.append(self.prompt(section, child))
+                    out.extend(self.prompt(section, child))
                     walk_numbers_only(child)       # placeholders for what it held
                     continue
                 if name in PROJECT_LIKE:
