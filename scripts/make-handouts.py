@@ -897,7 +897,8 @@ class Generator:
         return cell
 
     SAGE_HEADER = ("# The Sage cells on this page share their variables: run them in order.\n"
-                   "# Fill in each line marked \"your turn\" before running the cells after it.\n")
+                   "# Each \"your turn\" comes with a small example of the Sage code it needs.\n"
+                   "# Complete it before running the cells after it.\n")
 
     def sage_header(self, out):
         """The first Sage cell of a page says how the cells work together (the

@@ -229,13 +229,16 @@ Every Sage cell of a handout chapter has an xml:id in the book and a line in
   handout asks for, a steady state, a picture a question asks about) keeps its
   data lines, and each line it leaves out is replaced by a comment beginning
   `# your turn:`, to be filled in during class; a cell that is nothing but the
-  answer becomes a single such comment. The same mechanism adds a one-line
+  answer becomes a single such comment. Each "your turn" is followed by a
+  `# How:` comment showing the Sage code it needs on the smallest example that
+  is not the problem (usually a 2 x 2 matrix), so that students who have not
+  met Sage can complete it without being shown the answer. The same mechanism adds a one-line
   comment to a data cell whose explaining paragraph the handout leaves out.
   `of` is a fingerprint of the book's cell, as for `<statement>`.
 
-The first cell of each page starts with two comment lines saying that the
+The first cell of each page starts with three comment lines saying that the
 cells share their variables, so they run in order, and that each "your turn"
-line is filled in before the cells after it. The print preview hides every
+comes with a small example and is completed before the cells after it. The print preview hides every
 Sage cell, and the browser check confirms it, and that each page has as many
 cells as its source. Of the 35 cells in Chapters 1 to 9, 12 are kept as in the
 book, 3 are data cells with a comment added, and 20 leave their answer lines
