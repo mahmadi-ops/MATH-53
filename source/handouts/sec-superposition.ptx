@@ -120,7 +120,8 @@
 
   <sage xml:id="sage-cat-blocks"><input>
 # The Sage cells on this page share their variables: run them in order.
-# Fill in each line marked "your turn" before running the cells after it.
+# Each "your turn" comes with a small example of the Sage code it needs.
+# Complete it before running the cells after it.
 
 # A0, D0: the two pictures averaged down to 8 x 6 blocks of the same corner.
 A0 = matrix(ZZ, [
@@ -197,7 +198,9 @@ def report(x, y):
     show_pictures(X)
 
 report(3/4, 1/4)   # a blend: x, y are nonnegative and x + y = 1
-# your turn: try other x and y
+# your turn: try other x and y.
+# How: call report again, one call per line, with the two numbers you choose,
+# as in the line above.
 </input></sage>
 
   <question xml:id="rem-superposition-not-subspace" workspace="2.5in">
@@ -244,7 +247,11 @@ report(3/4, 1/4)   # a blend: x, y are nonnegative and x + y = 1
   <sage xml:id="sage-average-difference"><input>
 M0     = (A0 + D0).change_ring(RDF)/2
 Delta0 = (A0 - D0).change_ring(RDF)/2
-P =     # your turn: the matrix with [X]_C = P [X]_B
+# your turn: complete the line P = with the matrix for which [X]_C = P [X]_B.
+# How, on a 2 x 2 matrix that is not this one:
+#     B = matrix(RDF, [[1, 2], [3, 4]])
+# RDF asks Sage for decimal numbers, which the pictures here use.
+P =
 
 x, y = RDF(0.75), RDF(0.25)     # change me: any two coefficients at all
 X = x*A0 + y*D0

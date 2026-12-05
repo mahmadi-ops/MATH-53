@@ -88,9 +88,15 @@
 
   <sage xml:id="sage-epidemic-enter"><input>
 # The Sage cells on this page share their variables: run them in order.
-# Fill in each line marked "your turn" before running the cells after it.
+# Each "your turn" comes with a small example of the Sage code it needs.
+# Complete it before running the cells after it.
 
-# your turn: enter the transition matrix T you found, row by row
+# your turn: enter the transition matrix T you found, row by row, between the
+# brackets below.
+# How, on a 2 x 2 matrix that is not this one:
+#     B = matrix(QQ, [[0.9, 0.2],
+#                     [0.1, 0.8]])
+# Each row goes in square brackets and the rows are separated by commas.
 T = matrix(QQ, [
 ])
 S0 = vector(QQ, [1, 0, 0, 0])     # day 0: everyone is susceptible
@@ -98,7 +104,10 @@ T
 </input></sage>
 
   <sage xml:id="sage-epidemic-stochastic"><input>
-# your turn: check that every column of T sums to 1
+# your turn: check that every column of T sums to 1.
+# How, on a 2 x 2 matrix: for B = matrix(QQ, [[1, 2], [3, 4]]),
+#     B.columns()                       lists the columns of B
+#     [sum(c) for c in B.columns()]     adds up each one, giving [4, 6]
 </input></sage>
 
   <sage xml:id="sage-epidemic-first-days">
@@ -131,11 +140,18 @@ T
     </sage>
 
   <sage xml:id="sage-epidemic-long-run"><input>
-# your turn: compute a state far in the future
+# your turn: compute a state far in the future.
+# How: for a square matrix B and a vector v, B^10 is the tenth power of B,
+# B^10 * v applies it to v, and (B^10 * v).n(digits=4) shows the result as
+# decimals with four digits.
 </input></sage>
 
   <sage xml:id="sage-epidemic-eigenvectors"><input>
-# your turn: find the eigenvalues and eigenvectors of T
+# your turn: find the eigenvalues and eigenvectors of T.
+# How, on a 2 x 2 matrix:
+#     B = matrix(QQ, [[2, 1], [0, 3]])
+#     B.eigenvectors_right()
+# Each item of the result is (eigenvalue, [eigenvectors], multiplicity).
 </input></sage>
 
   <p xml:id="p-epidemic-steady-states">

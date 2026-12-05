@@ -46,7 +46,8 @@
   <sage xml:id="sage-recognition-setup">
       <input>
         # The Sage cells on this page share their variables: run them in order.
-        # Fill in each line marked "your turn" before running the cells after it.
+        # Each "your turn" comes with a small example of the Sage code it needs.
+        # Complete it before running the cells after it.
 
         A0 = matrix(ZZ, [
         [ 65,  63,  80,  84,  81,  79],
@@ -129,7 +130,18 @@
 @interact
 def classify_blend(lam=slider(0, 1, 0.05, default=0.3, label="lambda")):
     S = (1 - lam)*A0 + lam*D0
-    # your turn: print dist(S, A0), dist(S, D0), and the verdict of the rule
+    # your turn: print dist(S, A0) and dist(S, D0), and the verdict of the rule.
+    # How: print shows values, and if, elif and else choose between cases.
+    # On two numbers a and b:
+    #     a, b = 3, 5
+    #     print("a =", a, "  b =", b)
+    #     if a &lt; b:
+    #         print("a is smaller")
+    #     elif b &lt; a:
+    #         print("b is smaller")
+    #     else:
+    #         print("they are equal")
+    # Indent your lines by four spaces, like the lines around them.
     show_pictures(("blend at lambda = %s" % lam, S))
 </input></sage>
 
@@ -224,6 +236,9 @@ def score(X):
 print("tau =", tau)
 print("score of the cat corner:  ", score(A0))
 print("score of the empty corner:", score(D0))
+# your turn: find the score of the midpoint M, and of a few blends.
+# How: a function is applied to a picture as in score(A0) above, and the blend
+# with parameter lam is typed (1 - lam)*A0 + lam*D0, for a number lam.
 
 J = ones_matrix(ZZ, 8, 6)
 show_pictures(("weight picture W, mid-gray = 0", 128*J + W))
