@@ -3,7 +3,7 @@ Static graphs use the book's olive (`#4A5D23`), wine (`#5E011C`), dark mustard
 matrices keep their original data values and colors. Figure captions and image
 descriptions name the corresponding accents.
 
-To regenerate the 51 PreFigure diagrams, two TikZ figures, and recognition
+To regenerate the 60 PreFigure diagrams, two TikZ figures, and recognition
 mind map with the book's fonts, use Python 3.12, Node 22+, XeLaTeX, and Cairo:
 
 ```sh
@@ -110,7 +110,12 @@ also hide the player on the web page behind a picture that has to be clicked.)
 
 ## Asymptote figures
 
-Four figures are drawn with Asymptote, all in Section 5.1: `fig-plane-subspace`
+Six figures are drawn with Asymptote. Two are in Chapter 10: `fig-length-r3`
+(Section 10.1: a vector in R^3, its shadow on the floor and the two right
+triangles that give its length) and `fig-plane-normal-line` (Section 10.2: a
+plane through the origin and its normal line, with a right-angle marker that is
+a true square in space, one side along the line and one inside the plane). The
+other four are in Section 5.1: `fig-plane-subspace`
 (a plane through the origin with two vectors and a linear combination of them),
 `fig-line-through-origin-subspace` (the line of the example "A Line through the
 Origin Is a Subspace", with two of its vectors and a linear combination), and
@@ -136,10 +141,13 @@ pretext generate asymptote -x fig-plane-subspace -t print
 By default PreTeXt sends the code to the Asymptote server. Where that server
 cannot be reached but `asy` is installed, add `asy-method="local"` to the
 `<project>` element of `project.ptx` for the two commands and remove it again.
+(The two Chapter 10 figures were made this way, with Asymptote 2.87 from the
+Ubuntu package `asymptote`.) In vector output a label at the very edge of the
+picture can be cut off; an `invisible` stroke just beyond it makes room.
 
 ## Annotations
 
-Every PreFigure diagram in the book, 51 in the source and 4 standalone ones in
+Every PreFigure diagram in the book, 60 in the source and 4 standalone ones in
 `scripts/prefigure/`, has an `<annotations>` block: related elements are grouped
 with `<group at="...">` and each handle gets a spoken description. Every 2D
 graph that is not interactive is a PreFigure diagram; that includes the

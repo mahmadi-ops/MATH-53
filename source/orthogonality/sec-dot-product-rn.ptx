@@ -1,0 +1,847 @@
+<?xml version="1.0" encoding="utf-8"?>
+<section xml:id="sec-dot-product-rn" xmlns:xi="http://www.w3.org/2001/XInclude">
+  <title>The Dot Product in <m>\R^n</m></title>
+
+  <introduction>
+    <p>
+      <xref ref="sec-determinant-volume" text="type-global" /> introduced the dot product,
+      length, and angle in <m>\R^3</m> in order to measure volume. This short section
+      lifts those definitions to <m>\R^n</m>, where there is no picture to lean on but
+      every formula survives unchanged, and it records the handful of algebraic rules
+      that the rest of the chapter uses on every page.
+    </p>
+  </introduction>
+
+  <!-- ================================================================ -->
+  <subsection xml:id="subsec-dot-length-distance">
+    <title>Dot Product, Length, and Distance</title>
+
+    <p>
+      Start where there is a picture. In <m>\R^2</m> the vector
+      <m>\vec{u} = \begin{bmatrix} u_1 \\ u_2 \end{bmatrix}</m> is the hypotenuse of a
+      right triangle with legs <m>|u_1|</m> and <m>|u_2|</m>
+      (<xref ref="fig-length-r2" text="type-global" />), so the Pythagorean theorem gives
+      <md>
+        \| \vec{u} \|^2 = u_1^2 + u_2^2.
+      </md>
+    </p>
+
+    <figure xml:id="fig-length-r2">
+      <caption>
+        In <m>\R^2</m> the vector <m>\vec{u}</m> is the hypotenuse of a right triangle
+        whose legs have lengths <m>|u_1|</m> and <m>|u_2|</m>.
+      </caption>
+      <image width="60%">
+        <prefigure label="pf-length-r2" xmlns="https://prefigure.org">
+          <diagram dimensions="(300,240)" margins="10">
+            <coordinates bbox="(-1,-1,6,4.5)">
+              <group at="length-r2">
+                <axes xlabel="x" ylabel="y" arrows="2" decorations="no"/>
+                <group at="leg-one">
+                  <line endpoints="((0,0),(4,0))" stroke="#4A5D23" thickness="3"/>
+                  <label p="(2,0)" alignment="s" offset="(0,-5)" color="#4A5D23"><m>|u_1|</m></label>
+                </group>
+                <group at="leg-two">
+                  <line endpoints="((4,0),(4,3))" stroke="#876801" thickness="3"/>
+                  <label p="(4,1.5)" alignment="e" offset="(6,0)" color="#876801"><m>|u_2|</m></label>
+                </group>
+                <group at="right-angle">
+                  <line endpoints="((3.65,0),(3.65,0.35))" stroke="black" thickness="1"/>
+                  <line endpoints="((3.65,0.35),(4,0.35))" stroke="black" thickness="1"/>
+                </group>
+                <group at="vector-u">
+                  <line endpoints="((0,0),(4,3))" stroke="#5E011C" thickness="2" arrows="1"/>
+                  <label p="(4,3)" alignment="ne" offset="(3,3)" color="#5E011C"><m>\vec{u}</m></label>
+                  <label p="(2,1.5)" alignment="nw" offset="(-4,4)" color="#5E011C"><m>\|\vec{u}\|</m></label>
+                </group>
+              </group>
+            </coordinates>
+            <annotations>
+              <annotation ref="length-r2" text="A vector u in the plane drawn as the hypotenuse of a right triangle, with the same scale on both axes">
+                <annotation ref="leg-one" text="The olive horizontal leg runs along the x-axis from the origin; its length is the absolute value of u 1"/>
+                <annotation ref="leg-two" text="The mustard vertical leg rises from the end of the horizontal leg to the tip of u; its length is the absolute value of u 2"/>
+                <annotation ref="right-angle" text="A small square marks the right angle between the two legs"/>
+                <annotation ref="vector-u" text="The wine vector u, from the origin to the opposite corner, is the hypotenuse; its length is the norm of u"/>
+              </annotation>
+            </annotations>
+          </diagram>
+        </prefigure>
+      </image>
+    </figure>
+
+    <p>
+      In <m>\R^3</m> apply the theorem twice. The shadow
+      <m>\begin{bmatrix} u_1 \\ u_2 \\ 0 \end{bmatrix}</m> of <m>\vec{u}</m> on the floor
+      has squared length <m>u_1^2 + u_2^2</m>, and <m>\vec{u}</m> itself is the hypotenuse
+      of a right triangle whose legs are that shadow and a vertical segment of length
+      <m>|u_3|</m> (<xref ref="fig-length-r3" text="type-global" />). So
+      <md>
+        \| \vec{u} \|^2 = \left( u_1^2 + u_2^2 \right) + u_3^2.
+      </md>
+    </p>
+
+    <figure xml:id="fig-length-r3">
+      <caption>
+        In <m>\R^3</m> the Pythagorean theorem is used twice: once on the floor, for
+        the shadow of <m>\vec{u}</m>, and once in the vertical triangle whose legs are
+        the shadow and a segment of length <m>|u_3|</m>. In the web version the picture
+        can be rotated.
+      </caption>
+      <image width="80%">
+        <description>
+          <p>
+            The three coordinate axes and a pale rectangle for the floor, the plane of
+            the x-axis and the y-axis. A wine arrow u rises from the origin. On the
+            floor, an olive segment of length the absolute value of u 1 runs along the
+            x-axis, and a second olive segment of length the absolute value of u 2 runs
+            from its end parallel to the y-axis; a small square marks the right angle
+            between them. A mustard arrow from the origin to the end of the second
+            segment is the shadow of u, the vector with entries u 1, u 2, 0. A dashed
+            vertical segment of length the absolute value of u 3 joins the tip of the
+            shadow to the tip of u, and a second small square marks the right angle
+            between the shadow and this segment.
+          </p>
+        </description>
+        <asymptote label="asymptote-length-r3"><![CDATA[
+import graph3;
+texpreamble("\usepackage[T1]{fontenc}\usepackage[sc]{mathpazo}\usepackage{amsmath}");
+// Larger lettering, so that the labels stay readable on a phone.
+defaultpen(fontsize(13pt));
+viewportmargin=(16,16);
+// HTML remains rotatable; print output uses vector rendering.
+if(settings.outformat != "html") settings.render=0;
+size(10cm,9cm);
+currentprojection=orthographic(camera=(6,-6.5,4.2),up=Z);
+currentlight=nolight;
+
+// The book's colours.
+pen wine=rgb("5E011C"), olive=rgb("4A5D23"), mustard=rgb("876801"), slate=rgb("404040");
+
+// The vector u, the corner a of the triangle on the floor, and the shadow s of u.
+triple u=(3,2.6,3);
+triple a=(u.x,0,0), s=(u.x,u.y,0);
+
+// The floor: a patch of the xy-plane.
+path3 floor=(-0.8,-0.8,0)--(4.2,-0.8,0)--(4.2,3.6,0)--(-0.8,3.6,0)--cycle;
+draw(surface(floor),olive+opacity(0.10));
+draw(floor,olive+opacity(0.45)+linewidth(0.5pt));
+
+// Coordinate axes.
+pen ax=gray(0.45)+linewidth(0.5pt);
+draw(Label("$x$",1),(-1.1,0,0)--(5.0,0,0),ax,Arrow3(size=5));
+draw(Label("$y$",1),(0,-1.1,0)--(0,4.6,0),ax,Arrow3(size=5));
+draw(Label("$z$",1),(0,0,-0.6)--(0,0,3.5),ax,Arrow3(size=5));
+// Room for the label above the end of the z-axis in the print version.
+draw((0,0,3.95)--(0,0,4.0),invisible);
+
+// First use of the theorem: the right triangle on the floor.
+draw(O--a,olive+linewidth(1.6pt));
+draw(a--s,olive+linewidth(1.6pt));
+label("$|u_1|$",(u.x/2,0,0),S,olive);
+label("$|u_2|$",(u.x,u.y/2,0),SE,olive);
+real d=0.3;
+draw((a.x-d,0,0)--(a.x-d,d,0)--(a.x,d,0),black+linewidth(0.6pt));
+
+// The shadow of u.
+draw(O--s,mustard+linewidth(2pt),Arrow3(size=8));
+label("$\begin{bmatrix}u_1\\u_2\\0\end{bmatrix}$",s,SE,mustard+fontsize(10pt));
+
+// Second use: the vertical right triangle on the shadow.
+draw(s--u,slate+dashed+linewidth(1.2pt));
+label("$|u_3|$",(u.x,u.y,0.55*u.z),E,slate);
+triple e=unit(s);
+draw((s-d*e)--(s-d*e+(0,0,d))--(s+(0,0,d)),black+linewidth(0.6pt));
+
+// The vector itself.
+draw(O--u,wine+linewidth(2pt),Arrow3(size=8));
+label("$\vec{u}$",u,N,wine);
+dot(O,black+linewidth(3pt));
+
+// Reserve space around strokes and labels in the interactive viewport.
+currentpicture.addBox((-1.4,-1.4,-0.9),(5.4,5.0,4.1));
+]]></asymptote>
+      </image>
+    </figure>
+
+    <p>
+      Both are the dot product of <m>\vec{u}</m> with itself, and the dot product of
+      <xref ref="sec-determinant-volume" text="type-global" />,
+      <m>\vec{u} \cdot \vec{v} = u_1v_1 + u_2v_2 + u_3v_3</m>, is the same recipe with two
+      different vectors: multiply matching coordinates and add.
+    </p>
+
+    <p>
+      Nothing in that recipe cares how many coordinates there are.
+      <xref ref="sec-recognition" text="type-global" /> already used this observation to
+      measure the distance between two pictures, which have one coordinate per pixel. In
+      <m>\R^n</m> with <m>n \ge 4</m> there is no triangle to look at, so we turn the
+      argument around: we take the formula as the <em>definition</em>, and then check
+      that what it defines deserves the names <q>length</q> and <q>perpendicular.</q>
+    </p>
+
+    <definition xml:id="def-dot-product-rn">
+      <title>Dot Product, Length, and Distance</title>
+      <statement>
+        <p>
+          For
+          <m>\vec{u} = \begin{bmatrix} u_1 \\ \vdots \\ u_n \end{bmatrix}</m> and
+          <m>\vec{v} = \begin{bmatrix} v_1 \\ \vdots \\ v_n \end{bmatrix}</m> in
+          <m>\R^n</m>, the <term>dot product</term> of <m>\vec{u}</m> and <m>\vec{v}</m>
+          is the number
+          <md>
+            \vec{u} \cdot \vec{v} = u_1v_1 + u_2v_2 + \cdots + u_nv_n.
+          </md>
+          The <term>length</term> (or <term>norm</term>) of <m>\vec{u}</m> is
+          <md>
+            \| \vec{u} \| = \sqrt{\vec{u} \cdot \vec{u}} = \sqrt{u_1^2 + u_2^2 + \cdots + u_n^2},
+          </md>
+          and the <term>distance</term> between <m>\vec{u}</m> and <m>\vec{v}</m> is
+          <m>\operatorname{dist}(\vec{u}, \vec{v}) = \| \vec{u} - \vec{v} \|</m>.
+        </p>
+      </statement>
+    </definition>
+
+    <remark xml:id="rem-one-definition">
+      <title>One Definition, Two Consequences</title>
+      <p>
+        Read the definition in order. Only the dot product is defined from scratch. The
+        length is defined <em>from the dot product</em>, and the distance is defined
+        <em>from the length</em>. They are not three independent choices: once we have
+        decided how to multiply two vectors, we are no longer free to decide how long a
+        vector is or how far apart two vectors are. Everything this chapter proves about
+        lengths and distances will be proved from the algebraic rules of the dot product
+        listed next, and from nothing else. That is worth remembering, because it means
+        the whole chapter transfers to any other <q>product</q> obeying the same rules.
+        A later section of this chapter cashes that promise for functions.
+      </p>
+    </remark>
+
+    <theorem xml:id="thm-dot-product-rules">
+      <title>Rules for the Dot Product</title>
+      <statement>
+        <p>
+          For all <m>\vec{u}, \vec{v}, \vec{w}</m> in <m>\R^n</m> and every scalar
+          <m>c</m>:
+        </p>
+        <p>
+          <ol marker="(a)">
+            <li>
+              <p>
+                <m>\vec{u} \cdot \vec{v} = \vec{v} \cdot \vec{u}</m> (symmetry);
+              </p>
+            </li>
+            <li>
+              <p>
+                <m>(\vec{u} + \vec{v}) \cdot \vec{w} = \vec{u} \cdot \vec{w} + \vec{v} \cdot \vec{w}</m>
+                and <m>(c\vec{u}) \cdot \vec{v} = c \, (\vec{u} \cdot \vec{v})</m>, and
+                in the same way in the second slot,
+                <m>\vec{w} \cdot (\vec{u} + \vec{v}) = \vec{w} \cdot \vec{u} + \vec{w} \cdot \vec{v}</m>
+                and <m>\vec{u} \cdot (c\vec{v}) = c \, (\vec{u} \cdot \vec{v})</m>
+                (linearity in each slot);
+              </p>
+            </li>
+            <li>
+              <p>
+                <m>\vec{u} \cdot \vec{u} \ge 0</m>, and
+                <m>\vec{u} \cdot \vec{u} = 0</m> only when <m>\vec{u} = \vec{0}</m>
+                (positivity).
+              </p>
+            </li>
+          </ol>
+        </p>
+      </statement>
+      <proof>
+        <p>
+          Parts (a) and (b) are the commutative and distributive laws for real numbers,
+          applied one coordinate at a time. (The two rules for the second slot also
+          follow from the two for the first slot and symmetry.) For (c),
+          <m>\vec{u} \cdot \vec{u} = u_1^2 + \cdots + u_n^2</m> is a sum of squares, so it
+          is never negative, and it is zero only when every <m>u_i</m> is zero.
+        </p>
+      </proof>
+    </theorem>
+
+    <p>
+      Two consequences of these rules are used so often that we record them as examples.
+    </p>
+
+    <example xml:id="eg-norm-of-sum">
+      <title>The Length of a Sum or a Difference</title>
+      <statement>
+        <p>
+          Show that for all <m>\vec{u}</m> and <m>\vec{v}</m> in <m>\R^n</m>,
+          <md xml:id="eq-norm-of-sum" number="yes">
+            \| \vec{u} \pm \vec{v} \|^2 = \| \vec{u} \|^2 \pm 2 \, \vec{u} \cdot \vec{v} + \| \vec{v} \|^2.
+          </md>
+        </p>
+      </statement>
+      <solution>
+        <p>
+          By definition, <m>\| \vec{u} \pm \vec{v} \|^2</m> is the dot product of
+          <m>\vec{u} \pm \vec{v}</m> with itself. Expand it by linearity in each slot,
+          exactly as a product of two sums of numbers is expanded:
+          <md>
+            <mrow>(\vec{u} \pm \vec{v}) \cdot (\vec{u} \pm \vec{v})</mrow>
+            <mrow>\quad = \vec{u} \cdot \vec{u} \pm \vec{u} \cdot \vec{v} \pm \vec{v} \cdot \vec{u} + \vec{v} \cdot \vec{v}.</mrow>
+          </md>
+          By symmetry the two middle terms are equal, and
+          <m>\vec{u} \cdot \vec{u} = \| \vec{u} \|^2</m> and
+          <m>\vec{v} \cdot \vec{v} = \| \vec{v} \|^2</m>, which gives
+          <xref ref="eq-norm-of-sum" />.
+        </p>
+      </solution>
+    </example>
+
+    <example xml:id="eg-norm-of-multiple">
+      <title>The Length of a Scalar Multiple</title>
+      <statement>
+        <p>
+          Show that for every <m>\vec{u}</m> in <m>\R^n</m> and every scalar <m>c</m>,
+          <md>
+            \| c\vec{u} \| = |c| \, \| \vec{u} \|.
+          </md>
+        </p>
+      </statement>
+      <solution>
+        <p>
+          By linearity in each slot,
+          <md>
+            \| c\vec{u} \|^2 = (c\vec{u}) \cdot (c\vec{u}) = c^2 \, (\vec{u} \cdot \vec{u}) = c^2 \, \| \vec{u} \|^2.
+          </md>
+          Both lengths are nonnegative, so taking square roots gives
+          <m>\| c\vec{u} \| = |c| \, \| \vec{u} \|</m>, because <m>\sqrt{c^2} = |c|</m>.
+        </p>
+      </solution>
+    </example>
+
+    <p>
+      By <xref ref="eg-norm-of-multiple" text="type-global" />, if
+      <m>\vec{u} \ne \vec{0}</m> then
+      <m>\widehat{\vec{u}} = \dfrac{\vec{u}}{\| \vec{u} \|}</m> has length <m>1</m>. A
+      vector of length <m>1</m> is called a <term>unit vector</term>, and
+      <m>\widehat{\vec{u}}</m> is the unit vector in the direction of <m>\vec{u}</m>.
+    </p>
+
+    <example xml:id="eg-computing-r4">
+      <title>Computing in <m>\R^4</m></title>
+      <statement>
+        <p>
+          Let <m>\vec{u} = \begin{bmatrix} 1 \\ -2 \\ 2 \\ 4 \end{bmatrix}</m> and
+          <m>\vec{v} = \begin{bmatrix} 3 \\ 0 \\ -1 \\ 1 \end{bmatrix}</m>. Find
+          <m>\vec{u} \cdot \vec{v}</m>, the two lengths, the distance between
+          <m>\vec{u}</m> and <m>\vec{v}</m>, and the unit vector in the direction of
+          <m>\vec{u}</m>.
+        </p>
+      </statement>
+      <solution>
+        <p>
+          Multiply matching coordinates and add:
+          <md>
+            \vec{u} \cdot \vec{v} = (1)(3) + (-2)(0) + (2)(-1) + (4)(1) = 5.
+          </md>
+          Next, <m>\| \vec{u} \|^2 = 1 + 4 + 4 + 16 = 25</m> and
+          <m>\| \vec{v} \|^2 = 9 + 0 + 1 + 1 = 11</m>, so <m>\| \vec{u} \| = 5</m> and
+          <m>\| \vec{v} \| = \sqrt{11}</m>. For the distance,
+          <md>
+            <mrow>\vec{u} - \vec{v} = \begin{bmatrix} -2 \\ -2 \\ 3 \\ 3 \end{bmatrix},</mrow>
+            <mrow>\operatorname{dist}(\vec{u}, \vec{v}) = \sqrt{4 + 4 + 9 + 9} = \sqrt{26}.</mrow>
+          </md>
+          As a check, <xref ref="eq-norm-of-sum" /> predicts
+          <m>\| \vec{u} - \vec{v} \|^2 = 25 - 2(5) + 11 = 26</m>. Finally
+          <md>
+            \widehat{\vec{u}} = \tfrac{1}{5} \vec{u}
+            = \begin{bmatrix} 1/5 \\ -2/5 \\ 2/5 \\ 4/5 \end{bmatrix}.
+          </md>
+        </p>
+      </solution>
+    </example>
+  </subsection>
+
+  <!-- ================================================================ -->
+  <subsection xml:id="subsec-orthogonal-vectors">
+    <title>Orthogonal Vectors and the Pythagorean Theorem</title>
+
+    <p>
+      Is the length of <xref ref="def-dot-product-rn" text="type-global" /> really a
+      length? In <m>\R^2</m> and <m>\R^3</m> we know it is, because we derived it from
+      the Pythagorean theorem. In <m>\R^5</m> we cannot draw anything, but we can run an
+      experiment.
+    </p>
+
+    <activity xml:id="act-right-triangle-r5">
+      <title>Build a Right Triangle in <m>\R^5</m></title>
+      <statement>
+        <p>
+          <ol>
+            <li>
+              <p>
+                Choose any nonzero vector <m>\vec{u}</m> in <m>\R^5</m>. Make it up.
+              </p>
+            </li>
+            <li>
+              <p>
+                Find a nonzero vector <m>\vec{v}</m> with
+                <m>\vec{u} \cdot \vec{v} = 0</m>. This is one linear equation in the five
+                unknowns <m>v_1, \ldots, v_5</m>, so it has four free variables and
+                plenty of solutions.
+              </p>
+            </li>
+            <li>
+              <p>
+                Think of <m>\vec{0}</m>, <m>\vec{u}</m>, and <m>\vec{v}</m> as the three
+                corners of a triangle. Two of its sides are <m>\vec{u}</m> and
+                <m>\vec{v}</m>. The third side runs from the tip of <m>\vec{v}</m> to the
+                tip of <m>\vec{u}</m>, so it is <m>\vec{u} - \vec{v}</m>. Compute
+                <m>\| \vec{u} \|^2</m>, <m>\| \vec{v} \|^2</m>, and
+                <m>\| \vec{u} - \vec{v} \|^2</m>.
+              </p>
+            </li>
+            <li>
+              <p>
+                Compare <m>\| \vec{u} \|^2 + \| \vec{v} \|^2</m> with
+                <m>\| \vec{u} - \vec{v} \|^2</m>.
+              </p>
+            </li>
+            <li>
+              <p>
+                Now replace <m>\vec{v}</m> by a vector that does <em>not</em> satisfy
+                <m>\vec{u} \cdot \vec{v} = 0</m> and repeat steps 3 and 4. By how much do
+                the two numbers differ? Compare that difference with
+                <m>\vec{u} \cdot \vec{v}</m>.
+              </p>
+            </li>
+          </ol>
+        </p>
+      </statement>
+    </activity>
+
+    <p>
+      Here is one run of the experiment. Take
+      <md>
+        <mrow>\vec{u} = \begin{bmatrix} 1 \\ 2 \\ 0 \\ -1 \\ 3 \end{bmatrix},
+        \qquad
+        \vec{v} = \begin{bmatrix} 2 \\ -1 \\ 4 \\ 3 \\ 1 \end{bmatrix},</mrow>
+        <mrow>\vec{u} \cdot \vec{v} = 2 - 2 + 0 - 3 + 3 = 0.</mrow>
+      </md>
+      Then <m>\| \vec{u} \|^2 = 15</m> and <m>\| \vec{v} \|^2 = 31</m>, while
+      <m>\vec{u} - \vec{v} = \begin{bmatrix} -1 \\ 3 \\ -4 \\ -4 \\ 2 \end{bmatrix}</m>
+      has
+      <md>
+        \| \vec{u} - \vec{v} \|^2 = 1 + 9 + 16 + 16 + 4 = 46.
+      </md>
+      And <m>15 + 31 = 46</m>: the <q>triangle</q> in <m>\R^5</m> obeys the Pythagorean
+      theorem, exactly as if we could see it
+      (<xref ref="fig-triangle-r5" text="type-global" />). For step 5, keep the same
+      <m>\vec{u}</m> and take <m>\vec{v}</m> to be the vector of all ones. Now
+      <m>\vec{u} \cdot \vec{v} = 5</m>, the sum of the squares is <m>15 + 5 = 20</m>, and
+      <m>\| \vec{u} - \vec{v} \|^2 = 10</m>. The two numbers differ by <m>10</m>, which
+      is exactly <m>2 \, \vec{u} \cdot \vec{v}</m>.
+    </p>
+
+    <figure xml:id="fig-triangle-r5">
+      <caption>
+        The triangle with corners <m>\vec{0}</m>, <m>\vec{u}</m>, <m>\vec{v}</m>. The
+        picture is a cartoon of a triangle in <m>\R^5</m>, but the three numbers are
+        exact.
+      </caption>
+      <image width="65%">
+        <prefigure label="pf-triangle-r5" xmlns="https://prefigure.org">
+          <diagram dimensions="(344,290)" margins="10">
+            <coordinates bbox="(-1,-1,8,6.5)">
+              <group at="triangle-r5">
+                <group at="side-u">
+                  <line endpoints="((0,0),(3.873,0))" stroke="#4A5D23" thickness="2" arrows="1"/>
+                  <label p="(1.94,0)" alignment="s" offset="(0,-5)" color="#4A5D23"><m>\vec{u}</m></label>
+                </group>
+                <group at="side-v">
+                  <line endpoints="((0,0),(0,5.568))" stroke="#5E011C" thickness="2" arrows="1"/>
+                  <label p="(0,2.78)" alignment="w" offset="(-6,0)" color="#5E011C"><m>\vec{v}</m></label>
+                </group>
+                <group at="side-difference">
+                  <line endpoints="((0,5.568),(3.873,0))" stroke="#876801" thickness="2" arrows="1"/>
+                  <label p="(1.94,2.78)" alignment="ne" offset="(4,4)" color="#876801"><m>\vec{u}-\vec{v}</m></label>
+                </group>
+                <group at="right-angle">
+                  <line endpoints="((0.38,0),(0.38,0.38))" stroke="black" thickness="1"/>
+                  <line endpoints="((0.38,0.38),(0,0.38))" stroke="black" thickness="1"/>
+                </group>
+                <group at="corner-zero">
+                  <point p="(0,0)" size="3" fill="black"/>
+                  <label p="(0,0)" alignment="sw" offset="(-3,-3)"><m>\vec{0}</m></label>
+                </group>
+                <group at="three-numbers">
+                  <label p="(4.7,4.9)" alignment="e"><m>\|\vec{u}\|^2 = 15</m></label>
+                  <label p="(4.7,4.1)" alignment="e"><m>\|\vec{v}\|^2 = 31</m></label>
+                  <label p="(4.7,3.3)" alignment="e"><m>\|\vec{u}-\vec{v}\|^2 = 46</m></label>
+                </group>
+              </group>
+            </coordinates>
+            <annotations>
+              <annotation ref="triangle-r5" text="A right triangle standing for the triangle in five dimensions with corners the zero vector, u and v; its sides are drawn with lengths the square roots of 15, 31 and 46">
+                <annotation ref="corner-zero" text="The corner at the zero vector, where the sides u and v meet"/>
+                <annotation ref="side-u" text="The olive side u, drawn horizontally from the zero vector"/>
+                <annotation ref="side-v" text="The wine side v, drawn vertically from the zero vector"/>
+                <annotation ref="right-angle" text="A small square at the zero vector marks the right angle between u and v"/>
+                <annotation ref="side-difference" text="The mustard side u minus v, the hypotenuse, drawn from the tip of v to the tip of u"/>
+                <annotation ref="three-numbers" text="The squared lengths: 15 for u, 31 for v, and 46 for u minus v; 15 plus 31 equals 46"/>
+              </annotation>
+            </annotations>
+          </diagram>
+        </prefigure>
+      </image>
+    </figure>
+
+    <p>
+      The cell below repeats the check for any pair you make up.
+    </p>
+
+    <sage xml:id="sage-pythagoras-r5">
+      <input>
+        u = vector(QQ, [1, 2, 0, -1, 3])
+        v = vector(QQ, [2, -1, 4, 3, 1])
+        print("u . v           =", u.dot_product(v))
+        print("|u|^2 + |v|^2   =", u.dot_product(u) + v.dot_product(v))
+        print("|u - v|^2       =", (u - v).dot_product(u - v))
+      </input>
+    </sage>
+
+    <p>
+      The experiment always comes out the same way, and step 5 shows why.
+    </p>
+
+    <theorem xml:id="thm-pythagorean-rn">
+      <title>The Pythagorean Theorem in <m>\R^n</m></title>
+      <statement>
+        <p>
+          For vectors <m>\vec{u}</m> and <m>\vec{v}</m> in <m>\R^n</m>, the following
+          three statements are equivalent:
+          <md>
+            <mrow>\vec{u} \cdot \vec{v} = 0,</mrow>
+            <mrow>\| \vec{u} - \vec{v} \|^2 = \| \vec{u} \|^2 + \| \vec{v} \|^2,</mrow>
+            <mrow>\| \vec{u} + \vec{v} \|^2 = \| \vec{u} \|^2 + \| \vec{v} \|^2.</mrow>
+          </md>
+        </p>
+      </statement>
+      <proof>
+        <p>
+          By <xref ref="eq-norm-of-sum" />,
+          <m>\| \vec{u} \pm \vec{v} \|^2 = \| \vec{u} \|^2 + \| \vec{v} \|^2 \pm 2 \, \vec{u} \cdot \vec{v}</m>.
+          The extra term <m>\pm 2 \, \vec{u} \cdot \vec{v}</m> vanishes exactly when
+          <m>\vec{u} \cdot \vec{v} = 0</m>.
+        </p>
+      </proof>
+    </theorem>
+
+    <p>
+      So the pairs of vectors with <m>\vec{u} \cdot \vec{v} = 0</m> are exactly the pairs
+      whose triangle is a right triangle in the only sense available in <m>\R^n</m>: the
+      squares of the two legs add up to the square of the third side. That is our reason
+      for the next definition.
+    </p>
+
+    <definition xml:id="def-orthogonal-vectors">
+      <title>Orthogonal Vectors</title>
+      <statement>
+        <p>
+          Two vectors <m>\vec{u}</m> and <m>\vec{v}</m> in <m>\R^n</m> are
+          <term>orthogonal</term> (or <term>perpendicular</term>) if
+          <m>\vec{u} \cdot \vec{v} = 0</m>.
+        </p>
+      </statement>
+    </definition>
+
+    <p>
+      In <m>\R^2</m> and <m>\R^3</m> this agrees with the geometry we already know,
+      because there a triangle satisfies the Pythagorean relation precisely when the
+      angle between its legs is a right angle. In higher dimensions we have not yet said
+      what an angle <em>is</em>. The formula
+      <m>\vec{u} \cdot \vec{v} = \| \vec{u} \| \, \| \vec{v} \| \cos\theta</m> of
+      <xref ref="sec-determinant-volume" text="type-global" /> suggests the answer, but
+      before it can be used as a definition we must know that the number
+      <m>\dfrac{\vec{u} \cdot \vec{v}}{\| \vec{u} \| \, \| \vec{v} \|}</m> lies between
+      <m>-1</m> and <m>1</m>, since otherwise it is not the cosine of anything. That is
+      the content of the next theorem, which
+      <xref ref="sec-recognition" text="type-global" /> proved for pictures.
+    </p>
+
+    <theorem xml:id="thm-cauchy-schwarz">
+      <title>The Cauchy<ndash />Schwarz Inequality</title>
+      <statement>
+        <p>
+          For all <m>\vec{u}</m> and <m>\vec{v}</m> in <m>\R^n</m>,
+          <md>
+            | \vec{u} \cdot \vec{v} | \le \| \vec{u} \| \, \| \vec{v} \|,
+          </md>
+          with equality exactly when one of the two vectors is a scalar multiple of the
+          other.
+        </p>
+      </statement>
+      <proof>
+        <p>
+          If <m>\vec{v} = \vec{0}</m> both sides are <m>0</m>. Otherwise set
+          <m>\vec{z} = \| \vec{v} \|^2 \, \vec{u} - (\vec{u} \cdot \vec{v}) \, \vec{v}</m>.
+          Expanding <m>\vec{z} \cdot \vec{z}</m> by linearity,
+          <md>
+            \| \vec{z} \|^2 = \| \vec{v} \|^2 \left( \| \vec{u} \|^2 \, \| \vec{v} \|^2 - (\vec{u} \cdot \vec{v})^2 \right).
+          </md>
+          The left side is <m>\ge 0</m> and <m>\| \vec{v} \|^2 \gt 0</m>, so
+          <m>(\vec{u} \cdot \vec{v})^2 \le \| \vec{u} \|^2 \, \| \vec{v} \|^2</m>. Equality
+          holds exactly when <m>\vec{z} = \vec{0}</m>, which says <m>\vec{u}</m> is a
+          multiple of <m>\vec{v}</m>. This is the proof of
+          <xref ref="lem-picture-dot-bound" text="type-global" />, word for word. It uses
+          only the three rules of
+          <xref ref="thm-dot-product-rules" text="type-global" />.
+        </p>
+      </proof>
+    </theorem>
+
+    <definition xml:id="def-angle-rn">
+      <title>Angle</title>
+      <statement>
+        <p>
+          The <term>angle</term> between two nonzero vectors <m>\vec{u}</m> and
+          <m>\vec{v}</m> in <m>\R^n</m> is the number <m>\theta</m> in <m>[0, \pi]</m>
+          with
+          <md>
+            \cos\theta = \frac{\vec{u} \cdot \vec{v}}{\| \vec{u} \| \, \| \vec{v} \|}.
+          </md>
+        </p>
+      </statement>
+    </definition>
+
+    <p>
+      With this definition <m>\theta = \pi/2</m> exactly when
+      <m>\vec{u} \cdot \vec{v} = 0</m>, so <q>orthogonal</q> and <q>at right angles</q>
+      say the same thing in every dimension. Notice the order of the logic, though. The
+      angle is defined by the dot product, so it cannot be the reason the dot product is
+      the right thing to study. The Pythagorean theorem is that reason.
+    </p>
+
+    <example xml:id="eg-angle-r4">
+      <title>An Angle in <m>\R^4</m></title>
+      <statement>
+        <p>
+          Find the angle between
+          <m>\vec{u} = \begin{bmatrix} 1 \\ 1 \\ 1 \\ 1 \end{bmatrix}</m> and
+          <m>\vec{v} = \begin{bmatrix} 1 \\ 1 \\ 1 \\ 0 \end{bmatrix}</m>.
+        </p>
+      </statement>
+      <solution>
+        <p>
+          We have <m>\vec{u} \cdot \vec{v} = 3</m>, <m>\| \vec{u} \| = 2</m>, and
+          <m>\| \vec{v} \| = \sqrt{3}</m>, so
+          <md>
+            \cos\theta = \frac{3}{2\sqrt{3}} = \frac{\sqrt{3}}{2},
+            \qquad
+            \theta = \frac{\pi}{6}.
+          </md>
+        </p>
+      </solution>
+    </example>
+
+    <p>
+      Two simple facts about orthogonality will be used repeatedly.
+    </p>
+
+    <theorem xml:id="thm-orthogonal-to-span">
+      <title>Orthogonal to a Spanning Set</title>
+      <statement>
+        <p>
+          <ol marker="(a)">
+            <li>
+              <p>
+                The zero vector is orthogonal to every vector in <m>\R^n</m>, and it is
+                the only vector orthogonal to itself.
+              </p>
+            </li>
+            <li>
+              <p>
+                If <m>\vec{y}</m> is orthogonal to each of
+                <m>\vec{v}_1, \ldots, \vec{v}_k</m>, then <m>\vec{y}</m> is orthogonal to
+                every vector in
+                <m>\operatorname{Span}\{ \vec{v}_1, \ldots, \vec{v}_k \}</m>.
+              </p>
+            </li>
+          </ol>
+        </p>
+      </statement>
+      <proof>
+        <p>
+          (a) <m>\vec{0} \cdot \vec{v} = 0</m> for every <m>\vec{v}</m>, and
+          <m>\vec{u} \cdot \vec{u} = 0</m> forces <m>\vec{u} = \vec{0}</m> by positivity.
+          (b) By linearity,
+          <m>\vec{y} \cdot (c_1\vec{v}_1 + \cdots + c_k\vec{v}_k)
+          = c_1 (\vec{y} \cdot \vec{v}_1) + \cdots + c_k (\vec{y} \cdot \vec{v}_k) = 0</m>.
+        </p>
+      </proof>
+    </theorem>
+  </subsection>
+
+  <!-- ================================================================ -->
+  <subsection xml:id="subsec-dot-as-matrix-product">
+    <title>The Dot Product as a Matrix Product</title>
+
+    <p>
+      A vector in <m>\R^n</m> is also an <m>n \times 1</m> matrix, and its transpose is a
+      <m>1 \times n</m> matrix. Multiplying the row <m>\vec{u}^T</m> by the column
+      <m>\vec{v}</m> gives a <m>1 \times 1</m> matrix whose single entry is
+      <m>u_1v_1 + \cdots + u_nv_n</m>. Identifying a <m>1 \times 1</m> matrix with its
+      entry,
+      <md xml:id="eq-dot-as-matrix-product" number="yes">
+        \vec{u} \cdot \vec{v} = \vec{u}^T \vec{v}.
+      </md>
+      This innocent-looking identity is the bridge between the geometry of this chapter
+      and the matrix algebra of <xref ref="sec-transpose" text="type-global" />.
+    </p>
+
+    <example xml:id="eg-row-times-column">
+      <title>A Row Times a Column Is a Number</title>
+      <statement>
+        <p>
+          For the vectors
+          <m>\vec{u} = \begin{bmatrix} 1 \\ -2 \\ 2 \\ 4 \end{bmatrix}</m> and
+          <m>\vec{v} = \begin{bmatrix} 3 \\ 0 \\ -1 \\ 1 \end{bmatrix}</m> of
+          <xref ref="eg-computing-r4" text="type-global" />, compute the matrix product
+          <m>\vec{u}^T \vec{v}</m> and compare it with <m>\vec{u} \cdot \vec{v}</m>.
+        </p>
+      </statement>
+      <solution>
+        <p>
+          The transpose <m>\vec{u}^T</m> is a <m>1 \times 4</m> matrix and
+          <m>\vec{v}</m> is a <m>4 \times 1</m> matrix, so their product is a
+          <m>1 \times 1</m> matrix. Its only entry is the first (and only) row of
+          <m>\vec{u}^T</m> times the first (and only) column of <m>\vec{v}</m>:
+          <md alignment="align">
+            <mrow>\vec{u}^T \vec{v}
+            \amp = \begin{bmatrix} 1 \amp -2 \amp 2 \amp 4 \end{bmatrix}
+              \begin{bmatrix} 3 \\ 0 \\ -1 \\ 1 \end{bmatrix}</mrow>
+            <mrow>\amp = \begin{bmatrix} (1)(3) + (-2)(0) + (2)(-1) + (4)(1) \end{bmatrix}</mrow>
+            <mrow>\amp = \begin{bmatrix} 5 \end{bmatrix}.</mrow>
+          </md>
+          The sum inside the brackets is the sum that computed
+          <m>\vec{u} \cdot \vec{v} = 5</m> in
+          <xref ref="eg-computing-r4" text="type-global" />. So the two vectors give a
+          single number, <m>5</m>, and <xref ref="eq-dot-as-matrix-product" /> says no
+          more than this. The order matters: <m>\vec{u} \, \vec{v}^T</m>, a column times
+          a row, is a <m>4 \times 4</m> matrix and not a number.
+        </p>
+      </solution>
+    </example>
+
+    <theorem xml:id="thm-transpose-computes-dots">
+      <title>What <m>A^T</m> Computes</title>
+      <statement>
+        <p>
+          Let <m>A = \begin{bmatrix} \vec{a}_1 \amp \cdots \amp \vec{a}_n \end{bmatrix}</m>
+          be an <m>m \times n</m> matrix with columns
+          <m>\vec{a}_1, \ldots, \vec{a}_n</m> in <m>\R^m</m>, and let <m>\vec{y}</m> be a
+          vector in <m>\R^m</m>. Then
+          <md>
+            A^T \vec{y} = \begin{bmatrix} \vec{a}_1 \cdot \vec{y} \\ \vdots \\ \vec{a}_n \cdot \vec{y} \end{bmatrix}.
+          </md>
+          In words: the entries of <m>A^T\vec{y}</m> are the dot products of
+          <m>\vec{y}</m> with the columns of <m>A</m>.
+        </p>
+      </statement>
+      <proof>
+        <p>
+          The rows of <m>A^T</m> are <m>\vec{a}_1^T, \ldots, \vec{a}_n^T</m>. The
+          <m>i</m>th entry of <m>A^T\vec{y}</m> is the <m>i</m>th row of <m>A^T</m> times
+          <m>\vec{y}</m>, namely
+          <m>\vec{a}_i^T \vec{y} = \vec{a}_i \cdot \vec{y}</m> by
+          <xref ref="eq-dot-as-matrix-product" />.
+        </p>
+      </proof>
+    </theorem>
+
+    <example xml:id="eg-transpose-dot-products">
+      <title>Reading <m>A^T\vec{y}</m> as Dot Products</title>
+      <statement>
+        <p>
+          Let <m>A = \begin{bmatrix} 1 \amp 2 \\ 0 \amp 1 \\ 3 \amp -1 \end{bmatrix}</m>
+          and <m>\vec{y} = \begin{bmatrix} 1 \\ -1 \\ 2 \end{bmatrix}</m>. Compute
+          <m>A^T\vec{y}</m>, and check that its entries are the dot products of
+          <m>\vec{y}</m> with the columns of <m>A</m>.
+        </p>
+      </statement>
+      <solution>
+        <p>
+          <md>
+            A^T \vec{y}
+            = \begin{bmatrix} 1 \amp 0 \amp 3 \\ 2 \amp 1 \amp -1 \end{bmatrix}
+              \begin{bmatrix} 1 \\ -1 \\ 2 \end{bmatrix}
+            = \begin{bmatrix} 7 \\ -1 \end{bmatrix},
+          </md>
+          and indeed <m>7 = (1)(1) + (0)(-1) + (3)(2)</m> is the dot product of
+          <m>\vec{y}</m> with the first column of <m>A</m>, while
+          <m>-1 = (2)(1) + (1)(-1) + (-1)(2)</m> is its dot product with the second.
+        </p>
+      </solution>
+    </example>
+
+    <remark xml:id="rem-why-transpose">
+      <title>Why <m>A^T</m> Appears Everywhere</title>
+      <p>
+        <xref ref="thm-transpose-computes-dots" text="type-global" /> is the reason
+        <m>A^T</m> appears everywhere in the sections that follow. Whenever we want to
+        say <q><m>\vec{y}</m> is perpendicular to all the columns of <m>A</m>,</q> we
+        will be able to write the single equation <m>A^T\vec{y} = \vec{0}</m> instead.
+      </p>
+    </remark>
+  </subsection>
+
+  <!-- ================================================================ -->
+  <exercises xml:id="exercises-dot-product-rn">
+    <title>Practice: The Dot Product in <m>\R^n</m></title>
+
+    <exercise xml:id="exer-orthogonal-pythagoras-r5">
+      <statement>
+        <p>
+          Let <m>\vec{u} = \begin{bmatrix} 2 \\ -1 \\ 0 \\ 3 \\ 1 \end{bmatrix}</m> and
+          <m>\vec{v} = \begin{bmatrix} 1 \\ 1 \\ 4 \\ 0 \\ -1 \end{bmatrix}</m>. Show that
+          <m>\vec{u}</m> and <m>\vec{v}</m> are orthogonal, and verify the Pythagorean
+          theorem for them.
+        </p>
+      </statement>
+      <answer>
+        <p>
+          <m>\vec{u} \cdot \vec{v} = 2 - 1 + 0 + 0 - 1 = 0</m>. Also
+          <m>\| \vec{u} \|^2 = 15</m>, <m>\| \vec{v} \|^2 = 19</m>, and
+          <m>\vec{u} - \vec{v} = \begin{bmatrix} 1 \\ -2 \\ -4 \\ 3 \\ 2 \end{bmatrix}</m>
+          has squared length <m>34 = 15 + 19</m>.
+        </p>
+      </answer>
+    </exercise>
+
+    <exercise xml:id="exer-unit-vector-r4">
+      <statement>
+        <p>
+          Find the unit vector in the direction of
+          <m>\vec{w} = \begin{bmatrix} 2 \\ -2 \\ 1 \\ 4 \end{bmatrix}</m>.
+        </p>
+      </statement>
+      <answer>
+        <p>
+          <m>\| \vec{w} \| = \sqrt{4 + 4 + 1 + 16} = 5</m>, so
+          <m>\widehat{\vec{w}} = \tfrac{1}{5} \vec{w}</m>.
+        </p>
+      </answer>
+    </exercise>
+
+    <exercise xml:id="exer-parallelogram-law">
+      <statement>
+        <p>
+          Prove the <em>parallelogram law</em>:
+          <m>\| \vec{u} + \vec{v} \|^2 + \| \vec{u} - \vec{v} \|^2 = 2 \| \vec{u} \|^2 + 2 \| \vec{v} \|^2</m>
+          for all <m>\vec{u}, \vec{v}</m> in <m>\R^n</m>.
+        </p>
+      </statement>
+      <answer>
+        <p>
+          Add the two versions of <xref ref="eq-norm-of-sum" />. The terms
+          <m>\pm 2 \, \vec{u} \cdot \vec{v}</m> cancel.
+        </p>
+      </answer>
+    </exercise>
+  </exercises>
+</section>

@@ -38,9 +38,9 @@
     });
 })();
 
-/* Open and fit the inverse and IMT proof puzzles before Runestone measures them. */
+/* Open and fit the inverse, IMT and orthogonal-complement proof puzzles before Runestone measures them. */
 (function () {
-    var pair = document.querySelector("#imt-parsons-proofs, #inverse-parsons-proofs");
+    var pair = document.querySelector("#imt-parsons-proofs, #inverse-parsons-proofs, #complement-parsons-proofs");
     if (!pair) return;
     var exercises = pair.querySelectorAll("details.exercise");
     exercises.forEach(function (exercise) {

@@ -1,0 +1,329 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Subsection 10.2.1 is written. The three subsections after it still carry the
+  one-paragraph descriptions of the outline; the mathematics is to be written later.
+-->
+<section xml:id="sec-orthogonal-complements" xmlns:xi="http://www.w3.org/2001/XInclude">
+  <title>Orthogonal Complements and the Matrix Transpose</title>
+
+  <introduction>
+    <p>
+      A subspace <m>W</m> of <m>\R^m</m> has a natural partner: the set of all vectors
+      perpendicular to it. This section defines that partner, shows that it is a
+      subspace, and identifies it concretely when <m>W</m> is a column space <mdash />
+      the perpendicular vectors are precisely the null space of the transpose. The
+      dimensions of a subspace and its complement add up to the dimension of the
+      ambient space, a fact that rests on the rank<ndash />nullity relation of
+      <xref ref="thm-rank-nullity" text="type-global" />.
+    </p>
+  </introduction>
+
+  <!-- ================================================================ -->
+  <subsection xml:id="subsec-orthogonal-complement">
+    <title>The Orthogonal Complement of a Subspace</title>
+
+    <definition xml:id="def-orthogonal-complement">
+      <title>Orthogonal Complement</title>
+      <statement>
+        <p>
+          Let <m>W</m> be a subspace of <m>\R^m</m>. The
+          <term>orthogonal complement</term> of <m>W</m> is the set
+          <md>
+            W^{\perp} = \{ \, \vec{y} \in \R^m : \vec{y} \cdot \vec{w} = 0 \text{ for every } \vec{w} \in W \, \}.
+          </md>
+          The symbol <m>W^{\perp}</m> is read <q><m>W</m> perp.</q>
+        </p>
+      </statement>
+    </definition>
+
+    <theorem xml:id="thm-complement-properties">
+      <title>Basic Properties of <m>W^{\perp}</m></title>
+      <statement>
+        <p>
+          Let <m>W</m> be a subspace of <m>\R^m</m>.
+        </p>
+        <p>
+          <ol marker="(a)">
+            <li>
+              <p>
+                <m>W^{\perp}</m> is a subspace of <m>\R^m</m>.
+              </p>
+            </li>
+            <li>
+              <p>
+                If <m>W = \operatorname{Span}\{ \vec{v}_1, \ldots, \vec{v}_k \}</m>, then
+                <m>\vec{y}</m> belongs to <m>W^{\perp}</m> exactly when
+                <m>\vec{y} \cdot \vec{v}_i = 0</m> for <m>i = 1, \ldots, k</m>.
+              </p>
+            </li>
+            <li>
+              <p>
+                <m>W \cap W^{\perp} = \{ \vec{0} \}</m>.
+              </p>
+            </li>
+          </ol>
+        </p>
+      </statement>
+      <proof>
+        <p>
+          (a) The zero vector is in <m>W^{\perp}</m>, because it is orthogonal to every
+          vector: <m>\vec{0} \cdot \vec{w} = 0</m> for every <m>\vec{w}</m> in
+          <m>W</m>, by part (a) of
+          <xref ref="thm-orthogonal-to-span" text="type-global" />. If
+          <m>\vec{y}_1</m> and <m>\vec{y}_2</m> are in <m>W^{\perp}</m> and <m>c</m> is a
+          scalar, then for every <m>\vec{w}</m> in <m>W</m> linearity gives
+          <m>(\vec{y}_1 + \vec{y}_2) \cdot \vec{w} = 0 + 0 = 0</m> and
+          <m>(c\vec{y}_1) \cdot \vec{w} = c \cdot 0 = 0</m>, so <m>W^{\perp}</m> is closed
+          under addition and scalar multiplication.
+        </p>
+        <p>
+          (b) This is part (b) of
+          <xref ref="thm-orthogonal-to-span" text="type-global" />.
+        </p>
+        <p>
+          (c) A vector <m>\vec{y}</m> in both <m>W</m> and <m>W^{\perp}</m> is orthogonal
+          to itself, so <m>\vec{y} = \vec{0}</m> by part (a) of
+          <xref ref="thm-orthogonal-to-span" text="type-global" />.
+        </p>
+      </proof>
+    </theorem>
+
+    <remark xml:id="rem-complement-computable">
+      <title>Finitely Many Conditions</title>
+      <p>
+        Part (b) is what makes orthogonal complements computable: infinitely many
+        conditions (one for each <m>\vec{w}</m> in <m>W</m>) collapse to finitely many
+        (one for each spanning vector).
+      </p>
+    </remark>
+
+    <example xml:id="eg-lines-planes-r3">
+      <title>Lines and Planes in <m>\R^3</m></title>
+      <statement>
+        <p>
+          Let <m>L</m> be the line through the origin in <m>\R^3</m> spanned by a nonzero
+          vector <m>\vec{n} = \begin{bmatrix} n_1 \\ n_2 \\ n_3 \end{bmatrix}</m>.
+          Describe <m>L^{\perp}</m>. Then describe the orthogonal complement of
+          <m>L^{\perp}</m>.
+        </p>
+      </statement>
+      <solution>
+        <p>
+          By part (b) of <xref ref="thm-complement-properties" text="type-global" />,
+          <m>L^{\perp}</m> is the set of all <m>\vec{y}</m> with
+          <m>\vec{n} \cdot \vec{y} = 0</m>, that is,
+          <md>
+            n_1y_1 + n_2y_2 + n_3y_3 = 0.
+          </md>
+          This is the plane through the origin with normal vector <m>\vec{n}</m>.
+          Conversely, the vectors perpendicular to that whole plane are the multiples of
+          <m>\vec{n}</m>, so the complement of the plane is the line <m>L</m> again
+          (<xref ref="fig-plane-normal-line" text="type-global" />).
+        </p>
+      </solution>
+    </example>
+
+    <figure xml:id="fig-plane-normal-line">
+      <caption>
+        A plane <m>W</m> through the origin in <m>\R^3</m> and its orthogonal
+        complement, the normal line <m>W^{\perp}</m>. Each is the complement of the
+        other. In the web version the picture can be rotated.
+      </caption>
+      <image width="80%">
+        <description>
+          <p>
+            A flat, nearly level patch of a plane W through the origin in
+            three-dimensional space, drawn with a grid, and a wine line through the
+            origin that passes straight through the patch from below to above, the line
+            W perp. A dot marks the origin, the zero vector. A small square at the
+            origin, with one side along the line and one side along a direction inside
+            the plane, marks the right angle between the line and the plane.
+          </p>
+        </description>
+        <asymptote label="asymptote-plane-normal-line"><![CDATA[
+import graph3;
+texpreamble("\usepackage[T1]{fontenc}\usepackage[sc]{mathpazo}\usepackage{amsmath}");
+// Larger lettering, so that the labels stay readable on a phone.
+defaultpen(fontsize(13pt));
+viewportmargin=(16,16);
+// HTML remains rotatable; print output uses vector rendering.
+if(settings.outformat != "html") settings.render=0;
+size(10cm,9cm);
+currentprojection=orthographic(camera=(5,-7,4.5),up=Z);
+currentlight=nolight;
+
+// The book's colours.
+pen wine=rgb("5E011C"), olive=rgb("4A5D23"), mustard=rgb("876801"), slate=rgb("404040");
+
+// W is the plane through the origin with unit normal n. The unit vectors e1 and
+// e2 lie in W and are perpendicular to each other.
+triple n=unit((-0.14,0.10,1));
+triple e1=unit(cross((0,1,0),n));
+triple e2=cross(n,e1);
+triple P(real s, real t) {return s*e1+t*e2;}
+
+// The half of the normal line below the plane.
+real len=2.4;
+draw(-len*n--O,wine+linewidth(2pt));
+
+// A patch of W, with lines parallel to e1 and to e2.
+real h=2.2;
+path3 patch=P(-h,-h)--P(h,-h)--P(h,h)--P(-h,h)--cycle;
+draw(surface(patch),olive+opacity(0.22));
+draw(patch,olive+opacity(0.7)+linewidth(0.6pt));
+for(real k=-1.65; k<h; k+=0.55) {
+  draw(P(k,-h)--P(k,h),olive+opacity(0.28)+linewidth(0.3pt));
+  draw(P(-h,k)--P(h,k),olive+opacity(0.28)+linewidth(0.3pt));
+}
+label("$W$",P(h-0.4,h-0.4),olive);
+
+// The half of the normal line above the plane.
+draw(O--len*n,wine+linewidth(2pt));
+label("$W^{\perp}$",len*n,E,wine);
+// Room for the label above the end of the line in the print version.
+draw((len+0.45)*n--(len+0.5)*n,invisible);
+
+// The right angle at the origin. The marker has one side along the line and one
+// side along the direction e1 inside the plane, so it is a true square in space.
+real d=0.45;
+draw(d*e1--d*e1+d*n--d*n,black+linewidth(0.7pt));
+
+dot(O,black+linewidth(3.5pt));
+label("$\vec{0}$",O,SW,slate);
+
+// Reserve space around strokes and labels in the interactive viewport.
+currentpicture.addBox((-2.9,-2.9,-2.9),(2.9,2.9,3.1));
+]]></asymptote>
+      </image>
+    </figure>
+
+    <p xml:id="intro-complement-parsons">
+      At the two extremes, the complement of the whole space is the zero subspace, and
+      the complement of the zero subspace is the whole space:
+      <md>
+        (\R^m)^{\perp} = \{ \vec{0} \}
+        \qquad \text{and} \qquad
+        \{ \vec{0} \}^{\perp} = \R^m.
+      </md>
+      <em>Build the two proofs.</em> In each Parsons exercise, arrange the valid blocks
+      into a proof of the statement, leaving one incorrect block unused.
+      Drag the blocks, or Tab into a puzzle and follow its keyboard instructions.
+      Use the arrow keys and Space or Enter to select, move, and drop blocks.
+      Select <em>Check</em> for feedback or <em>Reset</em> to start again.
+    </p>
+    <paragraphs xml:id="complement-parsons-proofs">
+      <title>The Two Extremes</title>
+      <exercise xml:id="ex-complement-of-everything-parsons" language="natural" indentation="show">
+        <title>The Complement of <m>\R^m</m></title>
+        <statement>
+          <p>
+            Prove that <m>(\R^m)^{\perp} = \{ \vec{0} \}</m>: the only vector orthogonal
+            to every vector of <m>\R^m</m> is the zero vector.
+          </p>
+        </statement>
+        <blocks randomize="yes">
+          <block>
+            <p>Let <m>\vec{y}</m> be a vector in <m>(\R^m)^{\perp}</m>. Then <m>\vec{y} \cdot \vec{w} = 0</m> for every <m>\vec{w}</m> in <m>\R^m</m>.</p>
+          </block>
+          <block>
+            <p>In particular this holds for <m>\vec{w} = \vec{y}</m>, so <m>\vec{y} \cdot \vec{y} = 0</m>.</p>
+          </block>
+          <block>
+            <p>By positivity, <m>\vec{y} = \vec{0}</m>. So <m>(\R^m)^{\perp}</m> contains no vector other than <m>\vec{0}</m>.</p>
+          </block>
+          <block>
+            <p>Conversely, <m>\vec{0} \cdot \vec{w} = 0</m> for every <m>\vec{w}</m>, so <m>\vec{0}</m> is in <m>(\R^m)^{\perp}</m>. Hence <m>(\R^m)^{\perp} = \{ \vec{0} \}</m>.</p>
+          </block>
+          <block correct="no">
+            <p>In particular this holds for <m>\vec{w} = \vec{0}</m>, so <m>\vec{y} \cdot \vec{0} = 0</m>, and this forces <m>\vec{y} = \vec{0}</m>.</p>
+          </block>
+        </blocks>
+        <hint>
+          <p>
+            A vector that is orthogonal to everything is, in particular, orthogonal to
+            itself. The equation <m>\vec{y} \cdot \vec{0} = 0</m> holds for every
+            <m>\vec{y}</m>, so it cannot single out the zero vector.
+          </p>
+        </hint>
+      </exercise>
+      <exercise xml:id="ex-complement-of-zero-parsons" language="natural" indentation="show">
+        <title>The Complement of <m>\{ \vec{0} \}</m></title>
+        <statement>
+          <p>
+            Prove that <m>\{ \vec{0} \}^{\perp} = \R^m</m>: every vector of <m>\R^m</m>
+            is orthogonal to every vector of the zero subspace.
+          </p>
+        </statement>
+        <blocks randomize="yes">
+          <block>
+            <p>Let <m>\vec{y}</m> be any vector in <m>\R^m</m>.</p>
+          </block>
+          <block>
+            <p>The only vector in the subspace <m>\{ \vec{0} \}</m> is <m>\vec{0}</m>, and <m>\vec{y} \cdot \vec{0} = 0</m>.</p>
+          </block>
+          <block>
+            <p>So <m>\vec{y}</m> is orthogonal to every vector of <m>\{ \vec{0} \}</m>, which means that <m>\vec{y}</m> is in <m>\{ \vec{0} \}^{\perp}</m>.</p>
+          </block>
+          <block>
+            <p>Since <m>\vec{y}</m> was arbitrary, every vector of <m>\R^m</m> is in <m>\{ \vec{0} \}^{\perp}</m>. Hence <m>\{ \vec{0} \}^{\perp} = \R^m</m>.</p>
+          </block>
+          <block correct="no">
+            <p>Since <m>\vec{y} \cdot \vec{y} = 0</m> only when <m>\vec{y} = \vec{0}</m>, the vector <m>\vec{y}</m> must be <m>\vec{0}</m>.</p>
+          </block>
+        </blocks>
+        <hint>
+          <p>
+            To show that a set is all of <m>\R^m</m>, start from an arbitrary vector and
+            show that it satisfies the condition. Here the condition has to be checked
+            against one vector only.
+          </p>
+        </hint>
+      </exercise>
+    </paragraphs>
+  </subsection>
+
+  <!-- ================================================================ -->
+  <subsection xml:id="subsec-transpose-dot-product">
+    <title>The Transpose and the Dot Product</title>
+    <p>
+      Establishes the identity
+      <m>(A\vec{x}) \cdot \vec{y} = \vec{x} \cdot (A^T\vec{y})</m> for every
+      <m>m \times n</m> matrix <m>A</m>, <m>\vec{x} \in \R^n</m>, and
+      <m>\vec{y} \in \R^m</m>, by writing both sides as the matrix product
+      <m>\vec{x}^T A^T \vec{y}</m>. This single formula says that <m>A</m> and <m>A^T</m>
+      can be moved from one side of a dot product to the other, and it is the algebraic
+      engine behind every result in this section. Examples verify it numerically and
+      interpret it for symmetric matrices, where <m>A</m> may be moved freely.
+    </p>
+  </subsection>
+
+  <subsection xml:id="subsec-col-perp-nul-transpose">
+    <title>The Orthogonal Complement of a Column Space</title>
+    <p>
+      Proves the central theorem
+      <m>(\operatorname{Col} A)^{\perp} = \operatorname{Nul} A^T</m>: a vector
+      <m>\vec{y}</m> is orthogonal to every column of <m>A</m> exactly when each dot
+      product with a column vanishes, that is, exactly when <m>A^T\vec{y} = \vec{0}</m>.
+      Consequently, given a spanning set for a subspace <m>W</m>, one finds a basis for
+      <m>W^{\perp}</m> by placing the spanning vectors as columns of <m>A</m> and solving
+      <m>A^T\vec{y} = \vec{0}</m> by row reduction. Worked examples compute the
+      complement of a plane in <m>\R^3</m> and of a two-dimensional subspace of
+      <m>\R^4</m>. The companion statement
+      <m>(\operatorname{Nul} A)^{\perp} = \operatorname{Col} A^T</m> is recorded as well.
+    </p>
+  </subsection>
+
+  <subsection xml:id="subsec-dimension-complement">
+    <title>Dimension of the Orthogonal Complement</title>
+    <p>
+      Shows that <m>\operatorname{rank} A = \operatorname{rank} A^T</m> (the pivot
+      columns and the nonzero rows of the reduced form have the same count) and combines
+      this with <xref ref="thm-rank-nullity" text="type-global" /> applied to <m>A^T</m>
+      to prove <m>\dim W + \dim W^{\perp} = m</m> for every subspace <m>W</m> of
+      <m>\R^m</m>. Deduces that <m>(W^{\perp})^{\perp} = W</m>, so that a subspace and
+      its complement determine each other, and previews the decomposition
+      <m>\vec{b} = \vec{b}_{\parallel} + \vec{b}_{\perp}</m> that the next section makes
+      precise.
+    </p>
+  </subsection>
+</section>

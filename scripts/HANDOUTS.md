@@ -16,8 +16,9 @@ pretext build handouts --no-generate   # the handouts
 pretext build full --no-generate       # the complete book, on your computer only
 ```
 
-So far Chapters 1 to 9 have handouts and release labels. Chapter 10 has no
-sections, so it has neither.
+So far Chapters 1 to 9 have handouts and release labels. Chapter 10 is still
+being written (Section 10.1 and Subsection 10.2.1 so far): its sections carry no
+release label and it has no handouts yet.
 
 ## Handouts
 
@@ -166,9 +167,13 @@ there, and print would show "Answer. True." and the feedback. So the script
 writes such an example as an `<activity>`, with the same introduction and
 tasks. A `<rename>` in `source/handouts.ptx` makes it read "Example", and
 `publication/handouts.ptx` has no `<projects>` line, so an activity takes its
-number from the counter of the examples: name and number are the book's. (The
-book itself has no projects or activities; the script stops if it ever gets
-one.)
+number from the counter of the examples: name and number are the book's. (Chapters
+1 to 9 have no projects or activities, and the script stops if a handout
+chapter ever gets one. Chapter 10 has one activity, in Section 10.1.
+`publication.ptx` and `student.ptx` have no `<projects>` line either, so in the
+book it is numbered with the theorems and examples. Before Chapter 10 gets
+handouts, the script needs a way to keep that activity, because a handout
+renames every activity to "Example".)
 
 **A checkpoint**, an inline `<exercise>` of the book, stays an `<exercise>`
 and reads "Checkpoint", as in the book.
@@ -356,8 +361,8 @@ python3 scripts/check-release.py --strict
 
 - Release in book order. Skipping a section renumbers the sections after it,
   and a later section may refer back to the one skipped.
-- Content without a `component` attribute is always published. Chapter 10 has
-  no sections and no label, so it is public whatever the list says.
+- Content without a `component` attribute is always published. The sections
+  of Chapter 10 carry no label, so the chapter is public whatever the list says.
 - `include=""` withholds every labelled section. Leaving the `<version>`
   element out publishes everything.
 - Each staged chapter element carries the label of its *first* section, so the
@@ -390,8 +395,8 @@ work yet, for two reasons:
 - with Chapters 1 to 9 hidden, Chapter 10 becomes "Chapter 1".
 
 Both go away when Chapter 10 is staged too and the book is released from the
-front. Chapter 10 has no sections, so its chapter element would carry a label
-of its own (`component="ch-orthogonality"`), added to the list when the chapter
+front. The sections of Chapter 10 are not labelled, so its chapter element would carry
+a label of its own (`component="ch-orthogonality"`), added to the list when the chapter
 is taught. Then start the term with `include=""`.
 
 ## Deploying

@@ -3,15 +3,22 @@
   Chapter: Orthogonality and Its Applications
   MATH 53, Linear Algebra (Mehdi Ahmadi)
 
-  Status: OUTLINE. Every section and subsection below carries a one-paragraph
-  description of what it will contain; the mathematics is to be written later.
+  Status: Section 10.1 and Subsection 10.2.1 are written (December 2026), in
+  source/orthogonality/sec-dot-product-rn.ptx and
+  source/orthogonality/sec-orthogonal-complements.ptx. Everything after Subsection
+  10.2.1 is still the OUTLINE: each subsection carries a one-paragraph description of
+  what it will contain, and the mathematics is to be written later. As a section is
+  written, move it to source/orthogonality/sec-*.ptx and pull it in with xi:include,
+  exactly as the other chapters do.
 
   Included in source/main.ptx as the final content chapter, after ch-applications.ptx
   and before ch-problems.ptx. (It draws on Chapters 2, 4, 5 and the dot product of
-  Section 6.4, but it also refers forward to Section 7.7 and to Chapter 8, so it sits
-  after them.) When the sections are written they can be split into
-  source/orthogonality/sec-*.ptx and pulled in with xi:include, exactly as the other
-  chapters do.
+  Section 6.4, but it also refers to Section 7.7 and to Chapter 8, so it sits after
+  them.)
+
+  The chapter has one <activity> (Section 10.1). The publication files give
+  project-like blocks no counter of their own, so it is numbered with the theorems
+  and examples.
 
   Notation follows the rest of the book:
     vectors \vec{u}, \vec{v}, \vec{w}, \vec{b};   spaces \R^n, \R^m;
@@ -37,139 +44,23 @@
       possible answer from a system <m>A\vec{x} = \vec{b}</m> that has no solution at all,
       and which is the engine behind fitting lines and curves to data.
     </p>
+    <p>
+      <alert>A short route to least squares.</alert> A reader who wants to reach least
+      squares as quickly as possible needs the first section of this chapter in full,
+      then two subsections of the second, the one on the orthogonal complement of a
+      subspace and the one on the orthogonal complement of a column space, and can then
+      read the section on least squares directly, apart from its subsection on the
+      <m>QR</m> factorization. The two sections in between, on orthogonal bases and on
+      finding them, are not needed for that route. They explain why the answer is a
+      projection and how to compute it well.
+    </p>
   </introduction>
 
   <!-- ================================================================ -->
-  <section xml:id="sec-dot-product-rn">
-    <title>The Dot Product in <m>\R^n</m></title>
-
-    <introduction>
-      <p>
-        <xref ref="def-dot-product" text="type-global" /> introduced the dot product,
-        length, and angle in <m>\R^3</m> in order to measure volume. This short section
-        lifts those definitions to <m>\R^n</m>, where there is no picture to lean on but
-        every formula survives unchanged, and it records the handful of algebraic rules
-        that the rest of the chapter uses on every page.
-      </p>
-    </introduction>
-
-    <subsection xml:id="subsec-dot-length-distance">
-      <title>Dot Product, Length, and Distance</title>
-      <p>
-        Defines <m>\vec{u} \cdot \vec{v} = u_1v_1 + \cdots + u_nv_n</m> for vectors in
-        <m>\R^n</m>, the length <m>\| \vec{u} \| = \sqrt{\vec{u} \cdot \vec{u}}</m>, and
-        the distance <m>\| \vec{u} - \vec{v} \|</m> between two vectors. Lists the
-        algebraic properties (symmetry, linearity in each slot, positivity) and the
-        scaling rule <m>\| c\vec{u} \| = |c| \, \| \vec{u} \|</m>, which makes
-        <m>\widehat{\vec{u}} = \vec{u} / \| \vec{u} \|</m> a unit vector. Worked examples
-        in <m>\R^4</m> and <m>\R^5</m> emphasize that the computation is identical in every
-        dimension.
-      </p>
-    </subsection>
-
-    <subsection xml:id="subsec-orthogonal-vectors">
-      <title>Orthogonal Vectors and the Pythagorean Theorem</title>
-      <p>
-        Declares <m>\vec{u}</m> and <m>\vec{v}</m> <term>orthogonal</term> when
-        <m>\vec{u} \cdot \vec{v} = 0</m>, explains why this is the right generalization of
-        <q>perpendicular</q> (the angle formula
-        <m>\vec{u} \cdot \vec{v} = \| \vec{u} \| \| \vec{v} \| \cos\theta</m> gives
-        <m>\theta = \pi/2</m>), and proves the Pythagorean theorem
-        <m>\| \vec{u} + \vec{v} \|^2 = \| \vec{u} \|^2 + \| \vec{v} \|^2</m> exactly when
-        <m>\vec{u} \cdot \vec{v} = 0</m>. Notes that <m>\vec{0}</m> is orthogonal to
-        everything, and that a vector orthogonal to a spanning set of a subspace is
-        orthogonal to the whole subspace.
-      </p>
-    </subsection>
-
-    <subsection xml:id="subsec-dot-as-matrix-product">
-      <title>The Dot Product as a Matrix Product</title>
-      <p>
-        Observes that <m>\vec{u} \cdot \vec{v} = \vec{u}^T \vec{v}</m> when vectors are
-        viewed as <m>n \times 1</m> matrices, and draws the immediate consequence that the
-        components of <m>A^T\vec{x}</m> are the dot products of <m>\vec{x}</m> with the
-        columns of <m>A</m>. This is the bridge between the geometric idea of
-        perpendicularity and the algebra of the transpose from
-        <xref ref="sec-transpose" text="type-global" />, and it is the reason <m>A^T</m>
-        appears everywhere in the sections that follow.
-      </p>
-    </subsection>
-  </section>
+  <xi:include href="orthogonality/sec-dot-product-rn.ptx" />
 
   <!-- ================================================================ -->
-  <section xml:id="sec-orthogonal-complements">
-    <title>Orthogonal Complements and the Matrix Transpose</title>
-
-    <introduction>
-      <p>
-        A subspace <m>W</m> of <m>\R^m</m> has a natural partner: the set of all vectors
-        perpendicular to it. This section defines that partner, shows that it is a
-        subspace, and identifies it concretely when <m>W</m> is a column space <mdash />
-        the perpendicular vectors are precisely the null space of the transpose. The
-        dimensions of a subspace and its complement add up to the dimension of the
-        ambient space, a fact that rests on the rank<ndash />nullity relation of
-        <xref ref="thm-rank-nullity" text="type-global" />.
-      </p>
-    </introduction>
-
-    <subsection xml:id="subsec-orthogonal-complement">
-      <title>The Orthogonal Complement of a Subspace</title>
-      <p>
-        Defines the <term>orthogonal complement</term>
-        <m>W^{\perp} = \{ \vec{v} \in \R^m : \vec{v} \cdot \vec{w} = 0 \text{ for every } \vec{w} \in W \}</m>,
-        proves that <m>W^{\perp}</m> is a subspace, and works the basic examples: the
-        complement of a line through the origin in <m>\R^3</m> is a plane, the complement
-        of a plane is a line, and <m>(\R^m)^{\perp} = \{ \vec{0} \}</m>. Shows that to test
-        membership in <m>W^{\perp}</m> it suffices to check a spanning set of <m>W</m>,
-        and that <m>W \cap W^{\perp} = \{ \vec{0} \}</m>. An interactive figure lets the
-        reader drag a plane in <m>\R^3</m> and watch its normal line follow.
-      </p>
-    </subsection>
-
-    <subsection xml:id="subsec-transpose-dot-product">
-      <title>The Transpose and the Dot Product</title>
-      <p>
-        Establishes the identity
-        <m>(A\vec{x}) \cdot \vec{y} = \vec{x} \cdot (A^T\vec{y})</m> for every
-        <m>m \times n</m> matrix <m>A</m>, <m>\vec{x} \in \R^n</m>, and
-        <m>\vec{y} \in \R^m</m>, by writing both sides as the matrix product
-        <m>\vec{x}^T A^T \vec{y}</m>. This single formula says that <m>A</m> and <m>A^T</m>
-        can be moved from one side of a dot product to the other, and it is the algebraic
-        engine behind every result in this section. Examples verify it numerically and
-        interpret it for symmetric matrices, where <m>A</m> may be moved freely.
-      </p>
-    </subsection>
-
-    <subsection xml:id="subsec-col-perp-nul-transpose">
-      <title>The Orthogonal Complement of a Column Space</title>
-      <p>
-        Proves the central theorem
-        <m>(\operatorname{Col} A)^{\perp} = \operatorname{Nul} A^T</m>: a vector
-        <m>\vec{y}</m> is orthogonal to every column of <m>A</m> exactly when each dot
-        product with a column vanishes, that is, exactly when <m>A^T\vec{y} = \vec{0}</m>.
-        Consequently, given a spanning set for a subspace <m>W</m>, one finds a basis for
-        <m>W^{\perp}</m> by placing the spanning vectors as columns of <m>A</m> and solving
-        <m>A^T\vec{y} = \vec{0}</m> by row reduction. Worked examples compute the
-        complement of a plane in <m>\R^3</m> and of a two-dimensional subspace of
-        <m>\R^4</m>. The companion statement
-        <m>(\operatorname{Nul} A)^{\perp} = \operatorname{Col} A^T</m> is recorded as well.
-      </p>
-    </subsection>
-
-    <subsection xml:id="subsec-dimension-complement">
-      <title>Dimension of the Orthogonal Complement</title>
-      <p>
-        Shows that <m>\operatorname{rank} A = \operatorname{rank} A^T</m> (the pivot
-        columns and the nonzero rows of the reduced form have the same count) and combines
-        this with <xref ref="thm-rank-nullity" text="type-global" /> applied to <m>A^T</m>
-        to prove <m>\dim W + \dim W^{\perp} = m</m> for every subspace <m>W</m> of
-        <m>\R^m</m>. Deduces that <m>(W^{\perp})^{\perp} = W</m>, so that a subspace and
-        its complement determine each other, and previews the decomposition
-        <m>\vec{b} = \vec{b}_{\parallel} + \vec{b}_{\perp}</m> that the next section makes
-        precise.
-      </p>
-    </subsection>
-  </section>
+  <xi:include href="orthogonality/sec-orthogonal-complements.ptx" />
 
   <!-- ================================================================ -->
   <section xml:id="sec-orthogonal-bases-projections">
