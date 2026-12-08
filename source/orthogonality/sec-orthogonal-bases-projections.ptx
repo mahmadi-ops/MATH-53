@@ -1,0 +1,744 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Subsections 10.3.1 and 10.3.2 are written. The four subsections after them still
+  carry the one-paragraph descriptions of the outline; the mathematics is to be
+  written later.
+-->
+<section xml:id="sec-orthogonal-bases-projections" xmlns:xi="http://www.w3.org/2001/XInclude">
+  <title>Orthogonal Bases and Projections</title>
+
+  <introduction>
+    <p>
+      A basis whose vectors are mutually perpendicular is the best basis one can hope
+      for: coordinates are read off with dot products instead of row reduction, and the
+      closest point of a subspace to a given vector can easily be computed. This
+      section develops orthogonal and orthonormal sets, the projection formula, the
+      projection matrix <m>P = QQ^T</m>, and the square matrices <m>Q</m> with
+      <m>Q^{-1} = Q^T</m> that preserve all lengths and angles.
+    </p>
+  </introduction>
+
+  <!-- ================================================================ -->
+  <subsection xml:id="subsec-orthogonal-sets">
+    <title>Orthogonal and Orthonormal Sets</title>
+
+    <definition xml:id="def-orthogonal-orthonormal-sets">
+      <title>Orthogonal and Orthonormal Sets</title>
+      <statement>
+        <p>
+          A set of vectors <m>\{ \vec{w}_1, \ldots, \vec{w}_n \}</m> in <m>\R^m</m> is an
+          <term>orthogonal set</term> if every <m>\vec{w}_i</m> is nonzero and
+          <m>\vec{w}_i \cdot \vec{w}_j = 0</m> whenever <m>i \ne j</m>. It is an
+          <term>orthonormal set</term> if, in addition, every <m>\vec{w}_i</m> is a unit
+          vector. An <term>orthogonal basis</term> (<term>orthonormal basis</term>) of a
+          subspace is a basis that is an orthogonal (orthonormal) set.
+        </p>
+      </statement>
+    </definition>
+
+    <p>
+      The standard basis <m>\vec{e}_1, \ldots, \vec{e}_m</m> of <m>\R^m</m> is
+      orthonormal. Dividing each vector of an orthogonal set by its length produces an
+      orthonormal set.
+    </p>
+
+    <example xml:id="eg-three-sets-r2">
+      <title>Three Sets in <m>\R^2</m></title>
+      <statement>
+        <p>
+          Let <m>\vec{e}_1 = \begin{bmatrix} 1 \\ 0 \end{bmatrix}</m> and
+          <m>\vec{e}_2 = \begin{bmatrix} 0 \\ 1 \end{bmatrix}</m>. Decide whether each
+          set is orthogonal, orthonormal, or neither.
+        </p>
+        <p>
+          <ol marker="(a)">
+            <li>
+              <p>
+                <m>\{ \vec{e}_1, \; \vec{e}_2 \}</m>
+              </p>
+            </li>
+            <li>
+              <p>
+                <m>\{ \vec{e}_1 + \vec{e}_2, \; \vec{e}_1 - \vec{e}_2 \}</m>
+              </p>
+            </li>
+            <li>
+              <p>
+                <m>\left\{ \dfrac{\vec{e}_1 - \vec{e}_2}{\sqrt{2}}, \; \dfrac{\vec{e}_1 + \vec{e}_2}{\sqrt{2}} \right\}</m>
+              </p>
+            </li>
+          </ol>
+        </p>
+      </statement>
+      <solution>
+        <p>
+          (a) <em>Orthonormal.</em> <m>\vec{e}_1 \cdot \vec{e}_2 = (1)(0) + (0)(1) = 0</m>,
+          and both vectors have length <m>1</m>. This is the standard basis of
+          <m>\R^2</m> (<xref ref="fig-set-standard" text="type-global" />).
+        </p>
+        <p>
+          (b) <em>Orthogonal, but not orthonormal.</em> The vectors are
+          <m>\begin{bmatrix} 1 \\ 1 \end{bmatrix}</m> and
+          <m>\begin{bmatrix} 1 \\ -1 \end{bmatrix}</m>. Their dot product is
+          <m>(1)(1) + (1)(-1) = 0</m>, so the set is orthogonal. Each has length
+          <m>\sqrt{1 + 1} = \sqrt{2}</m>, not <m>1</m>, so it is not orthonormal
+          (<xref ref="fig-set-orthogonal" text="type-global" />).
+        </p>
+        <p>
+          (c) <em>Orthonormal.</em> These are the two vectors of (b), each divided by its
+          length <m>\sqrt{2}</m>. Dividing by a positive number does not change the
+          dot product from <m>0</m>, and now both lengths are <m>1</m>
+          (<xref ref="fig-set-orthonormal" text="type-global" />). So
+          <m>\R^2</m> has orthonormal bases other than the standard one: this one is the
+          standard basis turned clockwise through <m>45^\circ</m>.
+        </p>
+      </solution>
+    </example>
+
+    <figure xml:id="fig-three-sets-r2">
+      <caption>
+        The three sets of <xref ref="eg-three-sets-r2" text="type-global" />. The dashed
+        circle is the unit circle: a vector has length <m>1</m> exactly when its tip is
+        on it.
+      </caption>
+      <sidebyside widths="30% 30% 30%" margins="auto">
+        <figure xml:id="fig-set-standard">
+          <caption>Orthonormal: perpendicular, and both tips on the unit circle.</caption>
+          <image>
+            <shortdescription>The vectors e 1 and e 2 along the axes, perpendicular, ending on the unit circle.</shortdescription>
+            <prefigure label="pf-set-standard" xmlns="https://prefigure.org">
+              <diagram dimensions="(230,230)" margins="6">
+                <coordinates bbox="(-1.4,-1.8,2.2,1.8)">
+                  <group at="set-standard">
+                    <axes xlabel="x" ylabel="y" arrows="2" decorations="no"/>
+                    <arc at="std-circle" center="(0,0)" radius="1" range="(0,360)" stroke="#909090" thickness="1" dash="4 3"/>
+                    <group at="std-right-angle">
+                      <line endpoints="((0.2,0),(0.2,0.2))" stroke="black" thickness="1"/>
+                      <line endpoints="((0.2,0.2),(0,0.2))" stroke="black" thickness="1"/>
+                    </group>
+                    <group at="std-first">
+                      <line endpoints="((0,0),(1,0))" stroke="#4A5D23" thickness="3" arrows="1"/>
+                      <label p="(1,0)" alignment="se" offset="(2,-4)" color="#4A5D23"><m>\vec{e}_1</m></label>
+                    </group>
+                    <group at="std-second">
+                      <line endpoints="((0,0),(0,1))" stroke="#5E011C" thickness="3" arrows="1"/>
+                      <label p="(0,1)" alignment="nw" offset="(-4,2)" color="#5E011C"><m>\vec{e}_2</m></label>
+                    </group>
+                  </group>
+                </coordinates>
+                <annotations>
+                  <annotation ref="set-standard" text="The standard basis of the plane, drawn with the same scale on both axes">
+                    <annotation ref="std-circle" text="The unit circle, dashed"/>
+                    <annotation ref="std-first" text="The olive vector e 1 along the positive x-axis, ending on the unit circle"/>
+                    <annotation ref="std-second" text="The wine vector e 2 along the positive y-axis, ending on the unit circle"/>
+                    <annotation ref="std-right-angle" text="A small square at the origin marks the right angle between e 1 and e 2"/>
+                  </annotation>
+                </annotations>
+              </diagram>
+            </prefigure>
+          </image>
+        </figure>
+        <figure xml:id="fig-set-orthogonal">
+          <caption>Orthogonal only: perpendicular, but the tips are outside the unit circle.</caption>
+          <image>
+            <shortdescription>The vectors e 1 plus e 2 and e 1 minus e 2, perpendicular, ending outside the unit circle.</shortdescription>
+            <prefigure label="pf-set-orthogonal" xmlns="https://prefigure.org">
+              <diagram dimensions="(230,230)" margins="6">
+                <coordinates bbox="(-1.4,-1.8,2.2,1.8)">
+                  <group at="set-orthogonal">
+                    <axes xlabel="x" ylabel="y" arrows="2" decorations="no"/>
+                    <arc at="orth-circle" center="(0,0)" radius="1" range="(0,360)" stroke="#909090" thickness="1" dash="4 3"/>
+                    <group at="orth-right-angle">
+                      <line endpoints="((0.141,0.141),(0.283,0))" stroke="black" thickness="1"/>
+                      <line endpoints="((0.283,0),(0.141,-0.141))" stroke="black" thickness="1"/>
+                    </group>
+                    <group at="orth-first">
+                      <line endpoints="((0,0),(1,1))" stroke="#4A5D23" thickness="3" arrows="1"/>
+                      <label p="(1,1)" alignment="n" offset="(4,6)" color="#4A5D23"><m>\vec{e}_1+\vec{e}_2</m></label>
+                    </group>
+                    <group at="orth-second">
+                      <line endpoints="((0,0),(1,-1))" stroke="#5E011C" thickness="3" arrows="1"/>
+                      <label p="(1,-1)" alignment="s" offset="(4,-6)" color="#5E011C"><m>\vec{e}_1-\vec{e}_2</m></label>
+                    </group>
+                  </group>
+                </coordinates>
+                <annotations>
+                  <annotation ref="set-orthogonal" text="Two perpendicular vectors that are longer than 1, drawn with the same scale on both axes">
+                    <annotation ref="orth-circle" text="The unit circle, dashed"/>
+                    <annotation ref="orth-first" text="The olive vector e 1 plus e 2, from the origin to the point 1 comma 1, which is outside the unit circle"/>
+                    <annotation ref="orth-second" text="The wine vector e 1 minus e 2, from the origin to the point 1 comma negative 1, which is outside the unit circle"/>
+                    <annotation ref="orth-right-angle" text="A small square at the origin marks the right angle between the two vectors"/>
+                  </annotation>
+                </annotations>
+              </diagram>
+            </prefigure>
+          </image>
+        </figure>
+        <figure xml:id="fig-set-orthonormal">
+          <caption>Orthonormal: the vectors of the middle picture, shortened to length <m>1</m>.</caption>
+          <image>
+            <shortdescription>The same two directions as in the middle picture, now with both vectors ending on the unit circle.</shortdescription>
+            <prefigure label="pf-set-orthonormal" xmlns="https://prefigure.org">
+              <diagram dimensions="(230,230)" margins="6">
+                <coordinates bbox="(-1.4,-1.8,2.2,1.8)">
+                  <group at="set-orthonormal">
+                    <axes xlabel="x" ylabel="y" arrows="2" decorations="no"/>
+                    <arc at="on-circle" center="(0,0)" radius="1" range="(0,360)" stroke="#909090" thickness="1" dash="4 3"/>
+                    <group at="on-right-angle">
+                      <line endpoints="((0.141,0.141),(0.283,0))" stroke="black" thickness="1"/>
+                      <line endpoints="((0.283,0),(0.141,-0.141))" stroke="black" thickness="1"/>
+                    </group>
+                    <group at="on-first">
+                      <line endpoints="((0,0),(0.7071,-0.7071))" stroke="#5E011C" thickness="3" arrows="1"/>
+                      <label p="(0.7071,-0.7071)" alignment="se" offset="(2,-4)" color="#5E011C"><m>\dfrac{\vec{e}_1-\vec{e}_2}{\sqrt{2}}</m></label>
+                    </group>
+                    <group at="on-second">
+                      <line endpoints="((0,0),(0.7071,0.7071))" stroke="#4A5D23" thickness="3" arrows="1"/>
+                      <label p="(0.7071,0.7071)" alignment="ne" offset="(2,4)" color="#4A5D23"><m>\dfrac{\vec{e}_1+\vec{e}_2}{\sqrt{2}}</m></label>
+                    </group>
+                  </group>
+                </coordinates>
+                <annotations>
+                  <annotation ref="set-orthonormal" text="Two perpendicular unit vectors that are not along the axes, drawn with the same scale on both axes">
+                    <annotation ref="on-circle" text="The unit circle, dashed"/>
+                    <annotation ref="on-second" text="The olive vector e 1 plus e 2 divided by the square root of 2, pointing up and to the right at 45 degrees and ending on the unit circle"/>
+                    <annotation ref="on-first" text="The wine vector e 1 minus e 2 divided by the square root of 2, pointing down and to the right at 45 degrees and ending on the unit circle"/>
+                    <annotation ref="on-right-angle" text="A small square at the origin marks the right angle between the two vectors"/>
+                  </annotation>
+                </annotations>
+              </diagram>
+            </prefigure>
+          </image>
+        </figure>
+      </sidebyside>
+    </figure>
+
+    <theorem xml:id="thm-orthogonal-sets-independent">
+      <title>Orthogonal Sets Are Independent, and Coordinates Are Dot Products</title>
+      <statement>
+        <p>
+          Let <m>\{ \vec{w}_1, \ldots, \vec{w}_n \}</m> be an orthogonal set in
+          <m>\R^m</m>.
+        </p>
+        <p>
+          <ol marker="(a)">
+            <li>
+              <p>
+                The set is linearly independent, so it is an orthogonal basis for its
+                span.
+              </p>
+            </li>
+            <li>
+              <p>
+                If <m>\vec{b} = c_1\vec{w}_1 + \cdots + c_n\vec{w}_n</m>, then
+                <md>
+                  c_i = \frac{\vec{b} \cdot \vec{w}_i}{\vec{w}_i \cdot \vec{w}_i}
+                  \qquad \text{for each } i,
+                </md>
+                so that
+                <md>
+                  \vec{b} = \frac{\vec{b} \cdot \vec{w}_1}{\vec{w}_1 \cdot \vec{w}_1} \vec{w}_1
+                  + \cdots
+                  + \frac{\vec{b} \cdot \vec{w}_n}{\vec{w}_n \cdot \vec{w}_n} \vec{w}_n.
+                </md>
+              </p>
+            </li>
+          </ol>
+        </p>
+      </statement>
+      <proof>
+        <p>
+          Prove (b) first. Take the dot product of both sides of
+          <m>\vec{b} = c_1\vec{w}_1 + \cdots + c_n\vec{w}_n</m> with <m>\vec{w}_i</m>.
+          Every term on the right vanishes except the <m>i</m>th, leaving
+          <m>\vec{b} \cdot \vec{w}_i = c_i \, (\vec{w}_i \cdot \vec{w}_i)</m>, and
+          <m>\vec{w}_i \cdot \vec{w}_i \ne 0</m> because <m>\vec{w}_i \ne \vec{0}</m>. For
+          (a), apply (b) with <m>\vec{b} = \vec{0}</m>: every <m>c_i</m> is <m>0</m>.
+        </p>
+      </proof>
+    </theorem>
+
+    <p>
+      For an orthonormal set <m>\{ \vec{u}_1, \ldots, \vec{u}_n \}</m> the denominators
+      are all <m>1</m>, and the formula reads
+      <md>
+        \vec{b} = (\vec{b} \cdot \vec{u}_1) \, \vec{u}_1 + \cdots + (\vec{b} \cdot \vec{u}_n) \, \vec{u}_n.
+      </md>
+    </p>
+
+    <example xml:id="eg-coordinates-without-row-reduction">
+      <title>Coordinates Without Row Reduction</title>
+      <statement>
+        <p>
+          The vectors
+          <md>
+            \vec{w}_1 = \begin{bmatrix} 1 \\ 1 \\ 0 \end{bmatrix}, \qquad
+            \vec{w}_2 = \begin{bmatrix} 1 \\ -1 \\ 2 \end{bmatrix}, \qquad
+            \vec{w}_3 = \begin{bmatrix} 1 \\ -1 \\ -1 \end{bmatrix}
+          </md>
+          satisfy
+          <m>\vec{w}_1 \cdot \vec{w}_2 = \vec{w}_1 \cdot \vec{w}_3 = \vec{w}_2 \cdot \vec{w}_3 = 0</m>,
+          so they form an orthogonal basis of <m>\R^3</m>. Write
+          <m>\vec{b} = \begin{bmatrix} 4 \\ 0 \\ 1 \end{bmatrix}</m> in terms of them.
+        </p>
+      </statement>
+      <solution>
+        <p>
+          With an arbitrary basis we would row reduce
+          <m>\begin{bmatrix} \vec{w}_1 \amp \vec{w}_2 \amp \vec{w}_3 \amp \vec{b} \end{bmatrix}</m>.
+          Here three dot products suffice. Since <m>\vec{w}_1 \cdot \vec{w}_1 = 2</m>,
+          <m>\vec{w}_2 \cdot \vec{w}_2 = 6</m>, and <m>\vec{w}_3 \cdot \vec{w}_3 = 3</m>,
+          <md>
+            <mrow>c_1 \amp = \frac{4 + 0 + 0}{2} = 2,</mrow>
+            <mrow>c_2 \amp = \frac{4 - 0 + 2}{6} = 1,</mrow>
+            <mrow>c_3 \amp = \frac{4 - 0 - 1}{3} = 1.</mrow>
+          </md>
+          Check:
+          <md>
+            2\vec{w}_1 + \vec{w}_2 + \vec{w}_3
+            = \begin{bmatrix} 2 + 1 + 1 \\ 2 - 1 - 1 \\ 0 + 2 - 1 \end{bmatrix}
+            = \begin{bmatrix} 4 \\ 0 \\ 1 \end{bmatrix}.
+          </md>
+        </p>
+      </solution>
+    </example>
+  </subsection>
+
+  <!-- ================================================================ -->
+  <subsection xml:id="subsec-orthonormal-columns">
+    <title>Matrices with Orthonormal Columns</title>
+
+    <theorem xml:id="thm-orthonormal-columns">
+      <title>Orthonormal Columns</title>
+      <statement>
+        <p>
+          Let <m>Q = \begin{bmatrix} \vec{u}_1 \amp \cdots \amp \vec{u}_n \end{bmatrix}</m>
+          be an <m>m \times n</m> matrix. The columns of <m>Q</m> form an orthonormal set
+          exactly when <m>Q^TQ = I_n</m>. In that case, for all <m>\vec{x}</m> and
+          <m>\vec{y}</m> in <m>\R^n</m>,
+          <md>
+            (Q\vec{x}) \cdot (Q\vec{y}) = \vec{x} \cdot \vec{y}.
+          </md>
+        </p>
+      </statement>
+    </theorem>
+
+    <p xml:id="intro-orthonormal-columns-parsons">
+      <em>Build the proof.</em> In the Parsons exercise, arrange the valid blocks into a
+      proof of <xref ref="thm-orthonormal-columns" text="type-global" />, leaving one
+      incorrect block unused. The proof uses two earlier results:
+      <xref ref="thm-transpose-computes-dots" text="type-global" /> (the entries of
+      <m>A^T\vec{y}</m> are the dot products of <m>\vec{y}</m> with the columns of
+      <m>A</m>) and <xref ref="thm-move-matrix-across" text="type-global" /> (a matrix
+      moves across a dot product as its transpose).
+      Drag the blocks, or Tab into the puzzle and follow its keyboard instructions.
+      Use the arrow keys and Space or Enter to select, move, and drop blocks.
+      Select <em>Check</em> for feedback or <em>Reset</em> to start again.
+    </p>
+    <paragraphs xml:id="orthonormal-columns-parsons-proofs">
+      <title>Reconstruct the Proof</title>
+      <exercise xml:id="ex-orthonormal-columns-parsons" language="natural" indentation="show">
+        <title>Orthonormal Columns and <m>Q^TQ = I_n</m></title>
+        <statement>
+          <p>
+            Let <m>Q</m> be an <m>m \times n</m> matrix with columns
+            <m>\vec{u}_1, \ldots, \vec{u}_n</m>. Prove that the columns are orthonormal
+            exactly when <m>Q^TQ = I_n</m>, and that then
+            <m>(Q\vec{x}) \cdot (Q\vec{y}) = \vec{x} \cdot \vec{y}</m> for all
+            <m>\vec{x}</m> and <m>\vec{y}</m> in <m>\R^n</m>.
+          </p>
+        </statement>
+        <blocks randomize="yes">
+          <block>
+            <p>Column <m>j</m> of <m>Q^TQ</m> is <m>Q^T\vec{u}_j</m>.</p>
+          </block>
+          <block>
+            <p>The entries of <m>Q^T\vec{u}_j</m> are the dot products of <m>\vec{u}_j</m> with the columns of <m>Q</m>, so the <m>(i, j)</m> entry of <m>Q^TQ</m> is <m>\vec{u}_i \cdot \vec{u}_j</m>.</p>
+          </block>
+          <block>
+            <p>So <m>Q^TQ = I_n</m> says exactly that <m>\vec{u}_i \cdot \vec{u}_j</m> is <m>1</m> when <m>i = j</m> and <m>0</m> otherwise.</p>
+          </block>
+          <block>
+            <p>That is the statement that every column is a unit vector and that different columns are orthogonal: the columns form an orthonormal set.</p>
+          </block>
+          <block>
+            <p>Now suppose <m>Q^TQ = I_n</m>. Moving <m>Q</m> across the dot product gives <m>(Q\vec{x}) \cdot (Q\vec{y}) = \vec{x} \cdot (Q^TQ\vec{y})</m>.</p>
+          </block>
+          <block>
+            <p>Since <m>Q^TQ\vec{y} = I_n\vec{y} = \vec{y}</m>, this is <m>(Q\vec{x}) \cdot (Q\vec{y}) = \vec{x} \cdot \vec{y}</m>.</p>
+          </block>
+          <block correct="no">
+            <p>Moving <m>Q</m> across the dot product gives <m>(Q\vec{x}) \cdot (Q\vec{y}) = (QQ^T\vec{x}) \cdot \vec{y}</m>, and <m>QQ^T = I_m</m>, so this is <m>\vec{x} \cdot \vec{y}</m>.</p>
+          </block>
+        </blocks>
+        <hint>
+          <p>
+            First find the entries of <m>Q^TQ</m>, then read off what
+            <m>Q^TQ = I_n</m> says about the columns. For the dot products, move the
+            <m>Q</m> on the left across. Nothing in the hypotheses says anything about
+            <m>QQ^T</m>.
+          </p>
+        </hint>
+      </exercise>
+    </paragraphs>
+
+    <corollary xml:id="cor-orthonormal-columns-lengths">
+      <title>Orthonormal Columns Preserve Lengths</title>
+      <statement>
+        <p>
+          If the columns of the <m>m \times n</m> matrix <m>Q</m> are orthonormal, then
+          for every <m>\vec{x}</m> in <m>\R^n</m>,
+          <md>
+            \| Q\vec{x} \| = \| \vec{x} \|.
+          </md>
+        </p>
+      </statement>
+      <proof>
+        <p>
+          Take <m>\vec{y} = \vec{x}</m> in
+          <xref ref="thm-orthonormal-columns" text="type-global" />:
+          <m>\| Q\vec{x} \|^2 = (Q\vec{x}) \cdot (Q\vec{x}) = \vec{x} \cdot \vec{x} = \| \vec{x} \|^2</m>.
+          Lengths are never negative, so <m>\| Q\vec{x} \| = \| \vec{x} \|</m>.
+        </p>
+      </proof>
+    </corollary>
+
+    <p>
+      So multiplication by <m>Q</m> preserves dot products, and therefore lengths,
+      distances, and angles. It moves vectors from <m>\R^n</m> into <m>\R^m</m> without
+      distorting anything.
+    </p>
+
+    <example xml:id="eg-rotation-orthonormal-columns">
+      <title>A Rotation Preserves Lengths and Angles</title>
+      <statement>
+        <p>
+          Let
+          <m>Q = \begin{bmatrix} 3/5 \amp -4/5 \\ 4/5 \amp 3/5 \end{bmatrix}</m>. This is
+          the matrix <m>A_{R_\theta}</m> of the counterclockwise rotation
+          <m>R_\theta</m> of <xref ref="subsec-rotations" text="type-global" />, for the
+          angle <m>\theta</m> with <m>\cos\theta = 3/5</m> and
+          <m>\sin\theta = 4/5</m>, about <m>53^\circ</m>.
+        </p>
+        <p>
+          <ol marker="(a)">
+            <li>
+              <p>
+                Show that the columns of <m>Q</m> are orthonormal.
+              </p>
+            </li>
+            <li>
+              <p>
+                For <m>\vec{x} = \begin{bmatrix} 1 \\ 2 \end{bmatrix}</m> and
+                <m>\vec{y} = \begin{bmatrix} 3 \\ 1 \end{bmatrix}</m>, compute
+                <m>Q\vec{x}</m> and <m>Q\vec{y}</m>. Compare the dot product, the two
+                lengths, and the angle before and after.
+              </p>
+            </li>
+          </ol>
+        </p>
+      </statement>
+      <solution>
+        <p>
+          (a) The columns are
+          <m>\vec{u}_1 = \begin{bmatrix} 3/5 \\ 4/5 \end{bmatrix}</m> and
+          <m>\vec{u}_2 = \begin{bmatrix} -4/5 \\ 3/5 \end{bmatrix}</m>. Then
+          <md>
+            <mrow>\vec{u}_1 \cdot \vec{u}_1 \amp = \tfrac{9}{25} + \tfrac{16}{25} = 1,</mrow>
+            <mrow>\vec{u}_2 \cdot \vec{u}_2 \amp = \tfrac{16}{25} + \tfrac{9}{25} = 1,</mrow>
+            <mrow>\vec{u}_1 \cdot \vec{u}_2 \amp = -\tfrac{12}{25} + \tfrac{12}{25} = 0,</mrow>
+          </md>
+          so <m>Q^TQ = I_2</m> (<xref ref="fig-rotation-columns" text="type-global" />).
+          The same computation works for every angle, because
+          <m>\cos^2\theta + \sin^2\theta = 1</m>: the matrix of every rotation has
+          orthonormal columns.
+        </p>
+        <p>
+          (b) Multiply:
+          <md>
+            <mrow>Q\vec{x} \amp = \begin{bmatrix} 3/5 - 8/5 \\ 4/5 + 6/5 \end{bmatrix} = \begin{bmatrix} -1 \\ 2 \end{bmatrix},</mrow>
+            <mrow>Q\vec{y} \amp = \begin{bmatrix} 9/5 - 4/5 \\ 12/5 + 3/5 \end{bmatrix} = \begin{bmatrix} 1 \\ 3 \end{bmatrix}.</mrow>
+          </md>
+          The dot product is the same before and after:
+          <m>\vec{x} \cdot \vec{y} = 3 + 2 = 5</m> and
+          <m>(Q\vec{x}) \cdot (Q\vec{y}) = -1 + 6 = 5</m>. So are the lengths:
+          <m>\| \vec{x} \|^2 = 5 = \| Q\vec{x} \|^2</m> and
+          <m>\| \vec{y} \|^2 = 10 = \| Q\vec{y} \|^2</m>. The angle between the two
+          vectors therefore has the same cosine before and after,
+          <md>
+            \cos\phi = \frac{5}{\sqrt{5} \, \sqrt{10}} = \frac{1}{\sqrt{2}},
+          </md>
+          so it is <m>45^\circ</m> both times. The rotation turns <m>\vec{x}</m> and
+          <m>\vec{y}</m> through the same angle <m>\theta</m>, and the wedge between them
+          moves without changing shape
+          (<xref ref="fig-rotation-preserves" text="type-global" />).
+        </p>
+      </solution>
+    </example>
+
+    <figure xml:id="fig-rotation-columns">
+      <caption>
+        The columns <m>\vec{u}_1</m> and <m>\vec{u}_2</m> of the rotation matrix
+        <m>Q</m> are <m>\vec{e}_1</m> and <m>\vec{e}_2</m> turned through the angle
+        <m>\theta</m>. They are still perpendicular, and they still end on the unit
+        circle.
+      </caption>
+      <image width="60%">
+        <prefigure label="pf-rotation-columns" xmlns="https://prefigure.org">
+          <diagram dimensions="(272,216)" margins="10">
+            <coordinates bbox="(-1.6,-1.3,2.0,1.5)">
+              <group at="rotation-columns">
+                <axes xlabel="x" ylabel="y" arrows="2" decorations="no"/>
+                <arc at="rc-circle" center="(0,0)" radius="1" range="(0,360)" stroke="#909090" thickness="1" dash="4 3"/>
+                <group at="rc-standard">
+                  <line endpoints="((0,0),(1,0))" stroke="#606060" thickness="2" arrows="1"/>
+                  <label p="(1,0)" alignment="se" offset="(2,-4)" color="#606060"><m>\vec{e}_1</m></label>
+                  <line endpoints="((0,0),(0,1))" stroke="#606060" thickness="2" arrows="1"/>
+                  <label p="(0,1)" alignment="nw" offset="(-5,3)" color="#606060"><m>\vec{e}_2</m></label>
+                </group>
+                <group at="rc-angle">
+                  <arc center="(0,0)" radius="0.42" range="(0,53.13)" stroke="black" thickness="1"/>
+                  <label p="(0.47,0.2)" alignment="e" offset="(2,0)"><m>\theta</m></label>
+                </group>
+                <group at="rc-right-angle">
+                  <line endpoints="((0.108,0.144),(-0.036,0.252))" stroke="black" thickness="1"/>
+                  <line endpoints="((-0.036,0.252),(-0.144,0.108))" stroke="black" thickness="1"/>
+                </group>
+                <group at="rc-first">
+                  <line endpoints="((0,0),(0.6,0.8))" stroke="#4A5D23" thickness="3" arrows="1"/>
+                  <label p="(0.6,0.8)" alignment="ne" offset="(3,3)" color="#4A5D23"><m>\vec{u}_1</m></label>
+                </group>
+                <group at="rc-second">
+                  <line endpoints="((0,0),(-0.8,0.6))" stroke="#5E011C" thickness="3" arrows="1"/>
+                  <label p="(-0.8,0.6)" alignment="nw" offset="(-3,3)" color="#5E011C"><m>\vec{u}_2</m></label>
+                </group>
+              </group>
+            </coordinates>
+            <annotations>
+              <annotation ref="rotation-columns" text="The two columns of the rotation matrix Q drawn with the standard basis vectors, with the same scale on both axes">
+                <annotation ref="rc-circle" text="The unit circle, dashed; all four vectors end on it"/>
+                <annotation ref="rc-standard" text="The grey standard basis vectors e 1 and e 2 along the axes"/>
+                <annotation ref="rc-first" text="The olive vector u 1, the first column of Q, from the origin to the point three fifths comma four fifths"/>
+                <annotation ref="rc-angle" text="The angle theta, about 53 degrees, measured counterclockwise from e 1 to u 1"/>
+                <annotation ref="rc-second" text="The wine vector u 2, the second column of Q, from the origin to the point negative four fifths comma three fifths; it is e 2 turned through the same angle"/>
+                <annotation ref="rc-right-angle" text="A small square at the origin marks the right angle between u 1 and u 2"/>
+              </annotation>
+            </annotations>
+          </diagram>
+        </prefigure>
+      </image>
+    </figure>
+
+    <figure xml:id="fig-rotation-preserves">
+      <caption>
+        Multiplication by <m>Q</m> turns <m>\vec{x}</m> and <m>\vec{y}</m> through the
+        same angle. Each tip moves along a circle about the origin, so the lengths do
+        not change, and the angle between the two vectors is <m>45^\circ</m> before and
+        after.
+      </caption>
+      <image width="65%">
+        <prefigure label="pf-rotation-preserves" xmlns="https://prefigure.org">
+          <diagram dimensions="(290,230)" margins="10">
+            <coordinates bbox="(-1.8,-0.6,3.6,3.6)">
+              <group at="rotation-preserves">
+                <axes xlabel="x" ylabel="y" arrows="2" hticks="(-1,1,3)" vticks="(1,1,3)" hlabels="(-1,1,3)" vlabels="(1,1,3)"/>
+                <group at="rp-paths">
+                  <arc center="(0,0)" radius="2.236" range="(63.43,116.57)" stroke="#909090" thickness="1" dash="4 3"/>
+                  <arc center="(0,0)" radius="3.162" range="(18.43,71.57)" stroke="#909090" thickness="1" dash="4 3"/>
+                </group>
+                <group at="rp-angle-before">
+                  <arc center="(0,0)" radius="0.9" range="(18.43,63.43)" stroke="#4A5D23" thickness="2"/>
+                </group>
+                <group at="rp-angle-after">
+                  <arc center="(0,0)" radius="0.6" range="(71.57,116.57)" stroke="#5E011C" thickness="2"/>
+                </group>
+                <group at="rp-before">
+                  <line endpoints="((0,0),(1,2))" stroke="#4A5D23" thickness="2" arrows="1"/>
+                  <label p="(1,2)" alignment="ne" offset="(2,2)" color="#4A5D23"><m>\vec{x}</m></label>
+                  <line endpoints="((0,0),(3,1))" stroke="#4A5D23" thickness="2" arrows="1"/>
+                  <label p="(3,1)" alignment="e" offset="(5,0)" color="#4A5D23"><m>\vec{y}</m></label>
+                </group>
+                <group at="rp-after">
+                  <line endpoints="((0,0),(-1,2))" stroke="#5E011C" thickness="2" arrows="1"/>
+                  <label p="(-1,2)" alignment="nw" offset="(-2,2)" color="#5E011C"><m>Q\vec{x}</m></label>
+                  <line endpoints="((0,0),(1,3))" stroke="#5E011C" thickness="2" arrows="1"/>
+                  <label p="(1,3)" alignment="n" offset="(6,5)" color="#5E011C"><m>Q\vec{y}</m></label>
+                </group>
+              </group>
+            </coordinates>
+            <annotations>
+              <annotation ref="rotation-preserves" text="Two vectors x and y and their images Q x and Q y under a rotation, drawn with the same scale on both axes">
+                <annotation ref="rp-before" text="The olive vectors x, from the origin to the point 1 comma 2, and y, from the origin to the point 3 comma 1"/>
+                <annotation ref="rp-angle-before" text="An olive arc marks the angle between x and y, 45 degrees"/>
+                <annotation ref="rp-after" text="The wine vectors Q x, from the origin to the point negative 1 comma 2, and Q y, from the origin to the point 1 comma 3"/>
+                <annotation ref="rp-angle-after" text="A wine arc marks the angle between Q x and Q y, also 45 degrees"/>
+                <annotation ref="rp-paths" text="Two dashed arcs of circles about the origin: one from the tip of x to the tip of Q x, the other from the tip of y to the tip of Q y; each spans the angle theta, about 53 degrees"/>
+              </annotation>
+            </annotations>
+          </diagram>
+        </prefigure>
+      </image>
+    </figure>
+
+    <example xml:id="eg-qtq-not-qqt">
+      <title>Construct a Counterexample: <m>Q^TQ = I</m> but <m>QQ^T \ne I</m></title>
+      <statement>
+        <p>
+          Consider the claim: <q>If <m>Q^TQ = I</m>, then <m>QQ^T = I</m>.</q> Construct a
+          <m>3 \times 2</m> counterexample <m>Q</m> satisfying all of these conditions:
+        </p>
+        <p>
+          <ol>
+            <li>
+              <p>
+                Each column of <m>Q</m> has length <m>1</m>.
+              </p>
+            </li>
+            <li>
+              <p>
+                The two columns of <m>Q</m> are orthogonal.
+              </p>
+            </li>
+            <li>
+              <p>
+                At least three of the six entries of <m>Q</m> are <m>0</m>.
+              </p>
+            </li>
+          </ol>
+        </p>
+        <p>
+          Then compute <m>Q^TQ</m> and <m>QQ^T</m>, and explain why your matrix shows that
+          the claim is false. You can build and check a matrix in
+          <xref ref="fig-counterexample-orthonormal-columns" text="type-global" />.
+        </p>
+      </statement>
+      <solution>
+        <p>
+          Many matrices work. The one with the most zeros has two standard basis
+          vectors of <m>\R^3</m> as its columns:
+          <md>
+            <mrow>Q \amp = \begin{bmatrix} 1 \amp 0 \\ 0 \amp 1 \\ 0 \amp 0 \end{bmatrix}, \qquad
+            Q^TQ = \begin{bmatrix} 1 \amp 0 \\ 0 \amp 1 \end{bmatrix} = I_2,</mrow>
+            <mrow>QQ^T \amp = \begin{bmatrix} 1 \amp 0 \amp 0 \\ 0 \amp 1 \amp 0 \\ 0 \amp 0 \amp 0 \end{bmatrix} \ne I_3.</mrow>
+          </md>
+          Here is one with three zeros:
+          <md>
+            <mrow>Q \amp = \begin{bmatrix} 3/5 \amp 0 \\ 4/5 \amp 0 \\ 0 \amp 1 \end{bmatrix}, \qquad
+            Q^TQ = \begin{bmatrix} 1 \amp 0 \\ 0 \amp 1 \end{bmatrix} = I_2,</mrow>
+            <mrow>QQ^T \amp = \begin{bmatrix} 9/25 \amp 12/25 \amp 0 \\ 12/25 \amp 16/25 \amp 0 \\ 0 \amp 0 \amp 1 \end{bmatrix} \ne I_3.</mrow>
+          </md>
+          For this second matrix and
+          <m>\vec{x} = \begin{bmatrix} 5 \\ 2 \end{bmatrix}</m> we get
+          <m>Q\vec{x} = \begin{bmatrix} 3 \\ 4 \\ 2 \end{bmatrix}</m>, and both vectors
+          have squared length <m>29</m>, as
+          <xref ref="cor-orthonormal-columns-lengths" text="type-global" /> says they
+          must.
+        </p>
+        <p>
+          No <m>3 \times 2</m> matrix can do better. The entries of <m>QQ^T</m> are the
+          dot products of the rows of <m>Q</m>, so <m>QQ^T = I_3</m> would say that the
+          three rows are orthonormal vectors in <m>\R^2</m>. By
+          <xref ref="thm-orthogonal-sets-independent" text="type-global" /> they would
+          be linearly independent, and <m>\R^2</m> has no three linearly independent
+          vectors. The matrix <m>QQ^T</m> is not the identity, but it is not junk either:
+          a later subsection shows that it is a projection.
+        </p>
+      </solution>
+    </example>
+
+    <figure xml:id="fig-counterexample-orthonormal-columns">
+      <caption>
+        Build and check your matrix. After it satisfies all three conditions, use Show
+        verification to see <m>Q^TQ</m> and <m>QQ^T</m> for it. Different valid
+        matrices are accepted.
+      </caption>
+      <interactive xml:id="int-counterexample-orthonormal-columns"
+        iframe="demos/counterexample-orthonormal-columns.html" width="100%" aspect="6:7">
+        <shortdescription>
+          A three-by-two matrix builder checks that the two columns are orthonormal and
+          that at least three entries are zero, then shows that Q transpose times Q is
+          the identity while Q times Q transpose is not.
+        </shortdescription>
+      </interactive>
+    </figure>
+    <p>
+      <url href="external/demos/counterexample-orthonormal-columns.html">Open the matrix builder on its own.</url>
+      For written work, choose a first column of length <m>1</m>, then look for a second
+      column of length <m>1</m> that is perpendicular to it; the problem can also be
+      completed without the builder.
+    </p>
+  </subsection>
+
+  <!-- ================================================================ -->
+  <!-- OUTLINE: the subsections below are still to be written. -->
+  <subsection xml:id="subsec-orthogonal-projection">
+    <title>Orthogonal Projection onto a Subspace</title>
+    <p>
+      Defines the <term>orthogonal projection</term> of <m>\vec{b}</m> onto a subspace
+      <m>W</m>, written <m>\vec{b}_{\parallel}</m> (or
+      <m>\operatorname{proj}_W \vec{b}</m>), as the vector in <m>W</m> closest to
+      <m>\vec{b}</m>, and shows it is characterized by
+      <m>\vec{b} - \vec{b}_{\parallel} \in W^{\perp}</m>. Proves the
+      <term>projection formula</term>: if <m>\vec{w}_1, \ldots, \vec{w}_n</m> is an
+      orthogonal basis for <m>W</m>, then
+      <md>
+        \vec{b}_{\parallel}
+        = \frac{\vec{b} \cdot \vec{w}_1}{\vec{w}_1 \cdot \vec{w}_1}\vec{w}_1
+        + \cdots
+        + \frac{\vec{b} \cdot \vec{w}_n}{\vec{w}_n \cdot \vec{w}_n}\vec{w}_n,
+      </md>
+      the same expression as the coordinate formula, now applied to a vector that need
+      not lie in <m>W</m>. Begins with projection onto a line, which recovers the
+      <m>X_{\parallel} = (X \cdot \widehat{W}) \, \widehat{W}</m> of
+      <xref ref="subsec-recognition-perpendicular" text="type-global" />, and includes
+      an interactive figure showing <m>\vec{b}</m>, a plane <m>W</m>, and the foot of the
+      perpendicular.
+    </p>
+  </subsection>
+
+  <subsection xml:id="subsec-projection-matrix">
+    <title>The Projection Matrix <m>P = QQ^T</m></title>
+    <p>
+      Shows that orthogonal projection onto <m>W</m> is a linear transformation of
+      <m>\R^m</m> and finds its matrix: if <m>\vec{u}_1, \ldots, \vec{u}_n</m> is an
+      orthonormal basis for <m>W</m> and
+      <m>Q = [\, \vec{u}_1 \mid \cdots \mid \vec{u}_n \,]</m>, then
+      <m>\vec{b}_{\parallel} = QQ^T\vec{b}</m>, so <m>P = QQ^T</m>. Verifies the
+      hallmarks of a projection, <m>P^2 = P</m> and <m>P^T = P</m>, identifies
+      <m>\operatorname{Col} P = W</m> and <m>\operatorname{Nul} P = W^{\perp}</m>, and
+      revisits the projections of <xref ref="subsec-shear-projection" text="type-global" />
+      as the special case of coordinate planes.
+    </p>
+  </subsection>
+
+  <subsection xml:id="subsec-orthogonal-decomposition">
+    <title>The Orthogonal Decomposition <m>\vec{b} = \vec{b}_{\parallel} + \vec{b}_{\perp}</m></title>
+    <p>
+      Proves that every <m>\vec{b} \in \R^m</m> can be written in exactly one way as
+      <m>\vec{b} = \vec{b}_{\parallel} + \vec{b}_{\perp}</m> with
+      <m>\vec{b}_{\parallel} \in W</m> and <m>\vec{b}_{\perp} \in W^{\perp}</m>, where
+      <m>\vec{b}_{\parallel}</m> is the projection onto <m>W</m> and
+      <m>\vec{b}_{\perp} = \vec{b} - \vec{b}_{\parallel}</m> is the projection onto
+      <m>W^{\perp}</m>. Derives the Pythagorean relation
+      <m>\| \vec{b} \|^2 = \| \vec{b}_{\parallel} \|^2 + \| \vec{b}_{\perp} \|^2</m>,
+      shows that the distance from <m>\vec{b}</m> to <m>W</m> is
+      <m>\| \vec{b}_{\perp} \|</m>, and gives the matrix version
+      <m>I = P + (I - P)</m>, where <m>I - P</m> projects onto <m>W^{\perp}</m>.
+    </p>
+  </subsection>
+
+  <subsection xml:id="subsec-orthogonal-matrices">
+    <title>Orthogonal Matrices</title>
+    <p>
+      Defines an <term>orthogonal matrix</term> as a square <m>m \times m</m> matrix
+      <m>Q</m> whose columns form an orthonormal basis for <m>\R^m</m>, and proves that
+      such a <m>Q</m> is invertible with <m>Q^{-1} = Q^T</m>, so that
+      <m>QQ^T = Q^TQ = I</m> and the rows of <m>Q</m> are orthonormal too. Shows that
+      <m>Q</m> preserves lengths, distances, and angles, and that
+      <m>\det Q = \pm 1</m>. Identifies the rotations and reflections of
+      <xref ref="sec-special-transformations" text="type-global" /> as exactly the
+      <m>2 \times 2</m> orthogonal matrices, and notes that products and inverses of
+      orthogonal matrices are orthogonal.
+    </p>
+  </subsection>
+</section>

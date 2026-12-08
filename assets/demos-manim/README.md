@@ -196,7 +196,7 @@ in `assets/images/ch1-*-planes.svg` for print.
 `../demos/row-reduction-stepper.html` (with `../demos/js/row-reduction-stepper.js`
 and `../demos/css/row-reduction-stepper.css`) is the figure at the end of the
 subsection "The Three Possible Outcomes" in Section 1.4. It lives beside the
-counterexample builder in `assets/demos/` and uses this directory's
+counterexample builders in `assets/demos/` and uses this directory's
 `book-theme.css`, `book-theme.js` and `book-math.js`.
 
 The reader chooses each elementary row operation: Interchange, Scaling (a nonzero

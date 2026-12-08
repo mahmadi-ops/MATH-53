@@ -3,13 +3,15 @@
   Chapter: Orthogonality and Its Applications
   MATH 53, Linear Algebra (Mehdi Ahmadi)
 
-  Status: Sections 10.1 and 10.2 are written (December 2026), in
-  source/orthogonality/sec-dot-product-rn.ptx and
-  source/orthogonality/sec-orthogonal-complements.ptx. Sections 10.3 to 10.6 are
-  still the OUTLINE: each subsection carries a one-paragraph description of what it
-  will contain, and the mathematics is to be written later. As a section is written,
-  move it to source/orthogonality/sec-*.ptx and pull it in with xi:include, exactly
-  as the other chapters do.
+  Status: Sections 10.1 and 10.2 and Subsections 10.3.1 and 10.3.2 are written
+  (December 2026), in source/orthogonality/sec-dot-product-rn.ptx,
+  source/orthogonality/sec-orthogonal-complements.ptx and
+  source/orthogonality/sec-orthogonal-bases-projections.ptx. Subsections 10.3.3 to
+  10.3.6 (in that last file) and Sections 10.4 to 10.6 (in this file) are still the
+  OUTLINE: each subsection carries a one-paragraph description of what it will
+  contain, and the mathematics is to be written later. As a section is written, move
+  it to source/orthogonality/sec-*.ptx and pull it in with xi:include, exactly as
+  the other chapters do.
 
   Included in source/main.ptx as the final content chapter, after ch-applications.ptx
   and before ch-problems.ptx. (It draws on Chapters 2, 4, 5 and the dot product of
@@ -63,126 +65,7 @@
   <xi:include href="orthogonality/sec-orthogonal-complements.ptx" />
 
   <!-- ================================================================ -->
-  <section xml:id="sec-orthogonal-bases-projections">
-    <title>Orthogonal Bases and Projections</title>
-
-    <introduction>
-      <p>
-        A basis whose vectors are mutually perpendicular is the best basis one can hope
-        for: coordinates are read off with dot products instead of row reduction, and the
-        closest point of a subspace to a given vector is written down by a formula. This
-        section develops orthogonal and orthonormal sets, the projection formula, the
-        projection matrix <m>P = QQ^T</m>, and the square matrices <m>Q</m> with
-        <m>Q^{-1} = Q^T</m> that preserve all lengths and angles.
-      </p>
-    </introduction>
-
-    <subsection xml:id="subsec-orthogonal-sets">
-      <title>Orthogonal and Orthonormal Sets</title>
-      <p>
-        Defines an <term>orthogonal set</term> as a set of nonzero vectors, each
-        orthogonal to the others, and an <term>orthonormal set</term> as an orthogonal set
-        of unit vectors. Proves the two facts that make such sets valuable: an orthogonal
-        set is automatically linearly independent, and if
-        <m>\vec{b} = c_1\vec{w}_1 + \cdots + c_n\vec{w}_n</m> with
-        <m>\vec{w}_1, \ldots, \vec{w}_n</m> orthogonal, then the coefficients are
-        <m>c_i = \dfrac{\vec{b} \cdot \vec{w}_i}{\vec{w}_i \cdot \vec{w}_i}</m>, so that
-        <md>
-          \vec{b} = \frac{\vec{b} \cdot \vec{w}_1}{\vec{w}_1 \cdot \vec{w}_1}\vec{w}_1
-                  + \frac{\vec{b} \cdot \vec{w}_2}{\vec{w}_2 \cdot \vec{w}_2}\vec{w}_2
-                  + \cdots
-                  + \frac{\vec{b} \cdot \vec{w}_n}{\vec{w}_n \cdot \vec{w}_n}\vec{w}_n.
-        </md>
-        For an orthonormal set the denominators disappear. Examples contrast finding
-        coordinates by row reduction with finding them by dot products.
-      </p>
-    </subsection>
-
-    <subsection xml:id="subsec-orthonormal-columns">
-      <title>Matrices with Orthonormal Columns</title>
-      <p>
-        Packages an orthonormal set <m>\vec{u}_1, \ldots, \vec{u}_n</m> in <m>\R^m</m> as
-        the columns of an <m>m \times n</m> matrix <m>Q</m> and proves
-        <m>Q^TQ = I_n</m>: the <m>(i,j)</m>-entry of <m>Q^TQ</m> is
-        <m>\vec{u}_i \cdot \vec{u}_j</m>, which is <m>1</m> on the diagonal and <m>0</m>
-        elsewhere. Shows the consequences <m>\| Q\vec{x} \| = \| \vec{x} \|</m> and
-        <m>(Q\vec{x}) \cdot (Q\vec{y}) = \vec{x} \cdot \vec{y}</m>, so multiplication by
-        <m>Q</m> preserves lengths and angles, and points out that <m>QQ^T</m> is
-        generally <em>not</em> the identity when <m>Q</m> is not square.
-      </p>
-    </subsection>
-
-    <subsection xml:id="subsec-orthogonal-projection">
-      <title>Orthogonal Projection onto a Subspace</title>
-      <p>
-        Defines the <term>orthogonal projection</term> of <m>\vec{b}</m> onto a subspace
-        <m>W</m>, written <m>\vec{b}_{\parallel}</m> (or
-        <m>\operatorname{proj}_W \vec{b}</m>), as the vector in <m>W</m> closest to
-        <m>\vec{b}</m>, and shows it is characterized by
-        <m>\vec{b} - \vec{b}_{\parallel} \in W^{\perp}</m>. Proves the
-        <term>projection formula</term>: if <m>\vec{w}_1, \ldots, \vec{w}_n</m> is an
-        orthogonal basis for <m>W</m>, then
-        <md>
-          \vec{b}_{\parallel}
-          = \frac{\vec{b} \cdot \vec{w}_1}{\vec{w}_1 \cdot \vec{w}_1}\vec{w}_1
-          + \cdots
-          + \frac{\vec{b} \cdot \vec{w}_n}{\vec{w}_n \cdot \vec{w}_n}\vec{w}_n,
-        </md>
-        the same expression as the coordinate formula, now applied to a vector that need
-        not lie in <m>W</m>. Begins with projection onto a line, which recovers the
-        <m>X_{\parallel} = (X \cdot \widehat{W}) \, \widehat{W}</m> of
-        <xref ref="subsec-recognition-perpendicular" text="type-global" />, and includes
-        an interactive figure showing <m>\vec{b}</m>, a plane <m>W</m>, and the foot of the
-        perpendicular.
-      </p>
-    </subsection>
-
-    <subsection xml:id="subsec-projection-matrix">
-      <title>The Projection Matrix <m>P = QQ^T</m></title>
-      <p>
-        Shows that orthogonal projection onto <m>W</m> is a linear transformation of
-        <m>\R^m</m> and finds its matrix: if <m>\vec{u}_1, \ldots, \vec{u}_n</m> is an
-        orthonormal basis for <m>W</m> and
-        <m>Q = [\, \vec{u}_1 \mid \cdots \mid \vec{u}_n \,]</m>, then
-        <m>\vec{b}_{\parallel} = QQ^T\vec{b}</m>, so <m>P = QQ^T</m>. Verifies the
-        hallmarks of a projection, <m>P^2 = P</m> and <m>P^T = P</m>, identifies
-        <m>\operatorname{Col} P = W</m> and <m>\operatorname{Nul} P = W^{\perp}</m>, and
-        revisits the projections of <xref ref="subsec-shear-projection" text="type-global" />
-        as the special case of coordinate planes.
-      </p>
-    </subsection>
-
-    <subsection xml:id="subsec-orthogonal-decomposition">
-      <title>The Orthogonal Decomposition <m>\vec{b} = \vec{b}_{\parallel} + \vec{b}_{\perp}</m></title>
-      <p>
-        Proves that every <m>\vec{b} \in \R^m</m> can be written in exactly one way as
-        <m>\vec{b} = \vec{b}_{\parallel} + \vec{b}_{\perp}</m> with
-        <m>\vec{b}_{\parallel} \in W</m> and <m>\vec{b}_{\perp} \in W^{\perp}</m>, where
-        <m>\vec{b}_{\parallel}</m> is the projection onto <m>W</m> and
-        <m>\vec{b}_{\perp} = \vec{b} - \vec{b}_{\parallel}</m> is the projection onto
-        <m>W^{\perp}</m>. Derives the Pythagorean relation
-        <m>\| \vec{b} \|^2 = \| \vec{b}_{\parallel} \|^2 + \| \vec{b}_{\perp} \|^2</m>,
-        shows that the distance from <m>\vec{b}</m> to <m>W</m> is
-        <m>\| \vec{b}_{\perp} \|</m>, and gives the matrix version
-        <m>I = P + (I - P)</m>, where <m>I - P</m> projects onto <m>W^{\perp}</m>.
-      </p>
-    </subsection>
-
-    <subsection xml:id="subsec-orthogonal-matrices">
-      <title>Orthogonal Matrices</title>
-      <p>
-        Defines an <term>orthogonal matrix</term> as a square <m>m \times m</m> matrix
-        <m>Q</m> whose columns form an orthonormal basis for <m>\R^m</m>, and proves that
-        such a <m>Q</m> is invertible with <m>Q^{-1} = Q^T</m>, so that
-        <m>QQ^T = Q^TQ = I</m> and the rows of <m>Q</m> are orthonormal too. Shows that
-        <m>Q</m> preserves lengths, distances, and angles, and that
-        <m>\det Q = \pm 1</m>. Identifies the rotations and reflections of
-        <xref ref="sec-special-transformations" text="type-global" /> as exactly the
-        <m>2 \times 2</m> orthogonal matrices, and notes that products and inverses of
-        orthogonal matrices are orthogonal.
-      </p>
-    </subsection>
-  </section>
+  <xi:include href="orthogonality/sec-orthogonal-bases-projections.ptx" />
 
   <!-- ================================================================ -->
   <section xml:id="sec-gram-schmidt">

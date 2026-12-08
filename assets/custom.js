@@ -39,10 +39,10 @@
 })();
 
 /* Open and fit the proof puzzles (inverse, IMT, orthogonal complements, rank of the
-   transpose) before Runestone measures them. A page can hold more than one group. */
+   transpose, orthonormal columns) before Runestone measures them. A page can hold more than one group. */
 (function () {
     var groups = "#imt-parsons-proofs, #inverse-parsons-proofs, #complement-parsons-proofs, " +
-        "#rank-transpose-parsons-proofs";
+        "#rank-transpose-parsons-proofs, #orthonormal-columns-parsons-proofs";
     document.querySelectorAll(groups).forEach(fitGroup);
 
     function fitGroup(pair) {
@@ -119,7 +119,8 @@
 
 /* Fit each same-origin challenge to its controls, feedback, and explanations. */
 (function () {
-    ["int-counterexample-diagonalization", "int-predict-transient-growth"].forEach(function (id) {
+    ["int-counterexample-diagonalization", "int-predict-transient-growth",
+     "int-counterexample-orthonormal-columns"].forEach(function (id) {
         var frame = document.getElementById(id);
         if (!frame) return;
         var observer;

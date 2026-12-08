@@ -3,7 +3,7 @@ Static graphs use the book's olive (`#4A5D23`), wine (`#5E011C`), dark mustard
 matrices keep their original data values and colors. Figure captions and image
 descriptions name the corresponding accents.
 
-To regenerate the 60 PreFigure diagrams, two TikZ figures, and recognition
+To regenerate the 65 PreFigure diagrams, two TikZ figures, and recognition
 mind map with the book's fonts, use Python 3.12, Node 22+, XeLaTeX, and Cairo:
 
 ```sh
@@ -93,6 +93,7 @@ exist. The check script of each such figure writes the screenshot:
 
 ```sh
 python scripts/check-counterexample-diagonalization.py --write-preview
+python scripts/check-counterexample-orthonormal-columns.py --write-preview
 python scripts/check-predict-transient-growth.py --write-preview
 python scripts/check-row-reduction-stepper.py --write-preview
 pretext generate qrcode -x int-row-reduction-stepper     # the QR code of a new figure
