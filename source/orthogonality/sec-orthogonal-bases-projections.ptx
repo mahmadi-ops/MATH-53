@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  Subsections 10.3.1 and 10.3.2 are written. The four subsections after them still
+  Subsections 10.3.1 to 10.3.4 are written. The two subsections after them still
   carry the one-paragraph descriptions of the outline; the mathematics is to be
   written later.
 -->
@@ -670,47 +670,681 @@
   </subsection>
 
   <!-- ================================================================ -->
-  <!-- OUTLINE: the subsections below are still to be written. -->
   <subsection xml:id="subsec-orthogonal-projection">
     <title>Orthogonal Projection onto a Subspace</title>
+
     <p>
-      Defines the <term>orthogonal projection</term> of <m>\vec{b}</m> onto a subspace
-      <m>W</m>, written <m>\vec{b}_{\parallel}</m> (or
-      <m>\operatorname{proj}_W \vec{b}</m>), as the vector in <m>W</m> closest to
-      <m>\vec{b}</m>, and shows it is characterized by
-      <m>\vec{b} - \vec{b}_{\parallel} \in W^{\perp}</m>. Proves the
-      <term>projection formula</term>: if <m>\vec{w}_1, \ldots, \vec{w}_n</m> is an
-      orthogonal basis for <m>W</m>, then
+      <alert>Projection onto a line.</alert> Let <m>\vec{w}</m> be a nonzero vector and
+      <m>\vec{b}</m> any vector in <m>\R^m</m>. We look for the multiple
+      <m>c\vec{w}</m> of <m>\vec{w}</m> such that what is left over,
+      <m>\vec{b} - c\vec{w}</m>, is orthogonal to <m>\vec{w}</m>
+      (<xref ref="fig-projection-line" text="type-global" />). The condition
+      <m>(\vec{b} - c\vec{w}) \cdot \vec{w} = 0</m> gives
+      <m>c = \dfrac{\vec{b} \cdot \vec{w}}{\vec{w} \cdot \vec{w}}</m>, so
       <md>
-        \vec{b}_{\parallel}
-        = \frac{\vec{b} \cdot \vec{w}_1}{\vec{w}_1 \cdot \vec{w}_1}\vec{w}_1
-        + \cdots
-        + \frac{\vec{b} \cdot \vec{w}_n}{\vec{w}_n \cdot \vec{w}_n}\vec{w}_n,
+        <mrow>\vec{b}_{\parallel} \amp = \frac{\vec{b} \cdot \vec{w}}{\vec{w} \cdot \vec{w}} \, \vec{w},</mrow>
+        <mrow>\vec{b}_{\perp} \amp = \vec{b} - \vec{b}_{\parallel}.</mrow>
       </md>
-      the same expression as the coordinate formula, now applied to a vector that need
-      not lie in <m>W</m>. Begins with projection onto a line, which recovers the
-      <m>X_{\parallel} = (X \cdot \widehat{W}) \, \widehat{W}</m> of
-      <xref ref="subsec-recognition-perpendicular" text="type-global" />, and includes
-      an interactive figure showing <m>\vec{b}</m>, a plane <m>W</m>, and the foot of the
-      perpendicular.
+      In terms of the unit vector
+      <m>\widehat{\vec{w}} = \vec{w} / \| \vec{w} \|</m> this reads
+      <m>\vec{b}_{\parallel} = (\vec{b} \cdot \widehat{\vec{w}}) \, \widehat{\vec{w}}</m>,
+      which is exactly the splitting
+      <m>X_{\parallel} = (X \cdot \widehat{W}) \, \widehat{W}</m> of a picture along a
+      weight picture in
+      <xref ref="subsec-recognition-perpendicular" text="type-global" />.
     </p>
+
+    <figure xml:id="fig-projection-line">
+      <caption>
+        Orthogonal projection onto a line. The vector <m>\vec{b}_{\parallel}</m> is the
+        multiple of <m>\vec{w}</m> for which what is left over,
+        <m>\vec{b}_{\perp} = \vec{b} - \vec{b}_{\parallel}</m>, is orthogonal to the
+        line.
+      </caption>
+      <image width="70%">
+        <shortdescription>A vector b, the vector b parallel on a line through the origin, and the perpendicular vector b perp that joins their tips.</shortdescription>
+        <prefigure label="pf-projection-line" xmlns="https://prefigure.org">
+          <diagram dimensions="(336,264)" margins="8">
+            <coordinates bbox="(-1.0,-0.7,4.6,3.7)">
+              <group at="projection-line">
+                <group at="pl-line">
+                  <line endpoints="((-0.9,-0.3),(4.2,1.4))" stroke="#4A5D23" thickness="1"/>
+                  <label p="(3.75,1.25)" alignment="s" offset="(4,-6)" color="#4A5D23"><m>\operatorname{Span}\{\vec{w}\}</m></label>
+                </group>
+                <group at="pl-right-angle">
+                  <line endpoints="((2.115,0.705),(2.020,0.990))" stroke="black" thickness="1"/>
+                  <line endpoints="((2.020,0.990),(2.305,1.085))" stroke="black" thickness="1"/>
+                </group>
+                <group at="pl-perp">
+                  <line endpoints="((2.4,0.8),(1.6,3.2))" stroke="#5E011C" thickness="2" dash="6 4" arrows="1"/>
+                  <label p="(2.0,2.0)" alignment="e" offset="(7,3)" color="#5E011C"><m>\vec{b}_{\perp}</m></label>
+                </group>
+                <group at="pl-parallel">
+                  <line endpoints="((0,0),(2.4,0.8))" stroke="#4A5D23" thickness="3" arrows="1"/>
+                  <label p="(2.4,0.8)" alignment="s" offset="(4,-7)" color="#4A5D23"><m>\vec{b}_{\parallel}</m></label>
+                </group>
+                <group at="pl-w">
+                  <line endpoints="((0,0),(1.2,0.4))" stroke="#876801" thickness="3" arrows="1"/>
+                  <label p="(1.2,0.4)" alignment="s" offset="(2,-7)" color="#876801"><m>\vec{w}</m></label>
+                </group>
+                <group at="pl-b">
+                  <line endpoints="((0,0),(1.6,3.2))" stroke="#404040" thickness="2" arrows="1"/>
+                  <label p="(1.6,3.2)" alignment="n" offset="(0,4)" color="#404040"><m>\vec{b}</m></label>
+                </group>
+                <group at="pl-origin">
+                  <point p="(0,0)" fill="black" size="3"/>
+                  <label p="(0,0)" alignment="nw" offset="(-4,3)"><m>\vec{0}</m></label>
+                </group>
+              </group>
+            </coordinates>
+            <annotations>
+              <annotation ref="projection-line" text="A vector b split into a part along a line through the origin and a part perpendicular to the line, drawn with the same scale in both directions">
+                <annotation ref="pl-origin" text="The origin, marked with a dot"/>
+                <annotation ref="pl-line" text="The thin olive line through the origin, rising gently to the right: the span of w"/>
+                <annotation ref="pl-w" text="The mustard vector w, a short arrow from the origin along the line"/>
+                <annotation ref="pl-b" text="The dark vector b, from the origin steeply up and to the right; it is not on the line"/>
+                <annotation ref="pl-parallel" text="The olive vector b parallel, from the origin along the line, here twice as long as w; its tip is the point of the line directly below the tip of b, measured at right angles to the line"/>
+                <annotation ref="pl-perp" text="The dashed wine vector b perp, from the tip of b parallel to the tip of b"/>
+                <annotation ref="pl-right-angle" text="A small square at the tip of b parallel marks the right angle between the line and b perp"/>
+              </annotation>
+            </annotations>
+          </diagram>
+        </prefigure>
+      </image>
+    </figure>
+
+    <example xml:id="eg-projecting-onto-line-r3">
+      <title>Projecting onto a Line in <m>\R^3</m></title>
+      <statement>
+        <p>
+          Let
+          <m>\vec{w} = \begin{bmatrix} 2 \\ 1 \\ 1 \end{bmatrix}</m> and
+          <m>\vec{b} = \begin{bmatrix} 2 \\ 3 \\ 5 \end{bmatrix}</m>. Find
+          <m>\vec{b}_{\parallel}</m>, the part of <m>\vec{b}</m> along the line spanned
+          by <m>\vec{w}</m>, and <m>\vec{b}_{\perp}</m>. Check that
+          <m>\vec{b}_{\perp}</m> is orthogonal to <m>\vec{w}</m>.
+        </p>
+      </statement>
+      <solution>
+        <p>
+          Two dot products are needed:
+          <m>\vec{b} \cdot \vec{w} = 4 + 3 + 5 = 12</m> and
+          <m>\vec{w} \cdot \vec{w} = 4 + 1 + 1 = 6</m>. So
+          <m>c = \dfrac{12}{6} = 2</m>, and
+          <md>
+            <mrow>\vec{b}_{\parallel} \amp = 2\vec{w} = \begin{bmatrix} 4 \\ 2 \\ 2 \end{bmatrix},</mrow>
+            <mrow>\vec{b}_{\perp} \amp = \vec{b} - \vec{b}_{\parallel} = \begin{bmatrix} 2 \\ 3 \\ 5 \end{bmatrix} - \begin{bmatrix} 4 \\ 2 \\ 2 \end{bmatrix} = \begin{bmatrix} -2 \\ 1 \\ 3 \end{bmatrix}.</mrow>
+          </md>
+          Check: <m>\vec{b}_{\perp} \cdot \vec{w} = -4 + 1 + 3 = 0</m>.
+        </p>
+        <p>
+          So <m>\vec{b} = \vec{b}_{\parallel} + \vec{b}_{\perp}</m> splits
+          <m>\vec{b}</m> into a vector on the line and a vector perpendicular to the
+          line (<xref ref="fig-projecting-onto-line-r3" text="type-global" />). The
+          three vectors are the sides of a right triangle, and
+          <xref ref="thm-pythagorean-rn" text="type-global" /> can be checked on them:
+          <md>
+            \| \vec{b}_{\parallel} \|^2 + \| \vec{b}_{\perp} \|^2 = 24 + 14 = 38 = \| \vec{b} \|^2.
+          </md>
+        </p>
+      </solution>
+    </example>
+
+    <figure xml:id="fig-projecting-onto-line-r3">
+      <caption>
+        The vectors of <xref ref="eg-projecting-onto-line-r3" text="type-global" />:
+        <m>\vec{b}_{\parallel} = 2\vec{w}</m> lies on the line spanned by
+        <m>\vec{w}</m>, and <m>\vec{b}_{\perp}</m> is perpendicular to the line. In the
+        web version the picture can be rotated.
+      </caption>
+      <image width="80%">
+        <description>
+          <p>
+            The three coordinate axes and a thin olive line through the origin, the
+            span of w. A short mustard arrow w runs from the origin along the line to
+            the point 2, 1, 1, and a longer olive arrow b parallel continues along the
+            line to the point 4, 2, 2. A dark arrow b runs from the origin to the point
+            2, 3, 5, above the line. A dashed wine arrow b perp runs from the tip of b
+            parallel to the tip of b. A small square at the tip of b parallel marks the
+            right angle between the line and b perp.
+          </p>
+        </description>
+        <asymptote label="asymptote-projecting-onto-line-r3"><![CDATA[
+import graph3;
+texpreamble("\usepackage[T1]{fontenc}\usepackage[sc]{mathpazo}\usepackage{amsmath}");
+// Larger lettering, so that the labels stay readable on a phone.
+defaultpen(fontsize(13pt));
+viewportmargin=(16,16);
+// HTML remains rotatable; print output uses vector rendering.
+if(settings.outformat != "html") settings.render=0;
+size(10.5cm,9.5cm);
+currentprojection=orthographic(camera=(4,-7,3.6),up=Z);
+currentlight=nolight;
+
+// The book's colours.
+pen wine=rgb("5E011C"), olive=rgb("4A5D23"), mustard=rgb("876801"), slate=rgb("404040");
+
+// The line is spanned by w. The vector b splits into bpar, on the line, and
+// bperp, perpendicular to the line.
+triple w=(2,1,1), b=(2,3,5);
+real c=dot(b,w)/dot(w,w);
+triple bpar=c*w, bperp=b-bpar;
+
+// Coordinate axes.
+pen ax=gray(0.45)+linewidth(0.5pt);
+draw(Label("$x$",1),(-1.2,0,0)--(5.6,0,0),ax,Arrow3(size=5));
+draw(Label("$y$",1),(0,-1.0,0)--(0,4.6,0),ax,Arrow3(size=5));
+draw(Label("$z$",1),(0,0,-0.8)--(0,0,5.8),ax,Arrow3(size=5));
+// Room for the label above the end of the z-axis in the print version.
+draw((0,0,6.2)--(0,0,6.25),invisible);
+
+// The line spanned by w.
+real lo=-0.45, hi=2.75;
+draw(lo*w--hi*w,olive+linewidth(0.8pt));
+label("$\operatorname{Span}\{\vec{w}\}$",hi*w,E,olive);
+// Room for the label beyond the end of the line in the print version.
+draw((hi+0.75)*w--(hi+0.8)*w,invisible);
+
+// The right angle at the tip of bpar. The marker has one side along the line
+// and one side along bperp, so it is a true square in space.
+real d=0.42;
+triple el=unit(w), ep=unit(bperp);
+draw(bpar-d*el--bpar-d*el+d*ep--bpar+d*ep,black+linewidth(0.7pt));
+
+// bperp, dashed, from the tip of bpar to the tip of b.
+draw(bpar--b,wine+linewidth(1.6pt)+linetype(new real[] {5,4}),Arrow3(size=7));
+
+// b, its part along the line, and w itself.
+draw(O--b,slate+linewidth(2pt),Arrow3(size=8));
+draw(O--bpar,olive+linewidth(2.4pt),Arrow3(size=8));
+draw(O--w,mustard+linewidth(2.4pt),Arrow3(size=8));
+
+label("$\vec{b}$",b,N,slate);
+label("$\vec{b}_{\parallel}$",bpar,SE,olive);
+label("$\vec{b}_{\perp}$",0.5*(bpar+b),NE,wine);
+label("$\vec{w}$",w,S,mustard);
+dot(O,black+linewidth(3.5pt));
+
+// Reserve space around strokes and labels in the interactive viewport.
+currentpicture.addBox((-1.4,-1.2,-1.0),(6.6,4.8,6.3));
+]]></asymptote>
+      </image>
+    </figure>
+
+    <p>
+      <alert>Projection onto a subspace.</alert> The same idea works for any subspace
+      that has an orthogonal basis: project onto each basis vector and add
+      (<xref ref="fig-projection-plane" text="type-global" />). (The next section will
+      show that <em>every</em> subspace has an orthogonal basis.)
+    </p>
+
+    <figure xml:id="fig-projection-plane">
+      <caption>
+        Orthogonal projection onto a plane <m>W</m>. As for a line,
+        <m>\vec{b}_{\parallel}</m> lies in the subspace and
+        <m>\vec{b}_{\perp} = \vec{b} - \vec{b}_{\parallel}</m> is orthogonal to it. In
+        the web version the picture can be rotated.
+      </caption>
+      <image width="80%">
+        <description>
+          <p>
+            A patch of a plane W through the origin, drawn with a grid. An olive arrow
+            b parallel runs from the origin inside the plane. A dark arrow b runs from
+            the origin to a point above the plane. A dashed wine arrow b perp rises
+            from the tip of b parallel straight up to the tip of b. A small square at
+            the tip of b parallel marks the right angle between the plane and b perp.
+          </p>
+        </description>
+        <asymptote label="asymptote-projection-plane"><![CDATA[
+import graph3;
+texpreamble("\usepackage[T1]{fontenc}\usepackage[sc]{mathpazo}\usepackage{amsmath}");
+// Larger lettering, so that the labels stay readable on a phone.
+defaultpen(fontsize(13pt));
+viewportmargin=(16,16);
+// HTML remains rotatable; print output uses vector rendering.
+if(settings.outformat != "html") settings.render=0;
+size(10.5cm,8.5cm);
+currentprojection=orthographic(camera=(5,-7,4.5),up=Z);
+currentlight=nolight;
+
+// The book's colours.
+pen wine=rgb("5E011C"), olive=rgb("4A5D23"), mustard=rgb("876801"), slate=rgb("404040");
+
+// W is the plane through the origin with unit normal n. The unit vectors e1 and
+// e2 lie in W and are perpendicular to each other.
+triple n=unit((-0.14,0.10,1));
+triple e1=unit(cross((0,1,0),n));
+triple e2=cross(n,e1);
+triple P(real s, real t) {return s*e1+t*e2;}
+
+// A patch of W, with lines parallel to e1 and to e2.
+real lo=-1.1, hi=3.3;
+path3 patch=P(lo,lo)--P(hi,lo)--P(hi,hi)--P(lo,hi)--cycle;
+draw(surface(patch),olive+opacity(0.22));
+draw(patch,olive+opacity(0.7)+linewidth(0.6pt));
+for(real k=lo+0.55; k<hi; k+=0.55) {
+  draw(P(k,lo)--P(k,hi),olive+opacity(0.28)+linewidth(0.3pt));
+  draw(P(lo,k)--P(hi,k),olive+opacity(0.28)+linewidth(0.3pt));
+}
+label("$W$",P(hi-0.4,hi-0.4),olive);
+
+// b splits into bpar, in the plane, and bperp, along the normal.
+triple bpar=P(2.3,1.3);
+real height=2.5;
+triple b=bpar+height*n;
+
+// The right angle at the tip of bpar. The marker has one side inside the plane,
+// pointing back along bpar, and one side along bperp, so it is a true square in
+// space.
+real d=0.4;
+triple ep=unit(bpar);
+draw(bpar-d*ep--bpar-d*ep+d*n--bpar+d*n,black+linewidth(0.7pt));
+
+// bperp, dashed, from the tip of bpar to the tip of b.
+draw(bpar--b,wine+linewidth(1.6pt)+linetype(new real[] {5,4}),Arrow3(size=7));
+
+draw(O--bpar,olive+linewidth(2.4pt),Arrow3(size=8));
+draw(O--b,slate+linewidth(2pt),Arrow3(size=8));
+
+label("$\vec{b}$",b,N,slate);
+label("$\vec{b}_{\parallel}$",bpar,SE,olive);
+label("$\vec{b}_{\perp}$",0.5*(bpar+b),E,wine);
+dot(O,black+linewidth(3.5pt));
+label("$\vec{0}$",O,SW,slate);
+// Room for the label above the tip of b in the print version.
+draw(b+0.45*n--b+0.5*n,invisible);
+
+// Reserve space around strokes and labels in the interactive viewport.
+currentpicture.addBox((-1.6,-1.6,-0.6),(3.8,3.8,3.3));
+]]></asymptote>
+      </image>
+    </figure>
+
+    <theorem xml:id="thm-orthogonal-projection">
+      <title>Orthogonal Projection</title>
+      <statement>
+        <p>
+          Let <m>W</m> be a subspace of <m>\R^m</m> with orthogonal basis
+          <m>\vec{w}_1, \ldots, \vec{w}_n</m>, let <m>\vec{b}</m> be a vector in
+          <m>\R^m</m>, and put
+          <md>
+            \vec{b}_{\parallel}
+            = \frac{\vec{b} \cdot \vec{w}_1}{\vec{w}_1 \cdot \vec{w}_1} \vec{w}_1
+            + \cdots
+            + \frac{\vec{b} \cdot \vec{w}_n}{\vec{w}_n \cdot \vec{w}_n} \vec{w}_n.
+          </md>
+        </p>
+        <p>
+          <ol marker="(a)">
+            <li>
+              <p>
+                <m>\vec{b}_{\parallel}</m> is in <m>W</m>, and
+                <m>\vec{b} - \vec{b}_{\parallel}</m> is in <m>W^{\perp}</m>.
+              </p>
+            </li>
+            <li>
+              <p>
+                <m>\vec{b}_{\parallel}</m> is the only vector with the two properties
+                in (a): if <m>\vec{q}</m> is in <m>W</m> and
+                <m>\vec{b} - \vec{q}</m> is in <m>W^{\perp}</m>, then
+                <m>\vec{q} = \vec{b}_{\parallel}</m>.
+              </p>
+            </li>
+            <li>
+              <p>
+                <m>\vec{b}_{\parallel}</m> is the vector in <m>W</m> closest to
+                <m>\vec{b}</m>: for every <m>\vec{w}</m> in <m>W</m> other than
+                <m>\vec{b}_{\parallel}</m>,
+                <m>\| \vec{b} - \vec{b}_{\parallel} \| \lt \| \vec{b} - \vec{w} \|</m>.
+              </p>
+            </li>
+          </ol>
+        </p>
+      </statement>
+      <proof>
+        <p>
+          (a) <m>\vec{b}_{\parallel}</m> is a linear combination of the
+          <m>\vec{w}_i</m>, so it is in <m>W</m>. For each <m>j</m>, orthogonality of the
+          basis kills every term of <m>\vec{b}_{\parallel} \cdot \vec{w}_j</m> except the
+          <m>j</m>th:
+          <md>
+            <mrow>(\vec{b} - \vec{b}_{\parallel}) \cdot \vec{w}_j \amp = \vec{b} \cdot \vec{w}_j - \frac{\vec{b} \cdot \vec{w}_j}{\vec{w}_j \cdot \vec{w}_j} \, (\vec{w}_j \cdot \vec{w}_j)</mrow>
+            <mrow>\amp = 0.</mrow>
+          </md>
+          So <m>\vec{b} - \vec{b}_{\parallel}</m> is orthogonal to every vector of a
+          spanning set of <m>W</m>. By part (b) of
+          <xref ref="thm-complement-properties" text="type-global" />, that is enough
+          to put it in <m>W^{\perp}</m>: it is orthogonal to all of <m>W</m>.
+        </p>
+        <p>
+          (b) Suppose <m>\vec{q}</m> is in <m>W</m> and <m>\vec{b} - \vec{q}</m> is in
+          <m>W^{\perp}</m>. Then
+          <md>
+            \vec{b}_{\parallel} - \vec{q} = (\vec{b} - \vec{q}) - (\vec{b} - \vec{b}_{\parallel})
+          </md>
+          is in <m>W^{\perp}</m>, because both vectors on the right are and
+          <m>W^{\perp}</m> is a subspace. It is also in <m>W</m>, because
+          <m>\vec{b}_{\parallel}</m> and <m>\vec{q}</m> are. By part (c) of
+          <xref ref="thm-complement-properties" text="type-global" />,
+          <m>W \cap W^{\perp} = \{ \vec{0} \}</m>. So
+          <m>\vec{b}_{\parallel} - \vec{q} = \vec{0}</m>, that is,
+          <m>\vec{q} = \vec{b}_{\parallel}</m>.
+        </p>
+        <p>
+          (c) For <m>\vec{w}</m> in <m>W</m>, write
+          <m>\vec{b} - \vec{w} = (\vec{b} - \vec{b}_{\parallel}) + (\vec{b}_{\parallel} - \vec{w})</m>.
+          The first piece is in <m>W^{\perp}</m> and the second is in <m>W</m>, so they
+          are orthogonal, and <xref ref="thm-pythagorean-rn" text="type-global" /> gives
+          <md>
+            <mrow>\| \vec{b} - \vec{w} \|^2 \amp = \| \vec{b} - \vec{b}_{\parallel} \|^2 + \| \vec{b}_{\parallel} - \vec{w} \|^2</mrow>
+            <mrow>\amp \gt \| \vec{b} - \vec{b}_{\parallel} \|^2</mrow>
+          </md>
+          whenever <m>\vec{w} \ne \vec{b}_{\parallel}</m>, because then
+          <m>\| \vec{b}_{\parallel} - \vec{w} \|^2 \gt 0</m>.
+        </p>
+      </proof>
+    </theorem>
+
+    <definition xml:id="def-orthogonal-projection">
+      <title>Orthogonal Projection</title>
+      <statement>
+        <p>
+          The vector <m>\vec{b}_{\parallel}</m> of
+          <xref ref="thm-orthogonal-projection" text="type-global" /> is called the
+          <term>orthogonal projection</term> of <m>\vec{b}</m> onto <m>W</m>. It is also
+          written <m>\operatorname{proj}_W \vec{b}</m>.
+        </p>
+      </statement>
+    </definition>
+
+    <p>
+      Part (b) of the theorem is what makes this a sound definition:
+      <m>\vec{b}_{\parallel}</m> is pinned down by the subspace <m>W</m> alone, so a
+      different orthogonal basis of <m>W</m> produces the same vector. Compare the
+      formula for <m>\vec{b}_{\parallel}</m> with the coordinate formula of
+      <xref ref="thm-orthogonal-sets-independent" text="type-global" />. It is the same
+      expression, now applied to a vector <m>\vec{b}</m> that need not lie in
+      <m>W</m>. If <m>\vec{b}</m> happens to be in <m>W</m>, then
+      <m>\vec{b}_{\parallel} = \vec{b}</m>.
+    </p>
+
+    <example xml:id="eg-projecting-onto-plane">
+      <title>Projecting onto a Plane</title>
+      <statement>
+        <p>
+          Let <m>W</m> be the plane in <m>\R^3</m> with orthogonal basis
+          <m>\vec{w}_1 = \begin{bmatrix} 1 \\ 1 \\ 0 \end{bmatrix}</m>,
+          <m>\vec{w}_2 = \begin{bmatrix} 1 \\ -1 \\ 2 \end{bmatrix}</m> from
+          <xref ref="eg-coordinates-without-row-reduction" text="type-global" />, and let
+          <m>\vec{b} = \begin{bmatrix} 1 \\ 2 \\ 3 \end{bmatrix}</m>. Find
+          <m>\vec{b}_{\parallel}</m> and <m>\vec{b}_{\perp}</m>.
+        </p>
+      </statement>
+      <solution>
+        <p>
+          We have <m>\vec{b} \cdot \vec{w}_1 = 1 + 2 + 0 = 3</m> and
+          <m>\vec{b} \cdot \vec{w}_2 = 1 - 2 + 6 = 5</m>, with
+          <m>\vec{w}_1 \cdot \vec{w}_1 = 2</m> and
+          <m>\vec{w}_2 \cdot \vec{w}_2 = 6</m>, so
+          <md>
+            <mrow>\vec{b}_{\parallel} \amp = \frac{3}{2} \begin{bmatrix} 1 \\ 1 \\ 0 \end{bmatrix} + \frac{5}{6} \begin{bmatrix} 1 \\ -1 \\ 2 \end{bmatrix} = \begin{bmatrix} 7/3 \\ 2/3 \\ 5/3 \end{bmatrix},</mrow>
+            <mrow>\vec{b}_{\perp} \amp = \vec{b} - \vec{b}_{\parallel} = \begin{bmatrix} -4/3 \\ 4/3 \\ 4/3 \end{bmatrix}.</mrow>
+          </md>
+          Check:
+          <m>\vec{b}_{\perp} \cdot \vec{w}_1 = -\frac{4}{3} + \frac{4}{3} = 0</m> and
+          <m>\vec{b}_{\perp} \cdot \vec{w}_2 = -\frac{4}{3} - \frac{4}{3} + \frac{8}{3} = 0</m>
+          (<xref ref="fig-projecting-onto-plane" text="type-global" />).
+        </p>
+        <p>
+          Note that <m>\vec{b}_{\perp} = -\frac{4}{3} \vec{w}_3</m>, a multiple of the
+          third vector
+          <m>\vec{w}_3 = \begin{bmatrix} 1 \\ -1 \\ -1 \end{bmatrix}</m> of
+          <xref ref="eg-coordinates-without-row-reduction" text="type-global" />, as it
+          must be: <m>\vec{w}_3</m> is orthogonal to <m>\vec{w}_1</m> and
+          <m>\vec{w}_2</m>, and <m>W^{\perp}</m> is a line by
+          <xref ref="thm-dim-complement" text="type-global" />, so <m>\vec{w}_3</m>
+          spans <m>W^{\perp}</m>.
+        </p>
+      </solution>
+    </example>
+
+    <figure xml:id="fig-projecting-onto-plane">
+      <caption>
+        The plane <m>W</m> of <xref ref="eg-projecting-onto-plane" text="type-global" />
+        with its orthogonal basis <m>\vec{w}_1, \vec{w}_2</m>. The projection
+        <m>\vec{b}_{\parallel}</m> lies in the plane, and <m>\vec{b}_{\perp}</m> is
+        perpendicular to it. In the web version the picture can be rotated.
+      </caption>
+      <image width="80%">
+        <description>
+          <p>
+            The three coordinate axes and a tilted patch of the plane W through the
+            origin, drawn with a grid. Two mustard arrows from the origin lie in the
+            plane: w 1 to the point 1, 1, 0 and w 2 to the point 1, negative 1, 2. An
+            olive arrow b parallel runs from the origin inside the plane to the point
+            seven thirds, two thirds, five thirds. A dark arrow b runs from the origin
+            to the point 1, 2, 3, off the plane. A dashed wine arrow b perp runs from
+            the tip of b parallel to the tip of b. A small square at the tip of b
+            parallel marks the right angle between the plane and b perp.
+          </p>
+        </description>
+        <asymptote label="asymptote-projecting-onto-plane"><![CDATA[
+import graph3;
+texpreamble("\usepackage[T1]{fontenc}\usepackage[sc]{mathpazo}\usepackage{amsmath}");
+// Larger lettering, so that the labels stay readable on a phone.
+defaultpen(fontsize(13pt));
+viewportmargin=(16,16);
+// HTML remains rotatable; print output uses vector rendering.
+if(settings.outformat != "html") settings.render=0;
+size(10.5cm,9.5cm);
+currentprojection=orthographic(camera=(-5,-4,6),up=Z);
+currentlight=nolight;
+
+// The book's colours.
+pen wine=rgb("5E011C"), olive=rgb("4A5D23"), mustard=rgb("876801"), slate=rgb("404040");
+
+// W is spanned by the orthogonal vectors w1 and w2.
+triple w1=(1,1,0), w2=(1,-1,2), b=(1,2,3);
+real c1=dot(b,w1)/dot(w1,w1), c2=dot(b,w2)/dot(w2,w2);
+triple bpar=c1*w1+c2*w2, bperp=b-bpar;
+triple P(real s, real t) {return s*w1+t*w2;}
+
+// Coordinate axes.
+pen ax=gray(0.45)+linewidth(0.5pt);
+draw(Label("$x$",1),(-1.2,0,0)--(4.0,0,0),ax,Arrow3(size=5));
+draw(Label("$y$",1),(0,-1.6,0)--(0,3.4,0),ax,Arrow3(size=5));
+draw(Label("$z$",1),(0,0,-0.9)--(0,0,4.0),ax,Arrow3(size=5));
+// Room for the label above the end of the z-axis in the print version.
+draw((0,0,4.4)--(0,0,4.45),invisible);
+
+// A patch of W, with lines parallel to w1 and to w2.
+real slo=-0.5, shi=2.3, tlo=-0.4, thi=1.5;
+path3 patch=P(slo,tlo)--P(shi,tlo)--P(shi,thi)--P(slo,thi)--cycle;
+draw(surface(patch),olive+opacity(0.20));
+draw(patch,olive+opacity(0.7)+linewidth(0.6pt));
+for(real k=slo+0.5; k<shi; k+=0.5)
+  draw(P(k,tlo)--P(k,thi),olive+opacity(0.28)+linewidth(0.3pt));
+for(real k=tlo+0.4; k<thi; k+=0.4)
+  draw(P(slo,k)--P(shi,k),olive+opacity(0.28)+linewidth(0.3pt));
+label("$W$",P(shi-0.25,thi-0.2),olive);
+
+// The right angle at the tip of bpar. The marker has one side inside the plane,
+// pointing back along bpar, and one side along bperp, so it is a true square in
+// space.
+real d=0.34;
+triple ep=unit(bpar), en=unit(bperp);
+draw(bpar-d*ep--bpar-d*ep+d*en--bpar+d*en,black+linewidth(0.7pt));
+
+// bperp, dashed, from the tip of bpar to the tip of b.
+draw(bpar--b,wine+linewidth(1.6pt)+linetype(new real[] {5,4}),Arrow3(size=7));
+
+// The two basis vectors of W, the projection, and b.
+draw(O--w1,mustard+linewidth(2pt),Arrow3(size=8));
+draw(O--w2,mustard+linewidth(2pt),Arrow3(size=8));
+draw(O--bpar,olive+linewidth(2.4pt),Arrow3(size=8));
+draw(O--b,slate+linewidth(2pt),Arrow3(size=8));
+
+label("$\vec{w}_1$",w1,2*N+0.6*E,mustard);
+label("$\vec{w}_2$",w2,E,mustard);
+label("$\vec{b}$",b,N,slate);
+label("$\vec{b}_{\parallel}$",bpar,E,olive);
+label("$\vec{b}_{\perp}$",0.5*(bpar+b),NE,wine);
+dot(O,black+linewidth(3.5pt));
+
+// Reserve space around strokes and labels in the interactive viewport.
+currentpicture.addBox((-1.4,-1.8,-1.1),(4.2,3.6,4.5));
+]]></asymptote>
+      </image>
+    </figure>
   </subsection>
 
+  <!-- ================================================================ -->
   <subsection xml:id="subsec-projection-matrix">
     <title>The Projection Matrix <m>P = QQ^T</m></title>
+
     <p>
-      Shows that orthogonal projection onto <m>W</m> is a linear transformation of
-      <m>\R^m</m> and finds its matrix: if <m>\vec{u}_1, \ldots, \vec{u}_n</m> is an
-      orthonormal basis for <m>W</m> and
-      <m>Q = [\, \vec{u}_1 \mid \cdots \mid \vec{u}_n \,]</m>, then
-      <m>\vec{b}_{\parallel} = QQ^T\vec{b}</m>, so <m>P = QQ^T</m>. Verifies the
-      hallmarks of a projection, <m>P^2 = P</m> and <m>P^T = P</m>, identifies
-      <m>\operatorname{Col} P = W</m> and <m>\operatorname{Nul} P = W^{\perp}</m>, and
-      revisits the projections of <xref ref="subsec-shear-projection" text="type-global" />
-      as the special case of coordinate planes.
+      The projection formula is linear in <m>\vec{b}</m>, so orthogonal projection onto
+      <m>W</m> is a linear transformation of <m>\R^m</m>. With an orthonormal basis its
+      matrix is easy to write down.
     </p>
+
+    <theorem xml:id="thm-projection-matrix">
+      <title>The Projection Matrix</title>
+      <statement>
+        <p>
+          Let <m>\vec{u}_1, \ldots, \vec{u}_n</m> be an orthonormal basis of a subspace
+          <m>W</m> of <m>\R^m</m>, and let
+          <m>Q = \begin{bmatrix} \vec{u}_1 \amp \cdots \amp \vec{u}_n \end{bmatrix}</m>.
+          Then for every <m>\vec{b}</m> in <m>\R^m</m>,
+          <md>
+            \vec{b}_{\parallel} = QQ^T\vec{b}.
+          </md>
+          The matrix <m>P = QQ^T</m> satisfies <m>P^2 = P</m> and <m>P^T = P</m>, and
+          <md>
+            \operatorname{Col} P = W, \qquad \operatorname{Nul} P = W^{\perp}.
+          </md>
+        </p>
+      </statement>
+      <proof>
+        <p>
+          By <xref ref="thm-transpose-computes-dots" text="type-global" /> the entries
+          of <m>Q^T\vec{b}</m> are
+          <m>\vec{u}_1 \cdot \vec{b}, \ldots, \vec{u}_n \cdot \vec{b}</m>. Multiplying
+          by <m>Q</m> forms the linear combination of the columns of <m>Q</m> with those
+          weights:
+          <md>
+            <mrow>QQ^T\vec{b} \amp = (\vec{b} \cdot \vec{u}_1) \, \vec{u}_1 + \cdots + (\vec{b} \cdot \vec{u}_n) \, \vec{u}_n</mrow>
+            <mrow>\amp = \vec{b}_{\parallel}.</mrow>
+          </md>
+          The last step is the formula of
+          <xref ref="thm-orthogonal-projection" text="type-global" />, in which every
+          denominator <m>\vec{u}_i \cdot \vec{u}_i</m> is <m>1</m>.
+        </p>
+        <p>
+          Next, <m>P^2 = Q(Q^TQ)Q^T = QQ^T = P</m>, because <m>Q^TQ = I_n</m> by
+          <xref ref="thm-orthonormal-columns" text="type-global" />, and
+          <m>P^T = (QQ^T)^T = (Q^T)^TQ^T = QQ^T = P</m>.
+        </p>
+        <p>
+          Every <m>P\vec{b} = \vec{b}_{\parallel}</m> lies in <m>W</m>, and every
+          <m>\vec{w}</m> in <m>W</m> equals <m>P\vec{w}</m>, so
+          <m>\operatorname{Col} P = W</m>. Finally, <m>P\vec{b} = \vec{0}</m> means
+          <m>\vec{b}_{\parallel} = \vec{0}</m>, that is,
+          <m>\vec{b} = \vec{b} - \vec{b}_{\parallel}</m> is in <m>W^{\perp}</m>; and
+          conversely, if <m>\vec{b}</m> is in <m>W^{\perp}</m> then every
+          <m>\vec{b} \cdot \vec{u}_i</m> is <m>0</m>, so <m>P\vec{b} = \vec{0}</m>. So
+          <m>\operatorname{Nul} P = W^{\perp}</m>.
+        </p>
+      </proof>
+    </theorem>
+
+    <p>
+      The equation <m>P^2 = P</m> says that projecting twice is the same as projecting
+      once: a vector already in <m>W</m> does not move. The theorem also explains the
+      matrix <m>QQ^T</m> of <xref ref="eg-qtq-not-qqt" text="type-global" />. It is the
+      matrix of the orthogonal projection of <m>\R^3</m> onto the plane
+      <m>\operatorname{Col} Q</m>. Its column space is that plane, not all of
+      <m>\R^3</m>, so it cannot be <m>I_3</m>.
+    </p>
+
+    <example xml:id="eg-projection-matrix-plane">
+      <title>The Projection Matrix of a Plane</title>
+      <statement>
+        <p>
+          Let <m>W</m> be the plane of
+          <xref ref="eg-projecting-onto-plane" text="type-global" />, with orthogonal
+          basis
+          <m>\vec{w}_1 = \begin{bmatrix} 1 \\ 1 \\ 0 \end{bmatrix}</m>,
+          <m>\vec{w}_2 = \begin{bmatrix} 1 \\ -1 \\ 2 \end{bmatrix}</m>. Find the matrix
+          <m>P</m> of the orthogonal projection onto <m>W</m>, and use it to project
+          <m>\vec{b} = \begin{bmatrix} 1 \\ 2 \\ 3 \end{bmatrix}</m>.
+        </p>
+      </statement>
+      <solution>
+        <p>
+          <xref ref="thm-projection-matrix" text="type-global" /> needs an orthonormal
+          basis, so first divide each basis vector by its length:
+          <md>
+            \vec{u}_1 = \frac{1}{\sqrt{2}} \begin{bmatrix} 1 \\ 1 \\ 0 \end{bmatrix}, \qquad
+            \vec{u}_2 = \frac{1}{\sqrt{6}} \begin{bmatrix} 1 \\ -1 \\ 2 \end{bmatrix}.
+          </md>
+          With <m>Q = \begin{bmatrix} \vec{u}_1 \amp \vec{u}_2 \end{bmatrix}</m>, the
+          proof of the theorem shows that for every <m>\vec{b}</m>,
+          <md>
+            <mrow>QQ^T\vec{b} \amp = (\vec{u}_1 \cdot \vec{b}) \, \vec{u}_1 + (\vec{u}_2 \cdot \vec{b}) \, \vec{u}_2</mrow>
+            <mrow>\amp = \vec{u}_1 (\vec{u}_1^T \vec{b}) + \vec{u}_2 (\vec{u}_2^T \vec{b})</mrow>
+            <mrow>\amp = (\vec{u}_1\vec{u}_1^T + \vec{u}_2\vec{u}_2^T) \, \vec{b},</mrow>
+          </md>
+          so <m>QQ^T = \vec{u}_1\vec{u}_1^T + \vec{u}_2\vec{u}_2^T</m>. Each term is a
+          column times a row, a <m>3 \times 3</m> matrix:
+          <md alignment="align">
+            <mrow>P \amp = \frac{1}{2} \begin{bmatrix} 1 \amp 1 \amp 0 \\ 1 \amp 1 \amp 0 \\ 0 \amp 0 \amp 0 \end{bmatrix} + \frac{1}{6} \begin{bmatrix} 1 \amp -1 \amp 2 \\ -1 \amp 1 \amp -2 \\ 2 \amp -2 \amp 4 \end{bmatrix}</mrow>
+            <mrow>\amp = \frac{1}{3} \begin{bmatrix} 2 \amp 1 \amp 1 \\ 1 \amp 2 \amp -1 \\ 1 \amp -1 \amp 2 \end{bmatrix}.</mrow>
+          </md>
+          The square roots have disappeared, and <m>P</m> is symmetric, as the theorem
+          says it must be. Then
+          <md alignment="align">
+            <mrow>P\vec{b} \amp = \frac{1}{3} \begin{bmatrix} 2 \amp 1 \amp 1 \\ 1 \amp 2 \amp -1 \\ 1 \amp -1 \amp 2 \end{bmatrix} \begin{bmatrix} 1 \\ 2 \\ 3 \end{bmatrix}</mrow>
+            <mrow>\amp = \frac{1}{3} \begin{bmatrix} 2 + 2 + 3 \\ 1 + 4 - 3 \\ 1 - 2 + 6 \end{bmatrix} = \frac{1}{3} \begin{bmatrix} 7 \\ 2 \\ 5 \end{bmatrix},</mrow>
+          </md>
+          in agreement with <xref ref="eg-projecting-onto-plane" text="type-global" />.
+        </p>
+      </solution>
+    </example>
+
+    <remark xml:id="rem-simplest-projections">
+      <title>The Projections of Chapter 3</title>
+      <p>
+        The projections of <xref ref="subsec-shear-projection" text="type-global" /> are
+        the simplest instances. Projection into the <m>x</m>-axis of <m>\R^2</m> is
+        orthogonal projection onto
+        <m>W = \operatorname{Span}\{ \vec{e}_1 \}</m>, and with <m>Q = \vec{e}_1</m> the
+        formula gives
+        <md>
+          P = \vec{e}_1\vec{e}_1^T
+          = \begin{bmatrix} 1 \\ 0 \end{bmatrix} \begin{bmatrix} 1 \amp 0 \end{bmatrix}
+          = \begin{bmatrix} 1 \amp 0 \\ 0 \amp 0 \end{bmatrix},
+        </md>
+        the matrix found in <xref ref="eg-projection-x-axis" text="type-global" />.
+      </p>
+      <p>
+        The projection onto the line <m>y = x</m> in
+        <xref ref="eg-projection-from-directions" text="type-global" /> is an orthogonal
+        projection only for <m>m = -1</m>, the case in which the direction it collapses
+        is perpendicular to the line. Then
+        <m>Q = \dfrac{1}{\sqrt{2}} \begin{bmatrix} 1 \\ 1 \end{bmatrix}</m> gives
+        <md>
+          P = QQ^T = \frac{1}{2} \begin{bmatrix} 1 \amp 1 \\ 1 \amp 1 \end{bmatrix},
+        </md>
+        again the matrix found there. For every other <m>m</m> the matrix <m>A</m> of
+        that example satisfies <m>A^2 = A</m> but is not symmetric: applying it twice
+        changes nothing, but it is not an orthogonal projection.
+      </p>
+    </remark>
   </subsection>
 
+  <!-- ================================================================ -->
+  <!-- OUTLINE: the subsections below are still to be written. -->
   <subsection xml:id="subsec-orthogonal-decomposition">
     <title>The Orthogonal Decomposition <m>\vec{b} = \vec{b}_{\parallel} + \vec{b}_{\perp}</m></title>
     <p>
