@@ -185,8 +185,10 @@ draw((len+0.45)*n--(len+0.5)*n,invisible);
 
 // The right angle at the origin. The marker has one side along the line and one
 // side along the direction e1 inside the plane, so it is a true square in space.
+// The side inside the plane is drawn too: the grid line under it is too faint
+// to close the square.
 real d=0.45;
-draw(d*e1--d*e1+d*n--d*n,black+linewidth(0.7pt));
+draw(O--d*e1--d*e1+d*n--d*n,black+linewidth(0.7pt));
 
 dot(O,black+linewidth(3.5pt));
 label("$\vec{0}$",O,SW,slate);
