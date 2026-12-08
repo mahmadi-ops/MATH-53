@@ -1,8 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!--
-  Subsection 10.2.1 is written. The three subsections after it still carry the
-  one-paragraph descriptions of the outline; the mathematics is to be written later.
--->
 <section xml:id="sec-orthogonal-complements" xmlns:xi="http://www.w3.org/2001/XInclude">
   <title>Orthogonal Complements and the Matrix Transpose</title>
 
@@ -287,45 +283,729 @@ currentpicture.addBox((-2.9,-2.9,-2.9),(2.9,2.9,3.1));
   <!-- ================================================================ -->
   <subsection xml:id="subsec-transpose-dot-product">
     <title>The Transpose and the Dot Product</title>
+
+    <theorem xml:id="thm-move-matrix-across">
+      <title>Moving a Matrix Across a Dot Product</title>
+      <statement>
+        <p>
+          Let <m>A</m> be an <m>m \times n</m> matrix. For every <m>\vec{x}</m> in
+          <m>\R^n</m> and every <m>\vec{y}</m> in <m>\R^m</m>,
+          <md>
+            (A\vec{x}) \cdot \vec{y} = \vec{x} \cdot (A^T\vec{y}).
+          </md>
+        </p>
+      </statement>
+      <proof>
+        <p>
+          Write both sides as matrix products using
+          <xref ref="eq-dot-as-matrix-product" /> and the rule <m>(AB)^T = B^TA^T</m> of
+          <xref ref="thm-transpose-properties" text="type-global" />:
+          <md>
+            <mrow>(A\vec{x}) \cdot \vec{y} \amp = (A\vec{x})^T \vec{y} = \vec{x}^T A^T \vec{y}</mrow>
+            <mrow>\amp = \vec{x}^T (A^T\vec{y}) = \vec{x} \cdot (A^T\vec{y}).</mrow>
+          </md>
+        </p>
+      </proof>
+    </theorem>
+
     <p>
-      Establishes the identity
-      <m>(A\vec{x}) \cdot \vec{y} = \vec{x} \cdot (A^T\vec{y})</m> for every
-      <m>m \times n</m> matrix <m>A</m>, <m>\vec{x} \in \R^n</m>, and
-      <m>\vec{y} \in \R^m</m>, by writing both sides as the matrix product
-      <m>\vec{x}^T A^T \vec{y}</m>. This single formula says that <m>A</m> and <m>A^T</m>
-      can be moved from one side of a dot product to the other, and it is the algebraic
-      engine behind every result in this section. Examples verify it numerically and
-      interpret it for symmetric matrices, where <m>A</m> may be moved freely.
+      Notice that the two dot products live in different spaces: the one on the left is
+      in <m>\R^m</m> and the one on the right is in <m>\R^n</m>. The theorem says that a
+      matrix may be moved from one side of a dot product to the other, at the price of a
+      transpose.
+    </p>
+
+    <example xml:id="eg-checking-identity">
+      <title>Checking the Identity</title>
+      <statement>
+        <p>
+          Let <m>A = \begin{bmatrix} 1 \amp 2 \\ 0 \amp 1 \\ 3 \amp -1 \end{bmatrix}</m>,
+          <m>\vec{x} = \begin{bmatrix} 2 \\ 1 \end{bmatrix}</m>, and
+          <m>\vec{y} = \begin{bmatrix} 1 \\ -1 \\ 2 \end{bmatrix}</m>. Compute both sides
+          of <m>(A\vec{x}) \cdot \vec{y} = \vec{x} \cdot (A^T\vec{y})</m>.
+        </p>
+      </statement>
+      <solution>
+        <p>
+          For the left side, multiply by <m>A</m> first and take the dot product in
+          <m>\R^3</m>:
+          <md>
+            <mrow>A\vec{x} = \begin{bmatrix} 4 \\ 1 \\ 5 \end{bmatrix},</mrow>
+            <mrow>(A\vec{x}) \cdot \vec{y} = 4 - 1 + 10 = 13.</mrow>
+          </md>
+          For the right side, multiply by <m>A^T</m> first and take the dot product in
+          <m>\R^2</m>:
+          <md>
+            <mrow>A^T\vec{y} = \begin{bmatrix} 7 \\ -1 \end{bmatrix},</mrow>
+            <mrow>\vec{x} \cdot (A^T\vec{y}) = 14 - 1 = 13.</mrow>
+          </md>
+        </p>
+      </solution>
+    </example>
+
+    <p>
+      For a symmetric matrix, <m>A^T = A</m>, the identity reads
+      <m>(A\vec{x}) \cdot \vec{y} = \vec{x} \cdot (A\vec{y})</m>: a symmetric matrix may
+      be moved across a dot product freely. A later section of this chapter turns this
+      remark into a theorem about eigenvectors.
     </p>
   </subsection>
 
+  <!-- ================================================================ -->
   <subsection xml:id="subsec-col-perp-nul-transpose">
     <title>The Orthogonal Complement of a Column Space</title>
+
     <p>
-      Proves the central theorem
-      <m>(\operatorname{Col} A)^{\perp} = \operatorname{Nul} A^T</m>: a vector
-      <m>\vec{y}</m> is orthogonal to every column of <m>A</m> exactly when each dot
-      product with a column vanishes, that is, exactly when <m>A^T\vec{y} = \vec{0}</m>.
-      Consequently, given a spanning set for a subspace <m>W</m>, one finds a basis for
-      <m>W^{\perp}</m> by placing the spanning vectors as columns of <m>A</m> and solving
-      <m>A^T\vec{y} = \vec{0}</m> by row reduction. Worked examples compute the
-      complement of a plane in <m>\R^3</m> and of a two-dimensional subspace of
-      <m>\R^4</m>. The companion statement
-      <m>(\operatorname{Nul} A)^{\perp} = \operatorname{Col} A^T</m> is recorded as well.
+      Every subspace of <m>\R^m</m> is the column space of some matrix: put a spanning
+      set into the columns. The next theorem computes every orthogonal complement.
     </p>
+
+    <theorem xml:id="thm-col-perp-nul-transpose">
+      <title><m>(\operatorname{Col} A)^{\perp} = \operatorname{Nul} A^T</m></title>
+      <statement>
+        <p>
+          For every <m>m \times n</m> matrix <m>A</m>,
+          <md>
+            (\operatorname{Col} A)^{\perp} = \operatorname{Nul} A^T.
+          </md>
+          That is, a vector <m>\vec{y}</m> in <m>\R^m</m> is orthogonal to every vector of
+          the form <m>A\vec{x}</m> exactly when <m>A^T\vec{y} = \vec{0}</m>.
+        </p>
+      </statement>
+      <proof>
+        <p>
+          The columns <m>\vec{a}_1, \ldots, \vec{a}_n</m> of <m>A</m> span
+          <m>\operatorname{Col} A</m>. By part (b) of
+          <xref ref="thm-complement-properties" text="type-global" />, <m>\vec{y}</m> is
+          in <m>(\operatorname{Col} A)^{\perp}</m> exactly when
+          <m>\vec{a}_i \cdot \vec{y} = 0</m> for every <m>i</m>. By
+          <xref ref="thm-transpose-computes-dots" text="type-global" /> those dot
+          products are the entries of <m>A^T\vec{y}</m>, so the condition is
+          <m>A^T\vec{y} = \vec{0}</m>.
+        </p>
+      </proof>
+    </theorem>
+
+    <remark xml:id="rem-recipe-complement">
+      <title>A Recipe for <m>W^{\perp}</m></title>
+      <p>
+        To find a basis for <m>W^{\perp}</m> when
+        <m>W = \operatorname{Span}\{ \vec{v}_1, \ldots, \vec{v}_k \}</m>: write the
+        vectors <m>\vec{v}_i</m> as the <em>rows</em> of a matrix (this matrix is
+        <m>A^T</m>, where <m>A</m> has the <m>\vec{v}_i</m> as columns), and find a basis
+        for its null space by row reduction, as in
+        <xref ref="sec-column-null-space" text="type-global" />.
+      </p>
+    </remark>
+
+    <example xml:id="eg-complement-plane-r3">
+      <title>The Complement of a Plane in <m>\R^3</m></title>
+      <statement>
+        <p>
+          Find <m>W^{\perp}</m> for
+          <m>W = \operatorname{Span}\left\{ \begin{bmatrix} 1 \\ 1 \\ 0 \end{bmatrix},
+          \begin{bmatrix} 0 \\ 1 \\ 1 \end{bmatrix} \right\}</m>.
+        </p>
+      </statement>
+      <solution>
+        <p>
+          Put the spanning vectors in rows and solve the homogeneous system:
+          <md>
+            <mrow>A^T = \begin{bmatrix} 1 \amp 1 \amp 0 \\ 0 \amp 1 \amp 1 \end{bmatrix}
+            \longrightarrow
+            \begin{bmatrix} 1 \amp 0 \amp -1 \\ 0 \amp 1 \amp 1 \end{bmatrix},</mrow>
+            <mrow>y_1 = y_3, \qquad y_2 = -y_3.</mrow>
+          </md>
+          With <m>y_3 = t</m> free,
+          <m>\vec{y} = t \begin{bmatrix} 1 \\ -1 \\ 1 \end{bmatrix}</m>. So
+          <m>W^{\perp}</m> is the line spanned by
+          <m>\begin{bmatrix} 1 \\ -1 \\ 1 \end{bmatrix}</m>, which is a normal vector to
+          the plane <m>W</m> (<xref ref="fig-complement-plane-r3" text="type-global" />).
+          Check: <m>(1)(1) + (-1)(1) + (1)(0) = 0</m> and
+          <m>(1)(0) + (-1)(1) + (1)(1) = 0</m>.
+        </p>
+      </solution>
+    </example>
+
+    <figure xml:id="fig-complement-plane-r3">
+      <caption>
+        The plane <m>W</m> of <xref ref="eg-complement-plane-r3" text="type-global" />
+        with its two spanning vectors, and its orthogonal complement, the line
+        <m>W^{\perp}</m>. The normal vector on the line is perpendicular to both
+        spanning vectors. In the web version the picture can be rotated.
+      </caption>
+      <image width="85%">
+        <description>
+          <p>
+            The three coordinate axes and a tilted patch of the plane W through the
+            origin, drawn with a grid. Two arrows from the origin lie in the plane: a
+            mustard arrow to the point 1, 1, 0 and a dark arrow to the point 0, 1, 1.
+            A wine line through the origin passes through the plane, the line W perp,
+            and a wine arrow along it ends at the point 1, negative 1, 1. Two small
+            squares at the origin mark the right angles between the wine arrow and each
+            of the two arrows in the plane.
+          </p>
+        </description>
+        <asymptote label="asymptote-complement-plane-r3"><![CDATA[
+import graph3;
+texpreamble("\usepackage[T1]{fontenc}\usepackage[sc]{mathpazo}\usepackage{amsmath}");
+// Larger lettering, so that the labels stay readable on a phone.
+defaultpen(fontsize(13pt));
+viewportmargin=(16,16);
+// HTML remains rotatable; print output uses vector rendering.
+if(settings.outformat != "html") settings.render=0;
+size(10.5cm,9.5cm);
+currentprojection=orthographic(camera=(6.4,4.3,4.0),up=Z);
+currentlight=nolight;
+
+// The book's colours.
+pen wine=rgb("5E011C"), olive=rgb("4A5D23"), mustard=rgb("876801"), slate=rgb("404040");
+
+// W is spanned by v1 and v2; n spans the orthogonal complement.
+triple v1=(1,1,0), v2=(0,1,1), n=(1,-1,1);
+triple P(real s, real t) {return s*v1+t*v2;}
+
+// The half of the line W-perp behind the plane, seen from this camera.
+real len=1.7;
+draw(-len*n--O,wine+linewidth(1.2pt));
+
+// A patch of W, with lines parallel to v1 and to v2.
+real lo=-1.0, hi=1.6;
+path3 patch=P(lo,lo)--P(hi,lo)--P(hi,hi)--P(lo,hi)--cycle;
+draw(surface(patch),olive+opacity(0.20));
+draw(patch,olive+opacity(0.7)+linewidth(0.6pt));
+for(real k=lo+0.4; k<hi; k+=0.4) {
+  draw(P(k,lo)--P(k,hi),olive+opacity(0.28)+linewidth(0.3pt));
+  draw(P(lo,k)--P(hi,k),olive+opacity(0.28)+linewidth(0.3pt));
+}
+label("$W$",P(hi-0.3,hi-0.3),olive);
+
+// Coordinate axes.
+pen ax=gray(0.45)+linewidth(0.5pt);
+draw(Label("$x$",1),(-2.0,0,0)--(3.0,0,0),ax,Arrow3(size=5));
+draw(Label("$y$",1),(0,-2.2,0)--(0,3.2,0),ax,Arrow3(size=5));
+draw(Label("$z$",1),(0,0,-1.8)--(0,0,2.6),ax,Arrow3(size=5));
+// Room for the label above the end of the z-axis in the print version.
+draw((0,0,3.0)--(0,0,3.05),invisible);
+
+// The half of the line in front of the plane.
+draw(O--len*n,wine+linewidth(1.2pt));
+label("$W^{\perp}$",len*n,N,wine);
+// Room for the label beyond the end of the line in the print version.
+draw((len+0.45)*n--(len+0.5)*n,invisible);
+
+// Right angles at the origin between the normal vector and each spanning
+// vector. Each marker is a true square in space; its other two sides lie on the
+// two arrows.
+real d=0.34;
+triple e1=unit(v1), e2=unit(v2), en=unit(n);
+draw(d*e1--d*e1+d*en--d*en,black+linewidth(0.7pt));
+draw(d*e2--d*e2+d*en--d*en,black+linewidth(0.7pt));
+
+// The two spanning vectors and the normal vector.
+draw(O--v1,mustard+linewidth(2pt),Arrow3(size=8));
+draw(O--v2,slate+linewidth(2pt),Arrow3(size=8));
+draw(O--n,wine+linewidth(2pt),Arrow3(size=8));
+label("$\begin{bmatrix}1\\1\\0\end{bmatrix}$",v1,S,mustard+fontsize(10pt));
+label("$\begin{bmatrix}0\\1\\1\end{bmatrix}$",v2,NE,slate+fontsize(10pt));
+label("$\begin{bmatrix}1\\-1\\1\end{bmatrix}$",n,NE,wine+fontsize(10pt));
+dot(O,black+linewidth(3pt));
+
+// Reserve space around strokes and labels in the interactive viewport.
+currentpicture.addBox((-2.3,-2.5,-2.0),(3.3,3.5,3.1));
+]]></asymptote>
+      </image>
+    </figure>
+
+    <example xml:id="eg-complement-r4">
+      <title>A Two-Dimensional Subspace of <m>\R^4</m></title>
+      <statement>
+        <p>
+          Find a basis for <m>W^{\perp}</m> when
+          <md>
+            W = \operatorname{Span}\left\{ \begin{bmatrix} 1 \\ 0 \\ 1 \\ 1 \end{bmatrix},
+            \begin{bmatrix} 0 \\ 1 \\ 1 \\ -1 \end{bmatrix} \right\}.
+          </md>
+        </p>
+      </statement>
+      <solution>
+        <p>
+          The matrix with these vectors as rows is already in reduced row-echelon form:
+          <md>
+            <mrow>A^T = \begin{bmatrix} 1 \amp 0 \amp 1 \amp 1 \\ 0 \amp 1 \amp 1 \amp -1 \end{bmatrix},</mrow>
+            <mrow>y_1 = -y_3 - y_4, \qquad y_2 = -y_3 + y_4.</mrow>
+          </md>
+          With <m>y_3 = s</m> and <m>y_4 = t</m> free,
+          <md>
+            \vec{y} = s \begin{bmatrix} -1 \\ -1 \\ 1 \\ 0 \end{bmatrix}
+            + t \begin{bmatrix} -1 \\ 1 \\ 0 \\ 1 \end{bmatrix},
+          </md>
+          so these two vectors form a basis for <m>W^{\perp}</m>. Here <m>W</m> and
+          <m>W^{\perp}</m> are both planes in <m>\R^4</m>, meeting only at the origin.
+          Nothing like this can happen in <m>\R^3</m>.
+        </p>
+      </solution>
+    </example>
+
+    <example xml:id="eg-companion-true-false">
+      <title>True or False? The Companion Statement</title>
+      <introduction>
+        <p>
+          <xref ref="thm-col-perp-nul-transpose" text="type-global" /> describes the
+          vectors orthogonal to the columns of a matrix. The rows have a statement of
+          their own. Let <m>A</m> be an <m>m \times n</m> matrix. Choose <em>True</em> or
+          <em>False</em> for each statement, then select <em>Check Me</em> to see
+          feedback. You can change your answer and check again.
+        </p>
+      </introduction>
+      <task xml:id="tf-companion-col-transpose">
+        <statement correct="yes">
+          <p>
+            <m>(\operatorname{Col} A^T)^{\perp} = \operatorname{Nul} A</m>.
+          </p>
+        </statement>
+        <feedback>
+          <p>
+            True. Apply <xref ref="thm-col-perp-nul-transpose" text="type-global" /> to
+            the matrix <m>A^T</m> in place of <m>A</m>. Its column space is
+            <m>\operatorname{Col} A^T</m>, and its transpose is <m>(A^T)^T = A</m>, so
+            the theorem reads
+            <m>(\operatorname{Col} A^T)^{\perp} = \operatorname{Nul} A</m>.
+          </p>
+        </feedback>
+      </task>
+      <task xml:id="tf-companion-rows">
+        <statement correct="yes">
+          <p>
+            A vector <m>\vec{x}</m> in <m>\R^n</m> solves
+            <m>A\vec{x} = \vec{0}</m> exactly when <m>\vec{x}</m> is orthogonal to every
+            row of <m>A</m>.
+          </p>
+        </statement>
+        <feedback>
+          <p>
+            True. This is the first statement in words. The rows of <m>A</m>, written as
+            columns, are the columns of <m>A^T</m>, so they span
+            <m>\operatorname{Col} A^T</m>. A vector is orthogonal to all of them exactly
+            when it is in <m>(\operatorname{Col} A^T)^{\perp} = \operatorname{Nul} A</m>.
+            You can also see it directly: each entry of <m>A\vec{x}</m> is the dot
+            product of a row of <m>A</m> with <m>\vec{x}</m>.
+          </p>
+        </feedback>
+      </task>
+      <task xml:id="tf-companion-swap">
+        <statement correct="no">
+          <p>
+            Replacing <m>A</m> by <m>A^T</m> in the equation
+            <m>(\operatorname{Col} A)^{\perp} = \operatorname{Nul} A^T</m> produces the
+            equation <m>(\operatorname{Nul} A)^{\perp} = \operatorname{Col} A^T</m>.
+          </p>
+        </statement>
+        <feedback>
+          <p>
+            False. Replacing <m>A</m> by <m>A^T</m> produces the first statement,
+            <m>(\operatorname{Col} A^T)^{\perp} = \operatorname{Nul} A</m>, with the
+            complement on the column space. The matching statement
+            <m>(\operatorname{Nul} A)^{\perp} = \operatorname{Col} A^T</m> is also true,
+            but it does not come from a replacement. It asks for the complement of
+            <m>\operatorname{Nul} A</m>, and to get that from the first statement we
+            must take the complement of both sides. That needs one more idea: the
+            complement of the complement of a subspace is the subspace itself. We
+            prove it as <xref ref="cor-nul-perp" text="type-global" />.
+          </p>
+        </feedback>
+      </task>
+    </example>
   </subsection>
 
+  <!-- ================================================================ -->
   <subsection xml:id="subsec-dimension-complement">
     <title>Dimension of the Orthogonal Complement</title>
+
     <p>
-      Shows that <m>\operatorname{rank} A = \operatorname{rank} A^T</m> (the pivot
-      columns and the nonzero rows of the reduced form have the same count) and combines
-      this with <xref ref="thm-rank-nullity" text="type-global" /> applied to <m>A^T</m>
-      to prove <m>\dim W + \dim W^{\perp} = m</m> for every subspace <m>W</m> of
-      <m>\R^m</m>. Deduces that <m>(W^{\perp})^{\perp} = W</m>, so that a subspace and
-      its complement determine each other, and previews the decomposition
-      <m>\vec{b} = \vec{b}_{\parallel} + \vec{b}_{\perp}</m> that the next section makes
-      precise.
+      In <m>\R^3</m> the complement of a line is a plane and the complement of a plane is
+      a line: the dimensions add to <m>3</m>. In
+      <xref ref="eg-complement-r4" text="type-global" /> they add to <m>4</m>. This is a
+      general fact, and its proof starts with a property of the transpose that is far
+      from obvious.
     </p>
+
+    <theorem xml:id="thm-rank-transpose">
+      <title>A Matrix and Its Transpose Have the Same Rank</title>
+      <statement>
+        <p>
+          For every matrix <m>A</m>,
+          <m>\operatorname{rank} A = \operatorname{rank} A^T</m>.
+        </p>
+      </statement>
+    </theorem>
+
+    <p xml:id="intro-rank-transpose-parsons">
+      <em>Build the proof.</em> In the Parsons exercise, arrange the valid blocks into a
+      proof of <xref ref="thm-rank-transpose" text="type-global" />, leaving one
+      incorrect block unused. Remember that the rows of <m>A</m>, written as columns,
+      are the columns of <m>A^T</m>, so the subspace they span is
+      <m>\operatorname{Col} A^T</m>.
+      Drag the blocks, or Tab into the puzzle and follow its keyboard instructions.
+      Use the arrow keys and Space or Enter to select, move, and drop blocks.
+      Select <em>Check</em> for feedback or <em>Reset</em> to start again.
+    </p>
+    <paragraphs xml:id="rank-transpose-parsons-proofs">
+      <title>Reconstruct the Proof</title>
+      <exercise xml:id="ex-rank-transpose-parsons" language="natural" indentation="show">
+        <title>Rank of <m>A</m> and Rank of <m>A^T</m></title>
+        <statement>
+          <p>
+            Let <m>A</m> be an <m>m \times n</m> matrix. Prove that
+            <m>\operatorname{rank} A = \operatorname{rank} A^T</m> by comparing the rows
+            of <m>A</m> with the rows of its reduced row-echelon form.
+          </p>
+        </statement>
+        <blocks randomize="yes">
+          <block>
+            <p>Let <m>R</m> be the reduced row-echelon form of <m>A</m>, and let <m>r</m> be the number of pivots, so that <m>r = \operatorname{rank} A</m>.</p>
+          </block>
+          <block>
+            <p>Each row of <m>R</m> is a linear combination of rows of <m>A</m>. Since row operations are reversible, each row of <m>A</m> is a linear combination of rows of <m>R</m>.</p>
+          </block>
+          <block>
+            <p>So the rows of <m>A</m> and the rows of <m>R</m> span the same subspace of <m>\R^n</m>. That subspace is <m>\operatorname{Col} A^T</m>, whose dimension is <m>\operatorname{rank} A^T</m>.</p>
+          </block>
+          <block>
+            <p>Now <m>R</m> has exactly <m>r</m> nonzero rows. They are linearly independent, because each has a leading <m>1</m> in a column where all the other rows have <m>0</m>.</p>
+          </block>
+          <block>
+            <p>So the nonzero rows of <m>R</m> are a basis for <m>\operatorname{Col} A^T</m>, and <m>\operatorname{rank} A^T = r = \operatorname{rank} A</m>.</p>
+          </block>
+          <block correct="no">
+            <p>Row operations do not change the column space, so <m>\operatorname{Col} R = \operatorname{Col} A</m>, and the columns of <m>R</m> span <m>\operatorname{Col} A^T</m>.</p>
+          </block>
+        </blocks>
+        <hint>
+          <p>
+            Row operations replace rows by combinations of rows, so they keep the span
+            of the rows. They do change the column space. Count the nonzero rows of
+            <m>R</m> only after you know which subspace they span.
+          </p>
+        </hint>
+      </exercise>
+    </paragraphs>
+
+    <example xml:id="eg-rank-proof-3x3">
+      <title>Following the Proof for a <m>3 \times 3</m> Matrix</title>
+      <statement>
+        <p>
+          Let <m>A = \begin{bmatrix} 1 \amp 2 \amp 1 \\ 2 \amp 4 \amp 3 \\ 3 \amp 6 \amp 4 \end{bmatrix}</m>.
+          Go through the proof of
+          <xref ref="thm-rank-transpose" text="type-global" /> one statement at a time
+          for this matrix, and so show that
+          <m>\operatorname{rank} A = \operatorname{rank} A^T</m>.
+        </p>
+      </statement>
+      <solution>
+        <p>
+          Write <m>\vec{a}_1, \vec{a}_2, \vec{a}_3</m> for the rows of <m>A</m> and
+          <m>\vec{r}_1, \vec{r}_2, \vec{r}_3</m> for the rows of its reduced row-echelon
+          form <m>R</m>.
+        </p>
+        <p>
+          <ol>
+            <li>
+              <p>
+                <em>The matrix <m>R</m> and the number <m>r</m>.</em> Subtract
+                <m>2</m> times row 1 from row 2 and <m>3</m> times row 1 from row 3,
+                then subtract the new row 2 from rows 1 and 3:
+                <md>
+                  A \longrightarrow
+                  \begin{bmatrix} 1 \amp 2 \amp 1 \\ 0 \amp 0 \amp 1 \\ 0 \amp 0 \amp 1 \end{bmatrix}
+                  \longrightarrow
+                  \begin{bmatrix} 1 \amp 2 \amp 0 \\ 0 \amp 0 \amp 1 \\ 0 \amp 0 \amp 0 \end{bmatrix} = R.
+                </md>
+                There are two pivots, in columns 1 and 3, so <m>r = 2</m> and
+                <m>\operatorname{rank} A = 2</m>.
+              </p>
+            </li>
+            <li>
+              <p>
+                <em>Rows of <m>R</m> from rows of <m>A</m>, and back.</em> Keeping track
+                of the row operations in step 1 gives
+                <md>
+                  <mrow>\vec{r}_1 \amp = 3\vec{a}_1 - \vec{a}_2 = \begin{bmatrix} 1 \amp 2 \amp 0 \end{bmatrix},</mrow>
+                  <mrow>\vec{r}_2 \amp = -2\vec{a}_1 + \vec{a}_2 = \begin{bmatrix} 0 \amp 0 \amp 1 \end{bmatrix},</mrow>
+                  <mrow>\vec{r}_3 \amp = -\vec{a}_1 - \vec{a}_2 + \vec{a}_3 = \begin{bmatrix} 0 \amp 0 \amp 0 \end{bmatrix}.</mrow>
+                </md>
+                Undoing the operations gives the rows of <m>A</m> back:
+                <md>
+                  <mrow>\vec{a}_1 \amp = \vec{r}_1 + \vec{r}_2,</mrow>
+                  <mrow>\vec{a}_2 \amp = 2\vec{r}_1 + 3\vec{r}_2,</mrow>
+                  <mrow>\vec{a}_3 \amp = 3\vec{r}_1 + 4\vec{r}_2.</mrow>
+                </md>
+                For instance
+                <m>2\vec{r}_1 + 3\vec{r}_2 = \begin{bmatrix} 2 \amp 4 \amp 0 \end{bmatrix} + \begin{bmatrix} 0 \amp 0 \amp 3 \end{bmatrix} = \vec{a}_2</m>.
+              </p>
+            </li>
+            <li>
+              <p>
+                <em>The same span, and it is <m>\operatorname{Col} A^T</m>.</em> By
+                step 2, every combination of <m>\vec{a}_1, \vec{a}_2, \vec{a}_3</m> is a
+                combination of <m>\vec{r}_1, \vec{r}_2</m>, and the other way around, so
+                the two sets of rows span the same subspace of <m>\R^3</m>. The rows of
+                <m>A</m>, written as columns, are the columns of
+                <md>
+                  A^T = \begin{bmatrix} 1 \amp 2 \amp 3 \\ 2 \amp 4 \amp 6 \\ 1 \amp 3 \amp 4 \end{bmatrix},
+                </md>
+                so this subspace is <m>\operatorname{Col} A^T</m>, and its dimension is
+                <m>\operatorname{rank} A^T</m>.
+              </p>
+            </li>
+            <li>
+              <p>
+                <em>The nonzero rows of <m>R</m> are independent.</em> There are
+                <m>r = 2</m> of them, <m>\vec{r}_1</m> and <m>\vec{r}_2</m>. A
+                combination <m>c_1\vec{r}_1 + c_2\vec{r}_2</m> equals
+                <m>\begin{bmatrix} c_1 \amp 2c_1 \amp c_2 \end{bmatrix}</m>. Its first
+                entry is <m>c_1</m>, because column 1 holds the leading <m>1</m> of
+                <m>\vec{r}_1</m> and a <m>0</m> of <m>\vec{r}_2</m>. Its third entry is
+                <m>c_2</m>, for the same reason in column 3. So the combination is zero
+                only when <m>c_1 = c_2 = 0</m>.
+              </p>
+            </li>
+            <li>
+              <p>
+                <em>Conclusion.</em> The rows <m>\vec{r}_1</m> and <m>\vec{r}_2</m>
+                span <m>\operatorname{Col} A^T</m> by step 3 and are independent by
+                step 4, so they are a basis for it. Hence
+                <m>\operatorname{rank} A^T = 2 = \operatorname{rank} A</m>.
+              </p>
+            </li>
+          </ol>
+        </p>
+        <p>
+          As a check, row reducing <m>A^T</m> directly also gives two pivots. Notice
+          that <m>\operatorname{Col} A</m> and <m>\operatorname{Col} A^T</m> are two
+          different planes in <m>\R^3</m>: the theorem says that they have the same
+          dimension, not that they are the same subspace.
+        </p>
+      </solution>
+    </example>
+
+    <theorem xml:id="thm-dim-complement">
+      <title>Dimension of the Orthogonal Complement</title>
+      <statement>
+        <p>
+          If <m>W</m> is a subspace of <m>\R^m</m>, then
+          <md>
+            \dim W + \dim W^{\perp} = m.
+          </md>
+        </p>
+      </statement>
+      <proof>
+        <p>
+          Let <m>k = \dim W</m>, and let <m>A</m> be the <m>m \times k</m> matrix whose
+          columns are a basis for <m>W</m>, so that <m>W = \operatorname{Col} A</m> and
+          <m>\operatorname{rank} A = k</m>. By
+          <xref ref="thm-col-perp-nul-transpose" text="type-global" />,
+          <m>W^{\perp} = \operatorname{Nul} A^T</m>. The matrix <m>A^T</m> has <m>m</m>
+          columns and, by <xref ref="thm-rank-transpose" text="type-global" />, rank
+          <m>k</m>. <xref ref="thm-rank-nullity" text="type-global" />, applied to
+          <m>A^T</m>, gives <m>k + \dim \operatorname{Nul} A^T = m</m>.
+        </p>
+      </proof>
+    </theorem>
+
+    <example xml:id="eg-dimension-count-r5">
+      <title>Predicting the Dimension of a Complement</title>
+      <statement>
+        <p>
+          Let <m>W</m> be the subspace of <m>\R^5</m> spanned by
+          <md>
+            \vec{v}_1 = \begin{bmatrix} 1 \\ 0 \\ 1 \\ 0 \\ 1 \end{bmatrix}, \qquad
+            \vec{v}_2 = \begin{bmatrix} 0 \\ 1 \\ 1 \\ 0 \\ 0 \end{bmatrix}, \qquad
+            \vec{v}_3 = \begin{bmatrix} 1 \\ 1 \\ 2 \\ 0 \\ 1 \end{bmatrix}.
+          </md>
+          Use <xref ref="thm-dim-complement" text="type-global" /> to predict
+          <m>\dim W^{\perp}</m>. Then find a basis for <m>W^{\perp}</m> and compare.
+        </p>
+      </statement>
+      <solution>
+        <p>
+          The theorem needs <m>\dim W</m>, not the number of spanning vectors. Put the
+          three vectors in rows and row reduce:
+          <md>
+            \begin{bmatrix} 1 \amp 0 \amp 1 \amp 0 \amp 1 \\ 0 \amp 1 \amp 1 \amp 0 \amp 0 \\ 1 \amp 1 \amp 2 \amp 0 \amp 1 \end{bmatrix}
+            \longrightarrow
+            \begin{bmatrix} 1 \amp 0 \amp 1 \amp 0 \amp 1 \\ 0 \amp 1 \amp 1 \amp 0 \amp 0 \\ 0 \amp 0 \amp 0 \amp 0 \amp 0 \end{bmatrix}.
+          </md>
+          There are two pivots, because <m>\vec{v}_3 = \vec{v}_1 + \vec{v}_2</m>. So
+          <m>\dim W = 2</m>, and the theorem predicts
+          <m>\dim W^{\perp} = 5 - 2 = 3</m>.
+        </p>
+        <p>
+          Now compute. By <xref ref="rem-recipe-complement" text="type-global" />,
+          <m>W^{\perp}</m> is the null space of the matrix just reduced. The reduced
+          form gives <m>y_1 = -y_3 - y_5</m> and <m>y_2 = -y_3</m>, with
+          <m>y_3, y_4, y_5</m> free, so a basis for <m>W^{\perp}</m> is
+          <md>
+            \begin{bmatrix} -1 \\ -1 \\ 1 \\ 0 \\ 0 \end{bmatrix}, \qquad
+            \begin{bmatrix} 0 \\ 0 \\ 0 \\ 1 \\ 0 \end{bmatrix}, \qquad
+            \begin{bmatrix} -1 \\ 0 \\ 0 \\ 0 \\ 1 \end{bmatrix}.
+          </md>
+          That is three vectors, as predicted: <m>2 + 3 = 5</m>.
+        </p>
+      </solution>
+    </example>
+
+    <corollary xml:id="cor-double-complement">
+      <title>The Complement of the Complement</title>
+      <statement>
+        <p>
+          For every subspace <m>W</m> of <m>\R^m</m>,
+          <m>(W^{\perp})^{\perp} = W</m>.
+        </p>
+      </statement>
+      <proof>
+        <p>
+          Every vector in <m>W</m> is orthogonal to every vector in <m>W^{\perp}</m>, so
+          <m>W \subseteq (W^{\perp})^{\perp}</m>. Applying
+          <xref ref="thm-dim-complement" text="type-global" /> twice,
+          <m>\dim (W^{\perp})^{\perp} = m - \dim W^{\perp} = \dim W</m>. Call this common
+          dimension <m>k</m>. A basis of <m>W</m> is a set of <m>k</m> linearly
+          independent vectors inside the <m>k</m>-dimensional subspace
+          <m>(W^{\perp})^{\perp}</m>. If they failed to span it, adjoining a vector
+          outside their span would produce <m>k + 1</m> linearly independent vectors in
+          a space spanned by <m>k</m> vectors. That is impossible by
+          <xref ref="thm-spanning-vs-independent" text="type-global" /> of
+          <xref ref="sec-basis-dimension" text="type-global" />: a spanning set has at
+          least as many vectors as a linearly independent set. So they span it, and
+          <m>(W^{\perp})^{\perp} = W</m>.
+        </p>
+      </proof>
+    </corollary>
+
+    <corollary xml:id="cor-nul-perp">
+      <title><m>(\operatorname{Nul} A)^{\perp} = \operatorname{Col} A^T</m></title>
+      <statement>
+        <p>
+          For every matrix <m>A</m>,
+          <m>(\operatorname{Nul} A)^{\perp} = \operatorname{Col} A^T</m>.
+        </p>
+      </statement>
+      <proof>
+        <p>
+          <xref ref="thm-col-perp-nul-transpose" text="type-global" />, applied to
+          <m>A^T</m> in place of <m>A</m>, gives
+          <m>(\operatorname{Col} A^T)^{\perp} = \operatorname{Nul} A</m>. Take the
+          orthogonal complement of both sides and apply
+          <xref ref="cor-double-complement" text="type-global" /> to
+          <m>W = \operatorname{Col} A^T</m>.
+        </p>
+      </proof>
+    </corollary>
+
+    <example xml:id="eg-counting-dimensions">
+      <title>Counting Dimensions</title>
+      <statement>
+        <p>
+          Let <m>A = \begin{bmatrix} 1 \amp 2 \amp 0 \amp 1 \\ 2 \amp 4 \amp 1 \amp 3 \\ 1 \amp 2 \amp 1 \amp 2 \end{bmatrix}</m>.
+          Find the dimensions of <m>\operatorname{Col} A</m> and of its orthogonal
+          complement in <m>\R^3</m>, and the dimensions of
+          <m>\operatorname{Nul} A</m> and of its orthogonal complement in <m>\R^4</m>.
+        </p>
+      </statement>
+      <solution>
+        <p>
+          Row reduction gives
+          <md>
+            A \longrightarrow
+            \begin{bmatrix} 1 \amp 2 \amp 0 \amp 1 \\ 0 \amp 0 \amp 1 \amp 1 \\ 0 \amp 0 \amp 0 \amp 0 \end{bmatrix},
+          </md>
+          so <m>\operatorname{rank} A = 2</m>. Then <m>W = \operatorname{Col} A</m> is a
+          plane in <m>\R^3</m>, and
+          <xref ref="thm-dim-complement" text="type-global" /> predicts that
+          <m>W^{\perp} = \operatorname{Nul} A^T</m> is a line. Solving
+          <m>A^T\vec{y} = \vec{0}</m> confirms it: <m>W^{\perp}</m> is spanned by
+          <m>\begin{bmatrix} 1 \\ -1 \\ 1 \end{bmatrix}</m>.
+        </p>
+        <p>
+          In <m>\R^4</m>, the same matrix gives
+          <m>\dim \operatorname{Nul} A = 4 - 2 = 2</m> and
+          <m>\dim \operatorname{Col} A^T = 2</m>, and these two planes are orthogonal
+          complements of each other by
+          <xref ref="cor-nul-perp" text="type-global" />.
+        </p>
+      </solution>
+    </example>
+
+    <remark xml:id="rem-complement-fills-space">
+      <title>A Subspace and Its Complement Fill the Space</title>
+      <p>
+        <xref ref="cor-double-complement" text="type-global" /> says that a subspace and
+        its complement determine each other. Together they fill out the whole space in a
+        precise sense: the next section will show that every vector <m>\vec{b}</m> in
+        <m>\R^m</m> splits in exactly one way as
+        <md>
+          \vec{b} = \vec{b}_{\parallel} + \vec{b}_{\perp},
+          \qquad \vec{b}_{\parallel} \in W, \quad \vec{b}_{\perp} \in W^{\perp}.
+        </md>
+      </p>
+    </remark>
   </subsection>
+
+  <!-- ================================================================ -->
+  <exercises xml:id="exercises-orthogonal-complements">
+    <title>Practice: Orthogonal Complements</title>
+
+    <exercise xml:id="exer-complement-plane-r3">
+      <statement>
+        <p>
+          Find <m>W^{\perp}</m> for
+          <m>W = \operatorname{Span}\left\{ \begin{bmatrix} 1 \\ 2 \\ 1 \end{bmatrix},
+          \begin{bmatrix} 0 \\ 1 \\ -1 \end{bmatrix} \right\}</m> in <m>\R^3</m>.
+        </p>
+      </statement>
+      <answer>
+        <p>
+          Solve <m>y_1 + 2y_2 + y_3 = 0</m>, <m>y_2 - y_3 = 0</m>: with <m>y_3 = t</m>,
+          <m>y_2 = t</m> and <m>y_1 = -3t</m>. So
+          <m>W^{\perp} = \operatorname{Span}\left\{ \begin{bmatrix} -3 \\ 1 \\ 1 \end{bmatrix} \right\}</m>.
+        </p>
+      </answer>
+    </exercise>
+
+    <exercise xml:id="exer-complement-basis-r4">
+      <statement>
+        <p>
+          Find a basis for <m>W^{\perp}</m> when
+          <m>W = \operatorname{Span}\left\{ \begin{bmatrix} 1 \\ 1 \\ 1 \\ 1 \end{bmatrix},
+          \begin{bmatrix} 1 \\ -1 \\ 1 \\ -1 \end{bmatrix} \right\}</m> in <m>\R^4</m>,
+          and check <xref ref="thm-dim-complement" text="type-global" />.
+        </p>
+      </statement>
+      <answer>
+        <p>
+          The system reduces to <m>y_1 + y_3 = 0</m>, <m>y_2 + y_4 = 0</m>, so a basis
+          is
+          <m>\begin{bmatrix} -1 \\ 0 \\ 1 \\ 0 \end{bmatrix}</m>,
+          <m>\begin{bmatrix} 0 \\ -1 \\ 0 \\ 1 \end{bmatrix}</m>. Dimensions:
+          <m>2 + 2 = 4</m>.
+        </p>
+      </answer>
+    </exercise>
+
+    <exercise xml:id="exer-symmetric-nul-col">
+      <statement>
+        <p>
+          Let <m>A</m> be a symmetric matrix. Show that every vector in
+          <m>\operatorname{Nul} A</m> is orthogonal to every vector in
+          <m>\operatorname{Col} A</m>.
+        </p>
+      </statement>
+      <answer>
+        <p>
+          By <xref ref="thm-col-perp-nul-transpose" text="type-global" />,
+          <m>(\operatorname{Col} A)^{\perp} = \operatorname{Nul} A^T = \operatorname{Nul} A</m>.
+        </p>
+      </answer>
+    </exercise>
+  </exercises>
 </section>

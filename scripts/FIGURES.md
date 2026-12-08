@@ -110,12 +110,15 @@ also hide the player on the web page behind a picture that has to be clicked.)
 
 ## Asymptote figures
 
-Six figures are drawn with Asymptote. Two are in Chapter 10: `fig-length-r3`
+Seven figures are drawn with Asymptote. Three are in Chapter 10: `fig-length-r3`
 (Section 10.1: a vector in R^3, its shadow on the floor and the two right
-triangles that give its length) and `fig-plane-normal-line` (Section 10.2: a
+triangles that give its length), `fig-plane-normal-line` (Section 10.2: a
 plane through the origin and its normal line, with a right-angle marker that is
-a true square in space, one side along the line and one inside the plane). The
-other four are in Section 5.1: `fig-plane-subspace`
+a true square in space, one side along the line and one inside the plane; draw
+the side that lies in the plane too, or the square looks open) and
+`fig-complement-plane-r3` (Section 10.2: the plane spanned by (1, 1, 0) and
+(0, 1, 1), its normal vector (1, -1, 1) and the line it spans). The other four
+are in Section 5.1: `fig-plane-subspace`
 (a plane through the origin with two vectors and a linear combination of them),
 `fig-line-through-origin-subspace` (the line of the example "A Line through the
 Origin Is a Subspace", with two of its vectors and a linear combination), and

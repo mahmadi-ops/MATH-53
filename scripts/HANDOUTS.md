@@ -17,7 +17,7 @@ pretext build full --no-generate       # the complete book, on your computer onl
 ```
 
 So far Chapters 1 to 9 have handouts and release labels. Chapter 10 is still
-being written (Section 10.1 and Subsection 10.2.1 so far): its sections carry no
+being written (Sections 10.1 and 10.2 so far): its sections carry no
 release label and it has no handouts yet.
 
 ## Handouts
