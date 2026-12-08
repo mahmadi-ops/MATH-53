@@ -1,8 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  Subsections 10.3.1 to 10.3.4 are written. The two subsections after them still
-  carry the one-paragraph descriptions of the outline; the mathematics is to be
-  written later.
+  Section 10.3 is written (December 2026), from the 14 November draft with the
+  changes marked on the review copies.
 -->
 <section xml:id="sec-orthogonal-bases-projections" xmlns:xi="http://www.w3.org/2001/XInclude">
   <title>Orthogonal Bases and Projections</title>
@@ -1344,35 +1343,511 @@ currentpicture.addBox((-1.4,-1.8,-1.1),(4.2,3.6,4.5));
   </subsection>
 
   <!-- ================================================================ -->
-  <!-- OUTLINE: the subsections below are still to be written. -->
   <subsection xml:id="subsec-orthogonal-decomposition">
     <title>The Orthogonal Decomposition <m>\vec{b} = \vec{b}_{\parallel} + \vec{b}_{\perp}</m></title>
-    <p>
-      Proves that every <m>\vec{b} \in \R^m</m> can be written in exactly one way as
-      <m>\vec{b} = \vec{b}_{\parallel} + \vec{b}_{\perp}</m> with
-      <m>\vec{b}_{\parallel} \in W</m> and <m>\vec{b}_{\perp} \in W^{\perp}</m>, where
-      <m>\vec{b}_{\parallel}</m> is the projection onto <m>W</m> and
-      <m>\vec{b}_{\perp} = \vec{b} - \vec{b}_{\parallel}</m> is the projection onto
-      <m>W^{\perp}</m>. Derives the Pythagorean relation
-      <m>\| \vec{b} \|^2 = \| \vec{b}_{\parallel} \|^2 + \| \vec{b}_{\perp} \|^2</m>,
-      shows that the distance from <m>\vec{b}</m> to <m>W</m> is
-      <m>\| \vec{b}_{\perp} \|</m>, and gives the matrix version
-      <m>I = P + (I - P)</m>, where <m>I - P</m> projects onto <m>W^{\perp}</m>.
-    </p>
+
+    <theorem xml:id="thm-orthogonal-decomposition">
+      <title>Orthogonal Decomposition</title>
+      <statement>
+        <p>
+          Let <m>W</m> be a subspace of <m>\R^m</m>. Every vector <m>\vec{b}</m> in
+          <m>\R^m</m> can be written in exactly one way as
+          <md>
+            \vec{b} = \vec{b}_{\parallel} + \vec{b}_{\perp}
+          </md>
+          with <m>\vec{b}_{\parallel}</m> in <m>W</m> and <m>\vec{b}_{\perp}</m> in
+          <m>W^{\perp}</m>. Here <m>\vec{b}_{\parallel}</m> is the orthogonal projection
+          of <m>\vec{b}</m> onto <m>W</m>, and
+          <m>\vec{b}_{\perp} = \vec{b} - \vec{b}_{\parallel}</m> is the orthogonal
+          projection of <m>\vec{b}</m> onto <m>W^{\perp}</m>. Moreover
+          <md>
+            \| \vec{b} \|^2 = \| \vec{b}_{\parallel} \|^2 + \| \vec{b}_{\perp} \|^2,
+          </md>
+          and the distance from <m>\vec{b}</m> to <m>W</m>, meaning the smallest value
+          of <m>\| \vec{b} - \vec{w} \|</m> for <m>\vec{w}</m> in <m>W</m>, is
+          <m>\| \vec{b}_{\perp} \|</m>.
+        </p>
+      </statement>
+      <proof>
+        <p>
+          The subspace <m>W</m> has an orthogonal basis (the next section shows that
+          every subspace has one), so
+          <xref ref="thm-orthogonal-projection" text="type-global" /> applies to it.
+          Existence and uniqueness are parts (a) and (b) of that theorem: by (a),
+          <m>\vec{b}_{\parallel}</m> is in <m>W</m> and
+          <m>\vec{b}_{\perp} = \vec{b} - \vec{b}_{\parallel}</m> is in
+          <m>W^{\perp}</m>, and by (b) no other vector of <m>W</m> can take the place
+          of <m>\vec{b}_{\parallel}</m>.
+        </p>
+        <p>
+          For the second claim, <m>\vec{b}_{\perp}</m> is in <m>W^{\perp}</m>, and
+          <m>\vec{b} - \vec{b}_{\perp} = \vec{b}_{\parallel}</m> is in
+          <m>W = (W^{\perp})^{\perp}</m>
+          (<xref ref="cor-double-complement" text="type-global" />). So by part (b),
+          applied to the subspace <m>W^{\perp}</m>, <m>\vec{b}_{\perp}</m> is the
+          projection of <m>\vec{b}</m> onto <m>W^{\perp}</m>.
+        </p>
+        <p>
+          The Pythagorean relation holds because <m>\vec{b}_{\parallel}</m> and
+          <m>\vec{b}_{\perp}</m> are orthogonal
+          (<xref ref="thm-pythagorean-rn" text="type-global" />), and the distance
+          statement is part (c).
+        </p>
+      </proof>
+    </theorem>
+
+    <example xml:id="eg-projection-complement-true-false">
+      <title>True or False? The Decomposition in Matrix Form</title>
+      <introduction>
+        <p>
+          Let <m>P</m> be the projection matrix onto a subspace <m>W</m> of
+          <m>\R^m</m>, so that <m>\vec{b}_{\parallel} = P\vec{b}</m> for every
+          <m>\vec{b}</m> in <m>\R^m</m>
+          (<xref ref="thm-projection-matrix" text="type-global" />). The decomposition
+          <m>\vec{b} = \vec{b}_{\parallel} + \vec{b}_{\perp}</m> can then be written
+          with matrices. Choose <em>True</em> or <em>False</em> for each statement, then
+          select <em>Check Me</em> to see feedback. You can change your answer and check
+          again.
+        </p>
+      </introduction>
+      <task xml:id="tf-decomposition-b-perp">
+        <statement correct="yes">
+          <p>
+            For every <m>\vec{b}</m> in <m>\R^m</m>,
+            <m>\vec{b}_{\perp} = (I - P)\vec{b}</m>.
+          </p>
+        </statement>
+        <feedback>
+          <p>
+            True.
+            <m>\vec{b}_{\perp} = \vec{b} - \vec{b}_{\parallel} = I\vec{b} - P\vec{b} = (I - P)\vec{b}</m>.
+          </p>
+        </feedback>
+      </task>
+      <task xml:id="tf-decomposition-complement-projection">
+        <statement correct="yes">
+          <p>
+            <m>I - P</m> is the projection matrix onto <m>W^{\perp}</m>.
+          </p>
+        </statement>
+        <feedback>
+          <p>
+            True. By <xref ref="thm-orthogonal-decomposition" text="type-global" />,
+            <m>\vec{b}_{\perp}</m> is the orthogonal projection of <m>\vec{b}</m> onto
+            <m>W^{\perp}</m>, and <m>\vec{b}_{\perp} = (I - P)\vec{b}</m> for every
+            <m>\vec{b}</m>. So multiplying by <m>I - P</m> projects onto
+            <m>W^{\perp}</m>, and the decomposition
+            <m>\vec{b} = \vec{b}_{\parallel} + \vec{b}_{\perp}</m> is the matrix identity
+            <m>I = P + (I - P)</m> applied to <m>\vec{b}</m>.
+          </p>
+        </feedback>
+      </task>
+      <task xml:id="tf-decomposition-in-w">
+        <statement correct="no">
+          <p>
+            If <m>\vec{b}</m> is a nonzero vector in <m>W</m>, then
+            <m>(I - P)\vec{b} = \vec{b}</m>.
+          </p>
+        </statement>
+        <feedback>
+          <p>
+            False. If <m>\vec{b}</m> is in <m>W</m>, then <m>P\vec{b} = \vec{b}</m>,
+            because the projection of a vector of <m>W</m> is the vector itself. So
+            <m>(I - P)\vec{b} = \vec{b} - \vec{b} = \vec{0}</m>: a vector of <m>W</m>
+            has no part in <m>W^{\perp}</m>. The vectors with
+            <m>(I - P)\vec{b} = \vec{b}</m> are the vectors of <m>W^{\perp}</m>.
+          </p>
+        </feedback>
+      </task>
+      <task xml:id="tf-decomposition-product">
+        <statement correct="yes">
+          <p>
+            <m>P(I - P)</m> is the zero matrix.
+          </p>
+        </statement>
+        <feedback>
+          <p>
+            True. <m>P(I - P) = P - P^2 = P - P</m>, because <m>P^2 = P</m>. In words:
+            <m>(I - P)\vec{b}</m> is in <m>W^{\perp}</m>, and the projection onto
+            <m>W</m> of a vector of <m>W^{\perp}</m> is <m>\vec{0}</m>.
+          </p>
+        </feedback>
+      </task>
+    </example>
+
+    <example xml:id="eg-distance-point-plane">
+      <title>Distance from a Point to a Plane</title>
+      <statement>
+        <p>
+          Find the distance from
+          <m>\vec{b} = \begin{bmatrix} 1 \\ 2 \\ 3 \end{bmatrix}</m> to the plane
+          <m>W</m> of <xref ref="eg-projecting-onto-plane" text="type-global" />, and
+          check the Pythagorean relation of
+          <xref ref="thm-orthogonal-decomposition" text="type-global" />.
+        </p>
+      </statement>
+      <solution>
+        <p>
+          In <xref ref="eg-projecting-onto-plane" text="type-global" /> we found
+          <md>
+            \vec{b}_{\parallel} = \begin{bmatrix} 7/3 \\ 2/3 \\ 5/3 \end{bmatrix}, \qquad
+            \vec{b}_{\perp} = \begin{bmatrix} -4/3 \\ 4/3 \\ 4/3 \end{bmatrix}
+            = \frac{4}{3} \begin{bmatrix} -1 \\ 1 \\ 1 \end{bmatrix}.
+          </md>
+          The distance from <m>\vec{b}</m> to <m>W</m> is the length of
+          <m>\vec{b}_{\perp}</m>:
+          <md>
+            \| \vec{b}_{\perp} \| = \frac{4}{3} \sqrt{1 + 1 + 1} = \frac{4}{\sqrt{3}} \approx 2.31.
+          </md>
+        </p>
+        <p>
+          The Pythagorean relation checks:
+          <m>\| \vec{b} \|^2 = 1 + 4 + 9 = 14</m>,
+          <m>\| \vec{b}_{\parallel} \|^2 = \dfrac{49 + 4 + 25}{9} = \dfrac{26}{3}</m>,
+          <m>\| \vec{b}_{\perp} \|^2 = \dfrac{16}{3}</m>, and
+          <md>
+            \frac{26}{3} + \frac{16}{3} = 14.
+          </md>
+          <xref ref="fig-distance-point-plane" text="type-global" /> shows the right
+          triangle. Its longest side is <m>\vec{b}</m> itself: the origin is also a
+          point of <m>W</m>, and its distance from <m>\vec{b}</m> is
+          <m>\| \vec{b} \| = \sqrt{14} \approx 3.74</m>, more than the distance
+          <m>2.31</m> measured along the perpendicular.
+        </p>
+      </solution>
+    </example>
+
+    <figure xml:id="fig-distance-point-plane">
+      <caption>
+        The distance from <m>\vec{b}</m> to the plane <m>W</m> of
+        <xref ref="eg-distance-point-plane" text="type-global" /> is measured along the
+        perpendicular: it is <m>\| \vec{b}_{\perp} \| = 4/\sqrt{3}</m>. The other two
+        sides of the right triangle have lengths
+        <m>\| \vec{b} \| = \sqrt{14}</m> and
+        <m>\| \vec{b}_{\parallel} \| = \sqrt{26/3}</m>. In the web version the picture
+        can be rotated.
+      </caption>
+      <image width="80%">
+        <description>
+          <p>
+            The three coordinate axes and a tilted patch of the plane W through the
+            origin, drawn with a grid. A dark arrow b runs from the origin to the point
+            1, 2, 3, off the plane; it is labelled with its length, the square root of
+            14. An olive arrow b parallel runs from the origin inside the plane; it is
+            labelled with its length, the square root of 26 thirds. A thick wine
+            segment joins the tip of b parallel to the tip of b; it is labelled with
+            its length, 4 over the square root of 3. A small square at the tip of b
+            parallel marks the right angle between the plane and the wine segment.
+          </p>
+        </description>
+        <asymptote label="asymptote-distance-point-plane"><![CDATA[
+import graph3;
+texpreamble("\usepackage[T1]{fontenc}\usepackage[sc]{mathpazo}\usepackage{amsmath}");
+// Larger lettering, so that the labels stay readable on a phone.
+defaultpen(fontsize(13pt));
+viewportmargin=(16,16);
+// HTML remains rotatable; print output uses vector rendering.
+if(settings.outformat != "html") settings.render=0;
+size(10.5cm,9.5cm);
+currentprojection=orthographic(camera=(-5,-4,6),up=Z);
+currentlight=nolight;
+
+// The book's colours.
+pen wine=rgb("5E011C"), olive=rgb("4A5D23"), mustard=rgb("876801"), slate=rgb("404040");
+
+// W is spanned by the orthogonal vectors w1 and w2.
+triple w1=(1,1,0), w2=(1,-1,2), b=(1,2,3);
+real c1=dot(b,w1)/dot(w1,w1), c2=dot(b,w2)/dot(w2,w2);
+triple bpar=c1*w1+c2*w2, bperp=b-bpar;
+triple P(real s, real t) {return s*w1+t*w2;}
+
+// Coordinate axes.
+pen ax=gray(0.45)+linewidth(0.5pt);
+draw(Label("$x$",1),(-1.2,0,0)--(4.0,0,0),ax,Arrow3(size=5));
+draw(Label("$y$",1),(0,-1.6,0)--(0,3.4,0),ax,Arrow3(size=5));
+draw(Label("$z$",1),(0,0,-0.9)--(0,0,4.0),ax,Arrow3(size=5));
+// Room for the label above the end of the z-axis in the print version.
+draw((0,0,4.4)--(0,0,4.45),invisible);
+
+// A patch of W, with lines parallel to w1 and to w2.
+real slo=-0.5, shi=2.3, tlo=-0.4, thi=1.5;
+path3 patch=P(slo,tlo)--P(shi,tlo)--P(shi,thi)--P(slo,thi)--cycle;
+draw(surface(patch),olive+opacity(0.20));
+draw(patch,olive+opacity(0.7)+linewidth(0.6pt));
+for(real k=slo+0.5; k<shi; k+=0.5)
+  draw(P(k,tlo)--P(k,thi),olive+opacity(0.28)+linewidth(0.3pt));
+for(real k=tlo+0.4; k<thi; k+=0.4)
+  draw(P(slo,k)--P(shi,k),olive+opacity(0.28)+linewidth(0.3pt));
+label("$W$",P(shi-0.25,thi-0.2),olive);
+
+// The right angle at the tip of bpar. The marker has one side inside the plane,
+// pointing back along bpar, and one side along bperp, so it is a true square in
+// space.
+real d=0.34;
+triple ep=unit(bpar), en=unit(bperp);
+draw(bpar-d*ep--bpar-d*ep+d*en--bpar+d*en,black+linewidth(0.7pt));
+
+// The projection, b, and the shortest segment from the plane to b.
+draw(O--bpar,olive+linewidth(2.4pt),Arrow3(size=8));
+draw(O--b,slate+linewidth(2pt),Arrow3(size=8));
+draw(bpar--b,wine+linewidth(2.4pt));
+
+// The vectors and the lengths of the three sides of the right triangle.
+label("$\vec{b}$",b,N,slate);
+label("$\vec{b}_{\parallel}$",bpar,E,olive);
+label("$\sqrt{14}$",0.55*b,W,slate);
+label("$\sqrt{26/3}$",0.5*bpar,E,olive);
+label("$\dfrac{4}{\sqrt{3}}$",0.5*(bpar+b),NE,wine);
+dot(O,black+linewidth(3.5pt));
+
+// Reserve space around strokes and labels in the interactive viewport.
+currentpicture.addBox((-1.4,-1.8,-1.1),(4.2,3.6,4.5));
+]]></asymptote>
+      </image>
+    </figure>
   </subsection>
 
+  <!-- ================================================================ -->
   <subsection xml:id="subsec-orthogonal-matrices">
     <title>Orthogonal Matrices</title>
+
+    <definition xml:id="def-orthogonal-matrix">
+      <title>Orthogonal Matrix</title>
+      <statement>
+        <p>
+          An <term>orthogonal matrix</term> is a square matrix <m>Q</m> whose columns
+          form an orthonormal basis of <m>\R^m</m>. Equivalently, <m>Q</m> is
+          <m>m \times m</m> and <m>Q^TQ = I_m</m>.
+        </p>
+      </statement>
+    </definition>
+
     <p>
-      Defines an <term>orthogonal matrix</term> as a square <m>m \times m</m> matrix
-      <m>Q</m> whose columns form an orthonormal basis for <m>\R^m</m>, and proves that
-      such a <m>Q</m> is invertible with <m>Q^{-1} = Q^T</m>, so that
-      <m>QQ^T = Q^TQ = I</m> and the rows of <m>Q</m> are orthonormal too. Shows that
-      <m>Q</m> preserves lengths, distances, and angles, and that
-      <m>\det Q = \pm 1</m>. Identifies the rotations and reflections of
-      <xref ref="sec-special-transformations" text="type-global" /> as exactly the
-      <m>2 \times 2</m> orthogonal matrices, and notes that products and inverses of
-      orthogonal matrices are orthogonal.
+      The two descriptions agree. If <m>Q</m> is <m>m \times m</m> and
+      <m>Q^TQ = I_m</m>, its <m>m</m> columns are orthonormal by
+      <xref ref="thm-orthonormal-columns" text="type-global" />, so they are linearly
+      independent by <xref ref="thm-orthogonal-sets-independent" text="type-global" />.
+      Linearly independent columns of a square matrix also span <m>\R^m</m>
+      (<xref ref="thm-invertible-matrix-theorem" text="type-global" />), so the columns
+      form an orthonormal basis of <m>\R^m</m>.
     </p>
+
+    <remark xml:id="rem-orthogonal-matrix-name">
+      <title>An Unfortunate Name</title>
+      <p>
+        The name is traditional and slightly unfortunate: the columns must be
+        ortho<em>normal</em>, not merely orthogonal.
+      </p>
+    </remark>
+
+    <theorem xml:id="thm-orthogonal-matrix-properties">
+      <title>Properties of Orthogonal Matrices</title>
+      <statement>
+        <p>
+          Let <m>Q</m> be an <m>m \times m</m> orthogonal matrix.
+        </p>
+        <p>
+          <ol marker="(a)">
+            <li>
+              <p>
+                <m>Q</m> is invertible and <m>Q^{-1} = Q^T</m>. Consequently
+                <m>QQ^T = I_m</m> as well, so the <em>rows</em> of <m>Q</m> are also
+                orthonormal.
+              </p>
+            </li>
+            <li>
+              <p>
+                <m>Q</m> preserves dot products, lengths, distances, and angles.
+              </p>
+            </li>
+            <li>
+              <p>
+                <m>\det Q = \pm 1</m>.
+              </p>
+            </li>
+            <li>
+              <p>
+                The inverse of <m>Q</m> and the product of <m>Q</m> with another
+                <m>m \times m</m> orthogonal matrix are orthogonal.
+              </p>
+            </li>
+          </ol>
+        </p>
+      </statement>
+      <proof>
+        <p>
+          (a) <m>Q^TQ = I_m</m> exhibits a matrix that multiplies <m>Q</m> to give the
+          identity, so <m>Q</m> is invertible by
+          <xref ref="thm-invertible-matrix-theorem" text="type-global" />, and
+          multiplying <m>Q^TQ = I_m</m> on the right by <m>Q^{-1}</m> gives
+          <m>Q^T = Q^{-1}</m>. Then <m>QQ^T = QQ^{-1} = I_m</m>. By
+          <xref ref="thm-orthonormal-columns" text="type-global" />, applied to
+          <m>Q^T</m>, this says that the columns of <m>Q^T</m>, that is, the rows of
+          <m>Q</m>, are orthonormal.
+        </p>
+        <p>
+          (b) This is <xref ref="thm-orthonormal-columns" text="type-global" /> and
+          <xref ref="cor-orthonormal-columns-lengths" text="type-global" />. Distances
+          and angles are computed from dot products and lengths, so they are preserved
+          too.
+        </p>
+        <p>
+          (c) Since <m>\det Q^T = \det Q</m>
+          (<xref ref="thm-det-transpose" text="type-global" />) and determinants
+          multiply (<xref ref="thm-det-product" text="type-global" />),
+          <md>
+            1 = \det (Q^TQ) = (\det Q^T)(\det Q) = (\det Q)^2.
+          </md>
+        </p>
+        <p>
+          (d) The inverse of <m>Q</m> is <m>Q^T</m>, and
+          <m>(Q^T)^TQ^T = QQ^T = I_m</m> by (a), so <m>Q^T</m> is orthogonal. If
+          <m>Q_1</m> and <m>Q_2</m> are orthogonal <m>m \times m</m> matrices, then
+          <md>
+            <mrow>(Q_1Q_2)^T(Q_1Q_2) \amp = Q_2^TQ_1^TQ_1Q_2</mrow>
+            <mrow>\amp = Q_2^TQ_2 = I_m,</mrow>
+          </md>
+          so <m>Q_1Q_2</m> is orthogonal.
+        </p>
+      </proof>
+    </theorem>
+
+    <example xml:id="eg-orthogonal-matrix-3x3">
+      <title>A <m>3 \times 3</m> Orthogonal Matrix</title>
+      <statement>
+        <p>
+          Show that
+          <m>Q = \dfrac{1}{3} \begin{bmatrix} 1 \amp 2 \amp 2 \\ 2 \amp 1 \amp -2 \\ 2 \amp -2 \amp 1 \end{bmatrix}</m>
+          is an orthogonal matrix. Find <m>Q^{-1}</m> and <m>\det Q</m>.
+        </p>
+      </statement>
+      <solution>
+        <p>
+          Each column has length <m>\frac{1}{3} \sqrt{1 + 4 + 4} = 1</m>, and different
+          columns have dot product <m>0</m>:
+          <md>
+            <mrow>\tfrac{1}{9} (2 + 2 - 4) \amp = 0,</mrow>
+            <mrow>\tfrac{1}{9} (2 - 4 + 2) \amp = 0,</mrow>
+            <mrow>\tfrac{1}{9} (4 - 2 - 2) \amp = 0.</mrow>
+          </md>
+          So <m>Q</m> is orthogonal and <m>Q^{-1} = Q^T</m>. This particular <m>Q</m> is
+          symmetric, so it is its own inverse.
+        </p>
+        <p>
+          For the determinant, <xref ref="thm-det-scalar-multiple" text="type-global" />
+          takes the factor <m>\frac{1}{3}</m> out three times, once for each row.
+          Expanding what is left along the first row,
+          <md>
+            <mrow>\det Q \amp = \frac{1}{27} \bigl( 1(1 - 4) - 2(2 + 4) + 2(-4 - 2) \bigr)</mrow>
+            <mrow>\amp = \frac{-27}{27} = -1,</mrow>
+          </md>
+          one of the two values that
+          <xref ref="thm-orthogonal-matrix-properties" text="type-global" /> allows.
+        </p>
+      </solution>
+    </example>
+
+    <example xml:id="eg-orthogonal-matrices-2x2">
+      <title>The <m>2 \times 2</m> Orthogonal Matrices</title>
+      <statement>
+        <p>
+          Describe every <m>2 \times 2</m> orthogonal matrix.
+        </p>
+      </statement>
+      <solution>
+        <p>
+          The first column of a <m>2 \times 2</m> orthogonal matrix is a unit vector, so
+          it is <m>\begin{bmatrix} \cos\theta \\ \sin\theta \end{bmatrix}</m> for some
+          angle <m>\theta</m>. The second column is a unit vector orthogonal to the
+          first, and there are only two of those:
+          <m>\pm \begin{bmatrix} -\sin\theta \\ \cos\theta \end{bmatrix}</m>. So every
+          <m>2 \times 2</m> orthogonal matrix is one of
+          <md>
+            \begin{bmatrix} \cos\theta \amp -\sin\theta \\ \sin\theta \amp \cos\theta \end{bmatrix}
+            \qquad \text{or} \qquad
+            \begin{bmatrix} \cos\theta \amp \sin\theta \\ \sin\theta \amp -\cos\theta \end{bmatrix}.
+          </md>
+        </p>
+        <p>
+          The first is the matrix of the rotation <m>R_\theta</m> of
+          <xref ref="subsec-rotations" text="type-global" />, with determinant
+          <m>\cos^2\theta + \sin^2\theta = +1</m>. The second has determinant
+          <m>-\cos^2\theta - \sin^2\theta = -1</m>. It is the matrix of the reflection
+          in the line through the origin that makes the angle <m>\theta/2</m> with the
+          <m>x</m>-axis. Indeed, the matrix found in
+          <xref ref="eg-reflection-y-mx" text="type-global" /> for the line of slope
+          <m>m = \tan(\theta/2)</m> has first column
+          <m>\begin{bmatrix} \cos\theta \\ \sin\theta \end{bmatrix}</m> and second
+          column <m>\begin{bmatrix} \sin\theta \\ -\cos\theta \end{bmatrix}</m>, by the
+          double-angle formulas. (For <m>\theta = \pi</m> the line is the
+          <m>y</m>-axis.)
+        </p>
+        <p>
+          Rotations and reflections are thus exactly the <m>2 \times 2</m> orthogonal
+          matrices.
+        </p>
+      </solution>
+    </example>
   </subsection>
+
+  <!-- ================================================================ -->
+  <exercises xml:id="exercises-orthogonal-bases-projections">
+    <title>Practice: Orthogonal Bases and Projections</title>
+
+    <exercise xml:id="exer-coordinates-orthogonal-basis">
+      <statement>
+        <p>
+          Using the orthogonal basis of
+          <xref ref="eg-coordinates-without-row-reduction" text="type-global" />, write
+          <m>\vec{b} = \begin{bmatrix} 6 \\ 0 \\ 3 \end{bmatrix}</m> as a combination of
+          <m>\vec{w}_1, \vec{w}_2, \vec{w}_3</m>.
+        </p>
+      </statement>
+      <answer>
+        <p>
+          <m>c_1 = \frac{6}{2} = 3</m>, <m>c_2 = \frac{6 + 6}{6} = 2</m>,
+          <m>c_3 = \frac{6 - 3}{3} = 1</m>, so
+          <m>\vec{b} = 3\vec{w}_1 + 2\vec{w}_2 + \vec{w}_3</m>.
+        </p>
+      </answer>
+    </exercise>
+
+    <exercise xml:id="exer-projection-r4">
+      <statement>
+        <p>
+          Let
+          <m>W = \operatorname{Span}\left\{ \begin{bmatrix} 1 \\ 0 \\ 1 \\ 0 \end{bmatrix},
+          \begin{bmatrix} 0 \\ 1 \\ 0 \\ 1 \end{bmatrix} \right\}</m> and
+          <m>\vec{b} = \begin{bmatrix} 1 \\ 2 \\ 3 \\ 4 \end{bmatrix}</m>. Find
+          <m>\vec{b}_{\parallel}</m>, <m>\vec{b}_{\perp}</m>, and the distance from
+          <m>\vec{b}</m> to <m>W</m>.
+        </p>
+      </statement>
+      <answer>
+        <p>
+          The spanning vectors are orthogonal.
+          <m>\vec{b}_{\parallel} = \frac{4}{2} (1, 0, 1, 0) + \frac{6}{2} (0, 1, 0, 1) = (2, 3, 2, 3)</m>,
+          <m>\vec{b}_{\perp} = (-1, -1, 1, 1)</m>, and the distance is
+          <m>\| \vec{b}_{\perp} \| = 2</m>.
+        </p>
+      </answer>
+    </exercise>
+
+    <exercise xml:id="exer-projection-matrix-line">
+      <statement>
+        <p>
+          Find the matrix <m>P</m> of the orthogonal projection onto the line spanned by
+          <m>\vec{a} = \begin{bmatrix} 1 \\ 2 \\ 2 \end{bmatrix}</m>, and use it to
+          project <m>\vec{b} = \begin{bmatrix} 3 \\ 0 \\ 3 \end{bmatrix}</m>.
+        </p>
+      </statement>
+      <answer>
+        <p>
+          <m>P = \dfrac{\vec{a}\vec{a}^T}{\vec{a} \cdot \vec{a}}
+          = \dfrac{1}{9} \begin{bmatrix} 1 \amp 2 \amp 2 \\ 2 \amp 4 \amp 4 \\ 2 \amp 4 \amp 4 \end{bmatrix}</m>,
+          and <m>P\vec{b} = \begin{bmatrix} 1 \\ 2 \\ 2 \end{bmatrix}</m>.
+        </p>
+      </answer>
+    </exercise>
+  </exercises>
 </section>
