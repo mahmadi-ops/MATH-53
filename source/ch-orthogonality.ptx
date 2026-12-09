@@ -3,14 +3,15 @@
   Chapter: Orthogonality and Its Applications
   MATH 53, Linear Algebra (Mehdi Ahmadi)
 
-  Status: Sections 10.1 to 10.3 are written (December 2026), in
+  Status: Sections 10.1 to 10.4 are written (December 2026), in
   source/orthogonality/sec-dot-product-rn.ptx,
-  source/orthogonality/sec-orthogonal-complements.ptx and
-  source/orthogonality/sec-orthogonal-bases-projections.ptx. Sections 10.4 to 10.6
-  (in this file) are still the OUTLINE: each subsection carries a one-paragraph
-  description of what it will contain, and the mathematics is to be written later.
-  As a section is written, move it to source/orthogonality/sec-*.ptx and pull it in
-  with xi:include, exactly as the other chapters do.
+  source/orthogonality/sec-orthogonal-complements.ptx,
+  source/orthogonality/sec-orthogonal-bases-projections.ptx and
+  source/orthogonality/sec-gram-schmidt.ptx. Sections 10.5 and 10.6 (in this file)
+  are still the OUTLINE: each subsection carries a one-paragraph description of what
+  it will contain, and the mathematics is to be written later. As a section is
+  written, move it to source/orthogonality/sec-*.ptx and pull it in with xi:include,
+  exactly as the other chapters do.
 
   Included in source/main.ptx as the final content chapter, after ch-applications.ptx
   and before ch-problems.ptx. (It draws on Chapters 2, 4, 5 and the dot product of
@@ -67,77 +68,7 @@
   <xi:include href="orthogonality/sec-orthogonal-bases-projections.ptx" />
 
   <!-- ================================================================ -->
-  <section xml:id="sec-gram-schmidt">
-    <title>Finding Orthogonal Bases</title>
-
-    <introduction>
-      <p>
-        The projection formula needs an orthogonal basis, and most bases are not
-        orthogonal. The Gram<ndash />Schmidt algorithm repairs this: starting from any
-        basis of a subspace it subtracts off projections one vector at a time and leaves
-        an orthogonal basis behind. Recording the algorithm in matrix form produces the
-        <m>QR</m> factorization, the orthogonal counterpart of the elementary-matrix
-        factorization of <xref ref="sec-elementary-matrices" text="type-global" />.
-      </p>
-    </introduction>
-
-    <subsection xml:id="subsec-gram-schmidt-algorithm">
-      <title>The Gram<ndash />Schmidt Algorithm</title>
-      <p>
-        Starts with two vectors in the plane, replaces the second by its component
-        perpendicular to the first, and then states the general algorithm: given a basis
-        <m>\vec{v}_1, \ldots, \vec{v}_n</m> for a subspace <m>W</m> of <m>\R^m</m>, set
-        <md>
-          <mrow>\vec{w}_1 \amp = \vec{v}_1,</mrow>
-          <mrow>\vec{w}_2 \amp = \vec{v}_2
-            - \frac{\vec{v}_2 \cdot \vec{w}_1}{\vec{w}_1 \cdot \vec{w}_1}\vec{w}_1,</mrow>
-          <mrow>\vec{w}_3 \amp = \vec{v}_3
-            - \frac{\vec{v}_3 \cdot \vec{w}_1}{\vec{w}_1 \cdot \vec{w}_1}\vec{w}_1
-            - \frac{\vec{v}_3 \cdot \vec{w}_2}{\vec{w}_2 \cdot \vec{w}_2}\vec{w}_2,</mrow>
-          <mrow>\amp \;\; \vdots</mrow>
-          <mrow>\vec{w}_n \amp = \vec{v}_n
-            - \frac{\vec{v}_n \cdot \vec{w}_1}{\vec{w}_1 \cdot \vec{w}_1}\vec{w}_1
-            - \cdots
-            - \frac{\vec{v}_n \cdot \vec{w}_{n-1}}{\vec{w}_{n-1} \cdot \vec{w}_{n-1}}\vec{w}_{n-1}.</mrow>
-        </md>
-        Each <m>\vec{w}_k</m> is <m>\vec{v}_k</m> minus its projection onto
-        <m>\operatorname{Span}\{ \vec{w}_1, \ldots, \vec{w}_{k-1} \}</m>, so the
-        <m>\vec{w}_k</m> are orthogonal, nonzero, and span the same subspace as the
-        <m>\vec{v}_k</m>. Fully worked examples in <m>\R^3</m> and <m>\R^4</m>, plus an
-        animation that shows each subtraction geometrically.
-      </p>
-    </subsection>
-
-    <subsection xml:id="subsec-orthonormal-from-orthogonal">
-      <title>From Orthogonal to Orthonormal</title>
-      <p>
-        Normalizes the output of Gram<ndash />Schmidt by setting
-        <m>\vec{u}_j = \vec{w}_j / \| \vec{w}_j \|</m>, discusses when it is worth doing
-        (it costs square roots but simplifies every later formula, since
-        <m>\vec{w}_j \cdot \vec{w}_j</m> becomes <m>1</m>), and shows how to extend an
-        orthonormal basis of a subspace <m>W</m> to an orthonormal basis of all of
-        <m>\R^m</m> by running the algorithm on a basis of <m>W^{\perp}</m>. Includes a
-        short Sage cell that carries out Gram<ndash />Schmidt so that hand computations can
-        be checked.
-      </p>
-    </subsection>
-
-    <subsection xml:id="subsec-qr-factorization">
-      <title>The <m>QR</m> Factorization</title>
-      <p>
-        Rewrites the Gram<ndash />Schmidt equations to express each original vector in
-        terms of the orthonormal ones, <m>\vec{v}_k = r_{1k}\vec{u}_1 + \cdots + r_{kk}\vec{u}_k</m>
-        with <m>r_{jk} = \vec{v}_k \cdot \vec{u}_j</m>, and reads the result as a matrix
-        equation: if the columns of the <m>m \times n</m> matrix <m>A</m> are linearly
-        independent, then <m>A = QR</m>, where the columns of <m>Q</m> form an orthonormal
-        basis for <m>\operatorname{Col} A</m> and <m>R = Q^TA</m> is <m>n \times n</m>,
-        upper triangular, and invertible with positive diagonal entries. Worked examples
-        compute <m>Q</m> and <m>R</m> by hand for <m>3 \times 2</m> and <m>3 \times 3</m>
-        matrices, and a remark explains why numerical software prefers <m>QR</m> to
-        row reduction.
-      </p>
-    </subsection>
-  </section>
+  <xi:include href="orthogonality/sec-gram-schmidt.ptx" />
 
   <!-- ================================================================ -->
   <section xml:id="sec-least-squares">

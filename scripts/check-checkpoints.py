@@ -41,11 +41,13 @@ OLIVE = 'rgb(74, 93, 35)'
 WINE = 'rgb(94, 1, 28)'
 WINE_TINT = 'rgb(249, 243, 244)'
 UNLISTED = 987          # a number no feedback test names: it must reach the general hint
-# Script errors that belong to the page, not to the checkpoints: the search index is
-# an external service, blocked here; and PreTeXt 2.56.2's own handler for releasing
-# the Enter key reads a variable its scripts no longer define (after the key has
-# already done its work, so nothing is lost).
-KNOWN_ERRORS = ('lunr is not defined', 'knowl_focus_stack is not defined')
+# Script errors that belong to the page, not to the checkpoints: the search index,
+# the Sage cell server and Asymptote's WebGL library are external services, blocked
+# here (so Sage cells and rotatable 3D figures cannot start); and PreTeXt 2.56.2's
+# own handler for releasing the Enter key reads a variable its scripts no longer
+# define (after the key has already done its work, so nothing is lost).
+KNOWN_ERRORS = ('lunr is not defined', 'knowl_focus_stack is not defined', 'sagecell is not defined',
+                'webGLStart is not defined', "Cannot set properties of undefined (setting 'canvasWidth')")
 
 # Where each checkpoint lives, and the givens its introduction must state. The
 # givens are the starting point of the independent arithmetic below, so a change
@@ -95,6 +97,13 @@ CHECKPOINTS = {
         'title': 'Powers Without the Matrix',
         'givens': [r'A\vec{v}_1=2\vec{v}_1', r'A\vec{v}_2=-\vec{v}_2',
                    r'\vec{x}=3\vec{v}_1+\vec{v}_2'],
+    },
+    'ck-shape-orientation': {
+        'source': 'orthogonality/sec-gram-schmidt.ptx',
+        'page': 'sec-gram-schmidt',
+        'subsection': 'subsec-qr-geometry',
+        'title': 'Redesign the Transformed Cube',
+        'givens': [r'A=Q(\pi/4)R(1,2)', r'R(s,k)', r'Q(\theta)'],
     },
 }
 
@@ -382,6 +391,55 @@ def model_powers_without_matrix(rng):
             {'ck-powers-eigenvectors': [always(column) for column in zip(*votes)]}, {})
 
 
+def model_shape_orientation(rng):
+    """A = Q(theta) R(s, k): Q(theta) turns about the y-axis, R(s, k) shears and stretches.
+
+    The rotation is played by several rotations about the y-axis with rational cosine
+    and sine, so that everything stays exact; the answers must not depend on which.
+    Each goal is then tested on every R(s, k) in a grid, and exactly one must pass.
+    """
+    def rotation(c, s):
+        return [[c, 0, s], [0, 1, 0], [-s, 0, c]]
+
+    def deformation(s, k):
+        return [[Fraction(1), s, Fraction(0)], [Fraction(0), Fraction(1), Fraction(0)],
+                [Fraction(0), Fraction(0), k]]
+
+    def gram(matrix):          # all dot products of the images of e1, e2, e3
+        return product(transpose(matrix), matrix)
+
+    rotations = [rotation(Fraction(a, c), Fraction(b, c)) for a, b, c in [(3, 4, 5), (4, 3, 5), (5, 12, 13), (1, 0, 1)]]
+    for Q in rotations:
+        assert product(transpose(Q), Q) == identity(3)
+    grid = [(Fraction(s), Fraction(k)) for s in range(-3, 4) for k in range(0, 6)]
+    original = deformation(Fraction(1), Fraction(2))
+
+    def only(goal):
+        found = [pair for pair in grid if all(goal(Q, *pair) for Q in rotations)]
+        assert len(found) == 1, found
+        return found[0]
+
+    def first_edges_dot(matrix):
+        columns = transpose(matrix)
+        return sum(a * b for a, b in zip(columns[0], columns[1]))
+
+    # (a) No deformation: Q R(s, k) keeps every length and angle, like Q itself.
+    remove = only(lambda Q, s, k: gram(product(Q, deformation(s, k))) == identity(3))
+    # (b) No rotation: R(s, k) has the same lengths, angles and orientation as A.
+    keep = only(lambda Q, s, k: gram(deformation(s, k)) == gram(product(Q, original))
+                and det(deformation(s, k)) == det(product(Q, original)))
+    # (c) Same rotation and shear coefficient, twice the volume.
+    double = only(lambda Q, s, k: s == 1
+                  and det(product(Q, deformation(s, k))) == 2 * det(product(Q, original)))
+    # (d) Same rotation and volume, first two edges perpendicular.
+    right = only(lambda Q, s, k: first_edges_dot(product(Q, deformation(s, k))) == 0
+                 and det(product(Q, deformation(s, k))) == det(product(Q, original)))
+    return ({'removeShapeS': remove[0], 'removeShapeK': remove[1],
+             'keepShapeS': keep[0], 'keepShapeK': keep[1],
+             'doubleS': double[0], 'doubleK': double[1],
+             'rightAngleS': right[0], 'rightAngleK': right[1]}, {}, {})
+
+
 MODELS = {
     'ck-new-right-hand-side': model_new_right_hand_side,
     'ck-one-relation': model_one_relation,
@@ -389,6 +447,7 @@ MODELS = {
     'ck-det-without-entries': model_det_without_entries,
     'ck-coordinates-without-vectors': model_coordinates_without_vectors,
     'ck-powers-without-matrix': model_powers_without_matrix,
+    'ck-shape-orientation': model_shape_orientation,
 }
 
 
@@ -765,6 +824,7 @@ def style(locator, *properties):
 def check_styling(page, checkpoint):
     """The checkpoint uses the book's type and palette, not Runestone's defaults."""
     page.mouse.move(0, 0)                    # a button under the pointer shows its hover color
+    page.evaluate('() => document.activeElement && document.activeElement.blur()')   # and a focused one its focus color
     for task in checkpoint['tasks']:
         group = page.locator('#rs-' + task['id'])
         panel = style(group, 'background-color', 'border-top-color', 'font-family')

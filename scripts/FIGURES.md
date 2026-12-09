@@ -3,7 +3,7 @@ Static graphs use the book's olive (`#4A5D23`), wine (`#5E011C`), dark mustard
 matrices keep their original data values and colors. Figure captions and image
 descriptions name the corresponding accents.
 
-To regenerate the 66 PreFigure diagrams, two TikZ figures, and recognition
+To regenerate the 67 PreFigure diagrams, two TikZ figures, and recognition
 mind map with the book's fonts, use Python 3.12, Node 22+, XeLaTeX, and Cairo:
 
 ```sh
@@ -111,7 +111,7 @@ also hide the player on the web page behind a picture that has to be clicked.)
 
 ## Asymptote figures
 
-Eleven figures are drawn with Asymptote. Seven are in Chapter 10: `fig-length-r3`
+Sixteen figures are drawn with Asymptote. Twelve are in Chapter 10: `fig-length-r3`
 (Section 10.1: a vector in R^3, its shadow on the floor and the two right
 triangles that give its length), `fig-plane-normal-line` (Section 10.2: a
 plane through the origin and its normal line, with a right-angle marker that is
@@ -127,7 +127,14 @@ projection onto a plane and the perpendicular part, without coordinates),
 vector, with the lengths of the three sides of the right triangle). In the first
 three the perpendicular part is a dashed arrow from the tip of the projection;
 in the last it is a solid segment, because it is a distance. The camera is
-chosen so that the right triangle is seen nearly face on. The other four
+chosen so that the right triangle is seen nearly face on. Five are in Section
+10.4: `fig-gram-schmidt-step2-3d` and `fig-gram-schmidt-step3-3d` (the two
+subtractions of Gram-Schmidt for (2, 0, 0), (1, 2, 0), (1, 1, 2), whose output
+lies along the axes so that the steps are easy to read), `fig-qr-read-backwards`
+(the same vectors written in terms of u1, u2, u3), and `fig-qr-cube-shear` and
+`fig-qr-cube-rotate` (the unit cube under R and then Q for the matrix of
+`eg-qr-unit-cube`; both use the camera (3.5, -5, 4.5), so they can be compared).
+The other four
 are in Section 5.1: `fig-plane-subspace`
 (a plane through the origin with two vectors and a linear combination of them),
 `fig-line-through-origin-subspace` (the line of the example "A Line through the

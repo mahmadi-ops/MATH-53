@@ -14,6 +14,7 @@ checkpoints work on GitHub Pages.
 | `ck-det-without-entries` Determinants Without the Entries | 6.3 | `subsec-det-computations` | fill-in, fill-in, true/false |
 | `ck-coordinates-without-vectors` Coordinates Without the Vectors | 7.4 | `subsec-coordinates` | fill-in, fill-in, select-all |
 | `ck-powers-without-matrix` Powers Without the Matrix | 8.1 | `subsec-eigenvalue-definition` | fill-in, select-all |
+| `ck-shape-orientation` Redesign the Transformed Cube | 10.4 | `subsec-qr-geometry` | fill-in, fill-in, fill-in, fill-in |
 
 ## How one is written
 
