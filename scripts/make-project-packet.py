@@ -160,6 +160,11 @@ class Converter:
         width = float(image.get('width', '100%').rstrip('%')) / 100 * scale
         return r'\includegraphics[width=%.3f\linewidth]{%s}' % (width, pdf)
 
+    def pre(self, e):
+        """Text in which every character counts: one line of typewriter type for each line."""
+        lines = e.text.strip('\n').split('\n')
+        return r'{\small\ttfamily ' + r'\\ '.join(self.escape(line).replace(' ', '~') for line in lines) + r'\par}'
+
     def figure(self, e):
         label = r'\label{' + e.get(XML + 'id') + '}'
         row = e.find('sidebyside')
@@ -174,7 +179,7 @@ class Converter:
                 cells.append(r'\begin{minipage}{%.2f\linewidth}\centering %s\end{minipage}' % (share, inner))
             body = r'\hfil '.join(cells)
         caption = self.inline(e.find('caption'))
-        return (r'\begin{center}\phantomsection' + label + body + r'\\[3pt]{\small ' + caption
+        return (r'\begin{center}' + body + r'\phantomsection' + label + r'\\[3pt]{\small ' + caption
                 + r'}\end{center}')
 
     def blocks(self, parent):
@@ -193,6 +198,8 @@ class Converter:
                 out.append(self.inline(e) + r'\par')
             elif e.tag == 'figure':
                 out.append(self.figure(e))
+            elif e.tag == 'pre':
+                out.append(self.pre(e))
             elif e.tag == 'theorem':
                 text = ' '.join(self.inline(p) for p in e.find('statement'))
                 out.append(r'\begin{thmbox}{\color{wine}\bfseries Theorem (' + self.inline(e.find('title'))
@@ -217,7 +224,8 @@ class Converter:
                 continue
             if e.tag != 'task':
                 continue
-            text = r'\par '.join(self.inline(p) for p in e.findall('p'))
+            render = {'p': self.inline, 'pre': self.pre, 'figure': self.figure}
+            text = r'\par '.join(render[c.tag](c) for c in e if c.tag in render)
             out.append(r'\task{%s}{%s}' % (chr(letter), text))
             if any(c.tag is etree.PI and c.text.strip() == 'sage' for c in e):
                 out.append(r'\sagerecord')
@@ -305,6 +313,7 @@ def packet(name):
         pages = int(re.search(r'Output written on .*?\((\d+) page', run.stdout.replace('\n', ''))[1])
         overfull = re.findall(r'Overfull \\[hv]box \(([\d.]+)pt too (?:wide|high)', run.stdout)
         if '--keep' in sys.argv:
+            (ROOT / 'logs').mkdir(exist_ok=True)
             shutil.copy(tex, ROOT / 'logs' / (name + '-packet.tex'))
         shutil.copy(Path(tmp) / 'packet.pdf', target)
     print(f'{target.relative_to(ROOT)}: {pages} pages' + (f', overfull by {overfull} pt' if overfull else ''))

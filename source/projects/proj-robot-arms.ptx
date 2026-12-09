@@ -1,0 +1,776 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Mini-project 2.  scripts/make-project-packet.py makes the printed packet from  -->
+<!-- this file.  It reads `workspace` (the height of the space to write in) and the -->
+<!-- <?packet ...?> instructions; PreTeXt ignores both.  See scripts/PROJECTS.md.   -->
+<section xml:id="proj-robot-arms" xmlns:xi="http://www.w3.org/2001/XInclude">
+  <title>Robot Arms</title>
+  <shorttitle>Robot Arms</shorttitle>
+
+  <introduction>
+    <p>
+      An industrial robot puts small parts in place several times a second. Its motors turn the
+      joints, but what matters is how the hand moves. In this project you translate one into the
+      other with matrices, and you find the poses where a robot gets stuck.
+    </p>
+
+    <?packet web-only?>
+    <p xml:id="ra-print">
+      <dataurl source="projects/robot-arms-packet.pdf">Print this project (PDF)</dataurl>
+    </p>
+  </introduction>
+
+  <subsection xml:id="ra-how">
+    <title>How Your Group Works</title>
+
+    <p xml:id="ra-need">
+      You need
+      <url href="https://mahmadi-ops.github.io/MATH-53/sec-special-transformations.html">Section
+      3.3</url> (rotations) and
+      <url href="https://mahmadi-ops.github.io/MATH-53/sec-matrix-multiplication.html">Section
+      4.2</url> (matrix multiplication) for every part,
+      <url href="https://mahmadi-ops.github.io/MATH-53/sec-column-null-space.html">Section
+      5.3</url> (column space, null space, rank) and
+      <url href="https://mahmadi-ops.github.io/MATH-53/sec-cofactor-expansion.html">Section
+      6.1</url> (determinants) for Part C,
+      <url href="https://mahmadi-ops.github.io/MATH-53/sec-determinant-volume.html">Section
+      6.4</url> (area) for Part D, and
+      <url href="https://mahmadi-ops.github.io/MATH-53/sec-inverse.html">Section 4.4</url> (the
+      inverse) for Part E. From calculus you need only the chain rule.
+    </p>
+
+    <p>
+      <ol xml:id="ra-steps">
+        <li><p>
+          <em>Start Together</em> (10 minutes). Everyone reads <q>The Arm</q> and <q>How Fast Is
+          the Hand Moving?</q> and then does the warm-up.
+        </p></li>
+        <li><p>
+          <em>Lead one part</em> (35 minutes). Each member leads one of Parts A to E. You can
+          all work at the same time: no part waits for another.
+        </p></li>
+        <li><p>
+          <em>Check another part</em> (5 minutes). Swap parts. Redo one step, run the Sage
+          cells, and ask about anything you could not explain yourself. Then initial the part.
+        </p></li>
+        <li><p>
+          <em>Finish Together</em> (10 minutes). Put the parts together and decide whether the
+          robot can do a customer's job.
+        </p></li>
+      </ol>
+    </p>
+
+    <p xml:id="ra-write">
+      Print the packet and write your answers in it. Use this page for reading and for Sage. If
+      you use a screen reader, read the project here; the PDF is a print copy only.
+    </p>
+
+    <p xml:id="ra-points">
+      The project is worth 30 points: 2 for Start Together, 5 for each part, and 3 for Finish
+      Together. In each part, 3 points are for correct work with reasons, 1 is for the line you
+      typed in Sage and what it returned, and 1 is for saying in words what a result means. The
+      whole group gets one mark.
+    </p>
+  </subsection>
+
+  <subsection xml:id="ra-arm">
+    <title>The Arm</title>
+
+    <p>
+      The Mitsubishi RH-3CH40 is a small robot for fast work on assembly lines
+      <xref ref="ra-ref-spec" />. An upper arm of length <m>\ell_1 = 225</m> mm turns about a
+      fixed shoulder, and a forearm of length <m>\ell_2 = 175</m> mm turns about the elbow. The
+      shoulder angle <m>\theta_1</m> can range over <m>\pm 132^\circ</m> and the elbow angle
+      <m>\theta_2</m> over <m>\pm 141^\circ</m>. Each joint turns at up to <m>720^\circ</m> per
+      second.
+    </p>
+
+    <figure xml:id="ra-fig-arm">
+      <caption>The arm seen from above, at <m>\theta_1 = 30^\circ</m> and <m>\theta_2 = 60^\circ</m>.</caption>
+      <image width="56%">
+        <prefigure label="pf-ra-arm" xmlns="https://prefigure.org">
+          <diagram dimensions="(360,300)" margins="8">
+            <coordinates bbox="(-0.6,-0.45,4.2,3.55)">
+              <group at="ra-arm">
+                <group at="ra-arm-axes">
+                  <line endpoints="((-0.5,0),(4.1,0))" stroke="#606060" thickness="1" arrows="1"/>
+                  <line endpoints="((0,-0.4),(0,3.5))" stroke="#606060" thickness="1" arrows="1"/>
+                  <label p="(4.1,0)" alignment="se" offset="(-6,-4)"><m>x</m></label>
+                  <label p="(0,3.5)" alignment="ne" offset="(4,-4)"><m>y</m></label>
+                </group>
+                <group at="ra-arm-upper">
+                  <line endpoints="((0,0),(1.949,1.125))" stroke="#4A5D23" thickness="5"/>
+                  <label p="(0.974,0.562)" alignment="nw" offset="(-2,4)" color="#4A5D23"><m>\ell_1</m></label>
+                </group>
+                <group at="ra-arm-ext">
+                  <line endpoints="((1.949,1.125),(2.901,1.675))" stroke="#606060" thickness="1" dash="5 4"/>
+                </group>
+                <group at="ra-arm-fore">
+                  <line endpoints="((1.949,1.125),(1.949,2.875))" stroke="#5E011C" thickness="5"/>
+                  <label p="(1.949,2)" alignment="w" offset="(-6,0)" color="#5E011C"><m>\ell_2</m></label>
+                </group>
+                <group at="ra-arm-a1">
+                  <arc center="(0,0)" radius="0.75" range="(0,30)" stroke="black" thickness="1"/>
+                  <label p="(0.731,0.169)" alignment="e" offset="(4,0)"><m>\theta_1</m></label>
+                </group>
+                <group at="ra-arm-a2">
+                  <arc center="(1.949,1.125)" radius="0.6" range="(30,90)" stroke="black" thickness="1"/>
+                  <label p="(2.249,1.645)" alignment="ne" offset="(2,2)"><m>\theta_2</m></label>
+                </group>
+                <group at="ra-arm-joints">
+                  <point p="(0,0)" fill="black" size="5"/>
+                  <point p="(1.949,1.125)" fill="black" size="5"/>
+                  <point p="(1.949,2.875)" fill="black" size="5"/>
+                  <label p="(0,0)" alignment="se" offset="(4,-6)">shoulder</label>
+                  <label p="(1.949,1.125)" alignment="se" offset="(6,-4)">elbow</label>
+                  <label p="(1.949,2.875)" alignment="e" offset="(8,4)">hand</label>
+                </group>
+              </group>
+            </coordinates>
+            <annotations>
+              <annotation ref="ra-arm" text="A two-link robot arm seen from above, drawn to scale: an upper arm from the shoulder to the elbow and a forearm from the elbow to the hand">
+                <annotation ref="ra-arm-axes" text="The x and y axes, which meet at the shoulder"/>
+                <annotation ref="ra-arm-upper" text="The upper arm, from the shoulder at the origin to the elbow, 225 millimeters long, at an angle of 30 degrees to the x axis"/>
+                <annotation ref="ra-arm-ext" text="A dashed line that continues the upper arm beyond the elbow"/>
+                <annotation ref="ra-arm-fore" text="The forearm, from the elbow to the hand, 175 millimeters long, turned by 60 degrees from the direction of the upper arm, so here it points straight up"/>
+                <annotation ref="ra-arm-a1" text="The shoulder angle theta 1, from the x axis to the upper arm"/>
+                <annotation ref="ra-arm-a2" text="The elbow angle theta 2, from the continued upper arm to the forearm"/>
+                <annotation ref="ra-arm-joints" text="Three points: the shoulder, the elbow and the hand"/>
+              </annotation>
+            </annotations>
+          </diagram>
+        </prefigure>
+      </image>
+    </figure>
+
+    <p>
+      Let <m>R(\theta)</m> be the matrix of the rotation by <m>\theta</m>. The position of the
+      hand is
+      <md>
+        \vec{h} = R(\theta_1)\left(\begin{bmatrix} \ell_1 \\ 0 \end{bmatrix} + R(\theta_2)\begin{bmatrix} \ell_2 \\ 0 \end{bmatrix}\right) = \begin{bmatrix} x \\ y \end{bmatrix},
+      </md>
+      with <m>x = \ell_1\cos\theta_1 + \ell_2\cos(\theta_1+\theta_2)</m> and <m>y =
+      \ell_1\sin\theta_1 + \ell_2\sin(\theta_1+\theta_2)</m>.
+    </p>
+
+  </subsection>
+
+  <subsection xml:id="ra-speed">
+    <title>How Fast Is the Hand Moving?</title>
+
+    <p>
+      Let the joints turn with angular speeds <m>\omega_1 = d\theta_1/dt</m> and <m>\omega_2 =
+      d\theta_2/dt</m>, in radians per second, and let <m>\vec{\omega} = (\omega_1,
+      \omega_2)</m>. The velocity of the hand is <m>\vec{v} = J\vec{\omega}</m>, where
+      <md>
+        J = \begin{bmatrix} -\ell_1\sin\theta_1 - \ell_2\sin(\theta_1+\theta_2) \amp  -\ell_2\sin(\theta_1+\theta_2) \\ \ell_1\cos\theta_1 + \ell_2\cos(\theta_1+\theta_2) \amp  \ell_2\cos(\theta_1+\theta_2) \end{bmatrix}.
+      </md>
+      This matrix is the <term>Jacobian</term> of the arm. It depends on the pose, that is, on
+      the two angles.
+    </p>
+
+    <?packet web-only?>
+    <p>
+      Run Cell 1 before any other cell. If you reload the page, what you typed is gone and Cell
+      1 has to be run again, so copy your Sage lines into the packet as you go.
+    </p>
+
+    <sage xml:id="ra-sage-setup"><input>
+# Cell 1: the robot. Run this first; the other cells use it.
+l1, l2 = 225, 175            # the two lengths, in millimeters
+
+def rad(t):                  # from degrees to radians
+    return RDF(t)*RDF.pi()/180
+
+def hand(t1, t2):            # the position of the hand; angles in degrees
+    a, b = rad(t1), rad(t1 + t2)
+    return vector(RDF, [l1*cos(a) + l2*cos(b), l1*sin(a) + l2*sin(b)])
+
+def J(t1, t2):               # the Jacobian; angles in degrees
+    a, b = rad(t1), rad(t1 + t2)
+    return matrix(RDF, [[-l1*sin(a) - l2*sin(b), -l2*sin(b)],
+                        [ l1*cos(a) + l2*cos(b),  l2*cos(b)]])
+
+print("With the arm straight, the hand is", hand(0, 0)[0], "mm from the shoulder.")
+</input></sage>
+
+  </subsection>
+
+  <subsection xml:id="ra-start">
+    <title>Start Together</title>
+
+    <p>
+      Everyone works on these three questions.
+    </p>
+
+    <activity xml:id="ra-q-start">
+      <task xml:id="ra-start-position" workspace="2.4in">
+        <p>
+          Use <m>R(\alpha)R(\beta) = R(\alpha+\beta)</m> to multiply out the formula for
+          <m>\vec{h}</m>, and obtain the formulas for <m>x</m> and <m>y</m>.
+        </p>
+      </task>
+      <task xml:id="ra-start-jacobian" workspace="2in">
+        <p>
+          Differentiate <m>x</m> with respect to time, using the chain rule, and obtain the
+          first row of <m>J</m>.
+        </p>
+      </task>
+      <task xml:id="ra-start-linear" workspace="1.3in">
+        <p>
+          Is the map that sends the angles <m>(\theta_1, \theta_2)</m> to the position
+          <m>\vec{h}</m> a linear transformation? Justify your answer.
+        </p>
+      </task>
+    </activity>
+  </subsection>
+
+  <subsection xml:id="ra-part-a">
+    <title>Part A: One Matrix per Link</title>
+
+    <p>
+      Robot software combines a rotation and a shift in one <m>3 \times 3</m> matrix. For an
+      angle <m>\theta</m> and a length <m>\ell</m> let
+      <md>
+        T(\theta, \ell) = \begin{bmatrix} \cos\theta \amp  -\sin\theta \amp  \ell\cos\theta \\ \sin\theta \amp  \cos\theta \amp  \ell\sin\theta \\ 0 \amp  0 \amp  1 \end{bmatrix}.
+      </md>
+    </p>
+
+    <activity xml:id="ra-q-a">
+      <task xml:id="ra-a-shift" workspace="1.5in">
+        <p>
+          Show that <m>T(\theta,\ell)</m> sends <m>(u, v, 1)</m> to <m>(u', v', 1)</m>, where
+          <m>\begin{bmatrix} u' \\ v' \end{bmatrix} = R(\theta)\begin{bmatrix} u + \ell \\ v
+          \end{bmatrix}</m>.
+        </p>
+      </task>
+      <task xml:id="ra-a-product" workspace="2.4in">
+        <p>
+          Compute <m>T(\theta_1,\ell_1)\,T(\theta_2,\ell_2)</m>. Show that its last column is
+          <m>(x, y, 1)</m> and that its upper-left <m>2 \times 2</m> block is
+          <m>R(\theta_1+\theta_2)</m>. What does that block tell you about the forearm?
+        </p>
+      </task>
+      <?packet newpage?>
+      <task xml:id="ra-a-compute" workspace="0.9in">
+        <p>
+          Complete Cell A1 to find the hand when <m>\theta_1 = 30^\circ</m> and <m>\theta_2 =
+          60^\circ</m>. Check the result by hand with the formulas for <m>x</m> and <m>y</m>.
+        </p>
+
+        <sage xml:id="ra-sage-a"><input>
+# Cell A1: one matrix per link
+def T(t, length):            # t in degrees
+    c, s = cos(rad(t)), sin(rad(t))
+    return matrix(RDF, [[c, -s, length*c], [s, c, length*s], [0, 0, 1]])
+# your turn: complete the line P = with the product of T(30, l1) and T(60, l2).
+# How: the product of two matrices B and C is typed B*C.
+P =
+print(P.round(2))
+</input></sage>
+        <?packet sage?>
+      </task>
+      <task xml:id="ra-a-distance" workspace="1.8in">
+        <p>
+          Show that <m>x^2 + y^2 = \ell_1^2 + \ell_2^2 + 2\ell_1\ell_2\cos\theta_2</m>. So the
+          distance from the shoulder to the hand depends only on the elbow.
+        </p>
+      </task>
+      <task xml:id="ra-a-reach" workspace="1.4in">
+        <p>
+          If the elbow could turn freely, what would be the largest and the smallest distance
+          from the shoulder to the hand? The real elbow stops at <m>\pm 141^\circ</m>. How close
+          to the shoulder can the hand get?
+        </p>
+      </task>
+      <task xml:id="ra-a-words" workspace="1.1in">
+        <p>
+          In words: describe the region that the hand can reach. Why does it have a hole in the
+          middle?
+        </p>
+      </task>
+    </activity>
+  </subsection>
+
+  <subsection xml:id="ra-part-b">
+    <title>Part B: The Jacobian, Column by Column</title>
+
+    <p>
+      The columns of <m>J</m> have a meaning that you can see on the arm.
+    </p>
+
+    <activity xml:id="ra-q-b">
+      <task xml:id="ra-b-columns" workspace="1.3in">
+        <p>
+          Take <m>\vec{\omega} = (1, 0)</m> and then <m>\vec{\omega} = (0, 1)</m>. What do the
+          two columns of <m>J</m> say about the motion of the hand?
+        </p>
+      </task>
+      <task xml:id="ra-b-quarter" workspace="2.1in">
+        <p>
+          Let <m>\vec{e} = (\ell_1\cos\theta_1, \ell_1\sin\theta_1)</m> be the position of the
+          elbow. Show that the first column of <m>J</m> is <m>R(90^\circ)\vec{h}</m> and that
+          the second is <m>R(90^\circ)(\vec{h} - \vec{e})</m>.
+        </p>
+      </task>
+      <task xml:id="ra-b-circle" workspace="1.4in">
+        <p>
+          Why does this make sense? In which direction, and how fast, does the hand move when a
+          single joint turns at <m>1</m> radian per second?
+        </p>
+      </task>
+      <?packet newpage?>
+      <task xml:id="ra-b-velocity" workspace="1.4in">
+        <p>
+          Find <m>J</m> by hand at <m>\theta_1 = 30^\circ</m>, <m>\theta_2 = 60^\circ</m>. Then
+          find the velocity and the speed of the hand when the shoulder turns at <m>1</m> radian
+          per second and the elbow at <m>-1</m>. Check with Cell B1.
+        </p>
+
+        <sage xml:id="ra-sage-b-velocity"><input>
+# Cell B1: the velocity of the hand
+w = vector(RDF, [1, -1])     # the joint speeds, in radians per second
+print(J(30, 60).round(1))
+# your turn: complete the line v = with the product of J(30, 60) and w.
+# How: the product of a matrix B and a vector u is typed B*u.
+v =
+print("velocity", [round(c, 1) for c in v], " speed", round(v.norm(), 1))
+</input></sage>
+        <?packet sage?>
+      </task>
+      <task xml:id="ra-b-check" workspace="1.2in">
+        <p>
+          Cell B2 turns each joint by a tiny angle and divides the change in the position of the
+          hand by that angle. Run it and compare with <m>J</m> from (d). What does it confirm?
+        </p>
+
+        <sage xml:id="ra-sage-b-derivative"><input>
+# Cell B2: is J really the derivative? Run it as it is.
+h = 0.0001                   # a small angle, in radians
+small = h*180/RDF.pi()       # the same angle in degrees
+print("shoulder:", [round(c, 1) for c in (hand(30 + small, 60) - hand(30, 60))/h])
+print("elbow:   ", [round(c, 1) for c in (hand(30, 60 + small) - hand(30, 60))/h])
+</input></sage>
+      </task>
+      <task xml:id="ra-b-words" workspace="1.2in">
+        <p>
+          In words: in (d) the speed is exactly <m>\ell_1</m> times <m>1</m> radian per second.
+          What does the forearm do while the joints turn this way?
+        </p>
+      </task>
+    </activity>
+  </subsection>
+
+  <subsection xml:id="ra-part-c">
+    <title>Part C: Poses Where the Robot Gets Stuck</title>
+
+    <p>
+      At most poses the hand can move in every direction. Here you look for the poses where it
+      cannot.
+    </p>
+
+    <activity xml:id="ra-q-c">
+      <task xml:id="ra-c-determinant" workspace="2in">
+        <p>
+          Show that <m>\det J = \ell_1\ell_2\sin\theta_2</m>. Why is it reasonable that
+          <m>\theta_1</m> does not appear?
+        </p>
+      </task>
+      <task xml:id="ra-c-singular" workspace="1.4in">
+        <p>
+          For which poses is <m>J</m> not invertible? These are the <term>singular poses</term>.
+          What does the arm look like, and which of them can the real robot reach?
+        </p>
+      </task>
+      <task xml:id="ra-c-spaces" workspace="2in">
+        <p>
+          Write down <m>J</m> for this robot at <m>\theta_1 = \theta_2 = 0</m>. Find its rank, a
+          basis for <m>\operatorname{Col} J</m> and a basis for <m>\operatorname{Nul} J</m>.
+        </p>
+      </task>
+      <?packet newpage?>
+      <task xml:id="ra-c-meaning" workspace="1.8in">
+        <p>
+          Interpret (c). Which hand velocities are possible at this pose, and which direction is
+          impossible? What does the vector in <m>\operatorname{Nul} J</m> tell the two motors to
+          do, and what happens to the hand?
+        </p>
+      </task>
+      <task xml:id="ra-c-own" workspace="1.4in">
+        <p>
+          <em>Your choice.</em> Keep the arm straight (<m>\theta_2 = 0</m>) and choose another
+          multiple of <m>30^\circ</m> for <m>\theta_1</m>. Complete Cell C1 to find the two
+          bases. Which space is the same as in (c), and which has changed? Why?
+        </p>
+
+        <sage xml:id="ra-sage-c"><input>
+# Cell C1: a straight arm, with exact arithmetic
+t = 30                       # your choice: a multiple of 30, in degrees
+c, s = AA(cos(pi*t/180)), AA(sin(pi*t/180))
+K = matrix(AA, [[-400*s, -175*s], [400*c, 175*c]])     # J at theta1 = t, theta2 = 0
+# your turn: print a basis of the column space of K, then of its null space.
+# How: for a matrix B the bases are
+#     B.column_space().basis()
+#     B.right_kernel().basis()
+
+</input></sage>
+        <?packet sage?>
+      </task>
+      <task xml:id="ra-c-words" workspace="1.4in">
+        <p>
+          In words: hold your own arm out straight in front of you. Which motion of your hand
+          can your shoulder and elbow not start at that moment? What has the robot lost at a
+          singular pose?
+        </p>
+      </task>
+    </activity>
+  </subsection>
+
+  <subsection xml:id="ra-part-d">
+    <title>Part D: Fast or Agile?</title>
+
+    <p>
+      When the joint speeds range over the square <m>0 \leq \omega_1 \leq 1</m>, <m>0 \leq
+      \omega_2 \leq 1</m>, the matrix <m>J</m> sends the square to a parallelogram of hand
+      velocities.
+    </p>
+
+    <figure xml:id="ra-fig-poses">
+      <caption>The parallelogram of hand velocities at three elbow angles. Its sides are the columns of <m>J</m>: the velocity of the hand when only the shoulder turns (olive), and when only the elbow turns (wine).</caption>
+      <image width="98%">
+        <prefigure label="pf-ra-poses" xmlns="https://prefigure.org">
+          <diagram dimensions="(617,228)" margins="8">
+            <coordinates bbox="(0.384,-0.95,15.8,4.76)">
+              <group at="ra-poses">
+                <group at="ra-poses-p90">
+                  <polygon points="((2.916,2.414),(1.588,3.248),(0.684,2.918),(2.011,2.085))" closed="yes" fill="#EDF0E6" stroke="#909090" thickness="1"/>
+                  <line endpoints="((1.4,0),(3.514,0.77))" stroke="black" thickness="4"/>
+                  <line endpoints="((3.514,0.77),(2.916,2.414))" stroke="black" thickness="4"/>
+                  <line endpoints="((2.916,2.414),(1.588,3.248))" stroke="#4A5D23" thickness="2" arrows="1"/>
+                  <line endpoints="((2.916,2.414),(2.011,2.085))" stroke="#5E011C" thickness="2" arrows="1"/>
+                  <point p="(1.4,0)" fill="black" size="4"/>
+                  <point p="(3.514,0.77)" fill="black" size="4"/>
+                  <point p="(2.916,2.414)" fill="black" size="4"/>
+                  <label p="(2.9,-0.55)" alignment="center"><m>\theta_2 = 90^\circ</m></label>
+                </group>
+                <group at="ra-poses-p30">
+                  <polygon points="((9.839,2.11),(8.679,3.892),(7.941,4.51),(9.102,2.729))" closed="yes" fill="#EDF0E6" stroke="#909090" thickness="1"/>
+                  <line endpoints="((6.6,0),(8.714,0.77))" stroke="black" thickness="4"/>
+                  <line endpoints="((8.714,0.77),(9.839,2.11))" stroke="black" thickness="4"/>
+                  <line endpoints="((9.839,2.11),(8.679,3.892))" stroke="#4A5D23" thickness="2" arrows="1"/>
+                  <line endpoints="((9.839,2.11),(9.102,2.729))" stroke="#5E011C" thickness="2" arrows="1"/>
+                  <point p="(6.6,0)" fill="black" size="4"/>
+                  <point p="(8.714,0.77)" fill="black" size="4"/>
+                  <point p="(9.839,2.11)" fill="black" size="4"/>
+                  <label p="(8.1,-0.55)" alignment="center"><m>\theta_2 = 30^\circ</m></label>
+                </group>
+                <group at="ra-poses-p5">
+                  <polygon points="((15.3,1.509),(14.47,3.544),(14.064,4.417),(14.894,2.381))" closed="yes" fill="#EDF0E6" stroke="#909090" thickness="1"/>
+                  <line endpoints="((11.6,0),(13.714,0.77))" stroke="black" thickness="4"/>
+                  <line endpoints="((13.714,0.77),(15.3,1.509))" stroke="black" thickness="4"/>
+                  <line endpoints="((15.3,1.509),(14.47,3.544))" stroke="#4A5D23" thickness="2" arrows="1"/>
+                  <line endpoints="((15.3,1.509),(14.894,2.381))" stroke="#5E011C" thickness="2" arrows="1"/>
+                  <point p="(11.6,0)" fill="black" size="4"/>
+                  <point p="(13.714,0.77)" fill="black" size="4"/>
+                  <point p="(15.3,1.509)" fill="black" size="4"/>
+                  <label p="(13.1,-0.55)" alignment="center"><m>\theta_2 = 5^\circ</m></label>
+                </group>
+              </group>
+            </coordinates>
+            <annotations>
+              <annotation ref="ra-poses" text="Three poses of the arm. At the hand of each, a parallelogram has the two columns of the Jacobian as sides. It is large at 90 degrees, narrower at 30 degrees and almost flat at 5 degrees">
+                <annotation ref="ra-poses-p90" text="The pose with elbow angle 90 degrees: the determinant is 39,375 square millimeters"/>
+                <annotation ref="ra-poses-p30" text="The pose with elbow angle 30 degrees: the determinant is 19,687 square millimeters"/>
+                <annotation ref="ra-poses-p5" text="The pose with elbow angle 5 degrees: the determinant is 3,432 square millimeters"/>
+              </annotation>
+            </annotations>
+          </diagram>
+        </prefigure>
+      </image>
+    </figure>
+
+    <activity xml:id="ra-q-d">
+      <task xml:id="ra-d-area" workspace="1in">
+        <p>
+          What is the area of this parallelogram? Use <m>\det J = \ell_1\ell_2\sin\theta_2</m>,
+          which Part C proves.
+        </p>
+      </task>
+      <task xml:id="ra-d-manipulability" workspace="1in">
+        <p>
+          Engineers call <m>|\det J|</m> the <term>manipulability</term> of the pose
+          <xref ref="ra-ref-yoshikawa" />. At which elbow angles is it largest, and what is its
+          largest value for this robot?
+        </p>
+      </task>
+      <task xml:id="ra-d-datasheet" workspace="1.5in">
+        <p>
+          The data sheet says that the hand reaches <m>7200</m> mm/s when both joints move.
+          Convert <m>720^\circ</m> per second to radians per second, and find the speed of the
+          hand when the arm is straight and both joints turn at full speed in the same
+          direction. Compare.
+        </p>
+      </task>
+      <?packet newpage?>
+      <task xml:id="ra-d-table" workspace="0.7in">
+        <p>
+          Complete Cell D1, which lets both joints turn at full speed at five elbow angles. At
+          which angle is the hand fastest, and at which is <m>|\det J|</m> largest?
+        </p>
+
+        <sage xml:id="ra-sage-d"><input>
+# Cell D1: speed and manipulability
+w = vector(RDF, [rad(720), rad(720)])        # both joints at full speed
+for t in [0, 30, 60, 90, 120]:
+    # your turn: complete the line v = with the product of J(0, t) and w.
+    # How: the product of a matrix B and a vector u is typed B*u.
+    v =
+    print("elbow", t, " speed", round(v.norm()), " |det J|", round(abs(J(0, t).det())))
+</input></sage>
+        <?packet sage?>
+      </task>
+      <task xml:id="ra-d-why" workspace="1.2in">
+        <p>
+          The fastest pose is singular. Use the columns of <m>J</m> to explain why this is not a
+          coincidence.
+        </p>
+      </task>
+      <task xml:id="ra-d-own" workspace="1.5in">
+        <p>
+          <em>Your choice.</em> The same data sheet lists two larger robots, each with a top
+          speed of <m>7800</m> mm/s. Choose one and test the claim as in (c): the RH-6CH60 has
+          lengths <m>325</m> and <m>275</m> mm and joint speeds of <m>420^\circ</m> and
+          <m>720^\circ</m> per second; the RH-6CH70 has lengths <m>425</m> and <m>275</m> mm and
+          joint speeds of <m>360^\circ</m> and <m>720^\circ</m> per second.
+        </p>
+      </task>
+      <task xml:id="ra-d-words" workspace="1in">
+        <p>
+          In words: give one task for which you would want the fast pose, and one for which you
+          would want the agile pose.
+        </p>
+      </task>
+    </activity>
+  </subsection>
+
+  <subsection xml:id="ra-part-e">
+    <title>Part E: Driving the Hand</title>
+
+    <p>
+      In practice we know the velocity <m>\vec{v}</m> we want for the hand, and we must find the
+      joint speeds. When <m>J</m> is invertible, <m>\vec{\omega} = J^{-1}\vec{v}</m>.
+    </p>
+
+    <activity xml:id="ra-q-e">
+      <task xml:id="ra-e-inverse" workspace="2.3in">
+        <p>
+          For this robot at <m>\theta_1 = 0</m>, <m>\theta_2 = 90^\circ</m>, write down <m>J</m>
+          and find <m>J^{-1}</m> with the formula for the inverse of a <m>2 \times 2</m> matrix.
+          Which joint speeds move the hand at <m>500</m> mm/s in the positive <m>x</m>
+          direction? In the positive <m>y</m> direction?
+        </p>
+      </task>
+      <task xml:id="ra-e-predict" workspace="1.1in">
+        <p>
+          For a general pose, every entry of <m>J^{-1}</m> contains the factor
+          <m>\frac{1}{\ell_1\ell_2\sin\theta_2}</m>. What does this predict about the joint
+          speeds near the straight pose <m>\theta_2 = 0</m>?
+        </p>
+      </task>
+      <task xml:id="ra-e-table" workspace="0.9in">
+        <p>
+          Complete Cell E1. It finds the joint speeds that move the hand straight away from the
+          shoulder at <m>500</m> mm/s, for six elbow angles. At which of them can the real robot
+          do it? Its joints turn at up to <m>720^\circ</m> per second.
+        </p>
+
+        <sage xml:id="ra-sage-e-table"><input>
+# Cell E1: joint speeds for a given hand velocity
+for t in [90, 60, 30, 10, 5, 1]:
+    h = hand(0, t)
+    v = 500*h/h.norm()       # 500 mm/s, directed away from the shoulder
+    # your turn: complete the line w = with the inverse of J(0, t) times v.
+    # How: the inverse of a matrix B times a vector u is typed B.inverse()*u.
+    w =
+    print("elbow", t, " det", round(J(0, t).det()), " joint speeds", [round(c*180/pi.n()) for c in w])
+</input></sage>
+        <?packet sage?>
+      </task>
+      <?packet newpage?>
+      <task xml:id="ra-e-simulation" workspace="1.9in">
+        <p>
+          Cell E2 drives the hand along the <m>x</m>-axis at a steady <m>500</m> mm/s, from <m>x
+          = 250</m> toward the edge of its reach at <m>x = 400</m>. Each line shows <m>x</m>,
+          the elbow angle, <m>\det J</m>, and the two joint speeds in degrees per second.
+          Describe what happens to the last three. At about which <m>x</m> does the elbow first
+          need more than <m>720^\circ</m> per second?
+        </p>
+
+        <sage xml:id="ra-sage-e-simulation"><input>
+# Cell E2: a simulation. Run it as it is.
+def pose(x):                 # the angles that put the hand at (x, 0)
+    t2 = arccos(RDF(x^2 - l1^2 - l2^2)/(2*l1*l2))
+    t1 = -arctan2(l2*sin(t2), l1 + l2*cos(t2))
+    return t1*180/RDF.pi(), t2*180/RDF.pi()
+
+v = vector(RDF, [500, 0])
+dt = 0.0005                  # the time step, in seconds
+t1, t2 = pose(250)
+for step in range(597):
+    w = J(t1, t2).solve_right(v)*180/RDF.pi()
+    if step % 60 == 0 or step &gt; 540 and step % 8 == 0:
+        print("x", round(hand(t1, t2)[0], 1), " elbow", round(t2, 1),
+              " det", round(J(t1, t2).det()), " speeds", [round(c) for c in w])
+    t1, t2 = t1 + w[0]*dt, t2 + w[1]*dt
+</input></sage>
+      </task>
+      <task xml:id="ra-e-edge" workspace="1.9in">
+        <p>
+          The simulation stops just short of <m>x = 400</m>. Use the matrix <m>J</m> at
+          <m>\theta_1 = \theta_2 = 0</m> to explain why, at <m>x = 400</m>, no choice of joint
+          speeds keeps the hand moving outward.
+        </p>
+      </task>
+      <task xml:id="ra-e-words" workspace="1.3in">
+        <p>
+          In words: could better software solve this problem? What can a robot's controller do
+          about it?
+        </p>
+      </task>
+    </activity>
+  </subsection>
+
+  <subsection xml:id="ra-finish">
+    <title>Finish Together: Can the Robot Do the Job?</title>
+
+    <p>
+      A customer wants the hand to move straight away from the shoulder at <m>500</m> mm/s as it
+      passes a point <m>395</m> mm from the shoulder, to drop parts into a tray. The joints turn
+      at up to <m>720^\circ</m> per second.
+    </p>
+
+    <sage xml:id="ra-sage-f"><input>
+# Cell F1: run it as it is.
+for x in [300, 350, 380, 390, 395, 400]:
+    t1, t2 = pose(x) if x &lt; 400 else (0, 0)
+    K = J(t1, t2)
+    if x &lt; 400:
+        need = max(abs(c) for c in K.solve_right(vector(RDF, [500, 0])))*180/RDF.pi()
+        need = str(round(need)) + " degrees per second"
+    else:
+        need = "no joint speeds work"
+    print("distance", x, " rank", 2 if x &lt; 400 else 1, " |det J|", round(abs(K.det())), " fastest joint:", need)
+</input></sage>
+
+    <activity xml:id="ra-q-finish">
+      <task xml:id="ra-f-decide" workspace="1in">
+        <p>
+          Run Cell E2 and then Cell F1. Can the robot do this job? Which number in the table
+          decides it?
+        </p>
+      </task>
+      <task xml:id="ra-f-change" workspace="1.5in">
+        <p>
+          Suggest two different changes that would make the job possible, and support one of
+          them with a number.
+        </p>
+      </task>
+      <task xml:id="ra-f-report" workspace="2.6in">
+        <p>
+          Write one paragraph to the customer, who is an engineer but has not studied this
+          robot. Use a result from at least two of Parts A to E, and say what the rank of
+          <m>J</m>, the space <m>\operatorname{Col} J</m> and the number <m>|\det J|</m> tell
+          her about a pose.
+        </p>
+      </task>
+    </activity>
+  </subsection>
+
+  <subsection xml:id="ra-hand-in">
+    <title>Hand In Your Work</title>
+
+    <p>
+      <ol xml:id="ra-hand-in-steps">
+        <li><p>
+          Check that every part has a second member's initials, and that everyone has signed the
+          cover.
+        </p></li>
+        <li><p>
+          Scan all the pages of the packet, in order, into one PDF.
+        </p></li>
+        <li><p>
+          One member uploads the PDF to Gradescope and adds the other members to the submission.
+          Everyone in the group then sees the same mark and the same comments.
+        </p></li>
+      </ol>
+    </p>
+  </subsection>
+
+  <?packet web-only?>
+  <subsection xml:id="ra-further">
+    <title>Going Further (Not Graded)</title>
+
+    <p>
+      A picture you can move. Watch the parallelogram of hand velocities collapse as the elbow
+      angle approaches <m>0</m>.
+    </p>
+
+    <sage xml:id="ra-sage-picture"><input>
+# Cell G1: move the two sliders
+def picture(t1, t2):
+    e = vector(RDF, [l1*cos(rad(t1)), l1*sin(rad(t1))])
+    h = hand(t1, t2)
+    a, b = 0.25*J(t1, t2).column(0), 0.25*J(t1, t2).column(1)
+    G = circle((0, 0), l1 + l2, color='gray') + circle((0, 0), l1 - l2, color='gray')
+    G += polygon([h, h + a, h + a + b, h + b], color='#DDE2CF')
+    G += arrow(h, h + a, color='#4A5D23') + arrow(h, h + b, color='#5E011C')
+    G += line([(0, 0), e, h], thickness=4, color='black')
+    return G + point([(0, 0), e, h], size=50, color='black')
+
+@interact
+def _(theta1=slider(-132, 132, 1, default=30), theta2=slider(-141, 141, 1, default=60)):
+    print("det J =", round(J(theta1, theta2).det()))
+    picture(theta1, theta2).show(aspect_ratio=1, axes=False, figsize=5,
+                                 xmin=-560, xmax=560, ymin=-560, ymax=560)
+</input></sage>
+
+    <p>
+      A third joint. Give the arm a third link of length <m>\ell_3 = 100</m> mm with its own
+      angle <m>\theta_3</m>, like your shoulder, elbow and wrist. Now <m>J</m> is a <m>2 \times
+      3</m> matrix. Why does <m>\operatorname{Nul} J</m> contain nonzero vectors at every pose?
+      Cell G2 moves the joints in many small steps, always in the direction of a vector in
+      <m>\operatorname{Nul} J</m>. What happens to the hand? Try it with your own arm, with your
+      hand flat on a table.
+    </p>
+
+    <sage xml:id="ra-sage-third"><input>
+# Cell G2: the arm moves while the hand stays in place
+l3 = 100
+def joints(t):               # the elbow, the wrist and the hand; angles in radians
+    a1, a2, a3 = t[0], t[0] + t[1], t[0] + t[1] + t[2]
+    p1 = vector(RDF, [l1*cos(a1), l1*sin(a1)])
+    p2 = p1 + vector(RDF, [l2*cos(a2), l2*sin(a2)])
+    return p1, p2, p2 + vector(RDF, [l3*cos(a3), l3*sin(a3)])
+
+def J3(t):                   # column i is (hand - joint i), turned by 90 degrees
+    p1, p2, p3 = joints(t)
+    cols = [p3, p3 - p1, p3 - p2]
+    return matrix(RDF, [[-c[1] for c in cols], [c[0] for c in cols]])
+
+t = vector(RDF, [rad(20), rad(50), rad(40)])
+for step in range(1501):
+    A = J3(t)
+    n = A.row(0).cross_product(A.row(1))      # a vector in the null space of A
+    if step % 250 == 0:
+        print("angles", [round(c*180/pi.n()) for c in t], " hand", [round(c, 1) for c in joints(t)[2]])
+    t = t + 0.001*n/n.norm()
+</input></sage>
+
+  </subsection>
+
+  <references xml:id="ra-references">
+    <title>References</title>
+    <biblio type="raw" xml:id="ra-ref-spec">Mitsubishi Electric, <title>Industrial Robots RH-3CH40/6CH60/6CH70</title>, specification sheet L-VH-03034.</biblio>
+    <biblio type="raw" xml:id="ra-ref-yoshikawa">T. Yoshikawa, <title>Manipulability of robotic mechanisms</title>, The International Journal of Robotics Research 4 (1985), no. 2, 3<ndash />9.</biblio>
+    <biblio type="raw" xml:id="ra-ref-lynch">K. M. Lynch and F. C. Park, <title>Modern Robotics: Mechanics, Planning, and Control</title>, Cambridge University Press, 2017, Chapters 4 to 6. Free preprint at <url href="http://modernrobotics.org">modernrobotics.org</url>.</biblio>
+  </references>
+</section>

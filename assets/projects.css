@@ -46,6 +46,26 @@ html.dark-mode .ptx-content article.activity article.task > .heading .codenumber
     margin: 0.9em 0 0.4em;
 }
 
+/* On a phone a figure takes the whole width. */
+@media (max-width: 600px) {
+    .ptx-content figure > .image-box {
+        width: 100% !important;     /* the widths are inline styles */
+        margin-inline: 0 !important;
+    }
+}
+
+/* Cell 1 of these projects holds long data.  It scrolls in a box of its own. */
+.ptx-content :is(#mc-sage-data, #fr-sage-data, #si-sage-data, #rt-sage-data) .CodeMirror {
+    height: 16em !important;    /* SageCell sets the height to auto */
+}
+
+/* Printed DNA keeps its columns; on a phone it scrolls sideways. */
+.ptx-content pre.code-block {
+    max-width: 100%;
+    overflow-x: auto;
+    white-space: pre;
+}
+
 /* The print button */
 .ptx-content [id$="-print"] a {
     display: inline-block;

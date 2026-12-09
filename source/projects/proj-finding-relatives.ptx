@@ -1,0 +1,948 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Mini-project 4.  scripts/make-project-packet.py makes the printed packet from  -->
+<!-- this file.  It reads `workspace` (the height of the space to write in) and the -->
+<!-- <?packet ...?> instructions; PreTeXt ignores both.  See scripts/PROJECTS.md.   -->
+<section xml:id="proj-finding-relatives" xmlns:xi="http://www.w3.org/2001/XInclude">
+  <title>Finding Relatives</title>
+  <shorttitle>Finding Relatives</shorttitle>
+
+  <introduction>
+    <p>
+      A DNA test can tell you that a stranger is your cousin. Behind it is a product of a matrix
+      with its own transpose. In this project you are given the DNA of 14 anonymous people. You
+      find out who is related to whom, and you think about what that means for privacy.
+    </p>
+
+    <?packet web-only?>
+    <p xml:id="fr-print">
+      <dataurl source="projects/finding-relatives-packet.pdf">Print this project (PDF)</dataurl>
+    </p>
+  </introduction>
+
+  <subsection xml:id="fr-how">
+    <title>How Your Group Works</title>
+
+    <p xml:id="fr-need">
+      You need
+      <url href="https://mahmadi-ops.github.io/MATH-53/sec-matrix-multiplication.html">Section
+      4.2</url> (matrix multiplication) and
+      <url href="https://mahmadi-ops.github.io/MATH-53/sec-transpose.html">Section 4.3</url>
+      (the transpose) for every part, and
+      <url href="https://mahmadi-ops.github.io/MATH-53/sec-column-null-space.html">Section
+      5.3</url> (rank and null space) for Part E.
+    </p>
+
+    <p>
+      <ol xml:id="fr-steps">
+        <li><p>
+          <em>Start Together</em> (10 minutes). Everyone reads <q>A Person as a Vector</q> and
+          <q>The Relationship Matrix</q> and then does the warm-up.
+        </p></li>
+        <li><p>
+          <em>Lead one part</em> (35 minutes). Each member leads one of Parts A to E. You can
+          all work at the same time: no part waits for another.
+        </p></li>
+        <li><p>
+          <em>Check another part</em> (5 minutes). Swap parts. Redo one step, run the Sage
+          cells, and ask about anything you could not explain yourself. Then initial the part.
+        </p></li>
+        <li><p>
+          <em>Finish Together</em> (10 minutes). Compare what Parts C and D found, and discuss
+          who should decide to share DNA.
+        </p></li>
+      </ol>
+    </p>
+
+    <p xml:id="fr-write">
+      Print the packet and write your answers in it. Use this page for reading and for Sage. If
+      you use a screen reader, read the project here; the PDF is a print copy only.
+    </p>
+
+    <p xml:id="fr-points">
+      The project is worth 30 points: 2 for Start Together, 5 for each part, and 3 for Finish
+      Together. In each part, 3 points are for correct work with reasons, 1 is for the line you
+      typed in Sage and what it returned, and 1 is for saying in words what a result means. The
+      whole group gets one mark.
+    </p>
+  </subsection>
+
+  <subsection xml:id="fr-person">
+    <title>A Person as a Vector</title>
+
+    <p>
+      At most places in our DNA all people agree. A <term>SNP</term> (pronounced <q>snip</q>) is
+      a place where two versions are common; call them A and a. You have two copies of each
+      chromosome, one from each parent, so at each SNP you have <m>0</m>, <m>1</m> or <m>2</m>
+      copies of A. This number is your <term>genotype</term> at the SNP. A child gets one copy
+      from each parent. A parent with genotype <m>1</m> passes on A or a with probability
+      <m>\frac{1}{2}</m> each.
+    </p>
+
+    <figure xml:id="fr-fig-rule">
+      <caption>One SNP in one family. The child gets one copy from each parent.</caption>
+      <image width="62%">
+        <prefigure label="pf-fr-rule" xmlns="https://prefigure.org">
+          <diagram dimensions="(400,170)" margins="8">
+            <coordinates bbox="(-0.2,-0.3,8.2,3.2)">
+              <group at="fr-rule">
+                <group at="fr-rule-mother">
+                  <rectangle center="(1.6,2.6)" dimensions="(2.7,0.8)" fill="#EDF0E6" stroke="#4A5D23" thickness="2"/>
+                  <label p="(1.6,2.6)" alignment="center">mother: A a (1)</label>
+                </group>
+                <group at="fr-rule-father">
+                  <rectangle center="(6.4,2.6)" dimensions="(2.7,0.8)" fill="#EDF0E6" stroke="#4A5D23" thickness="2"/>
+                  <label p="(6.4,2.6)" alignment="center">father: A A (2)</label>
+                </group>
+                <group at="fr-rule-passes">
+                  <line endpoints="((2.1,2.15),(3.5,0.85))" stroke="black" thickness="2" arrows="1"/>
+                  <line endpoints="((5.9,2.15),(4.5,0.85))" stroke="black" thickness="2" arrows="1"/>
+                  <label p="(2.6,1.4)" alignment="w" offset="(-4,0)">a</label>
+                  <label p="(5.4,1.4)" alignment="e" offset="(4,0)">A</label>
+                </group>
+                <group at="fr-rule-child">
+                  <rectangle center="(4,0.35)" dimensions="(2.7,0.8)" fill="#f9f3f4" stroke="#5E011C" thickness="2"/>
+                  <label p="(4,0.35)" alignment="center">child: a A (1)</label>
+                </group>
+              </group>
+            </coordinates>
+            <annotations>
+              <annotation ref="fr-rule" text="A diagram of the rule of inheritance at one SNP: two parents above, their child below, and an arrow from each parent to the child">
+                <annotation ref="fr-rule-mother" text="The mother has one copy of capital A and one of small a, so her genotype is 1"/>
+                <annotation ref="fr-rule-father" text="The father has two copies of capital A, so his genotype is 2"/>
+                <annotation ref="fr-rule-passes" text="The mother passes on her small a and the father one of his two copies of capital A"/>
+                <annotation ref="fr-rule-child" text="So the child has one copy of each kind, and genotype 1"/>
+              </annotation>
+            </annotations>
+          </diagram>
+        </prefigure>
+      </image>
+    </figure>
+
+    <p>
+      Here is a small invented family at <m>8</m> SNPs. Each person is a row of genotypes:
+      <md>
+        \begin{aligned} \text{mother:} \amp \quad (2, 1, 0, 1, 2, 0, 1, 2) \\ \text{father:} \amp \quad (0, 1, 1, 2, 2, 0, 2, 0) \\ \text{child:} \amp \quad (1, 2, 0, 2, 2, 0, 1, 1) \end{aligned}
+      </md>
+    </p>
+
+  </subsection>
+
+  <subsection xml:id="fr-matrix">
+    <title>The Relationship Matrix</title>
+
+    <p>
+      To compare people fairly, we standardize. If a fraction <m>p_j</m> of all copies in the
+      population are A at SNP <m>j</m>, a genotype <m>x</m> at that SNP is replaced by
+      <md>
+        z = \frac{x - 2p_j}{\sqrt{2p_j(1-p_j)}},
+      </md>
+      so that every SNP has mean <m>0</m> and variance <m>1</m>. Put the standardized genotypes
+      of <m>n</m> people at <m>m</m> SNPs into the rows of an <m>n \times m</m> matrix <m>Z</m>.
+      The <term>relationship matrix</term> <xref ref="fr-ref-yang" /> is
+      <md>
+        G = \frac{1}{m}ZZ^T.
+      </md>
+      Two facts from statistics, which you may use: <m>G_{ii}</m> is close to <m>1</m>, and
+      <m>G_{ij}</m> is close to <m>0</m> when persons <m>i</m> and <m>j</m> are unrelated. The
+      errors shrink as <m>m</m> grows.
+    </p>
+
+    <?packet web-only?>
+    <p>
+      Run Cell 1 before any other cell. It holds the real data, so it is long. If you reload the
+      page, what you typed is gone and Cell 1 has to be run again, so copy your Sage lines into
+      the packet as you go.
+    </p>
+
+    <sage xml:id="fr-sage-data"><input>
+# Cell 1: the data of 14 people. Run this first; the other cells use it.
+# Each digit is the number of copies of A at one of 1000 SNPs.
+geno = {
+'P1':
+  '21110010200201201101000100200011101001111001010210000112022211010111100012120121'
+  '00200010001112210011000001100101111111111001010010110011020002010111110101101101'
+  '11101111001012111021201200001101000000111010221100111000012010111110100211110120'
+  '00221100110100001011100010002111221111000112101100001212010011000001111102011101'
+  '01110110011111010020121100210121011211011210011101011100020010002101201100111000'
+  '11111010110200001101111110100011112110100000010010102120000010000001000001010101'
+  '01120211120111121110010101102101022211001110010110002010000121101200100022010011'
+  '01220111200010112100101011112211111100000202102001211101121000101101011011011201'
+  '11100110010010002100001110102111011111012201120010002020111102012021111112121111'
+  '12021100001112011110110120011110012012011100001111001010121111211000011021121001'
+  '00110011111101010101000111002001200010001000002111021020220110010120012121110200'
+  '01110110011002101102111021111220211210201011101100010010120010000011111212102010'
+  '0022002100111112111011011000211001100210',
+'P2':
+  '01112010011020111211000210111011001001111010210110001120120201010110011100021101'
+  '12000101111011112111010011110120101102112212111010201101101211111102211001011101'
+  '01110001210122110111200111110200010011110011110002101200021010211120000121111021'
+  '21110011000200110100000012100000020001010100110000100110000011010011101111111012'
+  '11101010112222101101100020101011000000211110001000111101010101112010211000012021'
+  '01001021111001002001101200111011100011111110021011011000011100001201000001111111'
+  '11010102021000200110000000012010010100110010001002020221100212101110021200100011'
+  '10112112101012101210110000012020001001101000010020100001110101100000201120011200'
+  '01110102010211002010120100111010000000122101011100001010101011201020111111000120'
+  '10111020012011011000010211001200000011000101000111111010102000000010012120010000'
+  '10211012010010121000100101001121000001211001001210020001000010100211121100010111'
+  '00110111110111000011010100000110110100020021000011020010111010020000100000011100'
+  '0210200010000101000002000101112011200110',
+'P3':
+  '00011000111010100211011210100020102001100001110200101000201111000211100001011110'
+  '01011121110000100000102102011011000112101101110210111011000110120111200212010201'
+  '12011011111010101010110010111210001100001110010110002210012011000100001000011112'
+  '12120002101202011120100020011001120002110110110110101111101001010011001001110201'
+  '10121121121111001001000011002012011101102210011101110011101010000010001120100112'
+  '20101012000111102020000111100100000001001000001000001111101011001111211211000112'
+  '00111000010001201100211112001120021111202000220020120010010101111200120111100201'
+  '10001110201010110101110100110200110121001221211010021110000111110101011121021111'
+  '01010011100100110011000011112011000110102102000100001111121011000010102001112121'
+  '11001100011101001210100021101010010011110100210210010120121110101010112020200000'
+  '01021000010011021100120000010002022002002000011001001111220112222210111202020100'
+  '00010012011011010000011000100100101212020011101221010221010112111000110120002101'
+  '0021001010101000011110100101021011101112',
+'P4':
+  '01001002120111120102000011110010102022011200101000001010010210000012110101010102'
+  '01101010020112001000011100001111000100010000101220001120000011200000000010100211'
+  '11211001221121000001001012000000102002011110000020102020001001000010000111111011'
+  '00111110002100000200101011110101110012011110110101211111020101011021000001200011'
+  '10111100012111010000020011111121102101112211101211110112011001110011211010111001'
+  '01110110010111001120101101011111100120100010111101210010110010110111101020112000'
+  '21021201011000101001100102011201210000111012001000011110002000000200000112200220'
+  '10001110011200101111200020111100210021210001001101002020110201100111100110110001'
+  '01111000102110022101100201001221000001001001110210002000000101201100020202001211'
+  '11110112102120001111010011001011011020200000100101100011121012220120121010010000'
+  '01210100011111100101010010211011000002100220100202000110101111111211001111120200'
+  '20110100101110000101111110010011100122010001211212110120102112111000110010002020'
+  '0011000121011111011010110110202001110121',
+'P5':
+  '10111010110111111101000210200001101001111001110110000011021201000201110111021010'
+  '01100001011102201000010000200210112101222112120020211111010111010111121001110101'
+  '01201012111012221120201210110101010010011011121101201100022020212110000222221120'
+  '11110000000100110101100001101001120002000111200100001121000021000001002111111112'
+  '11201110112222111010211110211111000101111210011101021200010011102011210000121011'
+  '11101021010100002100202200101002011121201010010010001010000100000100000002011111'
+  '12120101020111211110010001012011021210101010000001011121000211100200010111100011'
+  '01121121201001011200100001012120101001101101011011110001020000100000112110021201'
+  '12210001000121002100111000101101000001112102011000002020202101101021111001011120'
+  '11010010002022011100010221012210011012000100001201001000012011111000012021010001'
+  '10210012000010011101100212002011100010102001001110020010110110010120122110020200'
+  '01100211010001100001010110111220200210110011100101010020221020010000100101112110'
+  '0121101000001211110012010000201011100210',
+'P6':
+  '11101100102110110121110210010101000001111100000110002010102110020111011111010001'
+  '01011200010020111110001010121011112201010011002020001010101101100110022100100000'
+  '02001102000010021120201111000210000000101101100120201210011001201011000110120111'
+  '00100111011200101000100002010102110100221010210010121011111100101100001111012021'
+  '00100020111022000011011120020000110100110211200001200101102012200011102001002102'
+  '21100001110210010120111001110101000110111221001000110000021110100110121100021000'
+  '00110011010110011101201010001002101000110000020010120002010101111011101100120121'
+  '02111002101121111212001010100121000111200011111010201110102102201110010100010011'
+  '11002201002120001101102010112011010001112010011200110010011000000120210111102111'
+  '21100212002100011200101221101111012120100121200010002000000102100020011001111011'
+  '00000020001001001001002000000110120100111120000011120110001020102010211120210001'
+  '21021011001101011101210111011010211110111000022200210011010012001101010201001011'
+  '1101002011002001200100001111111000112111',
+'P7':
+  '11100001100000010100011001101001210111010110102100101211010110011121110210000001'
+  '00012200010000101021120101212020011101001000210100002001101201121122012110121201'
+  '00011211011011110011111001101011001000110010000100121101020011111102100100121011'
+  '00110002010200021020211001100010110010000010110020200120001111012111001020120110'
+  '00112001001011100101010200111110001101122100201010200102011011100000101101110101'
+  '12011101110100100011011010111102000012021011101101001011011110010200012012012010'
+  '01100110011100021111100021201000011001010010000111202022100002202000120000012110'
+  '00111110211120002210000010000121101101001102100000110102110201121011110001221210'
+  '11001110010211001110110020011111011001100112001100111111001101101010200100011110'
+  '10012021012111121220011111100001000001200101000101001001101010120111012221200101'
+  '00101020120001011011000111111012110100110111000101101100000001100102111011111000'
+  '11011001101101000100020100200111112110012010101211110122112111012101111001010012'
+  '0111010001001002100000101101012010100222',
+'P8':
+  '21010100201100111002100000100102112112110100000120000002111121000011000012110120'
+  '12000100021111002000110000012000002111021102001210201110000102100100110121201012'
+  '01211000101101011100001010111200112100000012111010101020011001211101101100120001'
+  '00100010011001101001102102000100001100012000121110000021010010010010001001011011'
+  '11111022102111000012101112101110120010001201111111110002020100201011002000001110'
+  '10111111111110100011110101010100000011001010011011000111011011010011120100000110'
+  '00010001111200111121121000010001000201101110101010121210011011000110001021110120'
+  '01002201010101110020102000002010111012001012010010100112010012221021000211010200'
+  '00011011001110101002020101200011000100101112111112112111020100011000101011111222'
+  '11010000011202010121112100101111011110001110110110111001201112200012001011110010'
+  '10111011011201011001110001121022010121100122001002220111110020221011100102121000'
+  '00001111002112201200112101210110121220110012121110100020012010210001011110001001'
+  '0200110110112201101111011001101121110120',
+'P9':
+  '10010011001000110011222201210100210021211100001120110011110010010000101001100011'
+  '02000110021000201212110011111121100021111211122000012002100212100001000010110011'
+  '12010210001000100210210001110000111100111100101010202121011101100111000010100122'
+  '11011001011000121002021001121111000002101101100012000000100020010011002002102211'
+  '01011011001100101122011102112101112000011110002111211001002111100111011200011110'
+  '21101102121102111001111000111202210010210011010101001000010112101101110020210110'
+  '01002210000100110110110120110001001110111211021010000001000111101100211011100112'
+  '20120111102110002002110101001110000111010111211100011200111101110201011111120210'
+  '00120100010112120000111001112211001001110011110112101100201001001111112101102011'
+  '00110011001110100020211211012110110200100000101000021012111112110010201101122101'
+  '21210021022120111011101022220111000011000100100101000211000110011121012012101010'
+  '11010211010202101112111100110110002110102120100122101021122120110001001000102001'
+  '0200001120001210221121121111101010101010',
+'P10':
+  '10010111111111111101100010012001200011121011121100200011111121011010210201111011'
+  '11112100011110102100000100001110010100101020121001100101100101012211120101010011'
+  '02020201110111112010100211101001011000101011001011010121010101101100202110011022'
+  '20010111002101000100101101011001100111120100011100201010010010002111010110101010'
+  '21002010102011012121010011122100011000101110111210201111111101201021202210001220'
+  '10101022111211001010010020011112100210101001100111000110010010000002111200011010'
+  '01000112101101210111200101101010111101111001110021101100000221012111010011110011'
+  '11101112001121221010100111110210220121010000100100001100112002000110101112121010'
+  '11002200012201211211000021010111001110100120011000100001101010000111110000112110'
+  '00012111101100020001002111010100002021100221010010000110000000211110010000011001'
+  '11111000010112011001010100120111010010000112210201010000001210200011211000110111'
+  '10110012011211111110211020121200010101000012000121010112110002110110101102111001'
+  '1020121010010211111210100002010000111020',
+'P11':
+  '00001010111000100111020201100011101102100101111201001101101202000210000011011121'
+  '01001121121011201001111202012011101111111101210200000111000100110112200111110112'
+  '01111011101010101121101011211211101111001020010010001201012101100110001110112122'
+  '22220011110101000020100011000001220001020110000000011111101100010001010101220210'
+  '20011112012000001001001011002101100110101211100102211011211000101020101010100211'
+  '20101002011112002110000020100001100000002001110000010212110110001010111201101221'
+  '00210010020011112110111121000220112201101010110010110000011201012101120110100110'
+  '00112111101120110101100210110110121111011212211110110110000001120100011211122110'
+  '01010011010100111010000021102011010011101002010011000100110011011000001101102022'
+  '11002201012100011100201111001110000010010200210111010120111101100000201111200000'
+  '01021111020111022101221011011002011002011101120100101111110101112010120111010000'
+  '00110011110000000001000011000201110122020011011121100121011202111000010010001101'
+  '0021002011101001012010000101012010211111',
+'P12':
+  '10121011110010100121101220100011201010100001120100101001102011100112101100100100'
+  '00012111100010001010102102101011100001012011101211111011110221110201110101020200'
+  '11011101120010112101110011101100011001000100100200011120112112001100001000100101'
+  '01120001111111012210100010021000110101210000111110110111100011120012011010100102'
+  '00111010121212110001001020001012011001111111012200101100001010100011000120100112'
+  '11100011100011111121001201010211100011000000011000012010111102111212111111101112'
+  '00012000100101210010100112101121011010201000120020221121000011221100110011100201'
+  '21110001100100001210111000120101011010001220210000011101000211000111021111011202'
+  '01010111101100001001000101111011001210201101000110002111011101000010202001122210'
+  '00001101011102110110100021110100010021210000100121101010020120101110022110111000'
+  '01010110010000010000020000011101021011002000001101001001221011211211002212021100'
+  '10010001011021010000122110101000002102010010110222110112021012010100101121001000'
+  '1011001110100010010101110012010102011112',
+'P13':
+  '11000101210200021002000000210011212022020200101110000011111121000012010002000111'
+  '02101110021112001000011000001011001101011001101220101210000001100100110111201102'
+  '12201000211111001001002001111100212001010111100020102020010001101101101000020010'
+  '00000000011000101100001112110001101101011100111110101011010010000020001001111011'
+  '10110111102100000001111102111111111010102202110121210112011100101011102010011110'
+  '11111000010110000121201102011110100120100020022011110121010021120102111010101100'
+  '11021101000100210112210001010101110100110011001010011220001011000100001122210220'
+  '10002100021201210020101010112110110022100002011101001011010102210011100111010101'
+  '01111010001120012002110201101121000101001001000222002011010001101000010111101211'
+  '10020011001111011120021010102111010020101100210101201001110012210121112010110000'
+  '01221101011201000101110010211011000011100221000102110001110121211112001102021100'
+  '10011111001021100201121211100110110121010001212221110120012101110000111110001011'
+  '0110010021112210100121020010102111020221',
+'P14':
+  '21101002110000000111121201221001110012111100101010000000111121111100101111000010'
+  '11001120111010100122011011102110001011112101111000012101001112111001110010220111'
+  '12011121001000100210200110111001101000001201011011201010111000110101100110200112'
+  '11001011001100111001021001110022010012001200010021001001000020000010002001011200'
+  '01011021010010001021100012111002121100101001001021211002001200111120101201001000'
+  '11211002211101121001011100221212100100210001001100000000010111101101101110220120'
+  '01002101100010111120110011100001010210111210021001110111100111101200211110110011'
+  '10011211202211101001111011100120110110010001111101101200001000011102111021120111'
+  '01121100020222011011211110201111002001101120010111101000101000112021001201001101'
+  '00000010002211000020111111112200110210211111010100012021221012000010210112121001'
+  '11111121011221001021110011120111111010010001001001010201010111000220022011101010'
+  '10011121110201100211211000121220002210101020011011200020022021120000002110112000'
+  '0200000110011201111011022100000101210010',
+}
+# The number of copies of A among the 224 copies in a reference group.
+count = [
+  87,73,52,65,103,52,90,71,94,52,96,57,48,45,104,84,57,49,97,77,58,74,53,109,99,68,98,
+  88,59,91,51,107,109,56,76,53,71,62,84,96,52,53,58,50,67,77,62,100,68,72,51,53,56,53,
+  95,88,111,99,109,100,102,80,90,84,45,89,99,70,100,58,75,62,83,78,83,103,45,60,98,77,
+  57,101,59,46,79,110,89,79,58,91,94,55,100,71,86,46,75,77,63,109,47,73,65,78,46,95,
+  57,110,96,68,85,50,68,51,93,103,61,66,86,108,110,67,99,106,108,94,82,97,112,46,93,
+  64,63,57,85,65,83,49,45,112,72,94,110,88,55,86,61,77,104,111,80,69,53,64,103,104,55,
+  91,52,101,62,111,80,71,81,93,65,97,64,98,94,55,95,48,83,49,70,82,98,71,80,71,62,72,
+  82,105,58,81,67,96,57,79,52,46,106,45,59,80,74,82,66,49,71,84,87,60,55,53,60,48,108,
+  52,100,90,89,77,46,100,87,48,84,83,93,48,46,101,59,51,95,47,55,92,104,62,82,102,86,
+  56,108,110,49,50,94,100,52,52,110,76,51,72,84,82,47,67,46,90,58,61,64,53,54,65,64,
+  47,83,106,55,78,106,52,66,82,104,86,45,70,46,85,59,109,66,88,75,66,75,76,62,84,102,
+  70,101,82,58,73,104,52,78,68,64,64,105,46,65,66,56,62,100,112,54,52,58,47,72,88,106,
+  53,74,74,99,80,81,79,50,54,55,65,87,78,77,59,99,77,87,111,47,61,91,59,110,102,65,79,
+  72,98,108,78,88,46,105,45,65,60,60,66,92,58,106,51,85,100,105,109,82,52,59,46,111,
+  88,105,97,105,57,46,92,68,103,89,70,108,59,73,97,102,49,91,58,90,86,88,61,108,80,64,
+  58,62,52,103,111,52,85,97,63,95,49,81,58,91,72,74,55,64,100,61,81,55,63,87,46,111,
+  95,63,83,91,88,82,58,52,90,64,104,111,96,84,52,47,98,89,67,84,98,72,50,57,59,45,103,
+  64,57,75,91,61,46,45,76,70,46,46,101,79,98,82,51,51,51,52,86,56,91,88,94,100,78,52,
+  68,50,102,51,109,103,100,61,52,59,101,67,108,94,88,51,84,72,61,46,52,101,106,99,99,
+  78,106,110,62,70,79,46,110,66,64,84,94,60,106,75,106,77,96,79,48,83,68,79,58,63,45,
+  68,97,60,47,67,73,95,85,74,86,97,99,59,56,46,102,93,82,73,57,97,96,45,54,70,86,53,
+  63,87,75,103,96,46,80,105,108,85,71,53,94,84,103,60,106,106,46,78,109,106,59,46,97,
+  111,85,93,51,112,55,46,68,96,102,78,66,88,100,92,105,100,98,72,85,101,66,79,74,56,
+  89,92,106,52,81,47,55,48,55,91,68,74,107,52,52,51,73,68,100,50,93,112,62,59,61,100,
+  65,71,88,61,96,84,84,59,87,94,112,81,58,71,111,52,82,94,101,62,64,48,67,77,97,88,49,
+  45,76,95,86,90,64,60,65,78,60,94,61,79,73,95,106,110,107,47,62,68,52,68,62,82,51,
+  103,71,86,109,59,73,76,93,59,46,52,48,87,75,96,68,59,81,55,64,107,92,82,58,74,57,92,
+  85,107,81,95,73,66,108,45,85,111,108,95,91,88,61,68,61,94,100,89,102,65,51,112,101,
+  107,109,48,80,90,72,73,53,112,90,69,106,100,96,47,66,90,87,74,78,55,66,97,55,102,59,
+  108,48,55,73,80,66,58,45,46,77,93,103,57,75,105,53,95,74,93,111,77,58,62,105,95,79,
+  45,50,103,79,65,101,100,81,104,64,92,109,73,59,55,55,48,59,54,107,48,91,108,63,47,
+  109,49,90,66,92,60,108,91,47,52,101,72,73,45,50,45,58,59,80,66,82,111,110,60,71,50,
+  49,89,51,56,50,50,78,87,110,53,62,51,111,54,84,72,99,64,70,69,76,107,107,54,47,111,
+  54,104,104,79,81,88,71,85,74,107,92,96,105,60,110,110,51,57,66,69,48,52,96,63,67,
+  100,111,74,95,66,90,75,102,54,45,69,83,54,101,59,110,96,65,71,45,95,111,51,86,93,45,
+  75,98,65,111,94,89,56,111,85,49,88,59,87,73,67,95,102,110,77,87,71,53,92,71,92,70,
+  88,56,63,100,78,80,48,51,55,61,76,78,104,93,67,54,50,53,107,57,76,75,57,107,109,90,
+  74,83,94,50,73,55,95,73,88,99,51,107,70,55,80,101,69,62,84,103,79,105,64,100,76,96,
+  94,54,47,45,101,76,70,76,88,70
+]
+people = ['P%d' % k for k in range(1, 15)]
+m = len(count)
+X = matrix(ZZ, [[int(d) for d in geno[name]] for name in people])
+print(X.nrows(), 'people and', X.ncols(), 'SNPs')
+</input></sage>
+
+  </subsection>
+
+  <subsection xml:id="fr-start">
+    <title>Start Together</title>
+
+    <p>
+      Use the invented family of three.
+    </p>
+
+    <activity xml:id="fr-q-start">
+      <task xml:id="fr-start-child" workspace="1.8in">
+        <p>
+          Check that the third row is a possible child of the first two. At which SNPs did the
+          parents' genotypes leave no choice about the child's?
+        </p>
+      </task>
+      <task xml:id="fr-start-opposite" workspace="1.7in">
+        <p>
+          Explain why a parent and a child can never have genotypes <m>0</m> and <m>2</m> at the
+          same SNP. Do the mother and the father have such a SNP?
+        </p>
+      </task>
+      <task xml:id="fr-start-average" workspace="2in">
+        <p>
+          A parent with genotype <m>x</m> passes on A with probability <m>\frac{x}{2}</m>. Show
+          that at each SNP the child's genotype is, on average, the average <m>\frac{1}{2}(x_M +
+          x_F)</m> of the parents' genotypes.
+        </p>
+      </task>
+    </activity>
+  </subsection>
+
+  <subsection xml:id="fr-part-a">
+    <title>Part A: How Many SNPs Are Enough?</title>
+
+    <p>
+      Suppose that <m>p_j = \frac{1}{2}</m> at all <m>8</m> SNPs of the invented family. Then a
+      genotype <m>x</m> becomes <m>z = \sqrt{2}\,(x - 1)</m>.
+    </p>
+
+    <activity xml:id="fr-q-a">
+      <task xml:id="fr-a-hand" workspace="3.2in">
+        <p>
+          Let <m>U</m> be the <m>3 \times 8</m> matrix with the entries <m>x - 1</m> for mother,
+          father and child. Show that <m>G = \frac{2}{8}UU^T</m>, and compute <m>G</m> by hand.
+        </p>
+      </task>
+      <task xml:id="fr-a-near" workspace="1.2in">
+        <p>
+          A parent and a child should score about <m>\frac{1}{2}</m>. Which entries of <m>G</m>
+          are near the values you would hope for, and which are not?
+        </p>
+      </task>
+      <?packet newpage?>
+      <task xml:id="fr-a-check" workspace="0.4in">
+        <p>
+          Complete Cell A1 to check your matrix.
+        </p>
+
+        <sage xml:id="fr-sage-a-check"><input>
+# Cell A1: the invented family. It does not need Cell 1.
+U = matrix(QQ, [[1, 0, -1, 0, 1, -1, 0, 1],
+                [-1, 0, 0, 1, 1, -1, 1, -1],
+                [0, 1, -1, 1, 1, -1, 0, 0]])
+# your turn: complete the line G3 = with the product of U and its transpose,
+# multiplied by 2/8.
+# How: for a matrix B, five times the product of B with its transpose is typed
+#     5*B*B.transpose()
+G3 =
+print(G3.n(digits=3))
+</input></sage>
+        <?packet sage?>
+      </task>
+      <task xml:id="fr-a-simulate" workspace="1.6in">
+        <p>
+          <em>Your choice.</em> Cell A2 invents families and strangers with <m>k</m> SNPs each,
+          and prints six scores of each kind. Try <m>k = 10</m>, and then at least two other
+          values. From about which <m>k</m> on can you always tell a parent and child from two
+          strangers?
+        </p>
+
+        <sage xml:id="fr-sage-a-simulate"><input>
+# Cell A2: strangers, and a parent with a child, at k SNPs. It does not need Cell 1.
+k = 10                       # your choice
+def copy(q):                 # 1 with probability q, and 0 otherwise
+    return 1 if random() &lt; q else 0
+def person():
+    return [copy(1/2) + copy(1/2) for j in range(k)]
+def child(a, b):
+    return [copy(a[j]/2) + copy(b[j]/2) for j in range(k)]
+def score(a, b):
+    return round(sum(2*(a[j] - 1)*(b[j] - 1) for j in range(k))/k, 2)
+
+families = [(person(), person()) for t in range(6)]
+print("two strangers:   ", [score(a, b) for a, b in families])
+print("parent and child:", [score(a, child(a, b)) for a, b in families])
+</input></sage>
+      </task>
+      <task xml:id="fr-a-count" workspace="1.5in">
+        <p>
+          For two strangers the typical size of the score is about <m>\frac{1}{\sqrt{k}}</m>.
+          Second cousins should score <m>\frac{1}{32}</m> and third cousins
+          <m>\frac{1}{128}</m>. How many SNPs does it take before <m>\frac{1}{\sqrt{k}}</m> is
+          smaller than <m>\frac{1}{128}</m>?
+        </p>
+      </task>
+      <task xml:id="fr-a-words" workspace="1.2in">
+        <p>
+          In words: consumer DNA tests read several hundred thousand SNPs. Why so many, when far
+          fewer are enough to recognize a parent and child?
+        </p>
+      </task>
+    </activity>
+  </subsection>
+
+  <subsection xml:id="fr-part-b">
+    <title>Part B: Why a Parent and Child Score One Half</title>
+
+    <p>
+      Let <m>\vec{z}_1, \dots, \vec{z}_n</m> be the rows of <m>Z</m>, each a <m>1 \times m</m>
+      matrix.
+    </p>
+
+    <activity xml:id="fr-q-b">
+      <task xml:id="fr-b-entries" workspace="1.5in">
+        <p>
+          What is the size of <m>G = \frac{1}{m}ZZ^T</m>? Explain why <m>G_{ij} =
+          \frac{1}{m}\vec{z}_i\vec{z}_j^{\,T}</m>.
+        </p>
+      </task>
+      <task xml:id="fr-b-symmetric" workspace="1.1in">
+        <p>
+          Show that <m>G^T = G</m>. What does this say about the scores?
+        </p>
+      </task>
+      <task xml:id="fr-b-half" workspace="2.5in">
+        <p>
+          The child C of M and F is, on average, half of each parent. Write
+          <md>
+            \vec{z}_C = \tfrac{1}{2}\vec{z}_M + \tfrac{1}{2}\vec{z}_F + \vec{r},
+          </md>
+          where <m>\vec{r}</m> records the luck of which copies were passed on. Assume that
+          <m>G_{MM} = 1</m>, that the parents are unrelated, so <m>G_{MF} = 0</m>, and that luck
+          has nothing to do with the mother: <m>\frac{1}{m}\vec{r}\,\vec{z}_M^{\,T} = 0</m>.
+          Show that <m>G_{CM} = \frac{1}{2}</m>.
+        </p>
+      </task>
+      <?packet newpage?>
+      <task xml:id="fr-b-grandchild" workspace="1.6in">
+        <p>
+          The child C grows up and has a child K with a partner D from another family, so
+          <m>\vec{z}_K = \frac{1}{2}\vec{z}_C + \frac{1}{2}\vec{z}_D + \vec{r}^{\,\prime}</m>,
+          where <m>\vec{r}^{\,\prime}</m> again has nothing to do with M. Show that K and the
+          grandmother M score <m>\frac{1}{4}</m>.
+        </p>
+      </task>
+      <task xml:id="fr-b-simulate" workspace="0.7in">
+        <p>
+          Complete Cell B1, which invents three generations with <m>20{,}000</m> SNPs. Does the
+          matrix agree with your results?
+        </p>
+
+        <sage xml:id="fr-sage-b"><input>
+# Cell B1: grandmother M, grandfather F, their child C, the partner D, and the
+# grandchild K. It does not need Cell 1.
+m1 = 20000
+def copy(q):                 # 1 with probability q, and 0 otherwise
+    return 1 if random() &lt; q else 0
+def person():
+    return [copy(0.5) + copy(0.5) for j in range(m1)]
+def child(a, b):
+    return [copy(a[j]/2.0) + copy(b[j]/2.0) for j in range(m1)]
+M, F, D = person(), person(), person()
+C = child(M, F)
+K = child(C, D)
+Z5 = sqrt(2.0)*matrix(RDF, [[x - 1 for x in who] for who in (M, F, C, D, K)])
+# your turn: complete the line G5 = with the relationship matrix of these five.
+# There are m1 SNPs.
+# How: for a matrix B, the product of B with its transpose, divided by 7, is
+#     B*B.transpose()/7
+G5 =
+print("order: M, F, C, D, K")
+print(G5.round(2))
+</input></sage>
+        <?packet sage?>
+      </task>
+      <task xml:id="fr-b-generations" workspace="1.2in">
+        <p>
+          What score do you expect for a great-grandmother and her great-grandchild? After how
+          many generations is the score below <m>\frac{1}{100}</m>?
+        </p>
+      </task>
+      <task xml:id="fr-b-words" workspace="1.2in">
+        <p>
+          In words: two half-sisters, who share only their mother, also score about
+          <m>\frac{1}{4}</m>. What can the score tell you about two people, and what can it not
+          tell you?
+        </p>
+      </task>
+    </activity>
+  </subsection>
+
+  <subsection xml:id="fr-part-c">
+    <title>Part C: Find the Families</title>
+
+    <p>
+      The people P1 to P14 are real. They gave DNA to the International HapMap Project, which
+      made it public for research without names <xref ref="fr-ref-hapmap" />. Some of them are
+      related. Find out who.
+    </p>
+
+    <activity xml:id="fr-q-c">
+      <task xml:id="fr-c-ranges" workspace="1.2in">
+        <p>
+          Run Cell C1, which computes <m>G</m> from the <m>1000</m> SNPs. Between which values
+          do the diagonal entries lie? The scores of two different people form two clearly
+          separate groups. Between which values does each group lie?
+        </p>
+
+        <sage xml:id="fr-sage-c-matrix"><input>
+# Cell C1: the relationship matrix. Run it as it is.
+q = [RDF(c/224) for c in count]
+Z = matrix(RDF, 14, m, lambda i, j: (X[i, j] - 2*q[j])/sqrt(2*q[j]*(1 - q[j])))
+G = Z*Z.transpose()/m
+print("diagonal entries from", round(min(G.diagonal()), 2), "to", round(max(G.diagonal()), 2))
+scores = sorted(G[i, j] for i in range(14) for j in range(i))
+gap, k = max((scores[k+1] - scores[k], k) for k in range(len(scores) - 1))
+print(k + 1, "pairs score from", round(scores[0], 2), "to", round(scores[k], 2))
+print(len(scores) - k - 1, "pairs score from", round(scores[k+1], 2), "to", round(scores[-1], 2))
+</input></sage>
+      </task>
+      <task xml:id="fr-c-pairs" workspace="0.9in">
+        <p>
+          Complete Cell C2 to list the related pairs.
+        </p>
+
+        <sage xml:id="fr-sage-c-pairs"><input>
+# Cell C2: the related pairs
+for i in range(14):
+    for j in range(i + 1, 14):
+        # your turn: replace False by the condition that the score of i and j
+        # is large. Choose a limit between the two groups.
+        # How: the condition that the entry of B in row i, column j is larger
+        # than 5 is typed
+        #     B[i, j] &gt; 5
+        related = False
+        if related:
+            print(people[i], people[j], round(G[i, j], 3))
+</input></sage>
+        <?packet sage?>
+      </task>
+      <task xml:id="fr-c-trios" workspace="2in">
+        <p>
+          The sample contains three complete <term>trios</term>: two parents and their child.
+          Find them. In each trio, which person is the child, and how does <m>G</m> tell you?
+        </p>
+      </task>
+      <?packet newpage?>
+      <task xml:id="fr-c-own" workspace="1.3in">
+        <p>
+          <em>Your choice.</em> Choose one trio and put the child's name first in the list of
+          Cell C3. Copy the <m>3 \times 3</m> block, and compare each entry with the value you
+          would expect.
+        </p>
+
+        <sage xml:id="fr-sage-c-block"><input>
+# Cell C3: the block of G for a few people
+names = ['P1', 'P2', 'P3']   # your choice: a trio, the child first
+rows = [people.index(name) for name in names]
+print(names)
+print(G.matrix_from_rows_and_columns(rows, rows).round(2))
+</input></sage>
+      </task>
+      <task xml:id="fr-c-pair" workspace="1.3in">
+        <p>
+          One related pair is not part of a trio. Can <m>G</m> tell you which of the two is the
+          parent? Why or why not?
+        </p>
+      </task>
+      <task xml:id="fr-c-alone" workspace="0.9in">
+        <p>
+          Which people have no relatives in the sample?
+        </p>
+      </task>
+      <task xml:id="fr-c-words" workspace="1.4in">
+        <p>
+          In words: imagine the <m>14 \times 14</m> matrix <m>G</m> with the people listed
+          family by family. What pattern would you see?
+        </p>
+      </task>
+    </activity>
+  </subsection>
+
+  <subsection xml:id="fr-part-d">
+    <title>Part D: Checking the Rule of Inheritance</title>
+
+    <p>
+      A parent and a child never have genotypes <m>0</m> and <m>2</m> at the same SNP. Matrices
+      can check this for all pairs of people at once. Let <m>H_2</m> be the matrix with a
+      <m>1</m> wherever a person has genotype <m>2</m>, and <m>0</m> elsewhere. Let <m>H_0</m>
+      be the matrix with a <m>1</m> wherever a person has genotype <m>0</m>, and <m>0</m>
+      elsewhere.
+    </p>
+
+    <activity xml:id="fr-q-d">
+      <task xml:id="fr-d-entry" workspace="1.7in">
+        <p>
+          Explain why the <m>(i,j)</m>-entry of <m>H_2H_0^T</m> is the number of SNPs at which
+          person <m>i</m> has genotype <m>2</m> and person <m>j</m> has genotype <m>0</m>.
+        </p>
+      </task>
+      <task xml:id="fr-d-opposite" workspace="1.5in">
+        <p>
+          Let <m>Q = H_2H_0^T + H_0H_2^T</m>. What does <m>Q_{ij}</m> count? Use the rules for
+          the transpose to show that <m>Q</m> is symmetric.
+        </p>
+      </task>
+      <task xml:id="fr-d-hand" workspace="2.4in">
+        <p>
+          By hand: write down <m>H_2</m> and <m>H_0</m> for the invented family of three in <q>A
+          Person as a Vector</q> (rows: mother, father, child), and compute <m>Q</m>.
+        </p>
+      </task>
+      <?packet newpage?>
+      <task xml:id="fr-d-data" workspace="0.9in">
+        <p>
+          Complete Cell D1 for the <m>14</m> real people. Which pairs of people have an entry of
+          <m>Q</m> below <m>10</m>?
+        </p>
+
+        <sage xml:id="fr-sage-d"><input>
+# Cell D1: SNPs at which two people have genotypes 0 and 2
+H2 = matrix(ZZ, 14, m, lambda i, j: 1 if X[i, j] == 2 else 0)
+H0 = matrix(ZZ, 14, m, lambda i, j: 1 if X[i, j] == 0 else 0)
+# your turn: complete the line Q = with the formula for Q.
+# How: for matrices B and C, the product of B with the transpose of C is typed
+#     B*C.transpose()
+Q =
+small = [(people[i], people[j], Q[i, j]) for i in range(14) for j in range(i + 1, 14) if Q[i, j] &lt; 10]
+print("entries below 10:", small)
+large = [Q[i, j] for i in range(14) for j in range(i + 1, 14) if Q[i, j] &gt;= 10]
+print("the other", len(large), "entries lie between", min(large), "and", max(large))
+</input></sage>
+        <?packet sage?>
+      </task>
+      <task xml:id="fr-d-one" workspace="1in">
+        <p>
+          Two of these pairs have an entry of <m>1</m>, not <m>0</m>. Suggest an explanation.
+        </p>
+      </task>
+      <task xml:id="fr-d-own" workspace="1.2in">
+        <p>
+          <em>Your choice.</em> Choose one person and find, from the list, everyone who could be
+          a parent or a child of that person. Could two strangers have an entry of <m>0</m> if
+          we looked at only <m>10</m> SNPs? Use the numbers for the other pairs to estimate how
+          many such SNPs strangers have among <m>10</m>.
+        </p>
+      </task>
+      <task xml:id="fr-d-words" workspace="1.1in">
+        <p>
+          In words: does a small entry of <m>Q</m> prove that two people are parent and child?
+          What does a large entry prove?
+        </p>
+      </task>
+    </activity>
+  </subsection>
+
+  <subsection xml:id="fr-part-e">
+    <title>Part E: Too Many Unknowns</title>
+
+    <p>
+      Geneticists would like to know how much each SNP adds to a person's height. That is a
+      linear system with one equation for each person and one unknown for each SNP.
+    </p>
+
+    <activity xml:id="fr-q-e">
+      <task xml:id="fr-e-columns" workspace="1.8in">
+        <p>
+          Let <m>Z</m> be any <m>n \times m</m> matrix. Explain why every column of <m>ZZ^T</m>
+          lies in <m>\operatorname{Col} Z</m>, and deduce that <m>\operatorname{rank}(ZZ^T) \leq
+          \operatorname{rank} Z \leq n</m> and <m>\operatorname{rank}(ZZ^T) \leq m</m>.
+        </p>
+      </task>
+      <task xml:id="fr-e-ranks" workspace="1in">
+        <p>
+          Let <m>X_k</m> be the <m>14 \times k</m> matrix of the genotypes at the first <m>k</m>
+          SNPs. Complete Cell E1 and explain the five ranks with the result above.
+        </p>
+
+        <sage xml:id="fr-sage-e-ranks"><input>
+# Cell E1: the rank of X_k times its transpose
+for k in [5, 10, 14, 20, 1000]:
+    Xk = X.matrix_from_columns(range(k))
+    # your turn: complete the line r = with the rank of the product of Xk and
+    # its transpose.
+    # How: the rank of a product of B and C is typed (B*C).rank().
+    r =
+    print("k =", k, " rank", r)
+</input></sage>
+        <?packet sage?>
+      </task>
+      <task xml:id="fr-e-free" workspace="1.6in">
+        <p>
+          Suppose that <m>X\vec{\beta} = \vec{y}</m>, where <m>y_i</m> is the height of person
+          <m>i</m> and <m>\beta_j</m> is the effect of SNP <m>j</m>. With our <m>14</m> people
+          and <m>1000</m> SNPs, how many free variables does this system have at least?
+        </p>
+      </task>
+      <?packet newpage?>
+      <task xml:id="fr-e-perfect" workspace="1.3in">
+        <p>
+          <em>Your choice.</em> Invent heights for the <m>14</m> people in Cell E2, as silly as
+          you like, and run it. How well do the <q>effects</q> that Sage finds explain your
+          heights?
+        </p>
+
+        <sage xml:id="fr-sage-e-perfect"><input>
+# Cell E2: effects that explain any heights at all
+y = vector(QQ, [170, 160, 180, 175, 165, 150, 190, 172, 168, 181, 177, 159, 163, 200])  # your choice
+beta = X.change_ring(QQ).solve_right(y)
+print("heights from the effects:", X*beta)
+print("number of effects that are not 0:", sum(1 for b in beta if b != 0))
+</input></sage>
+      </task>
+      <task xml:id="fr-e-null" workspace="1.6in">
+        <p>
+          Let <m>\vec{\beta}</m> be one solution and let <m>\vec{n}</m> be a nonzero vector in
+          <m>\operatorname{Nul} X</m>. Show that <m>\vec{\beta} + \vec{n}</m> explains the
+          heights equally well. What does this mean for finding <q>the</q> effects of the SNPs?
+        </p>
+      </task>
+      <task xml:id="fr-e-study" workspace="1.3in">
+        <p>
+          A well-known study of height had <m>3925</m> people and <m>294{,}831</m> SNPs
+          <xref ref="fr-ref-yang" />. Is its system better off? Find the smallest possible
+          number of free variables.
+        </p>
+      </task>
+      <task xml:id="fr-e-words" workspace="1.3in">
+        <p>
+          In words: your invented heights were explained perfectly. Why is a perfect fit not
+          evidence that the effects are real?
+        </p>
+      </task>
+    </activity>
+  </subsection>
+
+  <subsection xml:id="fr-finish">
+    <title>Finish Together: What Your Relatives Reveal About You</title>
+
+    <p>
+      Part C used scores and Part D used the rule of inheritance. They are two independent ways
+      to look for parents and children.
+    </p>
+
+    <activity xml:id="fr-q-finish">
+      <task xml:id="fr-f-compare" workspace="0.9in">
+        <p>
+          Compare the lists of pairs from Parts C and D. Do they agree? Write down the families
+          you found.
+        </p>
+      </task>
+      <task xml:id="fr-f-known" workspace="1in">
+        <p>
+          Enter the two parents of one trio in Cell F1. It counts the SNPs at which neither
+          parent has genotype <m>1</m>. Why is the child's genotype known exactly at these SNPs,
+          even if the child never took a test?
+        </p>
+
+        <sage xml:id="fr-sage-f"><input>
+# Cell F1: what the parents reveal. Write in the two parents of a trio.
+parent1, parent2 = 'P?', 'P?'
+a, b = X.row(people.index(parent1)), X.row(people.index(parent2))
+known = [j for j in range(m) if a[j] != 1 and b[j] != 1]
+print("The child's genotype is certain at", len(known), "of", m, "SNPs.")
+</input></sage>
+      </task>
+      <task xml:id="fr-f-report" workspace="2.2in">
+        <p>
+          In 2018 researchers studied a database of <m>1.28</m> million people who had taken a
+          consumer DNA test. They estimated that about <m>60\%</m> of searches for a person of
+          European descent would find a third cousin or a closer relative, which can be enough
+          to identify the person <xref ref="fr-ref-erlich" />. Write one paragraph: whose
+          decision should it be to share genetic data? Use a result from at least two of Parts A
+          to E.
+        </p>
+      </task>
+    </activity>
+  </subsection>
+
+  <subsection xml:id="fr-hand-in">
+    <title>Hand In Your Work</title>
+
+    <p>
+      <ol xml:id="fr-hand-in-steps">
+        <li><p>
+          Check that every part has a second member's initials, and that everyone has signed the
+          cover.
+        </p></li>
+        <li><p>
+          Scan all the pages of the packet, in order, into one PDF.
+        </p></li>
+        <li><p>
+          One member uploads the PDF to Gradescope and adds the other members to the submission.
+          Everyone in the group then sees the same mark and the same comments.
+        </p></li>
+      </ol>
+    </p>
+  </subsection>
+
+  <?packet web-only?>
+  <subsection xml:id="fr-further">
+    <title>Going Further (Not Graded)</title>
+
+    <p>
+      <ol>
+        <li><p>
+          A child as a combination of the parents. With
+          <url href="https://mahmadi-ops.github.io/MATH-53/sec-least-squares.html">least
+          squares</url> (Section 10.5), find the numbers <m>a</m> and <m>b</m> that make
+          <m>a\vec{z}_M + b\vec{z}_F</m> as close as possible to the child's row
+          <m>\vec{z}_C</m> for one of your trios. What do you expect from Part B? Try it also
+          with two people who are not the parents.
+        </p></li>
+        <li><p>
+          The other half. In Part B, assume also that <m>\vec{r}</m> has nothing to do with F
+          and that <m>G_{CC} = G_{FF} = 1</m>. Show that <m>\frac{1}{m}\vec{r}\,\vec{r}^{\,T} =
+          \frac{1}{2}</m>. In words: how much of a child's genotype is fixed by the parents'
+          genotypes, and how much is chance?
+        </p></li>
+      </ol>
+    </p>
+
+  </subsection>
+
+  <references xml:id="fr-references">
+    <title>References</title>
+    <biblio type="raw" xml:id="fr-ref-yang">J. Yang et al., <title>Common SNPs explain a large proportion of the heritability for human height</title>, Nature Genetics 42 (2010), 565<ndash />569.</biblio>
+    <biblio type="raw" xml:id="fr-ref-hapmap">The International HapMap 3 Consortium, <title>Integrating common and rare genetic variation in diverse human populations</title>, Nature 467 (2010), 52<ndash />58.</biblio>
+    <biblio type="raw" xml:id="fr-ref-marees">A. T. Marees et al., <title>A tutorial on conducting genome-wide association studies: quality control and statistical analysis</title>, International Journal of Methods in Psychiatric Research 27 (2018), e1608. Our data come from its <url href="https://github.com/MareesAT/GWA_tutorial">public repository</url>.</biblio>
+    <biblio type="raw" xml:id="fr-ref-erlich">Y. Erlich, T. Shor, I. Pe'er and S. Carmi, <title>Identity inference of genomic data using long-range familial searches</title>, Science 362 (2018), 690<ndash />694.</biblio>
+  </references>
+</section>

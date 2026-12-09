@@ -8,7 +8,7 @@ part and a second member checks and initials it.
 
 | File | What it is |
 | --- | --- |
-| `source/projects.ptx` | the front page and the list of projects; the due date is here |
+| `source/projects.ptx` | the list of projects, which is the landing page; the due date is here |
 | `source/projects/proj-NAME.ptx` | one project |
 | `publication/projects.ptx` | settings of the `projects` target, published under `projects/` |
 | `assets/projects.css` | the look of the project pages, on top of `custom.css` |
@@ -32,16 +32,31 @@ are on the same page. Its subsections have the ids `XX-how`, the background,
 - **Every packet has 14 pages**: cover, background, Start Together, two pages
   for each part, Finish Together. One Gradescope assignment then serves every
   project. `make-project-packet.py` stops if the count is wrong; change the
-  `workspace` values and run it again.
+  `workspace` values and run it again. Run it for every project when the due
+  date or the script changes.
 - **Sage cells**: the first line names the cell (`# Cell B2: ...`), because the
   packet refers to it by name. A line that students write is marked
   `# your turn:`, followed by `# How:` with the code on a small separate example
-  that does not give the answer away.
+  that does not give the answer away. Cell 1 of a project with a long data set is
+  named in `assets/projects.css`, which gives it a scrolling box.
 - The instructions `<?packet newpage?>`, `<?packet sage?>` and
   `<?packet web-only?>`, and `workspace` on a task, are for the packet only. The
   script's own description says what they do.
 - A reference inside a project needs `text="custom"` or `text="title"`: the
   packet has no numbers for figures and theorems.
+
+## The data
+
+| Project | Data | Source |
+| --- | --- | --- |
+| Counting Walks | the karate club: 34 members, 78 friendships | Zachary 1977 |
+| Robot Arms | lengths, ranges and speeds of three Mitsubishi RH arms | Mitsubishi Electric specification sheet |
+| Molecular Clocks | 895 sites of mitochondrial DNA from five apes | Brown et al. 1982 |
+| Finding Relatives | 14 people at 1000 SNPs, without names | International HapMap Project |
+| Seeing Inside | readings computed from three invented pictures | made for the project |
+| Ranking Teams | 108 conference games, WCC men's season 2025-26 | ESPN results |
+
+The full references are at the end of each project.
 
 ## Figures
 

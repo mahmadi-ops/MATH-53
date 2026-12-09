@@ -1,0 +1,720 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Mini-project 5.  scripts/make-project-packet.py makes the printed packet from  -->
+<!-- this file.  It reads `workspace` (the height of the space to write in) and the -->
+<!-- <?packet ...?> instructions; PreTeXt ignores both.  See scripts/PROJECTS.md.   -->
+<section xml:id="proj-seeing-inside" xmlns:xi="http://www.w3.org/2001/XInclude">
+  <title>Seeing Inside</title>
+  <shorttitle>Seeing Inside</shorttitle>
+
+  <introduction>
+    <p>
+      A CT scanner never sees the inside of a body. It measures how much X-rays lose on their
+      way through, from many sides, and then it solves a linear system with one unknown for each
+      point of the picture. In this project you build a small scanner, look for what it cannot
+      see, and rebuild a hidden picture from its readings.
+    </p>
+
+    <?packet web-only?>
+    <p xml:id="si-print">
+      <dataurl source="projects/seeing-inside-packet.pdf">Print this project (PDF)</dataurl>
+    </p>
+  </introduction>
+
+  <subsection xml:id="si-how">
+    <title>How Your Group Works</title>
+
+    <p xml:id="si-need">
+      You need <url href="https://mahmadi-ops.github.io/MATH-53/sec-row-reduction.html">Section
+      1.4</url> (row reduction) for Part A,
+      <url href="https://mahmadi-ops.github.io/MATH-53/sec-homogeneous-systems.html">Section
+      2.3</url> (homogeneous systems) and
+      <url href="https://mahmadi-ops.github.io/MATH-53/sec-column-null-space.html">Section
+      5.3</url> (column space, null space, rank) for Parts B, C and D, and
+      <url href="https://mahmadi-ops.github.io/MATH-53/sec-inverse.html">Section 4.4</url> (the
+      inverse) for Part E.
+    </p>
+
+    <p>
+      <ol xml:id="si-steps">
+        <li><p>
+          <em>Start Together</em> (10 minutes). Everyone reads <q>From X-Rays to Equations</q>
+          and then does the warm-up.
+        </p></li>
+        <li><p>
+          <em>Lead one part</em> (35 minutes). Each member leads one of Parts A to E. You can
+          all work at the same time: no part waits for another.
+        </p></li>
+        <li><p>
+          <em>Check another part</em> (5 minutes). Swap parts. Redo one step, run the Sage
+          cells, and ask about anything you could not explain yourself. Then initial the part.
+        </p></li>
+        <li><p>
+          <em>Finish Together</em> (10 minutes). Put the parts together and advise a hospital
+          that wants to use fewer rays.
+        </p></li>
+      </ol>
+    </p>
+
+    <p xml:id="si-write">
+      Print the packet and write your answers in it. Use this page for reading and for Sage. If
+      you use a screen reader, read the project here; the PDF is a print copy only.
+    </p>
+
+    <p xml:id="si-points">
+      The project is worth 30 points: 2 for Start Together, 5 for each part, and 3 for Finish
+      Together. In each part, 3 points are for correct work with reasons, 1 is for the line you
+      typed in Sage and what it returned, and 1 is for saying in words what a result means. The
+      whole group gets one mark.
+    </p>
+  </subsection>
+
+  <subsection xml:id="si-equations">
+    <title>From X-Rays to Equations</title>
+
+    <p>
+      Cut a slice of the body into small squares, called <term>pixels</term>. Number the pixels
+      row by row, and let <m>x_j</m> be the density of the material in pixel <m>j</m>. An X-ray
+      that passes through the slice gets weaker, and from this a detector computes one number:
+      the sum of the densities of the pixels on the ray. This number is the <term>reading</term>
+      of the ray.
+    </p>
+
+    <figure xml:id="si-fig-scanner">
+      <caption>A slice cut into <m>2 \times 2</m> pixels, and four rays. Each reading is the sum of the densities on the ray.</caption>
+      <image width="46%">
+        <prefigure label="pf-si-scanner" xmlns="https://prefigure.org">
+          <diagram dimensions="(330,270)" margins="8">
+            <coordinates bbox="(-1.1,-0.85,3.1,2.75)">
+              <group at="si-scanner">
+                <group at="si-scanner-pixels">
+                  <group at="si-scanner-x1">
+                    <rectangle center="(0.5,1.5)" dimensions="(1,1)" fill="#EDF0E6" stroke="black" thickness="2"/>
+                    <label p="(0.5,1.5)" alignment="ne" offset="(6,6)"><m>x_1</m></label>
+                  </group>
+                  <group at="si-scanner-x2">
+                    <rectangle center="(1.5,1.5)" dimensions="(1,1)" fill="#EDF0E6" stroke="black" thickness="2"/>
+                    <label p="(1.5,1.5)" alignment="ne" offset="(6,6)"><m>x_2</m></label>
+                  </group>
+                  <group at="si-scanner-x3">
+                    <rectangle center="(0.5,0.5)" dimensions="(1,1)" fill="#EDF0E6" stroke="black" thickness="2"/>
+                    <label p="(0.5,0.5)" alignment="ne" offset="(6,6)"><m>x_3</m></label>
+                  </group>
+                  <group at="si-scanner-x4">
+                    <rectangle center="(1.5,0.5)" dimensions="(1,1)" fill="#EDF0E6" stroke="black" thickness="2"/>
+                    <label p="(1.5,0.5)" alignment="ne" offset="(6,6)"><m>x_4</m></label>
+                  </group>
+                </group>
+                <group at="si-scanner-rows">
+                  <line endpoints="((-0.7,1.4),(2.5,1.4))" stroke="#4A5D23" thickness="2" arrows="1"/>
+                  <label p="(2.5,1.4)" alignment="e" offset="(6,0)" color="#4A5D23"><m>b_1</m></label>
+                  <line endpoints="((-0.7,0.4),(2.5,0.4))" stroke="#4A5D23" thickness="2" arrows="1"/>
+                  <label p="(2.5,0.4)" alignment="e" offset="(6,0)" color="#4A5D23"><m>b_2</m></label>
+                </group>
+                <group at="si-scanner-cols">
+                  <line endpoints="((0.4,2.55),(0.4,-0.4))" stroke="#5E011C" thickness="2" arrows="1"/>
+                  <label p="(0.4,-0.4)" alignment="s" offset="(0,-6)" color="#5E011C"><m>b_3</m></label>
+                  <line endpoints="((1.4,2.55),(1.4,-0.4))" stroke="#5E011C" thickness="2" arrows="1"/>
+                  <label p="(1.4,-0.4)" alignment="s" offset="(0,-6)" color="#5E011C"><m>b_4</m></label>
+                </group>
+              </group>
+            </coordinates>
+            <annotations>
+              <annotation ref="si-scanner" text="A two by two picture with two horizontal rays and two vertical rays passing through it">
+                <annotation ref="si-scanner-pixels" text="Four square pixels with the unknown densities x 1 to x 4, numbered row by row">
+                  <annotation ref="si-scanner-x1" text="Pixel 1, in row 1 and column 1"/>
+                  <annotation ref="si-scanner-x2" text="Pixel 2, in row 1 and column 2"/>
+                  <annotation ref="si-scanner-x3" text="Pixel 3, in row 2 and column 1"/>
+                  <annotation ref="si-scanner-x4" text="Pixel 4, in row 2 and column 2"/>
+                </annotation>
+                <annotation ref="si-scanner-rows" text="Two horizontal rays: the first passes through x 1 and x 2 and gives the reading b 1, the second passes through x 3 and x 4 and gives the reading b 2"/>
+                <annotation ref="si-scanner-cols" text="Two vertical rays: the first passes through x 1 and x 3 and gives the reading b 3, the second passes through x 2 and x 4 and gives the reading b 4"/>
+              </annotation>
+            </annotations>
+          </diagram>
+        </prefigure>
+      </image>
+    </figure>
+
+    <p>
+      Every ray gives one linear equation. Together they form a system <m>A\vec{x} =
+      \vec{b}</m>. The vector <m>\vec{x}</m> is the unknown picture and <m>\vec{b}</m> holds the
+      readings. The entry <m>a_{ij}</m> of the <term>scanner matrix</term> <m>A</m> is <m>1</m>
+      if ray <m>i</m> passes through pixel <m>j</m>, and <m>0</m> otherwise.
+    </p>
+
+    <p>
+      The first scan of a patient was made in London on 1 October 1971, with a scanner built by
+      Godfrey Hounsfield at the company EMI <xref ref="si-ref-nobel" />. It took <m>160</m>
+      parallel readings in each of <m>180</m> directions and made a picture of <m>80 \times
+      80</m> pixels <xref ref="si-ref-kalender" />. Hounsfield shared the Nobel Prize in
+      Medicine in 1979 with Allan Cormack, who had worked out the mathematics on his own.
+    </p>
+
+    <?packet web-only?>
+    <p>
+      Run Cell 1 before any other cell. If you reload the page, what you typed is gone and Cell
+      1 has to be run again, so copy your Sage lines into the packet as you go.
+    </p>
+
+    <sage xml:id="si-sage-data"><input>
+# Cell 1: the scanner. Run this first; the other cells use it.
+# A direction is a pair (a, b): two pixels are on the same ray when the number
+# a*(row) + b*(column) is the same for both. So (1, 0) gives the rows, (0, 1)
+# the columns, and (1, 1) and (1, -1) the two diagonal directions.
+def scanner(n, directions):  # the matrix A of an n x n scanner, one row per ray
+    rays = []
+    for (a, b) in directions:
+        for v in sorted(set(a*r + b*c for r in range(n) for c in range(n))):
+            rays.append([1 if a*r + b*c == v else 0 for r in range(n) for c in range(n)])
+    return matrix(QQ, rays)
+
+def show_picture(x, n):      # the numbers x1, x2, ... as a picture, row by row
+    matrix_plot(matrix(RDF, n, n, list(x)), cmap='gray_r', frame=False).show(figsize=3)
+
+eight = [(1, 0), (0, 1), (1, 1), (1, -1), (1, 2), (1, -2), (2, 1), (2, -1)]
+
+# The readings of three hidden 8 x 8 pictures, scanned in these eight directions.
+scans = {
+  1: [0, 8, 16, 16, 12, 8, 4, 0, 4, 8, 10, 10, 10, 10, 8, 4, 0, 0, 4, 6, 4, 6, 8, 10,
+      8, 10, 8, 0, 0, 0, 0, 0, 0, 4, 6, 4, 6, 8, 10, 8, 10, 8, 0, 0, 0, 0, 0, 0, 2, 4,
+      2, 4, 4, 2, 4, 4, 4, 6, 6, 6, 6, 4, 4, 2, 0, 0, 0, 0, 0, 0, 2, 4, 2, 4, 4, 2, 4,
+      4, 4, 6, 6, 6, 6, 4, 4, 2, 0, 0, 0, 0, 0, 0, 0, 2, 4, 2, 4, 6, 6, 6, 6, 6, 6, 6,
+      4, 4, 2, 0, 0, 0, 0, 0, 0, 0, 0, 2, 4, 2, 4, 6, 6, 6, 6, 6, 6, 6, 4, 4, 2, 0, 0,
+      0, 0, 0],
+  2: [8, 4, 6, 4, 6, 6, 4, 8, 8, 4, 6, 5, 5, 6, 4, 8, 0, 0, 6, 4, 5, 4, 1, 5, 1, 6, 4,
+      4, 6, 0, 0, 0, 0, 6, 4, 5, 4, 1, 5, 1, 6, 4, 4, 6, 0, 0, 0, 0, 2, 4, 4, 2, 3, 0,
+      5, 0, 2, 3, 1, 5, 1, 2, 2, 4, 4, 2, 0, 0, 0, 0, 2, 4, 4, 2, 3, 0, 5, 0, 2, 3, 1,
+      5, 1, 2, 2, 4, 4, 2, 0, 0, 0, 0, 2, 4, 4, 2, 3, 0, 4, 1, 3, 2, 0, 6, 1, 2, 2, 4,
+      4, 2, 0, 0, 0, 0, 2, 4, 4, 2, 3, 0, 4, 1, 3, 2, 0, 6, 1, 2, 2, 4, 4, 2, 0, 0],
+  3: [8, 8, 4, 8, 4, 8, 8, 0, 0, 6, 12, 6, 6, 12, 6, 0, 0, 0, 4, 6, 4, 4, 6, 6, 4, 4,
+      6, 4, 0, 0, 0, 0, 0, 4, 4, 2, 6, 8, 8, 6, 2, 4, 4, 0, 0, 0, 0, 0, 0, 2, 4, 2, 4,
+      4, 2, 4, 4, 4, 2, 4, 4, 2, 4, 2, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 4, 4, 4, 4, 4, 4,
+      4, 4, 4, 2, 2, 2, 0, 0, 0, 0, 0, 0, 2, 4, 4, 4, 2, 2, 4, 2, 2, 4, 2, 2, 4, 4, 4,
+      2, 0, 0, 0, 0, 0, 0, 2, 4, 4, 2, 0, 2, 4, 6, 6, 4, 2, 0, 2, 4, 4, 2, 0, 0, 0, 0],
+}
+print('A 2 x 2 scanner with row and column rays:')
+print(scanner(2, [(1, 0), (0, 1)]))
+</input></sage>
+
+  </subsection>
+
+  <subsection xml:id="si-start">
+    <title>Start Together</title>
+
+    <p>
+      Use the <m>2 \times 2</m> scanner of the figure, with two row rays and two column rays.
+    </p>
+
+    <activity xml:id="si-q-start">
+      <task xml:id="si-start-matrix" workspace="1.8in">
+        <p>
+          Write down the four equations and the <m>4 \times 4</m> scanner matrix <m>A</m>.
+        </p>
+      </task>
+      <task xml:id="si-start-two" workspace="1.8in">
+        <p>
+          The readings are <m>\vec{b} = (9, 5, 8, 6)</m>. Find two different pictures with whole
+          numbers that fit all four readings.
+        </p>
+      </task>
+      <task xml:id="si-start-sum" workspace="1.7in">
+        <p>
+          Explain why <m>b_1 + b_2 = b_3 + b_4</m> for every picture. What does this say about
+          the four equations?
+        </p>
+      </task>
+    </activity>
+  </subsection>
+
+  <subsection xml:id="si-part-a">
+    <title>Part A: Solve a Small Scan</title>
+
+    <p>
+      The <m>2 \times 2</m> scanner with two row rays and two column rays now gives the readings
+      <m>\vec{b} = (7, 5, 8, 4)</m>.
+    </p>
+
+    <activity xml:id="si-q-a">
+      <task xml:id="si-a-reduce" workspace="2.6in">
+        <p>
+          Write down the augmented matrix, row reduce it by hand, and give the general solution.
+        </p>
+      </task>
+      <task xml:id="si-a-list" workspace="1.4in">
+        <p>
+          Densities cannot be negative. If they are also whole numbers, which pictures are
+          possible?
+        </p>
+      </task>
+      <task xml:id="si-a-diagonal" workspace="1.2in">
+        <p>
+          We send one more ray along the diagonal, through pixels <m>1</m> and <m>4</m>. Its
+          reading is <m>7</m>. Which picture is it?
+        </p>
+      </task>
+      <?packet newpage?>
+      <task xml:id="si-a-sage" workspace="0.9in">
+        <p>
+          A <m>3 \times 3</m> picture is scanned along its three rows and three columns, and all
+          six readings are <m>15</m>. Complete Cell A1. How many free variables are there?
+        </p>
+
+        <sage xml:id="si-sage-a"><input>
+# Cell A1: a 3 x 3 scan with row and column rays
+A3 = scanner(3, [(1, 0), (0, 1)])
+b = vector(QQ, [15, 15, 15, 15, 15, 15])
+B = A3.augment(b, subdivide=True)
+# your turn: complete the line R = with the reduced row-echelon form of B.
+# How: for a matrix M it is typed M.rref().
+R =
+print(R)
+</input></sage>
+        <?packet sage?>
+      </task>
+      <task xml:id="si-a-magic" workspace="1.5in">
+        <p>
+          Find two very different pictures with these readings. (One of them can be as dull as
+          possible. For the other, remember Section 1.6.)
+        </p>
+      </task>
+      <task xml:id="si-a-own" workspace="1.1in">
+        <p>
+          <em>Your choice.</em> Change one of the six readings in Cell A1 to another number and
+          run the cell again. What does the last row of the result say? Why can no picture give
+          these readings?
+        </p>
+      </task>
+      <task xml:id="si-a-words" workspace="1in">
+        <p>
+          In words: what does a free variable mean to a doctor who looks at the picture? What
+          does an inconsistent system mean?
+        </p>
+      </task>
+    </activity>
+  </subsection>
+
+  <subsection xml:id="si-part-b">
+    <title>Part B: Ghosts</title>
+
+    <p>
+      A <term>ghost</term> is a picture <m>\vec{g} \neq \vec{0}</m> whose readings are all
+      <m>0</m>. Ghosts may have negative entries. They are the vectors that the scanner cannot
+      see.
+    </p>
+
+    <activity xml:id="si-q-b">
+      <task xml:id="si-b-two" workspace="2.2in">
+        <p>
+          Find all ghosts of the <m>2 \times 2</m> scanner with two row rays and two column
+          rays. Give a basis of <m>\operatorname{Nul} A</m>.
+        </p>
+      </task>
+      <task xml:id="si-b-same" workspace="2.2in">
+        <p>
+          Show that if the picture <m>\vec{x}</m> has the readings <m>\vec{b}</m>, then so does
+          <m>\vec{x} + \vec{g}</m> for every ghost <m>\vec{g}</m>. Show also that any two
+          pictures with the same readings differ by a ghost (or are equal).
+        </p>
+      </task>
+      <task xml:id="si-b-corners" workspace="1.9in">
+        <p>
+          Now take a <m>3 \times 3</m> picture with three row rays and three column rays. Find a
+          ghost with exactly four nonzero entries, all of them <m>1</m> or <m>-1</m>. How many
+          places are there for such a ghost, if we do not count its negative separately?
+        </p>
+      </task>
+      <?packet newpage?>
+      <task xml:id="si-b-dimension" workspace="1.4in">
+        <p>
+          The scanner matrix of (c) has rank <m>5</m>. What is the dimension of its null space?
+          Can the ghosts that you counted in (c) be linearly independent?
+        </p>
+      </task>
+      <task xml:id="si-b-basis" workspace="0.9in">
+        <p>
+          Complete Cell B1, which shows a basis of the null space as pictures. Are these ghosts
+          of the kind you found in (c)?
+        </p>
+
+        <sage xml:id="si-sage-b-basis"><input>
+# Cell B1: the ghosts of the 3 x 3 scanner
+A3 = scanner(3, [(1, 0), (0, 1)])
+# your turn: complete the line ghosts = with a basis of the null space of A3.
+# How: for a matrix B it is typed B.right_kernel().basis().
+ghosts =
+for g in ghosts:
+    print(matrix(3, 3, list(g)))
+    print()
+</input></sage>
+        <?packet sage?>
+      </task>
+      <task xml:id="si-b-own" workspace="1.5in">
+        <p>
+          <em>Your choice.</em> In Cell B2, type a <m>3 \times 3</m> picture with numbers of
+          your choice, and add a multiple of a ghost to it. Run the cell. What is the same for
+          the two pictures, and what is different?
+        </p>
+
+        <sage xml:id="si-sage-b-own"><input>
+# Cell B2: hide something
+A3 = scanner(3, [(1, 0), (0, 1)])
+x = vector(QQ, [4, 4, 4,   4, 4, 4,   4, 4, 4])      # your picture, row by row
+g = vector(QQ, [1, -1, 0,  -1, 1, 0,  0, 0, 0])      # a ghost
+y = x + 3*g                                          # your multiple of the ghost
+print("first picture:")
+print(matrix(3, 3, list(x)))
+print("second picture:")
+print(matrix(3, 3, list(y)))
+print("readings:", A3*x, "and", A3*y)
+</input></sage>
+      </task>
+      <task xml:id="si-b-words" workspace="1.4in">
+        <p>
+          In words: could a small tumor hide from a scanner that uses only row and column rays?
+          What would have to be true of the rest of the tissue?
+        </p>
+      </task>
+    </activity>
+  </subsection>
+
+  <subsection xml:id="si-part-c">
+    <title>Part C: How Many Rays Are Enough?</title>
+
+    <p>
+      The scanner determines every picture exactly when <m>\operatorname{Nul} A =
+      \{\vec{0}\}</m>, that is, when <m>\operatorname{rank} A</m> is the number of pixels,
+      <m>n^2</m>.
+    </p>
+
+    <activity xml:id="si-q-c">
+      <task xml:id="si-c-rows" workspace="2in">
+        <p>
+          An <m>n \times n</m> scanner with row and column rays has <m>2n</m> rays. Explain why
+          its rank is at most <m>2n - 1</m>, and conclude that it never determines the picture
+          when <m>n \geq 2</m>.
+        </p>
+      </task>
+      <task xml:id="si-c-count" workspace="2in">
+        <p>
+          Add the two diagonal directions. Each has <m>2n - 1</m> rays, so now there are <m>6n -
+          2</m> rays. For which <m>n</m> are there at least as many rays as pixels?
+        </p>
+      </task>
+      <task xml:id="si-c-rank" workspace="1.2in">
+        <p>
+          Complete Cell C1, which uses these four directions. For which <m>n</m> does the
+          scanner determine every picture? Compare with (b).
+        </p>
+
+        <sage xml:id="si-sage-c-rank"><input>
+# Cell C1: four directions
+for n in range(2, 8):
+    A = scanner(n, [(1, 0), (0, 1), (1, 1), (1, -1)])
+    # your turn: complete the line r = with the rank of A.
+    # How: the rank of a matrix B is typed B.rank().
+    r =
+    print("n =", n, " rays", A.nrows(), " pixels", n^2, " rank", r)
+</input></sage>
+        <?packet sage?>
+      </task>
+      <?packet newpage?>
+      <task xml:id="si-c-ghost" workspace="1.3in">
+        <p>
+          For <m>n = 4</m> the rank is <m>15</m>. How many independent ghosts are there? Check
+          by hand that
+          <md>
+            \begin{bmatrix} 0 \amp  1 \amp  -1 \amp  0 \\ -1 \amp  0 \amp  0 \amp  1 \\ 1 \amp  0 \amp  0 \amp  -1 \\ 0 \amp  -1 \amp  1 \amp  0 \end{bmatrix}
+          </md>
+          is a ghost for all four directions.
+        </p>
+      </task>
+      <task xml:id="si-c-own" workspace="1.2in">
+        <p>
+          <em>Your choice.</em> A direction is a pair <m>(a, b)</m>: two pixels are on the same
+          ray when <m>a \cdot (\text{row}) + b \cdot (\text{column})</m> is the same for both.
+          In Cell C2, use pairs of numbers from <m>-3</m> to <m>3</m>, and look for directions
+          that determine every <m>6 \times 6</m> picture. How few directions can you manage?
+        </p>
+
+        <sage xml:id="si-sage-c-own"><input>
+# Cell C2: choose your own directions for a 6 x 6 scanner
+directions = [(1, 0), (0, 1), (1, 1), (1, -1)]       # your choice: numbers from -3 to 3
+A = scanner(6, directions)
+print(len(directions), "directions,", A.nrows(), "rays, rank", A.rank(), "of 36")
+</input></sage>
+      </task>
+      <task xml:id="si-c-emi" workspace="0.9in">
+        <p>
+          The first real scanner took <m>160</m> readings in each of <m>180</m> directions for a
+          picture of <m>80 \times 80</m> pixels. How many equations and how many unknowns is
+          that?
+        </p>
+      </task>
+      <task xml:id="si-c-words" workspace="1in">
+        <p>
+          In words: why does a scanner need more readings than pixels? Use what you saw in (c).
+        </p>
+      </task>
+    </activity>
+  </subsection>
+
+  <subsection xml:id="si-part-d">
+    <title>Part D: Rebuild a Hidden Picture</title>
+
+    <p>
+      Cell 1 contains the readings of three hidden <m>8 \times 8</m> pictures. Each was scanned
+      in eight directions, which gives <m>134</m> rays.
+    </p>
+
+    <activity xml:id="si-q-d">
+      <task xml:id="si-d-rows" workspace="2.1in">
+        <p>
+          First by hand: number the pixels of a <m>3 \times 3</m> picture <m>1</m> to <m>9</m>,
+          row by row. Write down the rows of the scanner matrix for the ray through the second
+          row, the ray through the third column, and the ray along the diagonal from the upper
+          left to the lower right corner.
+        </p>
+      </task>
+      <task xml:id="si-d-unique" workspace="1.9in">
+        <p>
+          Suppose that <m>A</m> has <m>64</m> columns and rank <m>64</m>. Explain why
+          <m>A\vec{x} = \vec{b}</m> has at most one solution. So if a picture gave the readings,
+          we can be sure to find it.
+        </p>
+      </task>
+      <task xml:id="si-d-solve" workspace="1.2in">
+        <p>
+          <em>Your choice.</em> Choose one of the three scans and complete Cell D1. What is
+          hidden in it?
+        </p>
+
+        <sage xml:id="si-sage-d-solve"><input>
+# Cell D1: rebuild the picture
+scan = 1                     # your choice: 1, 2 or 3
+A = scanner(8, eight)
+b = vector(QQ, scans[scan])
+# your turn: complete the line x = with the solution of the system with matrix
+# A and right-hand side b.
+# How: the solution of a system with matrix M and right-hand side v is typed
+#     M.solve_right(v)
+x =
+print(A.nrows(), "rays,", A.ncols(), "pixels, rank", A.rank())
+show_picture(x, 8)
+</input></sage>
+        <?packet sage?>
+      </task>
+      <?packet newpage?>
+      <task xml:id="si-d-consistent" workspace="1.5in">
+        <p>
+          There are <m>134</m> equations for only <m>64</m> unknowns. Why is the system
+          consistent all the same?
+        </p>
+      </task>
+      <task xml:id="si-d-few" workspace="1.7in">
+        <p>
+          Cell D2 uses only the <m>16</m> row and column rays of the same scan. Sage finds a
+          picture that fits them. Is it the hidden picture? Why does this not contradict (b)?
+        </p>
+
+        <sage xml:id="si-sage-d-few"><input>
+# Cell D2: the same scan with fewer directions. Run Cell D1 first.
+directions = [(1, 0), (0, 1)]                        # add directions here
+A2 = scanner(8, directions)
+b2 = A2*x                                            # the readings of these rays
+x2 = A2.solve_right(b2)
+print(A2.nrows(), "rays, rank", A2.rank(), "of 64")
+print("Is it the hidden picture?", x2 == x)
+show_picture(x2, 8)
+</input></sage>
+      </task>
+      <task xml:id="si-d-more" workspace="1.5in">
+        <p>
+          Add directions from the list <c>eight</c> in Cell 1 to Cell D2, one at a time, in the
+          order of the list. After how many directions is the hidden picture found?
+        </p>
+      </task>
+      <task xml:id="si-d-words" workspace="1.3in">
+        <p>
+          In words: the wrong picture in (e) fits every reading that was taken. What would you
+          tell a doctor who sees only that picture?
+        </p>
+      </task>
+    </activity>
+  </subsection>
+
+  <subsection xml:id="si-part-e">
+    <title>Part E: Small Errors</title>
+
+    <p>
+      No detector is perfect. Here is a <m>2 \times 2</m> scanner with four rays that do
+      determine the picture: the two rows, the first column, and the diagonal through pixels
+      <m>1</m> and <m>4</m>:
+      <md>
+        A = \begin{bmatrix} 1 \amp  1 \amp  0 \amp  0 \\ 0 \amp  0 \amp  1 \amp  1 \\ 1 \amp  0 \amp  1 \amp  0 \\ 1 \amp  0 \amp  0 \amp  1 \end{bmatrix}.
+      </md>
+    </p>
+
+    <activity xml:id="si-q-e">
+      <task xml:id="si-e-inverse" workspace="2.8in">
+        <p>
+          Solve <m>A\vec{x} = \vec{b}</m> for a general <m>\vec{b} = (b_1, b_2, b_3, b_4)</m>,
+          and write down <m>A^{-1}</m>. (Start by computing <m>b_3 + b_4 - b_2</m>.)
+        </p>
+      </task>
+      <task xml:id="si-e-error" workspace="1.7in">
+        <p>
+          The readings contain an error <m>\vec{e}</m>: the detector reports <m>\vec{b} +
+          \vec{e}</m>. Show that the picture we compute is wrong by <m>A^{-1}\vec{e}</m>. How
+          wrong is each pixel if the fourth reading is too large by <m>0.2</m> and the others
+          are exact?
+        </p>
+      </task>
+      <?packet newpage?>
+      <task xml:id="si-e-scan" workspace="1in">
+        <p>
+          <em>Your choice.</em> Cell E1 scans a simple <m>8 \times 8</m> picture with <m>64</m>
+          rays, so that <m>A</m> is square and invertible, and adds a random error between
+          <m>-s</m> and <m>s</m> to each reading. Complete it. Try <m>s = 0</m>, <m>s =
+          0.001</m> and two values of your own. How does the largest error in the picture
+          compare with <m>s</m>?
+        </p>
+
+        <sage xml:id="si-sage-e-scan"><input>
+# Cell E1: a scan with small errors
+s = 0.001                    # your choice: the size of the errors in the readings
+full = scanner(8, eight)
+A64 = full.matrix_from_rows(full.pivot_rows()).change_ring(RDF)      # 64 good rays
+x = vector(RDF, [2 if 2 &lt;= r &lt;= 5 and 2 &lt;= c &lt;= 5 else 0 for r in range(8) for c in range(8)])
+e = vector(RDF, [s*(2*random() - 1) for j in range(64)])
+b = A64*x + e
+# your turn: complete the line y = with the inverse of A64 times b.
+# How: the inverse of a matrix B times a vector v is typed B.inverse()*v.
+y =
+print("largest error in a reading:", round(max(abs(c) for c in e), 4))
+print("largest error in a pixel:  ", round(max(abs(c) for c in y - x), 4))
+show_picture(y, 8)
+</input></sage>
+        <?packet sage?>
+      </task>
+      <task xml:id="si-e-all" workspace="1.4in">
+        <p>
+          Cell E1 uses only <m>64</m> of the <m>134</m> rays. Suppose that we use all <m>134</m>
+          readings, with their small errors. Use <m>\operatorname{Col} A</m> to explain why the
+          system <m>A\vec{x} = \vec{b}</m> then has no solution, almost certainly.
+        </p>
+      </task>
+      <task xml:id="si-e-confirm" workspace="0.8in">
+        <p>
+          Run Cell E2, which compares the rank of <m>A</m> with the rank of the augmented
+          matrix. How does it confirm your answer?
+        </p>
+
+        <sage xml:id="si-sage-e-confirm"><input>
+# Cell E2: all 134 readings, with errors. Run it as it is.
+A = scanner(8, eight)
+x = vector(QQ, [2 if 2 &lt;= r &lt;= 5 and 2 &lt;= c &lt;= 5 else 0 for r in range(8) for c in range(8)])
+exact = A*x
+noisy = exact + vector(QQ, [ZZ.random_element(-10, 11)/1000 for j in range(A.nrows())])
+print("rank of A:", A.rank())
+print("rank of the augmented matrix, exact readings:", A.augment(exact).rank())
+print("rank of the augmented matrix, noisy readings:", A.augment(noisy).rank())
+</input></sage>
+      </task>
+      <task xml:id="si-e-words" workspace="1.1in">
+        <p>
+          In words: a real scanner takes far more readings than it needs, although the system
+          then has no exact solution. What could the computer look for instead of an exact
+          solution? Why are the extra readings still useful?
+        </p>
+      </task>
+    </activity>
+  </subsection>
+
+  <subsection xml:id="si-finish">
+    <title>Finish Together: Advice for a Hospital</title>
+
+    <p>
+      X-rays are harmful in large amounts, so a hospital wants to use as few directions as
+      possible. It owns a scanner with <m>8 \times 8</m> pixels and the eight directions of Cell
+      1.
+    </p>
+
+    <sage xml:id="si-sage-f"><input>
+# Cell F1: run it as it is.
+for k in range(1, 9):
+    A = scanner(8, eight[:k])
+    print(k, "directions:", A.nrows(), "rays, rank", A.rank(), " free variables", 64 - A.rank())
+</input></sage>
+
+    <activity xml:id="si-q-finish">
+      <task xml:id="si-f-table" workspace="1in">
+        <p>
+          Run Cell F1. How many of these directions are needed so that no ghosts are left?
+        </p>
+      </task>
+      <task xml:id="si-f-wrong" workspace="1.5in">
+        <p>
+          The director says: <q>Five directions give <m>68</m> readings for <m>64</m> pixels.
+          That is more equations than unknowns, so five directions are enough.</q> Is the
+          director right?
+        </p>
+      </task>
+      <task xml:id="si-f-report" workspace="2.6in">
+        <p>
+          Write one paragraph of advice to the director. Use a result from at least two of Parts
+          A to E. Say what could go wrong with too few directions, and name one thing that a
+          doctor knows about bodies that the matrix does not.
+        </p>
+      </task>
+    </activity>
+  </subsection>
+
+  <subsection xml:id="si-hand-in">
+    <title>Hand In Your Work</title>
+
+    <p>
+      <ol xml:id="si-hand-in-steps">
+        <li><p>
+          Check that every part has a second member's initials, and that everyone has signed the
+          cover.
+        </p></li>
+        <li><p>
+          Scan all the pages of the packet, in order, into one PDF.
+        </p></li>
+        <li><p>
+          One member uploads the PDF to Gradescope and adds the other members to the submission.
+          Everyone in the group then sees the same mark and the same comments.
+        </p></li>
+      </ol>
+    </p>
+  </subsection>
+
+  <?packet web-only?>
+  <subsection xml:id="si-further">
+    <title>Going Further (Not Graded)</title>
+
+    <p>
+      <ol>
+        <li><p>
+          The best fit. In Cell E2 the <m>134</m> noisy readings have no exact solution. Use
+          <url href="https://mahmadi-ops.github.io/MATH-53/sec-least-squares.html">least
+          squares</url> (Section 10.5) to find the picture that comes closest, and compare its
+          largest error with the one in Cell E1. Which is better, <m>64</m> readings or
+          <m>134</m>?
+        </p></li>
+        <li><p>
+          Slanted rays. In a real scanner a ray crosses some pixels through the middle and cuts
+          only a corner off others. How would you change the entries of <m>A</m> to take this
+          into account?
+        </p></li>
+      </ol>
+    </p>
+
+  </subsection>
+
+  <references xml:id="si-references">
+    <title>References</title>
+    <biblio type="raw" xml:id="si-ref-nobel">The Nobel Prize, <title>Perspectives: With a little help from my friends</title>, <url href="https://www.nobelprize.org/prizes/medicine/1979/perspectives/">nobelprize.org</url>.</biblio>
+    <biblio type="raw" xml:id="si-ref-kalender">W. A. Kalender, <title>X-ray computed tomography</title>, Physics in Medicine and Biology 51 (2006), R29<ndash />R43.</biblio>
+  </references>
+</section>

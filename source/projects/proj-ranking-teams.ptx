@@ -1,0 +1,712 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Mini-project 6.  scripts/make-project-packet.py makes the printed packet from  -->
+<!-- this file.  It reads `workspace` (the height of the space to write in) and the -->
+<!-- <?packet ...?> instructions; PreTeXt ignores both.  See scripts/PROJECTS.md.   -->
+<section xml:id="proj-ranking-teams" xmlns:xi="http://www.w3.org/2001/XInclude">
+  <title>Ranking Teams</title>
+  <shorttitle>Ranking Teams</shorttitle>
+
+  <introduction>
+    <p>
+      Who is really the best team in the league? Wins alone do not say how close the games were
+      or how strong the opponents were. In this project you turn a full season of Santa Clara's
+      own basketball conference into a linear system with no solution, and find the ratings that
+      come closest.
+    </p>
+
+    <?packet web-only?>
+    <p xml:id="rt-print">
+      <dataurl source="projects/ranking-teams-packet.pdf">Print this project (PDF)</dataurl>
+    </p>
+  </introduction>
+
+  <subsection xml:id="rt-how">
+    <title>How Your Group Works</title>
+
+    <p xml:id="rt-need">
+      This is the one project that uses Chapter 10. You need
+      <url href="https://mahmadi-ops.github.io/MATH-53/sec-least-squares.html">Section
+      10.5</url> (least squares and the normal equations) for every part, and
+      <url href="https://mahmadi-ops.github.io/MATH-53/sec-column-null-space.html">Section
+      5.3</url> (null space and rank) for Part B. Part E also uses the dot product of
+      <url href="https://mahmadi-ops.github.io/MATH-53/sec-dot-product-rn.html">Section
+      10.1</url>.
+    </p>
+
+    <p>
+      <ol xml:id="rt-steps">
+        <li><p>
+          <em>Start Together</em> (10 minutes). Everyone reads <q>Ratings from Margins</q> and
+          <q>The Season</q> and then does the warm-up.
+        </p></li>
+        <li><p>
+          <em>Lead one part</em> (35 minutes). Each member leads one of Parts A to E. You can
+          all work at the same time: no part waits for another.
+        </p></li>
+        <li><p>
+          <em>Check another part</em> (5 minutes). Swap parts. Redo one step, run the Sage
+          cells, and ask about anything you could not explain yourself. Then initial the part.
+        </p></li>
+        <li><p>
+          <em>Finish Together</em> (10 minutes). Put the parts together and compare your ratings
+          with the official standings.
+        </p></li>
+      </ol>
+    </p>
+
+    <p xml:id="rt-write">
+      Print the packet and write your answers in it. Use this page for reading and for Sage. If
+      you use a screen reader, read the project here; the PDF is a print copy only.
+    </p>
+
+    <p xml:id="rt-points">
+      The project is worth 30 points: 2 for Start Together, 5 for each part, and 3 for Finish
+      Together. In each part, 3 points are for correct work with reasons, 1 is for the line you
+      typed in Sage and what it returned, and 1 is for saying in words what a result means. The
+      whole group gets one mark.
+    </p>
+  </subsection>
+
+  <subsection xml:id="rt-ratings">
+    <title>Ratings from Margins</title>
+
+    <p>
+      In 1997 Kenneth Massey, then a college student, wrote his honors thesis about rating
+      sports teams with linear algebra <xref ref="rt-ref-massey" />. A version of his ratings
+      was later used to help select the teams for the main college football bowl games. The idea
+      is to give each team a number <m>r</m>, its <term>rating</term>, so that the difference of
+      two ratings predicts the margin of a game:
+      <md>
+        \text{margin of team } i \text{ over team } j = r_i - r_j.
+      </md>
+      Every game gives one equation. With <m>m</m> games and <m>n</m> teams we get a system
+      <m>G\vec{r} = \vec{y}</m>. Each row of the <m>m \times n</m> <term>game matrix</term>
+      <m>G</m> has a <m>1</m> for one team, a <m>-1</m> for its opponent, and <m>0</m>
+      elsewhere. The vector <m>\vec{y}</m> holds the margins.
+    </p>
+
+    <figure xml:id="rt-fig-league">
+      <caption>A small league. An arrow from a team to the team it beat carries the margin.</caption>
+      <image width="44%">
+        <prefigure label="pf-rt-league" xmlns="https://prefigure.org">
+          <diagram dimensions="(300,190)" margins="8">
+            <coordinates bbox="(-0.6,-0.4,4.6,2.8)">
+              <group at="rt-league">
+                <group at="rt-league-teams">
+                  <point p="(2,2.2)" fill="#EDF0E6" size="13"/>
+                  <point p="(4,0.2)" fill="#EDF0E6" size="13"/>
+                  <point p="(0,0.2)" fill="#EDF0E6" size="13"/>
+                  <label p="(2,2.2)" alignment="center"><m>A</m></label>
+                  <label p="(4,0.2)" alignment="center"><m>B</m></label>
+                  <label p="(0,0.2)" alignment="center"><m>C</m></label>
+                </group>
+                <group at="rt-league-ab">
+                  <line endpoints="((2.255,1.945),(3.745,0.455))" stroke="black" thickness="2" arrows="1"/>
+                  <label p="(3,1.2)" alignment="ne" offset="(4,2)"><m>4</m></label>
+                </group>
+                <group at="rt-league-bc">
+                  <line endpoints="((3.64,0.2),(0.36,0.2))" stroke="black" thickness="2" arrows="1"/>
+                  <label p="(2,0.2)" alignment="s" offset="(0,-4)"><m>2</m></label>
+                </group>
+                <group at="rt-league-ac">
+                  <line endpoints="((1.745,1.945),(0.255,0.455))" stroke="black" thickness="2" arrows="1"/>
+                  <label p="(1,1.2)" alignment="nw" offset="(-4,2)"><m>9</m></label>
+                </group>
+              </group>
+            </coordinates>
+            <annotations>
+              <annotation ref="rt-league" text="A league of three teams that have each played one another once, drawn as a triangle with three arrows">
+                <annotation ref="rt-league-teams" text="Three teams, A at the top, B at the lower right and C at the lower left"/>
+                <annotation ref="rt-league-ab" text="Team A beat team B by 4 points"/>
+                <annotation ref="rt-league-bc" text="Team B beat team C by 2 points"/>
+                <annotation ref="rt-league-ac" text="Team A beat team C by 9 points"/>
+              </annotation>
+            </annotations>
+          </diagram>
+        </prefigure>
+      </image>
+    </figure>
+
+    <p>
+      Such a system almost never has a solution, so we look for a least-squares solution
+      <m>\vec{r}_*</m>, which solves the normal equations <m>G^TG\,\vec{r}_* = G^T\vec{y}</m>.
+      Since only differences of ratings matter, we also ask that the ratings add up to <m>0</m>.
+      Then <m>0</m> is the rating of an average team.
+    </p>
+
+  </subsection>
+
+  <subsection xml:id="rt-season">
+    <title>The Season</title>
+
+    <p>
+      Our data are all <m>108</m> conference games of the 2025<ndash />26 men's season of the
+      West Coast Conference <xref ref="rt-ref-data" />. Each of the <m>12</m> teams played
+      <m>18</m> games, <m>9</m> at home and <m>9</m> away. In each game the home team comes
+      first, and the margin is the points of the home team minus the points of the visitors.
+    </p>
+
+    <?packet web-only?>
+    <p>
+      Run Cell 1 before any other cell. If you reload the page, what you typed is gone and Cell
+      1 has to be run again, so copy your Sage lines into the packet as you go.
+    </p>
+
+    <sage xml:id="rt-sage-data"><input>
+# Cell 1: the season. Run this first; the other cells use it.
+# Each game is (home team, visiting team, home points, visitor points), in the
+# order in which the games were played.
+games = [
+  ('POR','WSU',62,67), ('OSU','SCU',64,102), ('USD','PAC',66,54), ('LMU','SMC',73,78),
+  ('PEP','GON',56,96), ('SEA','USF',59,67), ('PEP','SMC',45,72), ('USD','GON',93,99),
+  ('SEA','WSU',69,55), ('POR','SCU',85,92), ('OSU','USF',70,62), ('LMU','PAC',80,71),
+  ('GON','SEA',80,72), ('WSU','LMU',78,76), ('USF','USD',74,64), ('SMC','POR',78,57),
+  ('SCU','PEP',82,63), ('PAC','OSU',84,53), ('SCU','USD',98,70), ('USF','POR',73,68),
+  ('PAC','PEP',74,69), ('WSU','OSU',81,67), ('SMC','SEA',93,76), ('GON','LMU',82,47),
+  ('USD','PEP',83,63), ('OSU','SEA',68,55), ('POR','PAC',90,89), ('LMU','USF',84,82),
+  ('GON','SCU',89,77), ('SMC','WSU',88,82), ('PAC','USD',77,70), ('PEP','USF',60,80),
+  ('POR','OSU',82,76), ('SCU','LMU',103,72), ('USF','SMC',68,82), ('PEP','POR',67,63),
+  ('SCU','PAC',85,69), ('OSU','LMU',76,70), ('SEA','USD',75,64), ('WSU','GON',65,86),
+  ('OSU','PAC',64,81), ('SCU','SMC',62,54), ('LMU','POR',58,71), ('SEA','GON',50,71),
+  ('USF','WSU',85,80), ('GON','PEP',84,60), ('USD','WSU',96,92), ('SEA','LMU',69,59),
+  ('SMC','OSU',81,51), ('WSU','PEP',95,79), ('PAC','SEA',56,54), ('GON','USF',68,66),
+  ('POR','SMC',69,75), ('USD','SCU',73,85), ('PEP','USD',88,92), ('WSU','SEA',70,58),
+  ('PAC','POR',74,51), ('LMU','OSU',69,72), ('SCU','USF',88,73), ('WSU','POR',104,74),
+  ('USD','OSU',76,78), ('LMU','SCU',73,104), ('USF','PAC',87,82), ('GON','SMC',73,65),
+  ('POR','GON',87,80), ('PAC','SCU',56,71), ('SMC','USD',87,60), ('SEA','PEP',83,81),
+  ('USF','LMU',75,84), ('OSU','WSU',74,64), ('OSU','GON',61,81), ('WSU','SCU',92,96),
+  ('POR','SEA',54,53), ('PEP','PAC',59,92), ('LMU','USD',83,63), ('SMC','USF',79,54),
+  ('GON','WSU',83,53), ('USD','POR',71,58), ('SCU','SEA',84,72), ('SMC','PEP',88,60),
+  ('PAC','LMU',65,59), ('USF','OSU',63,90), ('PEP','LMU',90,89), ('PAC','SMC',61,72),
+  ('SCU','GON',86,94), ('USD','USF',79,92), ('SEA','OSU',60,50), ('SEA','SMC',70,72),
+  ('WSU','PAC',87,70), ('POR','PEP',87,95), ('USF','GON',59,80), ('USD','LMU',65,77),
+  ('OSU','PEP',83,73), ('GON','PAC',71,62), ('USF','SCU',73,94), ('SEA','POR',71,59),
+  ('WSU','SMC',67,83), ('GON','POR',89,48), ('PEP','SEA',80,87), ('OSU','USD',92,82),
+  ('LMU','WSU',67,66), ('SMC','SCU',86,67), ('POR','USD',87,74), ('PAC','USF',61,72),
+  ('PEP','WSU',88,79), ('SCU','OSU',93,72), ('LMU','SEA',66,71), ('SMC','GON',70,59)]
+names = {'GON': 'Gonzaga', 'LMU': 'Loyola Marymount', 'OSU': 'Oregon State',
+         'PAC': 'Pacific', 'PEP': 'Pepperdine', 'POR': 'Portland',
+         'SCU': 'Santa Clara', 'SEA': 'Seattle U', 'SMC': "Saint Mary's",
+         'USD': 'San Diego', 'USF': 'San Francisco', 'WSU': 'Washington State'}
+teams = sorted(names)        # the columns of G belong to the teams in this order
+
+def game_matrix(some):       # one row per game: 1 for the home team, -1 for the visitor
+    return matrix(QQ, [[1 if t == g[0] else -1 if t == g[1] else 0 for t in teams] for g in some])
+def margins(some):           # home points minus visitor points
+    return vector(QQ, [g[2] - g[3] for g in some])
+
+G = game_matrix(games)
+y = margins(games)
+print(G.nrows(), "games and", G.ncols(), "teams")
+</input></sage>
+
+  </subsection>
+
+  <subsection xml:id="rt-start">
+    <title>Start Together</title>
+
+    <p>
+      Use the small league of the figure: A beat B by <m>4</m> points, B beat C by <m>2</m>, and
+      A beat C by <m>9</m>.
+    </p>
+
+    <activity xml:id="rt-q-start">
+      <task xml:id="rt-start-system" workspace="1.8in">
+        <p>
+          Write the three games as a system <m>G\vec{r} = \vec{y}</m> with <m>\vec{r} = (r_A,
+          r_B, r_C)</m>.
+        </p>
+      </task>
+      <task xml:id="rt-start-inconsistent" workspace="1.6in">
+        <p>
+          Show that no ratings fit all three games exactly.
+        </p>
+      </task>
+      <task xml:id="rt-start-shift" workspace="1.6in">
+        <p>
+          Show that adding the same number <m>c</m> to all three ratings does not change any
+          predicted margin.
+        </p>
+      </task>
+    </activity>
+  </subsection>
+
+  <subsection xml:id="rt-part-a">
+    <title>Part A: A Small League by Hand</title>
+
+    <p>
+      Use the small league of the figure: A beat B by <m>4</m> points, B beat C by <m>2</m>, and
+      A beat C by <m>9</m>. Its system <m>G\vec{r} = \vec{y}</m> has the rows A<ndash />B,
+      B<ndash />C, A<ndash />C, and the columns A, B, C.
+    </p>
+
+    <activity xml:id="rt-q-a">
+      <task xml:id="rt-a-normal" workspace="2.4in">
+        <p>
+          Compute <m>G^TG</m> and <m>G^T\vec{y}</m> by hand.
+        </p>
+      </task>
+      <task xml:id="rt-a-entries" workspace="1.7in">
+        <p>
+          What do the diagonal entries of <m>G^TG</m> count? The entries off the diagonal? What
+          is the entry of <m>G^T\vec{y}</m> for a team?
+        </p>
+      </task>
+      <task xml:id="rt-a-solve" workspace="2in">
+        <p>
+          Solve the normal equations together with <m>r_A + r_B + r_C = 0</m>. (Use the last
+          equation to simplify the others.)
+        </p>
+      </task>
+      <?packet newpage?>
+      <task xml:id="rt-a-sage" workspace="1.2in">
+        <p>
+          Complete Cell A1. To make the ratings add up to <m>0</m>, it adds one row of ones to
+          <m>G</m> and a <m>0</m> to <m>\vec{y}</m>. Compare with your result.
+        </p>
+
+        <sage xml:id="rt-sage-a"><input>
+# Cell A1: the small league. It does not need Cell 1.
+G3 = matrix(QQ, [[1, -1, 0], [0, 1, -1], [1, 0, -1]])
+y3 = vector(QQ, [4, 2, 9])
+B = G3.stack(vector(QQ, [1, 1, 1]))          # the row for "the ratings add up to 0"
+b = vector(QQ, list(y3) + [0])
+# your turn: complete the line r = with the solution of the normal equations
+# for the matrix B and the right-hand side b.
+# How: the solution of a system with matrix M and right-hand side v is typed
+# M.solve_right(v), and the transpose of M is M.transpose().
+r =
+print("ratings of A, B, C:", r)
+print("residual:", y3 - G3*r)
+</input></sage>
+        <?packet sage?>
+      </task>
+      <task xml:id="rt-a-residual" workspace="1.7in">
+        <p>
+          The residual <m>\vec{y} - G\vec{r}_*</m> compares the real margins with the predicted
+          ones. Compute it by hand, and check that <m>G^T(\vec{y} - G\vec{r}_*) = \vec{0}</m>.
+          Why must this be true?
+        </p>
+      </task>
+      <task xml:id="rt-a-own" workspace="1.3in">
+        <p>
+          <em>Your choice.</em> Change one of the three margins in Cell A1. First predict which
+          team's rating goes up and which goes down, and by how much. Then run the cell.
+        </p>
+      </task>
+      <task xml:id="rt-a-words" workspace="1in">
+        <p>
+          In words: what does the rating <m>r_A = \frac{13}{3}</m> say about team A?
+        </p>
+      </task>
+    </activity>
+  </subsection>
+
+  <subsection xml:id="rt-part-b">
+    <title>Part B: What Ratings Cannot Say</title>
+
+    <p>
+      Let <m>\vec{u}</m> be the vector in <m>\R^n</m> whose entries are all <m>1</m>, and let
+      <m>G</m> be the game matrix of a league with <m>n</m> teams.
+    </p>
+
+    <activity xml:id="rt-q-b">
+      <task xml:id="rt-b-ones" workspace="1.5in">
+        <p>
+          Show that <m>G\vec{u} = \vec{0}</m>. Deduce that if <m>\vec{r}_*</m> solves the normal
+          equations, then so does <m>\vec{r}_* + c\,\vec{u}</m> for every number <m>c</m>.
+        </p>
+      </task>
+      <task xml:id="rt-b-connected" workspace="1.8in">
+        <p>
+          Suppose that <m>G\vec{r} = \vec{0}</m>. What does this say about two teams that have
+          played each other? Explain why <m>\operatorname{Nul} G =
+          \operatorname{Span}\{\vec{u}\}</m> if any two teams are linked by a chain of games.
+        </p>
+      </task>
+      <task xml:id="rt-b-rank" workspace="0.8in">
+        <p>
+          What is then the rank of <m>G</m>? What is it for our league of <m>12</m> teams after
+          a full season?
+        </p>
+      </task>
+      <task xml:id="rt-b-two" workspace="1.6in">
+        <p>
+          Two leagues of three teams each never play each other. All six teams are put into one
+          game matrix. What is the dimension of its null space? Give a basis.
+        </p>
+      </task>
+      <?packet newpage?>
+      <task xml:id="rt-b-sage" workspace="1.4in">
+        <p>
+          <em>Your choice.</em> Cell B1 uses only the first <m>k</m> games of the real season.
+          Complete it and try several values of <m>k</m>. What is the smallest <m>k</m> for
+          which the rank is <m>11</m>?
+        </p>
+
+        <sage xml:id="rt-sage-b"><input>
+# Cell B1: the first k games of the season
+k = 6                        # your choice, from 1 to 108
+Gk = game_matrix(games[:k])
+# your turn: complete the line rank = with the rank of Gk.
+# How: the rank of a matrix M is typed M.rank().
+rank =
+print("after", k, "games the rank is", rank, "and the null space has dimension", 12 - rank)
+</input></sage>
+        <?packet sage?>
+      </task>
+      <task xml:id="rt-b-least" workspace="1.4in">
+        <p>
+          Explain why <m>10</m> games can never be enough, whatever the schedule of <m>12</m>
+          teams looks like.
+        </p>
+      </task>
+      <task xml:id="rt-b-meaning" workspace="1.5in">
+        <p>
+          Suppose that the null space has dimension <m>2</m>. What does it mean for the list of
+          ratings?
+        </p>
+      </task>
+      <task xml:id="rt-b-words" workspace="1.5in">
+        <p>
+          In words: two leagues play thousands of games, but never against each other. Why can
+          no amount of data tell us which league is better?
+        </p>
+      </task>
+    </activity>
+  </subsection>
+
+  <subsection xml:id="rt-part-c">
+    <title>Part C: The Full Season</title>
+
+    <p>
+      Now use all <m>108</m> games of the West Coast Conference.
+    </p>
+
+    <activity xml:id="rt-q-c">
+      <task xml:id="rt-c-size" workspace="1.5in">
+        <p>
+          What is the size of <m>G</m>? How many nonzero entries are in each row? How many
+          entries <m>1</m> and how many entries <m>-1</m> are in the column of Santa Clara?
+        </p>
+      </task>
+      <task xml:id="rt-c-solve" workspace="1.4in">
+        <p>
+          Complete Cell C1. Which are the top three teams, and what are their ratings?
+        </p>
+
+        <sage xml:id="rt-sage-c-solve"><input>
+# Cell C1: the ratings of the season
+B = G.stack(vector(QQ, [1]*12))              # the row for "the ratings add up to 0"
+b = vector(QQ, list(y) + [0])
+# your turn: complete the line r = with the solution of the normal equations
+# for the matrix B and the right-hand side b.
+# How: the solution of a system with matrix M and right-hand side v is typed
+# M.solve_right(v), and the transpose of M is M.transpose().
+r =
+for rating, t in sorted(zip(r, teams), reverse=True):
+    print(rating.n(digits=4), names[t])
+</input></sage>
+        <?packet sage?>
+      </task>
+      <task xml:id="rt-c-formula" workspace="2.6in">
+        <p>
+          Look at the row of the normal equations that belongs to team <m>i</m>. Show that
+          <md>
+            r_i = (\text{average margin of team } i) + (\text{average rating of its } 18 \text{ opponents}).
+          </md>
+          (An opponent that was played twice counts twice.)
+        </p>
+      </task>
+      <?packet newpage?>
+      <task xml:id="rt-c-own" workspace="1.6in">
+        <p>
+          <em>Your choice.</em> Choose a team and enter its code in Cell C2. Check the formula
+          of (c) for this team by hand with the numbers that the cell prints.
+        </p>
+
+        <sage xml:id="rt-sage-c-own"><input>
+# Cell C2: one team. Run Cell C1 first.
+team = 'SCU'                 # your choice: one of the codes in Cell 1
+i = teams.index(team)
+print(names[team], "- total margin:", (G.transpose()*y)[i])
+opponents = [g[1] if g[0] == team else g[0] for g in games if team in g[:2]]
+print("sum of the ratings of the 18 opponents:", sum(r[teams.index(t)] for t in opponents).n(digits=4))
+print("rating:", r[i].n(digits=4))
+</input></sage>
+      </task>
+      <task xml:id="rt-c-schedule" workspace="1.9in">
+        <p>
+          Pacific and San Francisco both won <m>8</m> of their <m>18</m> games. Use Cell C2 for
+          both. Which had the better average margin, and which had the stronger opponents? By
+          how much do their ratings differ?
+        </p>
+      </task>
+      <task xml:id="rt-c-words" workspace="1.4in">
+        <p>
+          In words: what does Santa Clara's rating say about a game against an average team of
+          the conference? And about a game against Gonzaga, leaving aside who plays at home?
+        </p>
+      </task>
+    </activity>
+  </subsection>
+
+  <subsection xml:id="rt-part-d">
+    <title>Part D: Predicting Games</title>
+
+    <p>
+      A rating is only useful if it says something about games that have not been played yet.
+      Cell D1 finds the ratings from the first <m>64</m> games, up to 31 January 2026, and then
+      predicts the <m>44</m> games that followed.
+    </p>
+
+    <activity xml:id="rt-q-d">
+      <task xml:id="rt-d-rule" workspace="1.4in">
+        <p>
+          Suppose that home team <m>i</m> plays visitor <m>j</m>. How do you read the predicted
+          margin, and the predicted winner, from the ratings? Which entry of <m>G\vec{r}</m> is
+          it?
+        </p>
+      </task>
+      <task xml:id="rt-d-predict" workspace="1.4in">
+        <p>
+          Complete Cell D1. How many of the <m>44</m> winners are predicted correctly?
+        </p>
+
+        <sage xml:id="rt-sage-d-predict"><input>
+# Cell D1: predict the games after 31 January
+early, late = games[:64], games[64:]
+B = game_matrix(early).stack(vector(QQ, [1]*12))
+b = vector(QQ, list(margins(early)) + [0])
+r = (B.transpose()*B).solve_right(B.transpose()*b)      # ratings from the first 64 games
+# your turn: complete the line predicted = with the product of the game matrix
+# of the late games and the vector r.
+# How: the game matrix of a list of games L is game_matrix(L), and the product
+# of a matrix M and a vector v is typed M*v.
+predicted =
+actual = margins(late)
+right = sum(1 for p, a in zip(predicted, actual) if p*a &gt; 0)
+print(right, "of", len(late), "winners are right")
+print("The home team won", sum(1 for a in actual if a &gt; 0), "of these games.")
+</input></sage>
+        <?packet sage?>
+      </task>
+      <task xml:id="rt-d-compare" workspace="1.7in">
+        <p>
+          Two simpler rules: toss a coin, or always choose the home team. How many of the
+          <m>44</m> games would each get right? Is our rating better?
+        </p>
+      </task>
+      <?packet newpage?>
+      <task xml:id="rt-d-own" workspace="1.7in">
+        <p>
+          <em>Your choice.</em> Cell D2 lists the late games that were predicted wrongly. Choose
+          one. Was it a close call or a real surprise? Compare the two margins.
+        </p>
+
+        <sage xml:id="rt-sage-d-own"><input>
+# Cell D2: the wrong predictions. Run Cell D1 first.
+print("home team, visitor, predicted margin, actual margin")
+for g, p, a in zip(late, predicted, actual):
+    if p*a &lt; 0:
+        print(names[g[0]], "-", names[g[1]], round(p, 1), a)
+</input></sage>
+      </task>
+      <task xml:id="rt-d-fair" workspace="2in">
+        <p>
+          If we find the ratings from all <m>108</m> games and then <q>predict</q> the same
+          <m>108</m> games, <m>78</m> winners are right, which is <m>72\%</m>. Why is this not a
+          fair test of the method?
+        </p>
+      </task>
+      <task xml:id="rt-d-more" workspace="1.4in">
+        <p>
+          Change the number <m>64</m> in Cell D1 (in both places) to <m>20</m> and then to
+          <m>40</m>. How many of the remaining winners are right? Does this method need a long
+          season?
+        </p>
+      </task>
+      <task xml:id="rt-d-words" workspace="1.4in">
+        <p>
+          In words: even a perfect list of ratings would not predict every game. Name two things
+          that decide a game and that are not in the matrix.
+        </p>
+      </task>
+    </activity>
+  </subsection>
+
+  <subsection xml:id="rt-part-e">
+    <title>Part E: The Home Court</title>
+
+    <p>
+      Teams play better at home. We can measure by how much: add one unknown <m>h</m>, the
+      <term>home advantage</term>, and write
+      <md>
+        \text{margin of home team } i \text{ over visitor } j = r_i - r_j + h.
+      </md>
+    </p>
+
+    <activity xml:id="rt-q-e">
+      <task xml:id="rt-e-matrix" workspace="1.6in">
+        <p>
+          The unknowns are now the ratings and <m>h</m>. How does the matrix of the system
+          change?
+        </p>
+      </task>
+      <task xml:id="rt-e-two" workspace="2.2in">
+        <p>
+          Two teams play each other twice. A wins by <m>10</m> at home, and B wins by <m>2</m>
+          at home. Find <m>r_A</m>, <m>r_B</m> and <m>h</m>, with <m>r_A + r_B = 0</m>. What do
+          you learn from the two games?
+        </p>
+      </task>
+      <task xml:id="rt-e-season" workspace="1.5in">
+        <p>
+          Complete Cell E1 for the whole season. What is the home advantage? Compare the new
+          ratings with the old ones, which are printed beside them.
+        </p>
+
+        <sage xml:id="rt-sage-e-season"><input>
+# Cell E1: ratings with a home advantage
+B = G.stack(vector(QQ, [1]*12))                      # without h, as in Part C
+b = vector(QQ, list(y) + [0])
+r = (B.transpose()*B).solve_right(B.transpose()*b)
+column = vector(QQ, [1]*108 + [0])                   # the new column, for h
+C = B.augment(column)
+# your turn: complete the line s = with the solution of the normal equations
+# for the matrix C and the right-hand side b.
+# How: for a matrix M and a vector v, the line
+#     (M.transpose()*M).solve_right(M.transpose()*v)
+# solves the normal equations of the system with matrix M and right-hand side v.
+s =
+print("home advantage:", s[12].n(digits=4))
+for i in range(12):
+    print(names[teams[i]], "- with h:", s[i].n(digits=4), " without h:", r[i].n(digits=4))
+</input></sage>
+        <?packet sage?>
+      </task>
+      <?packet newpage?>
+      <task xml:id="rt-e-why" workspace="1.9in">
+        <p>
+          The ratings did not change at all. To see why, find the dot product of the new column
+          <m>(1, 1, \dots, 1)</m> with the column of one team in <m>G</m>. (Every team played
+          <m>9</m> games at home and <m>9</m> away.)
+        </p>
+      </task>
+      <task xml:id="rt-e-error" workspace="1.6in">
+        <p>
+          Cell E2 compares the two least-squares errors. Explain why adding a column to a matrix
+          can never make the least-squares error larger.
+        </p>
+
+        <sage xml:id="rt-sage-e-error"><input>
+# Cell E2: the two least-squares errors. Run Cell E1 first.
+print("without h:", (b - B*r).norm().n(digits=5))
+print("with h:   ", (b - C*s).norm().n(digits=5))
+close = sum(1 for m in y if abs(m) &lt;= 3)
+print("games decided by 3 points or fewer:", close, "of 108")
+</input></sage>
+      </task>
+      <task xml:id="rt-e-own" workspace="1.3in">
+        <p>
+          <em>Your choice.</em> Choose two teams. Use the ratings and <m>h</m> to predict the
+          margin of a game at the home of each. Does the predicted winner depend on the place?
+        </p>
+      </task>
+      <task xml:id="rt-e-words" workspace="1.2in">
+        <p>
+          In words: is the home advantage large enough to matter? Use a number from Cell E2.
+        </p>
+      </task>
+    </activity>
+  </subsection>
+
+  <subsection xml:id="rt-finish">
+    <title>Finish Together: Who Is the Best?</title>
+
+    <p>
+      The official standings count only wins. Cell F1 prints them next to the ratings.
+    </p>
+
+    <sage xml:id="rt-sage-f"><input>
+# Cell F1: run it as it is.
+B = G.stack(vector(QQ, [1]*12))
+b = vector(QQ, list(y) + [0])
+r = (B.transpose()*B).solve_right(B.transpose()*b)
+wins = {t: sum(1 for g in games if t in g[:2] and (g[2] &gt; g[3]) == (t == g[0])) for t in teams}
+by_rating = sorted(teams, key=lambda t: -r[teams.index(t)])
+print("wins, losses, team, rating, place by rating")
+for t in sorted(teams, key=lambda t: (-wins[t], by_rating.index(t))):
+    print(wins[t], 18 - wins[t], names[t], r[teams.index(t)].n(digits=3), by_rating.index(t) + 1)
+</input></sage>
+
+    <activity xml:id="rt-q-finish">
+      <task xml:id="rt-f-compare" workspace="1.3in">
+        <p>
+          Run Cell F1. Which teams have the same place in both lists? Which team is placed much
+          lower by its rating than by its wins?
+        </p>
+      </task>
+      <task xml:id="rt-f-why" workspace="1.5in">
+        <p>
+          Explain what must have happened in this team's games. Which result of Part C or Part A
+          helps?
+        </p>
+      </task>
+      <task xml:id="rt-f-report" workspace="2.6in">
+        <p>
+          The conference wants to choose between the two lists for seeding its tournament. Write
+          one paragraph of advice. Use a result from at least two of Parts A to E, and name one
+          way in which a team could take advantage of a ranking by margins.
+        </p>
+      </task>
+    </activity>
+  </subsection>
+
+  <subsection xml:id="rt-hand-in">
+    <title>Hand In Your Work</title>
+
+    <p>
+      <ol xml:id="rt-hand-in-steps">
+        <li><p>
+          Check that every part has a second member's initials, and that everyone has signed the
+          cover.
+        </p></li>
+        <li><p>
+          Scan all the pages of the packet, in order, into one PDF.
+        </p></li>
+        <li><p>
+          One member uploads the PDF to Gradescope and adds the other members to the submission.
+          Everyone in the group then sees the same mark and the same comments.
+        </p></li>
+      </ol>
+    </p>
+  </subsection>
+
+  <?packet web-only?>
+  <subsection xml:id="rt-further">
+    <title>Going Further (Not Graded)</title>
+
+    <p>
+      <ol>
+        <li><p>
+          Running up the score. Change the function <c>margins</c> in Cell 1 so that no margin
+          counts for more than <m>15</m> points, and run Cell C1 again. Which teams move?
+        </p></li>
+        <li><p>
+          Offense and defense. Give each team two numbers, one for the points it scores and one
+          for the points it allows. What are the unknowns now, and what does a row of the matrix
+          look like?
+        </p></li>
+      </ol>
+    </p>
+
+  </subsection>
+
+  <references xml:id="rt-references">
+    <title>References</title>
+    <biblio type="raw" xml:id="rt-ref-massey">K. Massey, <title>Statistical models applied to the rating of sports teams</title>, honors thesis, Bluefield College, 1997, <url href="https://masseyratings.com/theory/massey97.pdf">masseyratings.com</url>.</biblio>
+    <biblio type="raw" xml:id="rt-ref-data">Results of the 2025<ndash />26 West Coast Conference men's basketball season (regular season, without the tournament), from ESPN through the <url href="https://github.com/sportsdataverse/sportsdataverse-data">sportsdataverse data releases</url>. The win<ndash />loss records agree with the published standings.</biblio>
+    <biblio type="raw" xml:id="rt-ref-langville">A. N. Langville and C. D. Meyer, <title>Who's #1? The Science of Rating and Ranking</title>, Princeton University Press, 2012, Chapter 2.</biblio>
+  </references>
+</section>

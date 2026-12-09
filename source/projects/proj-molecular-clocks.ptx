@@ -1,0 +1,827 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Mini-project 3.  scripts/make-project-packet.py makes the printed packet from  -->
+<!-- this file.  It reads `workspace` (the height of the space to write in) and the -->
+<!-- <?packet ...?> instructions; PreTeXt ignores both.  See scripts/PROJECTS.md.   -->
+<section xml:id="proj-molecular-clocks" xmlns:xi="http://www.w3.org/2001/XInclude">
+  <title>Molecular Clocks</title>
+  <shorttitle>Molecular Clocks</shorttitle>
+
+  <introduction>
+    <p>
+      Each time DNA is copied, a letter may change. The longer ago two species separated, the
+      more their DNA differs, so DNA can be read like a clock. In this project you build that
+      clock from a Markov chain and its eigenvectors, and use it to date when the ancestors of
+      humans and other apes went separate ways.
+    </p>
+
+    <?packet web-only?>
+    <p xml:id="mc-print">
+      <dataurl source="projects/molecular-clocks-packet.pdf">Print this project (PDF)</dataurl>
+    </p>
+  </introduction>
+
+  <subsection xml:id="mc-how">
+    <title>How Your Group Works</title>
+
+    <p xml:id="mc-need">
+      You need <url href="https://mahmadi-ops.github.io/MATH-53/sec-markov-chains.html">Section
+      9.1</url> (Markov chains and steady states) for the warm-up,
+      <url href="https://mahmadi-ops.github.io/MATH-53/sec-eigenvalues.html">Section 8.1</url>
+      and <url href="https://mahmadi-ops.github.io/MATH-53/sec-diagonalization.html">Section
+      8.2</url> (eigenvectors and diagonalization) for Parts A, B and E, and
+      <url href="https://mahmadi-ops.github.io/MATH-53/sec-matrix-multiplication.html">Section
+      4.2</url> and <url href="https://mahmadi-ops.github.io/MATH-53/sec-transpose.html">Section
+      4.3</url> (products and the transpose) for Part C. Part D uses arithmetic and Sage.
+    </p>
+
+    <p>
+      <ol xml:id="mc-steps">
+        <li><p>
+          <em>Start Together</em> (10 minutes). Everyone reads <q>DNA as a Markov Chain</q> and
+          <q>The Clock</q> and then does the warm-up.
+        </p></li>
+        <li><p>
+          <em>Lead one part</em> (35 minutes). Each member leads one of Parts A to E. You can
+          all work at the same time: no part waits for another.
+        </p></li>
+        <li><p>
+          <em>Check another part</em> (5 minutes). Swap parts. Redo one step, run the Sage
+          cells, and ask about anything you could not explain yourself. Then initial the part.
+        </p></li>
+        <li><p>
+          <em>Finish Together</em> (10 minutes). Put the parts together and decide how far the
+          clock can be trusted.
+        </p></li>
+      </ol>
+    </p>
+
+    <p xml:id="mc-write">
+      Print the packet and write your answers in it. Use this page for reading and for Sage. If
+      you use a screen reader, read the project here; the PDF is a print copy only.
+    </p>
+
+    <p xml:id="mc-points">
+      The project is worth 30 points: 2 for Start Together, 5 for each part, and 3 for Finish
+      Together. In each part, 3 points are for correct work with reasons, 1 is for the line you
+      typed in Sage and what it returned, and 1 is for saying in words what a result means. The
+      whole group gets one mark.
+    </p>
+  </subsection>
+
+  <subsection xml:id="mc-chain">
+    <title>DNA as a Markov Chain</title>
+
+    <p>
+      A DNA sequence is a long word in the letters A, C, G, T. Follow one position, called a
+      <term>site</term>, through time. In the simplest model, due to Jukes and Cantor
+      <xref ref="mc-ref-jc" />, the letter at a site changes in each time step to each of the
+      three other letters with the same small probability <m>\alpha</m>. With the states in the
+      order A, C, G, T, the transition matrix is
+      <md>
+        M = \begin{bmatrix} 1-3\alpha \amp  \alpha \amp  \alpha \amp  \alpha \\ \alpha \amp  1-3\alpha \amp  \alpha \amp  \alpha \\ \alpha \amp  \alpha \amp  1-3\alpha \amp  \alpha \\ \alpha \amp  \alpha \amp  \alpha \amp  1-3\alpha \end{bmatrix}, \qquad 0 \lt  \alpha \lt  \tfrac{1}{3}.
+      </md>
+    </p>
+
+  </subsection>
+
+  <subsection xml:id="mc-clock">
+    <title>The Clock</title>
+
+    <p>
+      Two species that separated long ago differ at a fraction <m>p</m> of their sites. But
+      <m>p</m> hides part of the story: a site may have changed twice, or changed back. The
+      number of substitutions per site that really happened is estimated by the
+      <term>Jukes<ndash />Cantor distance</term>
+      <md>
+        d = -\tfrac{3}{4}\ln\left(1 - \tfrac{4}{3}p\right).
+      </md>
+      Part C shows where this formula comes from. Since <m>d</m> grows in proportion to time, it
+      is the reading on the clock.
+    </p>
+
+    <figure xml:id="mc-fig-tree">
+      <caption>How the five apes are related. Time runs from left to right; the picture is not drawn to scale.</caption>
+      <image width="74%">
+        <prefigure label="pf-mc-tree" xmlns="https://prefigure.org">
+          <diagram dimensions="(460,200)" margins="8">
+            <coordinates bbox="(0.6,-0.6,13.2,4.7)">
+              <group at="mc-tree">
+                <group at="mc-tree-lines">
+                  <line endpoints="((1,1.6),(2.4,1.6))" stroke="black" thickness="2"/>
+                  <line endpoints="((2.4,0),(10,0))" stroke="black" thickness="2"/>
+                  <line endpoints="((2.4,0),(2.4,2.3))" stroke="black" thickness="2"/>
+                  <line endpoints="((2.4,2.3),(4.2,2.3))" stroke="black" thickness="2"/>
+                  <line endpoints="((4.2,1),(10,1))" stroke="black" thickness="2"/>
+                  <line endpoints="((4.2,1),(4.2,2.8))" stroke="black" thickness="2"/>
+                  <line endpoints="((4.2,2.8),(6,2.8))" stroke="black" thickness="2"/>
+                  <line endpoints="((6,2),(10,2))" stroke="black" thickness="2"/>
+                  <line endpoints="((6,2),(6,3.5))" stroke="black" thickness="2"/>
+                  <line endpoints="((6,3.5),(7.6,3.5))" stroke="black" thickness="2"/>
+                  <line endpoints="((7.6,3),(10,3))" stroke="black" thickness="2"/>
+                  <line endpoints="((7.6,3),(7.6,4))" stroke="black" thickness="2"/>
+                  <line endpoints="((7.6,4),(10,4))" stroke="black" thickness="2"/>
+                </group>
+                <group at="mc-tree-species">
+                  <label p="(10,4)" alignment="e" offset="(6,0)">human</label>
+                  <label p="(10,3)" alignment="e" offset="(6,0)">chimpanzee</label>
+                  <label p="(10,2)" alignment="e" offset="(6,0)">gorilla</label>
+                  <label p="(10,1)" alignment="e" offset="(6,0)">orangutan</label>
+                  <label p="(10,0)" alignment="e" offset="(6,0)">gibbon</label>
+                </group>
+                <group at="mc-tree-split">
+                  <point p="(7.6,3.5)" fill="#5E011C" size="5"/>
+                  <label p="(7.6,4)" alignment="n" offset="(-30,6)" color="#5E011C">6.5 million years ago</label>
+                </group>
+                <group at="mc-tree-others">
+                  <point p="(6,2.8)" fill="#4A5D23" size="5"/>
+                  <point p="(4.2,2.3)" fill="#4A5D23" size="5"/>
+                  <point p="(2.4,1.6)" fill="#4A5D23" size="5"/>
+                  <label p="(6,3.5)" alignment="n" offset="(0,4)" color="#4A5D23">?</label>
+                  <label p="(4.2,2.8)" alignment="n" offset="(0,4)" color="#4A5D23">?</label>
+                  <label p="(2.4,2.3)" alignment="n" offset="(0,4)" color="#4A5D23">?</label>
+                </group>
+              </group>
+            </coordinates>
+            <annotations>
+              <annotation ref="mc-tree" text="A family tree of five apes">
+                <annotation ref="mc-tree-lines" text="The branches. From left to right, the gibbon branch separates first, then the orangutan, then the gorilla, and last the human and the chimpanzee branches separate from each other"/>
+                <annotation ref="mc-tree-species" text="The five species alive today, from top to bottom: human, chimpanzee, gorilla, orangutan, gibbon"/>
+                <annotation ref="mc-tree-split" text="The human and chimpanzee lineages separated about 6.5 million years ago, according to fossils"/>
+                <annotation ref="mc-tree-others" text="Three earlier splits, whose dates the project estimates"/>
+              </annotation>
+            </annotations>
+          </diagram>
+        </prefigure>
+      </image>
+    </figure>
+
+    <p>
+      Our data are <m>895</m> sites of mitochondrial DNA from five apes, sequenced in 1982 and
+      used ever since to study how they are related <xref ref="mc-ref-brown" />.
+    </p>
+
+    <?packet web-only?>
+    <p>
+      Run Cell 1 before any other cell. If you reload the page, what you typed is gone and Cell
+      1 has to be run again, so copy your Sage lines into the packet as you go.
+    </p>
+
+    <sage xml:id="mc-sage-data"><input>
+# Cell 1: the sequences. Run this first; the other cells use it.
+seqs = {
+  'Human':
+    'AAGCTTCACCGGCGCAGTCATTCTCATAATCGCCCACGGACTTACATCCTCATTACTATTCTGCCTAGCAAA'
+    'CTCAAACTACGAACGCACTCACAGTCGCATCATAATCCTCTCTCAAGGACTTCAAACTCTACTCCCACTAAT'
+    'AGCTTTTTGATGACTTCTAGCAAGCCTCGCTAACCTCGCCTTACCCCCCACTATTAACCTACTGGGAGAACT'
+    'CTCTGTGCTAGTAACCACGTTCTCCTGATCAAATATCACTCTCCTACTTACAGGACTCAACATACTAGTCAC'
+    'AGCCCTATACTCCCTCTACATATTTACCACAACACAATGGGGCTCACTCACCCACCACATTAACAACATAAA'
+    'ACCCTCATTCACACGAGAAAACACCCTCATGTTCATACACCTATCCCCCATTCTCCTCCTATCCCTCAACCC'
+    'CGACATCATTACCGGGTTTTCCTCTTGTAAATATAGTTTAACCAAAACATCAGATTGTGAATCTGACAACAG'
+    'AGGCTTACGACCCCTTATTTACCGAGAAAGCTCACAAGAACTGCTAACTCATGCCCCATGTCTGACAACATG'
+    'GCTTTCTCAACTTTTAAAGGATAACAGCTATCCATTGGTCTTAGGCCCCAAAAATTTTGGTGCAACTCCAAA'
+    'TAAAAGTAATAACCATGCACACTACTATAACCACCCTAACCCTGACTTCCCTAATTCCCCCCATCCTTACCA'
+    'CCCTCGTTAACCCTAACAAAAAAAACTCATACCCCCATTATGTAAAATCCATTGTCGCATCCACCTTTATTA'
+    'TCAGTCTCTTCCCCACAACAATATTCATGTGCCTAGACCAAGAAGTTATTATCTCGAACTGACACTGAGCCA'
+    'CAACCCAAACAACCCAGCTCTCCCTAAGCTT',
+  'Chimpanzee':
+    'AAGCTTCACCGGCGCAATTATCCTCATAATCGCCCACGGACTTACATCCTCATTATTATTCTGCCTAGCAAA'
+    'CTCAAATTATGAACGCACCCACAGTCGCATCATAATTCTCTCCCAAGGACTTCAAACTCTACTCCCACTAAT'
+    'AGCCTTTTGATGACTCCTAGCAAGCCTCGCTAACCTCGCCCTACCCCCTACCATTAATCTCCTAGGGGAACT'
+    'CTCCGTGCTAGTAACCTCATTCTCCTGATCAAATACCACTCTCCTACTCACAGGATTCAACATACTAATCAC'
+    'AGCCCTGTACTCCCTCTACATGTTTACCACAACACAATGAGGCTCACTCACCCACCACATTAATAACATAAA'
+    'GCCCTCATTCACACGAGAAAATACTCTCATATTTTTACACCTATCCCCCATCCTCCTTCTATCCCTCAATCC'
+    'TGATATCATCACTGGATTCACCTCCTGTAAATATAGTTTAACCAAAACATCAGATTGTGAATCTGACAACAG'
+    'AGGCTCACGACCCCTTATTTACCGAGAAAGCTTATAAGAACTGCTAATTCATATCCCATGCCTAACAACATG'
+    'GCTTTCTCAACTTTTAAAGGATAACAGCCATCCGTTGGTCTTAGGCCCCAAAAATTTTGGTGCAACTCCAAA'
+    'TAAAAGTAATAACCATGTATACTACCATAACCACCTTAACCCTAACTCCCTTAATTCTCCCCATCCTCACCA'
+    'CCCTCATTAACCCTAACAAAAAAAACTCATATCCCCATTATGTGAAATCCATTATCGCGTCCACCTTTATCA'
+    'TTAGCCTTTTCCCCACAACAATATTCATATGCCTAGACCAAGAAGCTATTATCTCAAACTGGCACTGAGCAA'
+    'CAACCCAAACAACCCAGCTCTCCCTAAGCTT',
+  'Gorilla':
+    'AAGCTTCACCGGCGCAGTTGTTCTTATAATTGCCCACGGACTTACATCATCATTATTATTCTGCCTAGCAAA'
+    'CTCAAACTACGAACGAACCCACAGCCGCATCATAATTCTCTCTCAAGGACTCCAAACCCTACTCCCACTAAT'
+    'AGCCCTTTGATGACTTCTGGCAAGCCTCGCCAACCTCGCCTTACCCCCCACCATTAACCTACTAGGAGAGCT'
+    'CTCCGTACTAGTAACCACATTCTCCTGATCAAACACCACCCTTTTACTTACAGGATCTAACATACTAATTAC'
+    'AGCCCTGTACTCCCTTTATATATTTACCACAACACAATGAGGCCCACTCACACACCACATCACCAACATAAA'
+    'ACCCTCATTTACACGAGAAAACATCCTCATATTCATGCACCTATCCCCCATCCTCCTCCTATCCCTCAACCC'
+    'CGATATTATCACCGGGTTCACCTCCTGTAAATATAGTTTAACCAAAACATCAGATTGTGAATCTGATAACAG'
+    'AGGCTCACAACCCCTTATTTACCGAGAAAGCTCGTAAGAGCTGCTAACTCATACCCCGTGCTTAACAACATG'
+    'GCTTTCTCAACTTTTAAAGGATAACAGCTATCCATTGGTCTTAGGACCCAAAAATTTTGGTGCAACTCCAAA'
+    'TAAAAGTAATAACTATGTACGCTACCATAACCACCTTAGCCCTAACTTCCTTAATTCCCCCTATCCTTACCA'
+    'CCTTCATCAATCCTAACAAAAAAAGCTCATACCCCCATTACGTAAAATCTATCGTCGCATCCACCTTTATCA'
+    'TCAGCCTCTTCCCCACAACAATATTTCTATGCCTAGACCAAGAAGCTATTATCTCAAGCTGACACTGAGCAA'
+    'CAACCCAAACAATTCAACTCTCCCTAAGCTT',
+  'Orangutan':
+    'AAGCTTCACCGGCGCAACCACCCTCATGATTGCCCATGGACTCACATCCTCCCTACTGTTCTGCCTAGCAAA'
+    'CTCAAACTACGAACGAACCCACAGCCGCATCATAATCCTCTCTCAAGGCCTTCAAACTCTACTCCCCCTAAT'
+    'AGCCCTCTGATGACTTCTAGCAAGCCTCACTAACCTTGCCCTACCACCCACCATCAACCTTCTAGGAGAACT'
+    'CTCCGTACTAATAGCCATATTCTCTTGATCTAACATCACCATCCTACTAACAGGACTCAACATACTAATCAC'
+    'AACCCTATACTCTCTCTATATATTCACCACAACACAACGAGGTACACCCACACACCACATCAACAACATAAA'
+    'ACCTTCTTTCACACGCGAAAATACCCTCATGCTCATACACCTATCCCCCATCCTCCTCTTATCCCTCAACCC'
+    'CAGCATCATCGCTGGGTTCGCCTACTGTAAATATAGTTTAACCAAAACATTAGATTGTGAATCTAATAATAG'
+    'GGCCCCACAACCCCTTATTTACCGAGAAAGCTCACAAGAACTGCTAACTCTCACTCCATGTGTAACAACATG'
+    'GCTTTCTCAGCTTTTAAAGGATAACAGCTATCCCTTGGTCTTAGGATCCAAAAATTTTGGTGCAACTCCAAA'
+    'TAAAAGTAACAGCCATGTTTACCACCATAACTGCCCTCACCTTAACTTCCCTAATCCCCCCCATTACCGCTA'
+    'CCCTCATTAACCCCAACAAAAAAAACCCATACCCCCACTATGTAAAAACGGCCATCGCATCCGCCTTTACTA'
+    'TCAGCCTTATCCCAACAACAATATTTATCTGCCTAGGACAAGAAACCATCGTCACAAACTGATGCTGAACAA'
+    'CCACCCAGACACTACAACTCTCACTAAGCTT',
+  'Gibbon':
+    'AAGCTTTACAGGTGCAACCGTCCTCATAATCGCCCACGGACTAACCTCTTCCCTGCTATTCTGCCTTGCAAA'
+    'CTCAAACTACGAACGAACTCACAGCCGCATCATAATCCTATCTCGAGGGCTCCAAGCCTTACTCCCACTGAT'
+    'AGCCTTCTGATGACTCGCAGCAAGCCTCGCTAACCTCGCCCTACCCCCCACTATTAACCTCCTAGGTGAACT'
+    'CTTCGTACTAATGGCCTCCTTCTCCTGGGCAAACACTACTATTACACTCACCGGGCTCAACGTACTAATCAC'
+    'GGCCCTATACTCCCTTTACATATTTATCATAACACAACGAGGCACACTTACACACCACATTAAAAACATAAA'
+    'ACCCTCACTCACACGAGAAAACATATTAATACTTATGCACCTCTTCCCCCTCCTCCTCCTAACCCTCAACCC'
+    'TAACATCATTACTGGCTTTACTCCCTGTAAACATAGTTTAATCAAAACATTAGATTGTGAATCTAACAATAG'
+    'AGGCTCGAAACCTCTTGCTTACCGAGAAAGCCCACAAGAACTGCTAACTCACTACCCATGTATAACAACATG'
+    'GCTTTCTCAACTTTTAAAGGATAACAGCTATCCATTGGTCTTAGGACCCAAAAATTTTGGTGCAACTCCAAA'
+    'TAAAAGTAATAGCAATGTACACCACCATAGCCATTCTAACGCTAACCTCCCTAATTCCCCCCATTACAGCCA'
+    'CCCTTATTAACCCCAATAAAAAGAACTTATACCCGCACTACGTAAAAATGACCATTGCCTCTACCTTTATAA'
+    'TCAGCCTATTTCCCACAATAATATTCATGTGCACAGACCAAGAAACCATTATTTCAAACTGACACTGAACTG'
+    'CAACCCAAACGCTAGAACTCTCCCTAAGCTT',
+}
+names = ['Human', 'Chimpanzee', 'Gorilla', 'Orangutan', 'Gibbon']
+L = len(seqs['Human'])
+
+def diff(a, b):               # the number of sites at which a and b differ
+    return sum(1 for x, y in zip(seqs[a], seqs[b]) if x != y)
+
+print(L, 'sites for each of', len(names), 'species')
+</input></sage>
+
+  </subsection>
+
+  <subsection xml:id="mc-start">
+    <title>Start Together</title>
+
+    <p>
+      Look at the matrix <m>M</m> of the model.
+    </p>
+
+    <activity xml:id="mc-q-start">
+      <task xml:id="mc-start-stochastic" workspace="1.4in">
+        <p>
+          Check that <m>M</m> is a stochastic matrix.
+        </p>
+      </task>
+      <task xml:id="mc-start-regular" workspace="1.7in">
+        <p>
+          Explain why <m>M</m> is regular. What do the theorems of Section 9.1 then say about
+          this Markov chain?
+        </p>
+      </task>
+      <task xml:id="mc-start-steady" workspace="2.4in">
+        <p>
+          Find the steady state. In words: what does it say about a site after a very long time?
+        </p>
+      </task>
+    </activity>
+  </subsection>
+
+  <subsection xml:id="mc-part-a">
+    <title>Part A: The Eigenvectors of the DNA Matrix</title>
+
+    <p>
+      Let <m>\vec{u} = (1, 1, 1, 1)</m>, and let <m>N</m> be the <m>4 \times 4</m> matrix whose
+      entries are all <m>1</m>.
+    </p>
+
+    <activity xml:id="mc-q-a">
+      <task xml:id="mc-a-split" workspace="1.1in">
+        <p>
+          Check that <m>M = (1 - 4\alpha)I + \alpha N</m>.
+        </p>
+      </task>
+      <task xml:id="mc-a-ones" workspace="1.4in">
+        <p>
+          Show that <m>N\vec{v} = (v_1 + v_2 + v_3 + v_4)\,\vec{u}</m> for every <m>\vec{v}</m>
+          in <m>\R^4</m>.
+        </p>
+      </task>
+      <task xml:id="mc-a-eigen" workspace="2in">
+        <p>
+          Deduce that <m>M\vec{u} = \vec{u}</m>, and that <m>M\vec{v} = (1-4\alpha)\vec{v}</m>
+          whenever the entries of <m>\vec{v}</m> add up to <m>0</m>.
+        </p>
+      </task>
+      <?packet newpage?>
+      <task xml:id="mc-a-basis" workspace="2.4in">
+        <p>
+          Find a basis for the eigenspace of <m>\lambda = 1 - 4\alpha</m>. What is its
+          dimension? Is <m>M</m> diagonalizable? If so, write down <m>P</m> and <m>D</m> with
+          <m>M = PDP^{-1}</m>.
+        </p>
+      </task>
+      <task xml:id="mc-a-own" workspace="0.9in">
+        <p>
+          <em>Your choice.</em> Choose a fraction <m>\alpha</m> between <m>0</m> and
+          <m>\frac{1}{3}</m>. Predict the eigenvalues of <m>M</m> and their multiplicities, and
+          then check with Cell A1.
+        </p>
+
+        <sage xml:id="mc-sage-a"><input>
+# Cell A1: check your prediction. It does not need Cell 1.
+alpha = 1/10                 # your choice: a fraction between 0 and 1/3
+M = matrix(QQ, 4, 4, lambda i, j: 1 - 3*alpha if i == j else alpha)
+print(M)
+# your turn: print the characteristic polynomial of M, factored.
+# How: for a matrix B, it is B.charpoly().factor().
+
+</input></sage>
+        <?packet sage?>
+      </task>
+      <task xml:id="mc-a-words" workspace="1.4in">
+        <p>
+          In words: after <m>n</m> steps, whatever distinguishes one starting letter from
+          another has been multiplied by <m>(1-4\alpha)^n</m>. What does the size of
+          <m>\alpha</m> say about how fast DNA forgets its past?
+        </p>
+      </task>
+    </activity>
+  </subsection>
+
+  <subsection xml:id="mc-part-b">
+    <title>Part B: After Many Copies</title>
+
+    <p>
+      Let <m>\vec{u} = (1, 1, 1, 1)</m>. Part A shows two facts that you may use here:
+      <m>M\vec{u} = \vec{u}</m>, and <m>M\vec{w} = (1-4\alpha)\vec{w}</m> whenever the entries
+      of <m>\vec{w}</m> add up to <m>0</m>.
+    </p>
+
+    <activity xml:id="mc-q-b">
+      <task xml:id="mc-b-split" workspace="1.4in">
+        <p>
+          Suppose that a site is A today, so the state is <m>\vec{e}_1 = (1, 0, 0, 0)</m>. Write
+          <m>\vec{e}_1 = \frac{1}{4}\vec{u} + \vec{w}</m>. Find <m>\vec{w}</m> and check that
+          its entries add up to <m>0</m>.
+        </p>
+      </task>
+      <task xml:id="mc-b-power" workspace="1.7in">
+        <p>
+          Find <m>M^n\vec{e}_1</m> without multiplying any matrices.
+        </p>
+      </task>
+      <task xml:id="mc-b-entries" workspace="1.9in">
+        <p>
+          Conclude that after <m>n</m> steps the site is A with probability <m>\frac{1}{4} +
+          \frac{3}{4}(1-4\alpha)^n</m> and is each other letter with probability <m>\frac{1}{4}
+          - \frac{1}{4}(1-4\alpha)^n</m>. Why does this give every entry of <m>M^n</m>?
+        </p>
+      </task>
+      <?packet newpage?>
+      <task xml:id="mc-b-two" workspace="1.6in">
+        <p>
+          Check the case <m>n = 2</m> by hand: find the <m>(1,1)</m>-entry of <m>M^2</m>
+          directly, and compare.
+        </p>
+      </task>
+      <task xml:id="mc-b-own" workspace="1in">
+        <p>
+          <em>Your choice.</em> Choose <m>\alpha</m> between <m>0</m> and <m>\frac{1}{3}</m> and
+          a number of steps <m>n</m>. Complete Cell B1, which compares the matrix power with the
+          formula.
+        </p>
+
+        <sage xml:id="mc-sage-b"><input>
+# Cell B1: a power of M and the formula. It does not need Cell 1.
+alpha = 1/100                # your choice: a fraction between 0 and 1/3
+n = 50                       # your choice
+M = matrix(QQ, 4, 4, lambda i, j: 1 - 3*alpha if i == j else alpha)
+print("formula:", (1/4 + 3/4*(1 - 4*alpha)^n).n(digits=8))
+# your turn: complete the line Q = with the n-th power of M.
+# How: the third power of a matrix B is typed B^3.
+Q =
+print("matrix: ", Q[0, 0].n(digits=8))
+</input></sage>
+        <?packet sage?>
+      </task>
+      <task xml:id="mc-b-limit" workspace="1.4in">
+        <p>
+          What happens to <m>M^n\vec{e}_1</m> as <m>n \to \infty</m>? Compare with the steady
+          state from the warm-up.
+        </p>
+      </task>
+      <task xml:id="mc-b-words" workspace="1.2in">
+        <p>
+          In words: what can you still learn about a species' past from a site that has been
+          copied for an extremely long time?
+        </p>
+      </task>
+    </activity>
+  </subsection>
+
+  <subsection xml:id="mc-part-c">
+    <title>Part C: Where the Distance Comes From</title>
+
+    <p>
+      Two species X and Y descend from a common ancestor, and each lineage has evolved on its
+      own for <m>n</m> steps. Part B shows that <m>M^n</m> has <m>\frac{1}{4} +
+      \frac{3}{4}(1-4\alpha)^n</m> on its diagonal and <m>\frac{1}{4} -
+      \frac{1}{4}(1-4\alpha)^n</m> everywhere else.
+    </p>
+
+    <activity xml:id="mc-q-c">
+      <task xml:id="mc-c-sum" workspace="2.1in">
+        <p>
+          We do not know the letter of the ancestor, so we take each letter to have probability
+          <m>\frac{1}{4}</m>. Explain why X has letter <m>i</m> and Y has letter <m>j</m> with
+          probability
+          <md>
+            \tfrac{1}{4}\left[(M^n)_{i1}(M^n)_{j1} + (M^n)_{i2}(M^n)_{j2} + (M^n)_{i3}(M^n)_{j3} + (M^n)_{i4}(M^n)_{j4}\right].
+          </md>
+        </p>
+      </task>
+      <task xml:id="mc-c-product" workspace="1.9in">
+        <p>
+          Use <m>M^T = M</m> to show that this is the <m>(i,j)</m>-entry of
+          <m>\frac{1}{4}M^{2n}</m>. So comparing two living species is like watching one site
+          for <m>2n</m> steps.
+        </p>
+      </task>
+      <task xml:id="mc-c-fraction" workspace="1.5in">
+        <p>
+          Conclude that X and Y differ at a site with probability <m>p = \frac{3}{4}\left(1 -
+          (1-4\alpha)^{2n}\right)</m>.
+        </p>
+      </task>
+      <?packet newpage?>
+      <task xml:id="mc-c-distance" workspace="1.4in">
+        <p>
+          Over the <m>2n</m> steps between X and Y, a site changes <m>d = 6n\alpha</m> times on
+          average. Mutations are rare, so <m>\ln(1-4\alpha) \approx -4\alpha</m>. Use this to
+          obtain <m>p = \frac{3}{4}\left(1 - e^{-4d/3}\right)</m>, and solve for <m>d</m>.
+        </p>
+      </task>
+      <task xml:id="mc-c-table" workspace="0.3in">
+        <p>
+          Complete Cell C1 and record <m>d</m> for the five values of <m>p</m>.
+        </p>
+
+        <sage xml:id="mc-sage-c"><input>
+# Cell C1: the Jukes-Cantor distance. It does not need Cell 1.
+for p in [0.01, 0.10, 0.30, 0.50, 0.70]:
+    # your turn: complete the line d = with the formula for the distance.
+    # How: the natural logarithm of 1 - 2p is typed log(1 - 2*p), and a
+    # fraction such as -5/2 is typed -5/2.
+    d =
+    print("p =", p.n(digits=2), "  d =", d.n(digits=4))
+</input></sage>
+        <?packet sage?>
+      </task>
+      <task xml:id="mc-c-words" workspace="0.7in">
+        <p>
+          In words: use the figure and your table to explain why <m>d</m> is always larger than
+          <m>p</m>, and why the gap grows.
+        </p>
+
+    <figure xml:id="mc-fig-saturation">
+      <caption>The fraction <m>p</m> of sites that differ, against the number <m>d</m> of substitutions per site that really happened.</caption>
+      <image width="56%">
+        <prefigure label="pf-mc-saturation" xmlns="https://prefigure.org">
+          <diagram dimensions="(400,220)" margins="(46,30,14,10)">
+            <coordinates bbox="(0,0,3.1,0.95)">
+              <definition>f(t) = 3/4*(1 - exp(-4*t/3))</definition>
+              <definition>g(t) = t</definition>
+              <group at="mc-saturation">
+                <axes at="mc-saturation-axes" xlabel="d" ylabel="p" h-frame="bottom" v-frame="left" hticks="(0,1,3)" hlabels="(0,1,3)" vticks="(0,0.25,0.75)" vlabels="(0,0.25,0.75)"/>
+                <group at="mc-saturation-limit">
+                  <line endpoints="((0,0.75),(3.1,0.75))" stroke="#606060" thickness="1" dash="4 4"/>
+                  <label p="(2.55,0.75)" alignment="n" offset="(0,3)"><m>p = \frac{3}{4}</m></label>
+                </group>
+                <group at="mc-saturation-line">
+                  <graph function="g" domain="(0,0.93)" stroke="#876801" thickness="2" dash="6 4"/>
+                  <label p="(0.8,0.86)" alignment="w" offset="(-6,0)" color="#876801"><m>p = d</m></label>
+                </group>
+                <group at="mc-saturation-curve">
+                  <graph function="f" domain="(0,3.1)" stroke="#4A5D23" thickness="3"/>
+                  <label p="(1.35,0.6)" alignment="se" offset="(2,-4)" color="#4A5D23"><m>p = \frac{3}{4}\left(1 - e^{-4d/3}\right)</m></label>
+                </group>
+              </group>
+            </coordinates>
+            <annotations>
+              <annotation ref="mc-saturation" text="A graph of the fraction p of sites that differ against the number d of substitutions per site, for d from 0 to 3">
+                <annotation ref="mc-saturation-curve" text="The olive curve p equals three fourths times 1 minus e to the minus 4 d over 3. It starts at the origin along the line p equals d, bends below it, and levels off at three fourths"/>
+                <annotation ref="mc-saturation-line" text="The dashed mustard line p equals d, which would hold if no site ever changed twice"/>
+                <annotation ref="mc-saturation-limit" text="A dashed horizontal line at p equals three fourths, which the curve approaches but never reaches"/>
+              </annotation>
+            </annotations>
+          </diagram>
+        </prefigure>
+      </image>
+    </figure>
+      </task>
+      <task xml:id="mc-c-limit" workspace="0.6in">
+        <p>
+          What would you conclude if two sequences differed at <m>76\%</m> of their sites?
+        </p>
+      </task>
+    </activity>
+  </subsection>
+
+  <subsection xml:id="mc-part-d">
+    <title>Part D: Reading the Clock</title>
+
+    <p>
+      Here are the first <m>60</m> sites for three of the species, in groups of ten.
+    </p>
+
+    <pre>
+Human       AAGCTTCACC GGCGCAGTCA TTCTCATAAT
+Chimpanzee  AAGCTTCACC GGCGCAATTA TCCTCATAAT
+Gibbon      AAGCTTTACA GGTGCAACCG TCCTCATAAT
+
+Human       CGCCCACGGA CTTACATCCT CATTACTATT
+Chimpanzee  CGCCCACGGA CTTACATCCT CATTATTATT
+Gibbon      CGCCCACGGA CTAACCTCTT CCCTGCTATT
+    </pre>
+
+    <activity xml:id="mc-q-d">
+      <task xml:id="mc-d-hand" workspace="1.7in">
+        <p>
+          By hand: at how many of these sites do human and chimpanzee differ? Human and gibbon?
+          For each pair find <m>p</m> and the distance <m>d =
+          -\frac{3}{4}\ln\left(1-\frac{4}{3}p\right)</m>.
+        </p>
+      </task>
+      <task xml:id="mc-d-closest" workspace="1in">
+        <p>
+          Complete Cell D1, which uses all <m>895</m> sites. List the other four species in
+          order of their distance from human. Which is our closest relative?
+        </p>
+
+        <sage xml:id="mc-sage-d"><input>
+# Cell D1: the table of distances, in the order of the list names
+C = matrix(ZZ, 5, 5, lambda i, j: diff(names[i], names[j]))
+print("number of sites that differ:")
+print(C)
+# your turn: complete the line P = with the matrix of the fractions of sites
+# that differ. There are L = 895 sites.
+# How: the matrix B with every entry divided by 7 is typed B/7.
+P =
+D = matrix(RDF, 5, 5, lambda i, j: 0 - 3/4*log(RDF(1 - 4/3*P[i, j])))
+print("distances d:")
+print(D.round(4))
+</input></sage>
+        <?packet sage?>
+      </task>
+      <task xml:id="mc-d-equal" workspace="1.1in">
+        <p>
+          If the clock ticked at the same rate in every lineage, then human, chimpanzee and
+          gorilla would all be equally far from the orangutan. Are they?
+        </p>
+      </task>
+      <?packet newpage?>
+      <task xml:id="mc-d-rate" workspace="1.8in">
+        <p>
+          Fossils put the split between the human and the chimpanzee lineages at about
+          <m>6.5</m> million years ago. Their distance <m>d</m> built up along two lineages of
+          <m>6.5</m> million years each. Estimate the number <m>r</m> of substitutions per site
+          per million years in one lineage.
+        </p>
+      </task>
+      <task xml:id="mc-d-dates" workspace="2.8in">
+        <p>
+          Estimate when the gorilla lineage split off, using the average of the gorilla's
+          distances to human and to chimpanzee. Do the same for the orangutan (the average of
+          three distances) and the gibbon (the average of four).
+        </p>
+      </task>
+      <task xml:id="mc-d-words" workspace="1.4in">
+        <p>
+          In words: what do you have to assume about mutations in order to read times off this
+          table?
+        </p>
+      </task>
+    </activity>
+  </subsection>
+
+  <subsection xml:id="mc-part-e">
+    <title>Part E: Testing the Model</title>
+
+    <p>
+      A and G are chemically similar, and so are C and T. A substitution between similar letters
+      (A with G, or C with T) is a <term>transition</term>. Any other substitution is a
+      <term>transversion</term>.
+    </p>
+
+    <activity xml:id="mc-q-e">
+      <task xml:id="mc-e-third" workspace="0.7in">
+        <p>
+          In the model of Jukes and Cantor, what fraction of all substitutions should be
+          transitions?
+        </p>
+      </task>
+      <task xml:id="mc-e-count" workspace="0.8in">
+        <p>
+          Complete Cell E1. What fraction of the differences between human and chimpanzee are
+          transitions? Between orangutan and gibbon? What does this say about the model?
+        </p>
+
+        <sage xml:id="mc-sage-e-count"><input>
+# Cell E1: transitions and transversions
+def ts_tv(a, b):
+    ts = tv = 0
+    for x, y in zip(seqs[a], seqs[b]):
+        if x != y:
+            if (x in 'AG') == (y in 'AG'):
+                ts += 1
+            else:
+                tv += 1
+    return ts, tv
+
+for a, b in Combinations(names, 2):
+    ts, tv = ts_tv(a, b)
+    # your turn: complete the line f = with the fraction of the differences
+    # that are transitions, from the two counts ts and tv.
+    # How: the fraction of apples in a bag is typed apples/(apples + pears).
+    f =
+    print(a, "-", b, ":", ts, "transitions,", tv, "transversions, fraction", f.n(digits=2))
+</input></sage>
+        <?packet sage?>
+      </task>
+      <task xml:id="mc-e-kimura" workspace="2.5in">
+        <p>
+          Kimura <xref ref="mc-ref-kimura" /> gave transitions and transversions separate
+          probabilities <m>\alpha</m> and <m>\beta</m>. With the order A, G, C, T, his matrix is
+          <md>
+            K = \begin{bmatrix} 1-\alpha-2\beta \amp  \alpha \amp  \beta \amp  \beta \\ \alpha \amp  1-\alpha-2\beta \amp  \beta \amp  \beta \\ \beta \amp  \beta \amp  1-\alpha-2\beta \amp  \alpha \\ \beta \amp  \beta \amp  \alpha \amp  1-\alpha-2\beta \end{bmatrix}.
+          </md>
+          Show that <m>(1,1,1,1)</m>, <m>(1,1,-1,-1)</m>, <m>(1,-1,0,0)</m> and
+          <m>(0,0,1,-1)</m> are eigenvectors of <m>K</m>, and find their eigenvalues.
+        </p>
+      </task>
+      <?packet newpage?>
+      <task xml:id="mc-e-own" workspace="1.1in">
+        <p>
+          <em>Your choice.</em> Choose two fractions <m>\alpha</m> and <m>\beta</m> with
+          <m>\alpha</m> larger than <m>\beta</m> and <m>\alpha + 2\beta \lt 1</m>. Predict the
+          four eigenvalues and check them with Cell E2.
+        </p>
+
+        <sage xml:id="mc-sage-e-kimura"><input>
+# Cell E2: Kimura's matrix. It does not need Cell 1.
+a, b = 1/10, 1/50            # your choice of alpha and beta
+K = matrix(QQ, [[1-a-2*b, a, b, b], [a, 1-a-2*b, b, b],
+                [b, b, 1-a-2*b, a], [b, b, a, 1-a-2*b]])
+for v in [(1,1,1,1), (1,1,-1,-1), (1,-1,0,0), (0,0,1,-1)]:
+    print(v, " is sent to", K*vector(QQ, v))
+</input></sage>
+      </task>
+      <task xml:id="mc-e-faster" workspace="1.9in">
+        <p>
+          The vector <m>(1,1,-1,-1)</m> separates the pair A, G from the pair C, T, while
+          <m>(1,-1,0,0)</m> separates A from G. If <m>\alpha</m> is much larger than
+          <m>\beta</m>, which eigenvalue has powers that die out faster? What does that say
+          about which kind of difference is hidden first?
+        </p>
+      </task>
+      <task xml:id="mc-e-words" workspace="1.6in">
+        <p>
+          In words: why is the fraction of transitions smaller for orangutan and gibbon than for
+          human and chimpanzee, although the same kind of DNA is compared?
+        </p>
+      </task>
+    </activity>
+  </subsection>
+
+  <subsection xml:id="mc-finish">
+    <title>Finish Together: How Good Is the Clock?</title>
+
+    <p>
+      A later study of complete mitochondrial genomes, set to the same <m>6.5</m> million years
+      for human and chimpanzee, dated the other three splits at <m>8.9</m>, <m>15.8</m> and
+      <m>20.2</m> million years ago <xref ref="mc-ref-soares" />.
+    </p>
+
+    <sage xml:id="mc-sage-f"><input>
+# Cell F1: run it as it is.
+def average(f, i):           # the average of f over species i and the ones before it
+    return sum(f(diff(names[i], names[j])/L) for j in range(i))/i
+corrected = lambda p: -3/4*log(RDF(1 - 4/3*p))
+plain = lambda p: RDF(p)
+for i, published in [(2, '8.9'), (3, '15.8'), (4, '20.2')]:
+    t1 = 6.5*average(corrected, i)/average(corrected, 1)
+    t2 = 6.5*average(plain, i)/average(plain, 1)
+    print(names[i], "- with d:", round(t1, 1), "  with p:", round(t2, 1), "  published:", published)
+</input></sage>
+
+    <activity xml:id="mc-q-finish">
+      <task xml:id="mc-f-compare" workspace="1.2in">
+        <p>
+          Run Cell F1. It prints each date twice, once from <m>d</m> and once from <m>p</m>. In
+          which direction are our dates off, and does the error grow with age?
+        </p>
+      </task>
+      <task xml:id="mc-f-explain" workspace="1.7in">
+        <p>
+          Which is closer to the published dates, <m>d</m> or <m>p</m>? Use Part C to explain
+          why the correction helps, and Part E to explain why it does not help enough.
+        </p>
+      </task>
+      <task xml:id="mc-f-report" workspace="2.3in">
+        <p>
+          Write one paragraph for a visitor of a natural history museum: how can DNA tell us
+          when two species separated, and how far should we trust the dates? Use a result from
+          at least two of Parts A to E.
+        </p>
+      </task>
+    </activity>
+  </subsection>
+
+  <subsection xml:id="mc-hand-in">
+    <title>Hand In Your Work</title>
+
+    <p>
+      <ol xml:id="mc-hand-in-steps">
+        <li><p>
+          Check that every part has a second member's initials, and that everyone has signed the
+          cover.
+        </p></li>
+        <li><p>
+          Scan all the pages of the packet, in order, into one PDF.
+        </p></li>
+        <li><p>
+          One member uploads the PDF to Gradescope and adds the other members to the submission.
+          Everyone in the group then sees the same mark and the same comments.
+        </p></li>
+      </ol>
+    </p>
+  </subsection>
+
+  <?packet web-only?>
+  <subsection xml:id="mc-further">
+    <title>Going Further (Not Graded)</title>
+
+    <p>
+      A modern clock. During the COVID-19 pandemic the same idea was used to follow a virus from
+      week to week. Each pair <m>(t, y)</m> in Cell G1 is one of <m>281</m> public SARS-CoV-2
+      genomes: <m>t</m> is the number of days from 26 December 2019 to the sampling date, and
+      <m>y</m> is the number of sites, out of <m>29{,}903</m>, at which the genome differs from
+      the first published one <xref ref="mc-ref-nextstrain" />. With
+      <url href="https://mahmadi-ops.github.io/MATH-53/sec-least-squares.html">least
+      squares</url> (Section 10.5) you can fit the line <m>y \approx c_0 + c_1t</m> to these
+      points.
+    </p>
+
+    <sage xml:id="mc-sage-viral"><input>
+# Cell G1: a viral clock by least squares. Each pair is (t, y). Run it as it is.
+data = [(0,0), (0,2), (4,1), (6,1), (6,9), (24,3), (25,0), (27,1), (31,4), (32,2),
+        (33,3), (33,3), (34,4), (53,0), (53,1), (57,5), (63,6), (64,5), (64,8),
+        (65,8), (66,0), (66,2), (66,5), (66,5), (66,5), (66,6), (66,6), (66,6),
+        (66,6), (66,7), (66,8), (66,9), (66,10), (66,10), (67,1), (67,3), (69,7),
+        (70,3), (70,6), (70,7), (70,9), (71,7), (71,9), (72,6), (72,6), (72,11),
+        (73,5), (73,8), (74,4), (74,5), (74,6), (74,6), (74,6), (74,7), (74,8),
+        (74,9), (74,10), (75,5), (75,7), (75,8), (75,9), (75,11), (76,4), (76,4),
+        (76,9), (77,5), (77,6), (77,7), (77,8), (77,8), (77,8), (77,8), (77,9),
+        (78,4), (78,5), (78,5), (78,5), (78,6), (78,6), (78,6), (78,6), (78,7),
+        (78,7), (79,3), (79,6), (79,7), (79,7), (79,8), (79,11), (79,11), (80,4),
+        (80,7), (80,7), (80,7), (80,7), (80,8), (80,9), (81,1), (81,5), (81,6),
+        (81,6), (81,7), (81,7), (81,9), (81,9), (81,9), (82,5), (82,6), (82,6),
+        (82,7), (82,7), (82,7), (82,7), (82,7), (83,4), (83,4), (83,5), (83,5),
+        (83,5), (83,6), (83,6), (83,6), (83,7), (83,10), (84,5), (84,6), (84,6),
+        (84,6), (84,7), (84,7), (84,7), (84,8), (84,8), (84,9), (85,1), (85,6),
+        (85,6), (85,6), (85,7), (85,7), (85,7), (85,7), (85,7), (85,8), (85,8),
+        (85,9), (86,5), (86,6), (86,7), (86,7), (86,7), (86,7), (86,9), (87,6),
+        (87,6), (87,7), (87,7), (87,7), (87,8), (87,8), (87,11), (88,5), (88,6),
+        (88,7), (88,7), (88,7), (88,7), (88,7), (88,7), (88,9), (88,9), (88,10),
+        (88,10), (89,6), (89,6), (89,7), (89,7), (89,7), (89,7), (89,7), (89,7),
+        (89,8), (89,8), (89,8), (90,5), (90,6), (90,7), (90,8), (90,8), (90,11),
+        (90,12), (91,7), (91,8), (91,8), (91,8), (91,8), (91,9), (92,8), (92,8),
+        (92,9), (93,6), (93,7), (93,7), (93,9), (94,7), (94,8), (95,6), (95,8),
+        (95,8), (95,9), (95,9), (95,11), (96,6), (96,7), (96,7), (96,8), (96,8),
+        (96,8), (96,9), (96,10), (97,6), (97,6), (97,7), (97,7), (97,7), (97,7),
+        (97,8), (97,8), (97,8), (97,10), (97,12), (97,13), (97,14), (98,7), (98,8),
+        (98,9), (98,16), (99,5), (99,6), (99,8), (99,9), (99,9), (100,1), (100,4),
+        (100,5), (100,8), (100,10), (102,6), (103,3), (103,7), (103,7), (103,8),
+        (103,25), (104,1), (104,8), (104,9), (104,9), (104,11), (105,8), (110,8),
+        (114,8), (117,8), (118,3), (118,3), (118,11), (119,2), (122,5), (122,5),
+        (122,8), (122,9), (125,9), (125,11), (126,5), (127,2), (128,8), (129,6),
+        (129,8), (131,11), (135,8), (136,14), (136,15)]
+B = matrix(QQ, [[1, t] for (t, y) in data])
+y = vector(QQ, [y for (t, y) in data])
+c = (B.transpose()*B).solve_right(B.transpose()*y)
+print("c0 and c1:", c.n(digits=4))
+print("substitutions per year:", (365.25*c[1]).n(digits=3))
+print("the line at t = 676:", (c[0] + 676*c[1]).n(digits=3))
+</input></sage>
+
+    <p>
+      How many substitutions per year does the slope <m>c_1</m> predict? The reference genome of
+      the Omicron variant BA.2, from November 2021 (<m>t = 676</m>), differs from the first
+      genome at <m>63</m> sites. Compare with your line. What does this suggest about a constant
+      rate <xref ref="mc-ref-tay" />?
+    </p>
+
+  </subsection>
+
+  <references xml:id="mc-references">
+    <title>References</title>
+    <biblio type="raw" xml:id="mc-ref-jc">T. H. Jukes and C. R. Cantor, <title>Evolution of protein molecules</title>, in Mammalian Protein Metabolism, vol. 3, Academic Press, 1969, pp. 21<ndash />132.</biblio>
+    <biblio type="raw" xml:id="mc-ref-brown">W. M. Brown, E. M. Prager, A. Wang and A. C. Wilson, <title>Mitochondrial DNA sequences of primates: tempo and mode of evolution</title>, Journal of Molecular Evolution 18 (1982), 225<ndash />239. Aligned data: file brown.nuc in the <url href="https://github.com/abacus-gene/paml">PAML examples</url>.</biblio>
+    <biblio type="raw" xml:id="mc-ref-kimura">M. Kimura, <title>A simple method for estimating evolutionary rates of base substitutions through comparative studies of nucleotide sequences</title>, Journal of Molecular Evolution 16 (1980), 111<ndash />120.</biblio>
+    <biblio type="raw" xml:id="mc-ref-soares">P. Soares et al., <title>Correcting for purifying selection: an improved human mitochondrial molecular clock</title>, American Journal of Human Genetics 84 (2009), 740<ndash />759.</biblio>
+    <biblio type="raw" xml:id="mc-ref-nextstrain">Nextstrain SARS-CoV-2 example data set (GenBank sequences), <url href="https://github.com/nextstrain/ncov">github.com/nextstrain/ncov</url>, folder data.</biblio>
+    <biblio type="raw" xml:id="mc-ref-tay">J. H. Tay, A. F. Porter, W. Wirth and S. Duchene, <title>The emergence of SARS-CoV-2 variants of concern is driven by acceleration of the substitution rate</title>, Molecular Biology and Evolution 39 (2022), msac013.</biblio>
+  </references>
+</section>
