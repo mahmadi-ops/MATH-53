@@ -236,9 +236,8 @@
                 </md>
                 so that
                 <md>
-                  \vec{b} = \frac{\vec{b} \cdot \vec{w}_1}{\vec{w}_1 \cdot \vec{w}_1} \vec{w}_1
-                  + \cdots
-                  + \frac{\vec{b} \cdot \vec{w}_n}{\vec{w}_n \cdot \vec{w}_n} \vec{w}_n.
+                  <mrow>\vec{b} \amp = \frac{\vec{b} \cdot \vec{w}_1}{\vec{w}_1 \cdot \vec{w}_1} \vec{w}_1 + \cdots</mrow>
+                  <mrow>\amp \qquad + \frac{\vec{b} \cdot \vec{w}_n}{\vec{w}_n \cdot \vec{w}_n} \vec{w}_n.</mrow>
                 </md>
               </p>
             </li>
@@ -271,8 +270,8 @@
         <p>
           The vectors
           <md>
-            \vec{w}_1 = \begin{bmatrix} 1 \\ 1 \\ 0 \end{bmatrix}, \qquad
-            \vec{w}_2 = \begin{bmatrix} 1 \\ -1 \\ 2 \end{bmatrix}, \qquad
+            \vec{w}_1 = \begin{bmatrix} 1 \\ 1 \\ 0 \end{bmatrix}, \quad
+            \vec{w}_2 = \begin{bmatrix} 1 \\ -1 \\ 2 \end{bmatrix}, \quad
             \vec{w}_3 = \begin{bmatrix} 1 \\ -1 \\ -1 \end{bmatrix}
           </md>
           satisfy
@@ -616,14 +615,14 @@
           Many matrices work. The one with the most zeros has two standard basis
           vectors of <m>\R^3</m> as its columns:
           <md>
-            <mrow>Q \amp = \begin{bmatrix} 1 \amp 0 \\ 0 \amp 1 \\ 0 \amp 0 \end{bmatrix}, \qquad
-            Q^TQ = \begin{bmatrix} 1 \amp 0 \\ 0 \amp 1 \end{bmatrix} = I_2,</mrow>
+            <mrow>Q \amp = \begin{bmatrix} 1 \amp 0 \\ 0 \amp 1 \\ 0 \amp 0 \end{bmatrix},</mrow>
+            <mrow>Q^TQ \amp = \begin{bmatrix} 1 \amp 0 \\ 0 \amp 1 \end{bmatrix} = I_2,</mrow>
             <mrow>QQ^T \amp = \begin{bmatrix} 1 \amp 0 \amp 0 \\ 0 \amp 1 \amp 0 \\ 0 \amp 0 \amp 0 \end{bmatrix} \ne I_3.</mrow>
           </md>
           Here is one with three zeros:
           <md>
-            <mrow>Q \amp = \begin{bmatrix} 3/5 \amp 0 \\ 4/5 \amp 0 \\ 0 \amp 1 \end{bmatrix}, \qquad
-            Q^TQ = \begin{bmatrix} 1 \amp 0 \\ 0 \amp 1 \end{bmatrix} = I_2,</mrow>
+            <mrow>Q \amp = \begin{bmatrix} 3/5 \amp 0 \\ 4/5 \amp 0 \\ 0 \amp 1 \end{bmatrix},</mrow>
+            <mrow>Q^TQ \amp = \begin{bmatrix} 1 \amp 0 \\ 0 \amp 1 \end{bmatrix} = I_2,</mrow>
             <mrow>QQ^T \amp = \begin{bmatrix} 9/25 \amp 12/25 \amp 0 \\ 12/25 \amp 16/25 \amp 0 \\ 0 \amp 0 \amp 1 \end{bmatrix} \ne I_3.</mrow>
           </md>
           For this second matrix and
@@ -1007,7 +1006,8 @@ currentpicture.addBox((-1.6,-1.6,-0.6),(3.8,3.8,3.3));
           basis kills every term of <m>\vec{b}_{\parallel} \cdot \vec{w}_j</m> except the
           <m>j</m>th:
           <md>
-            <mrow>(\vec{b} - \vec{b}_{\parallel}) \cdot \vec{w}_j \amp = \vec{b} \cdot \vec{w}_j - \frac{\vec{b} \cdot \vec{w}_j}{\vec{w}_j \cdot \vec{w}_j} \, (\vec{w}_j \cdot \vec{w}_j)</mrow>
+            <mrow>(\vec{b} - \vec{b}_{\parallel}) \cdot \vec{w}_j \amp = \vec{b} \cdot \vec{w}_j</mrow>
+            <mrow>\amp \qquad - \frac{\vec{b} \cdot \vec{w}_j}{\vec{w}_j \cdot \vec{w}_j} \, (\vec{w}_j \cdot \vec{w}_j)</mrow>
             <mrow>\amp = 0.</mrow>
           </md>
           So <m>\vec{b} - \vec{b}_{\parallel}</m> is orthogonal to every vector of a
@@ -1490,9 +1490,9 @@ currentpicture.addBox((-1.4,-1.8,-1.1),(4.2,3.6,4.5));
         <p>
           In <xref ref="eg-projecting-onto-plane" text="type-global" /> we found
           <md>
-            \vec{b}_{\parallel} = \begin{bmatrix} 7/3 \\ 2/3 \\ 5/3 \end{bmatrix}, \qquad
-            \vec{b}_{\perp} = \begin{bmatrix} -4/3 \\ 4/3 \\ 4/3 \end{bmatrix}
-            = \frac{4}{3} \begin{bmatrix} -1 \\ 1 \\ 1 \end{bmatrix}.
+            <mrow>\vec{b}_{\parallel} \amp = \begin{bmatrix} 7/3 \\ 2/3 \\ 5/3 \end{bmatrix},</mrow>
+            <mrow>\vec{b}_{\perp} \amp = \begin{bmatrix} -4/3 \\ 4/3 \\ 4/3 \end{bmatrix}
+            = \frac{4}{3} \begin{bmatrix} -1 \\ 1 \\ 1 \end{bmatrix}.</mrow>
           </md>
           The distance from <m>\vec{b}</m> to <m>W</m> is the length of
           <m>\vec{b}_{\perp}</m>:
@@ -1696,7 +1696,8 @@ currentpicture.addBox((-1.4,-1.8,-1.1),(4.2,3.6,4.5));
           (<xref ref="thm-det-transpose" text="type-global" />) and determinants
           multiply (<xref ref="thm-det-product" text="type-global" />),
           <md>
-            1 = \det (Q^TQ) = (\det Q^T)(\det Q) = (\det Q)^2.
+            <mrow>1 \amp = \det (Q^TQ) = (\det Q^T)(\det Q)</mrow>
+            <mrow>\amp = (\det Q)^2.</mrow>
           </md>
         </p>
         <p>
@@ -1738,7 +1739,8 @@ currentpicture.addBox((-1.4,-1.8,-1.1),(4.2,3.6,4.5));
           takes the factor <m>\frac{1}{3}</m> out three times, once for each row.
           Expanding what is left along the first row,
           <md>
-            <mrow>\det Q \amp = \frac{1}{27} \bigl( 1(1 - 4) - 2(2 + 4) + 2(-4 - 2) \bigr)</mrow>
+            <mrow>\det Q \amp = \frac{1}{27} \bigl( 1(1 - 4) - 2(2 + 4)</mrow>
+            <mrow>\amp \qquad + 2(-4 - 2) \bigr)</mrow>
             <mrow>\amp = \frac{-27}{27} = -1,</mrow>
           </md>
           one of the two values that
@@ -1762,10 +1764,10 @@ currentpicture.addBox((-1.4,-1.8,-1.1),(4.2,3.6,4.5));
           first, and there are only two of those:
           <m>\pm \begin{bmatrix} -\sin\theta \\ \cos\theta \end{bmatrix}</m>. So every
           <m>2 \times 2</m> orthogonal matrix is one of
-          <md>
-            \begin{bmatrix} \cos\theta \amp -\sin\theta \\ \sin\theta \amp \cos\theta \end{bmatrix}
-            \qquad \text{or} \qquad
-            \begin{bmatrix} \cos\theta \amp \sin\theta \\ \sin\theta \amp -\cos\theta \end{bmatrix}.
+          <md alignment="gather">
+            <mrow>\begin{bmatrix} \cos\theta \amp -\sin\theta \\ \sin\theta \amp \cos\theta \end{bmatrix}
+            \qquad \text{or}</mrow>
+            <mrow>\begin{bmatrix} \cos\theta \amp \sin\theta \\ \sin\theta \amp -\cos\theta \end{bmatrix}.</mrow>
           </md>
         </p>
         <p>
