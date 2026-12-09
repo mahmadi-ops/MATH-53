@@ -1,0 +1,1461 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Section 10.5 is written (December 2026), from the 14 November draft with the
+  changes marked on the review copy. The least-squares solution is written
+  \vec{x}_* throughout (not \hat{\vec{x}}), as marked.
+-->
+<section xml:id="sec-least-squares" xmlns:xi="http://www.w3.org/2001/XInclude">
+  <title>Orthogonal Least Squares</title>
+
+  <introduction>
+    <p>
+      A system <m>A\vec{x} = \vec{b}</m> with more equations than unknowns is usually
+      inconsistent: the vector <m>\vec{b}</m> does not lie in <m>\operatorname{Col} A</m>.
+      The method of least squares asks instead for the <m>\vec{x}</m> that makes
+      <m>A\vec{x}</m> as close to <m>\vec{b}</m> as possible, and a creative use of
+      orthogonality answers this question. This section derives the normal equations,
+      solves them efficiently with the <m>QR</m> factorization, and applies the method
+      to the problem that motivates it in practice: fitting a line or curve to data.
+    </p>
+    <p>
+      This section is written so that it can be read directly after
+      <xref ref="subsec-col-perp-nul-transpose" text="type-global" />. Remarks point out
+      the connections with <xref ref="sec-orthogonal-bases-projections" text="type-global" />
+      and <xref ref="sec-gram-schmidt" text="type-global" /> for readers who have studied
+      them.
+    </p>
+  </introduction>
+
+  <!-- ================================================================ -->
+  <subsection xml:id="subsec-least-squares-problem">
+    <title>Inconsistent Systems and the Least-Squares Problem</title>
+
+    <p>
+      Consider the system
+      <md alignment="align">
+        <mrow>x_1 \amp = 1</mrow>
+        <mrow>x_2 \amp = 1</mrow>
+        <mrow>x_1 + x_2 \amp = 0,</mrow>
+      </md>
+      that is, <m>A\vec{x} = \vec{b}</m> with
+      <md>
+        A = \begin{bmatrix} 1 \amp 0 \\ 0 \amp 1 \\ 1 \amp 1 \end{bmatrix},
+        \qquad
+        \vec{b} = \begin{bmatrix} 1 \\ 1 \\ 0 \end{bmatrix}.
+      </md>
+      The first two equations force <m>x_1 = x_2 = 1</m>, and then the third fails.
+      There is no solution. In <xref ref="ch-linear-systems" text="type-global" /> that
+      was the end of the story. But if the three equations are three measurements, each
+      a little wrong, then <q>no solution</q> is not a practical answer. We still want
+      the values of <m>x_1</m> and <m>x_2</m> that come closest to satisfying all three.
+    </p>
+
+    <p>
+      <q>Closest</q> needs a measure of the failure. For any <m>\vec{x}</m>, the vector
+      <m>\vec{b} - A\vec{x}</m> lists how far each equation is from being satisfied, and
+      we measure its size by its length.
+    </p>
+
+    <definition xml:id="def-least-squares-solution">
+      <title>Least-Squares Solution</title>
+      <statement>
+        <p>
+          Let <m>A</m> be an <m>m \times n</m> matrix and <m>\vec{b}</m> a vector in
+          <m>\R^m</m>. A <term>least-squares solution</term> of
+          <m>A\vec{x} = \vec{b}</m> is a vector <m>\vec{x}_*</m> in <m>\R^n</m> such that
+          <md>
+            \| \vec{b} - A\vec{x}_* \| \leq \| \vec{b} - A\vec{x} \|
+          </md>
+          for every <m>\vec{x}</m> in <m>\R^n</m>. The vector <m>\vec{b} - A\vec{x}_*</m> is the <term>residual</term>, and its
+          length <m>\| \vec{b} - A\vec{x}_* \|</m> is the
+          <term>least-squares error</term>.
+        </p>
+      </statement>
+    </definition>
+
+    <p>
+      The name comes from the formula
+      <md>
+        <mrow>\| \vec{b} - A\vec{x} \|^2 = {} \amp (\text{error in equation } 1)^2</mrow>
+        <mrow>\amp + \cdots + (\text{error in equation } m)^2:</mrow>
+      </md>
+      a least-squares solution makes the sum of the squares of the errors as small as
+      possible. If the system happens to be consistent, its ordinary solutions are its
+      least-squares solutions, with error <m>0</m>.
+    </p>
+
+    <p>
+      Before any linear algebra, the system above can be handled with the tools of
+      multivariable calculus: the sum of the squared errors is a function of
+      <m>x_1</m> and <m>x_2</m>, and we want its minimum.
+    </p>
+
+    <example xml:id="eg-least-squares-calculus">
+      <title>The Closest Point by Calculus</title>
+      <statement>
+        <p>
+          Graph the three equations of the system above as lines in the
+          <m>x_1x_2</m>-plane. Then use calculus to find the point
+          <m>(x_1, x_2)</m> that makes the sum of the squared errors as small as
+          possible.
+        </p>
+      </statement>
+      <solution>
+        <p>
+          Each equation is a line (<xref ref="fig-least-squares-three-lines" text="type-global" />).
+          The lines <m>x_1 = 1</m> and <m>x_2 = 1</m> meet at <m>(1, 1)</m>, which is
+          not on the third line <m>x_1 + x_2 = 0</m>. The three lines bound a triangle
+          with corners <m>(1, 1)</m>, <m>(1, -1)</m>, <m>(-1, 1)</m>, and no point lies
+          on all three: that is the inconsistency, in a picture.
+        </p>
+        <p>
+          The sum of the squared errors is
+          <md>
+            <mrow>f(x_1, x_2) \amp = \| \vec{b} - A\vec{x} \|^2</mrow>
+            <mrow>\amp = (1 - x_1)^2 + (1 - x_2)^2</mrow>
+            <mrow>\amp \qquad + (x_1 + x_2)^2.</mrow>
+          </md>
+          Its partial derivatives are
+          <md>
+            <mrow>\frac{\partial f}{\partial x_1} \amp = -2(1 - x_1) + 2(x_1 + x_2)</mrow>
+            <mrow>\amp = 4x_1 + 2x_2 - 2,</mrow>
+            <mrow>\frac{\partial f}{\partial x_2} \amp = -2(1 - x_2) + 2(x_1 + x_2)</mrow>
+            <mrow>\amp = 2x_1 + 4x_2 - 2.</mrow>
+          </md>
+          Setting both equal to zero and dividing by <m>2</m> gives
+          <md>
+            2x_1 + x_2 = 1, \qquad x_1 + 2x_2 = 1,
+          </md>
+          whose only solution is <m>x_1 = x_2 = \frac{1}{3}</m>. The second partial
+          derivatives are <m>f_{x_1x_1} = f_{x_2x_2} = 4</m> and
+          <m>f_{x_1x_2} = 2</m>, so
+          <m>f_{x_1x_1}f_{x_2x_2} - f_{x_1x_2}^2 = 16 - 4 = 12 \gt 0</m> with
+          <m>f_{x_1x_1} \gt 0</m>. By the second derivative test this critical point is a
+          minimum, and since <m>f</m> is a quadratic whose graph is a bowl opening
+          upward, it is the absolute minimum. The smallest value is
+          <md>
+            f\left( \tfrac{1}{3}, \tfrac{1}{3} \right)
+            = \tfrac{4}{9} + \tfrac{4}{9} + \tfrac{4}{9} = \tfrac{4}{3},
+          </md>
+          so the smallest possible error is <m>\sqrt{4/3} = 2/\sqrt{3} \approx 1.15</m>.
+        </p>
+        <p>
+          The point <m>\vec{x}_* = \left( \frac{1}{3}, \frac{1}{3} \right)</m> sits inside
+          the triangle, on its line of symmetry <m>x_1 = x_2</m>. The first two terms of
+          <m>f</m> are the squared distances from <m>(x_1, x_2)</m> to the lines
+          <m>x_1 = 1</m> and <m>x_2 = 1</m>. The distance to the third line is
+          <m>|x_1 + x_2| / \sqrt{2}</m>, so the third term is twice its square: the error
+          in an equation is not quite the distance to its line, and here the third line
+          counts double. <q>Closest</q> means closest in the sense of the errors in the
+          equations as they are written.
+        </p>
+      </solution>
+    </example>
+
+    <figure xml:id="fig-least-squares-three-lines">
+      <caption>
+        The three equations of the system as lines in the <m>x_1x_2</m>-plane. They bound
+        the shaded triangle, and no point lies on all three. The point
+        <m>\vec{x}_* = \left( \frac{1}{3}, \frac{1}{3} \right)</m> makes the sum of the
+        squared errors smallest; the dashed segments are its perpendiculars to the three
+        lines.
+      </caption>
+      <image width="62%">
+        <shortdescription>Three lines forming a triangle, with the least-squares point inside it and dashed perpendiculars to the three lines.</shortdescription>
+        <prefigure label="pf-least-squares-three-lines" xmlns="https://prefigure.org">
+          <diagram dimensions="(320,320)" margins="8">
+            <coordinates bbox="(-1.9,-1.9,2.1,2.1)">
+              <group at="ls-three-lines">
+                <axes xlabel="x_1" ylabel="x_2" arrows="1" decorations="no" stroke="#909090" thickness="1"/>
+                <group at="ls3-triangle">
+                  <polygon points="((1,1),(1,-1),(-1,1))" closed="yes" fill="#4A5D23" fill-opacity="0.18" stroke="none"/>
+                </group>
+                <group at="ls3-line1">
+                  <line endpoints="((1,-1.85),(1,2.05))" stroke="#404040" thickness="2"/>
+                  <label p="(1,1.75)" alignment="e" offset="(5,0)" color="#404040"><m>x_1 = 1</m></label>
+                </group>
+                <group at="ls3-line2">
+                  <line endpoints="((-1.85,1),(2.05,1))" stroke="#404040" thickness="2"/>
+                  <label p="(1.55,1)" alignment="s" offset="(0,-5)" color="#404040"><m>x_2 = 1</m></label>
+                </group>
+                <group at="ls3-line3">
+                  <line endpoints="((-1.85,1.85),(1.85,-1.85))" stroke="#404040" thickness="2"/>
+                  <label p="(-1.55,1.55)" alignment="ne" offset="(4,2)" color="#404040"><m>x_1 + x_2 = 0</m></label>
+                </group>
+                <group at="ls3-perps">
+                  <line endpoints="((0.3333,0.3333),(1,0.3333))" stroke="#5E011C" thickness="1.5" dash="6 4"/>
+                  <line endpoints="((0.3333,0.3333),(0.3333,1))" stroke="#5E011C" thickness="1.5" dash="6 4"/>
+                  <line endpoints="((0.3333,0.3333),(0,0))" stroke="#5E011C" thickness="1.5" dash="6 4"/>
+                </group>
+                <group at="ls3-point">
+                  <point p="(0.3333,0.3333)" fill="#5E011C" size="4"/>
+                  <label p="(0.3333,0.3333)" alignment="ne" offset="(4,2)" color="#5E011C"><m>\vec{x}_*</m></label>
+                </group>
+              </group>
+            </coordinates>
+            <annotations>
+              <annotation ref="ls-three-lines" text="Three lines in the x 1 x 2 plane, drawn with the same scale on both axes, and the point that comes closest to lying on all three">
+                <annotation ref="ls3-line1" text="The vertical line x 1 equals 1"/>
+                <annotation ref="ls3-line2" text="The horizontal line x 2 equals 1"/>
+                <annotation ref="ls3-line3" text="The line x 1 plus x 2 equals 0, through the origin, falling from upper left to lower right"/>
+                <annotation ref="ls3-triangle" text="The three lines bound a shaded triangle with corners 1 comma 1, 1 comma negative 1, and negative 1 comma 1. No point lies on all three lines"/>
+                <annotation ref="ls3-point" text="A wine dot x star at the point one third comma one third, inside the triangle"/>
+                <annotation ref="ls3-perps" text="Three dashed wine segments from x star, perpendicular to the three lines: to the point 1 comma one third, to the point one third comma 1, and to the origin"/>
+              </annotation>
+            </annotations>
+          </diagram>
+        </prefigure>
+      </image>
+    </figure>
+
+    <p>
+      Here is the geometry behind the answer. As <m>\vec{x}</m> ranges over
+      <m>\R^n</m>, the vector <m>A\vec{x}</m> ranges over the column space of <m>A</m>.
+      So we are looking for the point of <m>\operatorname{Col} A</m> closest to
+      <m>\vec{b}</m> (<xref ref="fig-least-squares-geometry" text="type-global" />). The
+      picture suggests where it is: directly <q>below</q> <m>\vec{b}</m>, at the point
+      where the residual <m>\vec{b} - A\vec{x}_*</m> meets <m>\operatorname{Col} A</m> at
+      a right angle.
+    </p>
+
+    <figure xml:id="fig-least-squares-geometry">
+      <caption>
+        The least-squares problem. Every <m>A\vec{x}</m> lies in the plane
+        <m>\operatorname{Col} A</m>, and <m>\vec{b}</m> does not. The closest point
+        <m>A\vec{x}_*</m> is the one whose residual <m>\vec{b} - A\vec{x}_*</m> is
+        orthogonal to the plane; any other <m>A\vec{x}</m> is farther from
+        <m>\vec{b}</m>, as the dashed segment shows. In the web version the picture can
+        be rotated.
+      </caption>
+      <image width="80%">
+        <description>
+          <p>
+            A shaded plane, labelled Col A, seen from above at an angle, with the origin
+            marked in it. A dark arrow b rises from the origin to a point above the
+            plane. An olive arrow A x star runs from the origin, inside the plane, to the
+            point directly below the tip of b. A wine arrow, the residual b minus A x
+            star, rises from there straight up to the tip of b, and a small square marks
+            its right angle with the plane. A mustard dot A x marks another point of the
+            plane, nearer the front, and a dashed grey segment joins it to the tip of b;
+            this segment is longer than the residual.
+          </p>
+        </description>
+        <asymptote label="asymptote-least-squares-geometry"><![CDATA[
+import graph3;
+texpreamble("\usepackage[T1]{fontenc}\usepackage[sc]{mathpazo}\usepackage{amsmath}");
+// Larger lettering, so that the labels stay readable on a phone.
+defaultpen(fontsize(13pt));
+viewportmargin=(16,16);
+// HTML remains rotatable; print output uses vector rendering.
+if(settings.outformat != "html") settings.render=0;
+size(10.5cm,8.5cm);
+currentprojection=orthographic(camera=(2.5,-5.2,5.5),up=Z);
+currentlight=nolight;
+
+// The book's colours.
+pen wine=rgb("5E011C"), olive=rgb("4A5D23"), mustard=rgb("876801"), slate=rgb("404040");
+
+// The plane Col A through the origin, with unit normal n. The unit vectors e1
+// and e2 lie in the plane and are perpendicular to each other.
+triple n=unit((-0.14,0.10,1));
+triple e1=unit(cross((0,1,0),n));
+triple e2=cross(n,e1);
+triple P(real s, real t) {return s*e1+t*e2;}
+
+// A patch of Col A, with lines parallel to e1 and to e2.
+real lo=-1.1, hi=3.3;
+path3 patch=P(lo,lo)--P(hi,lo)--P(hi,hi)--P(lo,hi)--cycle;
+draw(surface(patch),olive+opacity(0.22));
+draw(patch,olive+opacity(0.7)+linewidth(0.6pt));
+for(real k=lo+0.55; k<hi; k+=0.55) {
+  draw(P(k,lo)--P(k,hi),olive+opacity(0.28)+linewidth(0.3pt));
+  draw(P(lo,k)--P(hi,k),olive+opacity(0.28)+linewidth(0.3pt));
+}
+label("$\operatorname{Col} A$",P(hi-0.45,lo+0.35),olive);
+
+// The closest point Ax* is directly below b; another point Ax of the plane is
+// farther from b.
+triple best=P(2.3,1.3);
+real height=2.5;
+triple b=best+height*n;
+triple other=P(1.0,-0.5);
+
+// The right angle at Ax*: one side in the plane, back along Ax*, one side up.
+real d=0.4;
+triple ep=unit(best);
+draw(best-d*ep--best-d*ep+d*n--best+d*n,black+linewidth(0.7pt));
+
+// The residual b - Ax*, and the longer segment from another Ax to b.
+draw(other--b,gray(0.45)+linewidth(0.8pt)+linetype(new real[] {4,3}));
+draw(best--b,wine+linewidth(1.8pt),Arrow3(size=7));
+
+draw(O--best,olive+linewidth(2.4pt),Arrow3(size=8));
+draw(O--b,slate+linewidth(2pt),Arrow3(size=8));
+dot(other,mustard+linewidth(5pt));
+
+label("$\vec{b}$",b,N,slate);
+label("$A\vec{x}_*$",best,SE,olive);
+label("$\vec{b}-A\vec{x}_*$",0.5*(best+b),E,wine);
+label("$A\vec{x}$",other,S,mustard);
+dot(O,black+linewidth(3.5pt));
+label("$\vec{0}$",O,SW,slate);
+// Room for the label above the tip of b in the print version.
+draw(b+0.45*n--b+0.5*n,invisible);
+
+// Reserve space around strokes and labels in the interactive viewport.
+currentpicture.addBox((-1.6,-1.6,-0.6),(3.8,3.8,3.3));
+]]></asymptote>
+      </image>
+    </figure>
+  </subsection>
+
+  <!-- ================================================================ -->
+  <subsection xml:id="subsec-normal-equations">
+    <title>The Normal Equations</title>
+
+    <p>
+      The condition suggested by the picture is that the residual be orthogonal to
+      <m>\operatorname{Col} A</m>. By
+      <xref ref="thm-col-perp-nul-transpose" text="type-global" /> that is a statement
+      about <m>A^T</m>:
+      <md alignment="gather">
+        <mrow>\vec{b} - A\vec{x}_* \in (\operatorname{Col} A)^{\perp} = \operatorname{Nul} A^T</mrow>
+        <mrow>\iff \quad A^T(\vec{b} - A\vec{x}_*) = \vec{0}</mrow>
+        <mrow>\iff \quad A^TA\,\vec{x}_* = A^T\vec{b}.</mrow>
+      </md>
+    </p>
+
+    <definition xml:id="def-normal-equations">
+      <title>Normal Equations</title>
+      <statement>
+        <p>
+          The <term>normal equations</term> for <m>A\vec{x} = \vec{b}</m> are the system
+          <md>
+            A^TA\,\vec{x}_* = A^T\vec{b}.
+          </md>
+        </p>
+      </statement>
+    </definition>
+
+    <p>
+      If <m>A</m> is <m>m \times n</m>, then <m>A^TA</m> is <m>n \times n</m>: the normal
+      equations are a square system, however many equations the original system had.
+      They are obtained by multiplying both sides of <m>A\vec{x} = \vec{b}</m> by
+      <m>A^T</m>. (<q>Normal</q> is another word for perpendicular.)
+    </p>
+
+    <theorem xml:id="thm-least-squares-independent">
+      <title>Least Squares with Independent Columns</title>
+      <statement>
+        <p>
+          Let <m>A</m> be an <m>m \times n</m> matrix with linearly independent columns.
+          Then <m>A^TA</m> is invertible, and for every <m>\vec{b}</m> in <m>\R^m</m> the
+          system <m>A\vec{x} = \vec{b}</m> has exactly one least-squares solution, namely
+          the solution of the normal equations:
+          <md>
+            \vec{x}_* = (A^TA)^{-1}A^T\vec{b}.
+          </md>
+        </p>
+      </statement>
+      <proof>
+        <p>
+          The proof has three steps.
+        </p>
+        <p>
+          <alert>Step 1: <m>A^TA</m> is invertible.</alert> Suppose
+          <m>A^TA\vec{x} = \vec{0}</m>. Then
+          <md>
+            0 = \vec{x}^TA^TA\vec{x} = (A\vec{x})^T(A\vec{x}) = \| A\vec{x} \|^2,
+          </md>
+          so <m>A\vec{x} = \vec{0}</m>, and therefore <m>\vec{x} = \vec{0}</m> because the
+          columns of <m>A</m> are linearly independent. So the homogeneous system
+          <m>(A^TA)\vec{x} = \vec{0}</m> has only the trivial solution, and the square
+          matrix <m>A^TA</m> is invertible by the equivalence of conditions (1) and (2)
+          of <xref ref="thm-invertible-matrix-theorem" text="type-global" />.
+        </p>
+        <p>
+          <alert>Step 2: the residual is orthogonal to <m>\operatorname{Col} A</m>.</alert>
+          Let <m>\vec{x}_* = (A^TA)^{-1}A^T\vec{b}</m>. Then
+          <m>A^TA\,\vec{x}_* = A^T\vec{b}</m>, that is,
+          <m>A^T(\vec{b} - A\vec{x}_*) = \vec{0}</m>, so by
+          <xref ref="thm-col-perp-nul-transpose" text="type-global" /> the residual
+          <m>\vec{b} - A\vec{x}_*</m> is orthogonal to every vector of the form
+          <m>A\vec{z}</m>.
+        </p>
+        <p>
+          <alert>Step 3: nothing does better.</alert> Let <m>\vec{x}</m> be any vector in
+          <m>\R^n</m>, and write
+          <md>
+            \vec{b} - A\vec{x} = (\vec{b} - A\vec{x}_*) + A(\vec{x}_* - \vec{x}).
+          </md>
+          By Step 2 the two pieces on the right are orthogonal, so the Pythagorean theorem
+          (<xref ref="thm-pythagorean-rn" text="type-global" />) gives
+          <md alignment="align">
+            <mrow>\| \vec{b} - A\vec{x} \|^2 \amp = \| \vec{b} - A\vec{x}_* \|^2 + \| A(\vec{x}_* - \vec{x}) \|^2</mrow>
+            <mrow>\amp \geq \| \vec{b} - A\vec{x}_* \|^2.</mrow>
+          </md>
+          So <m>\vec{x}_*</m> is a least-squares solution. Equality holds only when
+          <m>A(\vec{x}_* - \vec{x}) = \vec{0}</m>, which by independence of the columns
+          means <m>\vec{x} = \vec{x}_*</m>. So it is the only one.
+        </p>
+      </proof>
+    </theorem>
+
+    <remark xml:id="rem-least-squares-proof-ingredients">
+      <title>What the Proof Used</title>
+      <p>
+        Notice what the proof used: the dot product, the Pythagorean theorem of
+        <xref ref="subsec-orthogonal-vectors" text="type-global" />, and the single fact
+        <m>(\operatorname{Col} A)^{\perp} = \operatorname{Nul} A^T</m>. The picture of
+        <xref ref="fig-least-squares-geometry" text="type-global" /> was a guide, but every
+        step is algebra, valid in any dimension.
+      </p>
+    </remark>
+
+    <example xml:id="eg-least-squares-normal-equations">
+      <title>Solving the Normal Equations</title>
+      <statement>
+        <p>
+          Find the least-squares solution of the system at the start of this section, and
+          compare it with the answer of
+          <xref ref="eg-least-squares-calculus" text="type-global" />.
+        </p>
+      </statement>
+      <solution>
+        <p>
+          Here
+          <md>
+            A = \begin{bmatrix} 1 \amp 0 \\ 0 \amp 1 \\ 1 \amp 1 \end{bmatrix},
+            \qquad
+            \vec{b} = \begin{bmatrix} 1 \\ 1 \\ 0 \end{bmatrix},
+          </md>
+          so
+          <md alignment="align">
+            <mrow>A^TA \amp = \begin{bmatrix} 1 \amp 0 \amp 1 \\ 0 \amp 1 \amp 1 \end{bmatrix} \begin{bmatrix} 1 \amp 0 \\ 0 \amp 1 \\ 1 \amp 1 \end{bmatrix} = \begin{bmatrix} 2 \amp 1 \\ 1 \amp 2 \end{bmatrix},</mrow>
+            <mrow>A^T\vec{b} \amp = \begin{bmatrix} 1 \amp 0 \amp 1 \\ 0 \amp 1 \amp 1 \end{bmatrix} \begin{bmatrix} 1 \\ 1 \\ 0 \end{bmatrix} = \begin{bmatrix} 1 \\ 1 \end{bmatrix}.</mrow>
+          </md>
+          The normal equations <m>2x_1 + x_2 = 1</m>, <m>x_1 + 2x_2 = 1</m> have the
+          solution <m>\vec{x}_* = \begin{bmatrix} 1/3 \\ 1/3 \end{bmatrix}</m>, the same
+          point that calculus found in
+          <xref ref="eg-least-squares-calculus" text="type-global" />. That is no
+          coincidence: the normal equations are exactly the equations
+          <m>\partial f / \partial x_1 = 0</m> and <m>\partial f / \partial x_2 = 0</m>
+          there, divided by <m>2</m>. In general the gradient of
+          <m>f(\vec{x}) = \| \vec{b} - A\vec{x} \|^2</m> is
+          <m>-2A^T(\vec{b} - A\vec{x})</m>, so setting the gradient equal to zero gives
+          the normal equations.
+        </p>
+        <p>
+          Then
+          <md alignment="gather">
+            <mrow>A\vec{x}_* = \begin{bmatrix} 1/3 \\ 1/3 \\ 2/3 \end{bmatrix},</mrow>
+            <mrow>\vec{b} - A\vec{x}_* = \begin{bmatrix} 2/3 \\ 2/3 \\ -2/3 \end{bmatrix},</mrow>
+          </md>
+          and <m>\| \vec{b} - A\vec{x}_* \| = 2/\sqrt{3} \approx 1.15</m>, the smallest
+          error found by calculus. The residual is orthogonal to both columns of
+          <m>A</m>: <m>\frac{2}{3} + 0 - \frac{2}{3} = 0</m> and
+          <m>0 + \frac{2}{3} - \frac{2}{3} = 0</m>. For comparison, the <q>obvious</q>
+          guess <m>\vec{x} = (1, 1)</m> satisfies two equations exactly but has
+          <m>\vec{b} - A\vec{x} = (0, 0, -2)</m>, of length <m>2</m>. Spreading the error
+          over all three equations does better than concentrating it in one.
+        </p>
+      </solution>
+    </example>
+
+    <example xml:id="eg-least-squares-second">
+      <title>A Second Example</title>
+      <statement>
+        <p>
+          Find the least-squares solution of <m>A\vec{x} = \vec{b}</m> for
+          <m>A = \begin{bmatrix} 2 \amp 0 \\ 0 \amp 1 \\ 1 \amp 1 \end{bmatrix}</m> and
+          <m>\vec{b} = \begin{bmatrix} 1 \\ 0 \\ 2 \end{bmatrix}</m>.
+        </p>
+      </statement>
+      <solution>
+        <p>
+          Here <m>A^TA = \begin{bmatrix} 5 \amp 1 \\ 1 \amp 2 \end{bmatrix}</m> and
+          <m>A^T\vec{b} = \begin{bmatrix} 4 \\ 2 \end{bmatrix}</m>. Row reducing,
+          <md>
+            \left[ \begin{array}{cc|c} 5 \amp 1 \amp 4 \\ 1 \amp 2 \amp 2 \end{array} \right]
+            \longrightarrow
+            \left[ \begin{array}{cc|c} 1 \amp 0 \amp 2/3 \\ 0 \amp 1 \amp 2/3 \end{array} \right],
+          </md>
+          so <m>\vec{x}_* = \begin{bmatrix} 2/3 \\ 2/3 \end{bmatrix}</m>. The residual is
+          <md>
+            \vec{b} - A\vec{x}_*
+            = \begin{bmatrix} 1 \\ 0 \\ 2 \end{bmatrix} - \begin{bmatrix} 4/3 \\ 2/3 \\ 4/3 \end{bmatrix}
+            = \begin{bmatrix} -1/3 \\ -2/3 \\ 2/3 \end{bmatrix},
+          </md>
+          of length <m>1</m>, and it is orthogonal to both columns of <m>A</m>:
+          <m>2\left( -\frac{1}{3} \right) + 0 + \frac{2}{3} = 0</m> and
+          <m>0 - \frac{2}{3} + \frac{2}{3} = 0</m>.
+        </p>
+      </solution>
+    </example>
+
+    <remark xml:id="rem-closest-point-projection">
+      <title>The Closest Point Is a Projection</title>
+      <p>
+        Step 2 and Step 3 say that <m>A\vec{x}_*</m> is the vector in
+        <m>\operatorname{Col} A</m> closest to <m>\vec{b}</m>, and that
+        <m>\vec{b} - A\vec{x}_*</m> is orthogonal to <m>\operatorname{Col} A</m>. In the
+        language of <xref ref="sec-orthogonal-bases-projections" text="type-global" />,
+        <m>A\vec{x}_*</m> is the orthogonal projection <m>\vec{b}_{\parallel}</m> of
+        <m>\vec{b}</m> onto <m>\operatorname{Col} A</m>, the residual is
+        <m>\vec{b}_{\perp}</m>, and the least-squares error is
+        <m>\| \vec{b}_{\perp} \|</m>. Since
+        <m>A\vec{x}_* = A(A^TA)^{-1}A^T\vec{b}</m>, the matrix
+        <md>
+          P = A(A^TA)^{-1}A^T
+        </md>
+        is the projection matrix onto <m>\operatorname{Col} A</m>. This formula needs
+        only a basis of the subspace in the columns of <m>A</m>, not an orthogonal one. In
+        <xref ref="eg-least-squares-normal-equations" text="type-global" /> it gives
+        <md>
+          P = \frac{1}{3} \begin{bmatrix} 2 \amp -1 \amp 1 \\ -1 \amp 2 \amp 1 \\ 1 \amp 1 \amp 2 \end{bmatrix}.
+        </md>
+      </p>
+    </remark>
+
+    <remark xml:id="rem-least-squares-dependent-columns">
+      <title>When the Columns Are Dependent</title>
+      <p>
+        The normal equations are consistent for every matrix <m>A</m>, and their solutions
+        are exactly the least-squares solutions of <m>A\vec{x} = \vec{b}</m>. Here is the
+        argument, for readers of
+        <xref ref="sec-orthogonal-bases-projections" text="type-global" />. The projection
+        <m>\vec{b}_{\parallel}</m> of <m>\vec{b}</m> onto <m>\operatorname{Col} A</m> lies
+        in <m>\operatorname{Col} A</m>, so <m>\vec{b}_{\parallel} = A\vec{x}_*</m> for
+        some <m>\vec{x}_*</m>; and <m>\vec{b} - A\vec{x}_* = \vec{b}_{\perp}</m> is in
+        <m>(\operatorname{Col} A)^{\perp} = \operatorname{Nul} A^T</m>, so
+        <m>\vec{x}_*</m> solves the normal equations. The arguments of Steps 2 and 3 of
+        the proof above apply to any solution of the normal equations and never use
+        independence, so every solution of the normal equations is a least-squares
+        solution. Equality in Step 3 holds exactly when
+        <m>A(\vec{x}_* - \vec{x}) = \vec{0}</m>. So when the columns are dependent there
+        are infinitely many least-squares solutions, differing by vectors of
+        <m>\operatorname{Nul} A</m>, but they all give the same closest point
+        <m>A\vec{x}_*</m>.
+      </p>
+    </remark>
+
+    <example xml:id="eg-least-squares-dependent-columns">
+      <title>Dependent Columns in <m>\R^3</m></title>
+      <statement>
+        <p>
+          Find all least-squares solutions of <m>A\vec{x} = \vec{b}</m> for
+          <md>
+            A = \begin{bmatrix} 1 \amp 0 \amp 1 \\ 0 \amp 1 \amp 1 \\ 1 \amp 1 \amp 2 \end{bmatrix},
+            \qquad
+            \vec{b} = \begin{bmatrix} 1 \\ 1 \\ 0 \end{bmatrix},
+          </md>
+          and explain the answer geometrically.
+        </p>
+      </statement>
+      <solution>
+        <p>
+          The columns are <m>\vec{a}_1 = (1, 0, 1)</m>, <m>\vec{a}_2 = (0, 1, 1)</m>, and
+          <m>\vec{a}_3 = (1, 1, 2) = \vec{a}_1 + \vec{a}_2</m>, so they are dependent and
+          <xref ref="thm-least-squares-independent" text="type-global" /> does not apply.
+          The normal equations still work:
+          <md>
+            A^TA = \begin{bmatrix} 2 \amp 1 \amp 3 \\ 1 \amp 2 \amp 3 \\ 3 \amp 3 \amp 6 \end{bmatrix},
+            \qquad
+            A^T\vec{b} = \begin{bmatrix} 1 \\ 1 \\ 2 \end{bmatrix},
+          </md>
+          and row reducing,
+          <md>
+            \left[ \begin{array}{ccc|c} 2 \amp 1 \amp 3 \amp 1 \\ 1 \amp 2 \amp 3 \amp 1 \\ 3 \amp 3 \amp 6 \amp 2 \end{array} \right]
+            \longrightarrow
+            \left[ \begin{array}{ccc|c} 1 \amp 0 \amp 1 \amp 1/3 \\ 0 \amp 1 \amp 1 \amp 1/3 \\ 0 \amp 0 \amp 0 \amp 0 \end{array} \right].
+          </md>
+          With <m>x_3 = t</m> free, the least-squares solutions are
+          <md>
+            \vec{x}_* = \begin{bmatrix} 1/3 \\ 1/3 \\ 0 \end{bmatrix} + t \begin{bmatrix} -1 \\ -1 \\ 1 \end{bmatrix}
+            = \vec{p} + t\,\vec{d},
+          </md>
+          infinitely many of them. The direction
+          <m>\vec{d} = (-1, -1, 1)</m> spans <m>\operatorname{Nul} A</m>, since
+          <m>A\vec{d} = -\vec{a}_1 - \vec{a}_2 + \vec{a}_3 = \vec{0}</m>. Two of the
+          solutions are <m>\vec{p} = \left( \frac{1}{3}, \frac{1}{3}, 0 \right)</m>
+          (<m>t = 0</m>) and <m>\left( 0, 0, \frac{1}{3} \right)</m>
+          (<m>t = \frac{1}{3}</m>). Every one of them gives the same closest point and the
+          same residual:
+          <md alignment="gather">
+            <mrow>A\vec{x}_* = \begin{bmatrix} 1/3 \\ 1/3 \\ 2/3 \end{bmatrix},</mrow>
+            <mrow>\vec{b} - A\vec{x}_* = \begin{bmatrix} 2/3 \\ 2/3 \\ -2/3 \end{bmatrix}.</mrow>
+          </md>
+        </p>
+        <p>
+          <alert>The output space.</alert> The three columns lie in one plane, and
+          <m>\operatorname{Col} A</m> is that plane
+          (<xref ref="fig-least-squares-dependent-output" text="type-global" />). It is
+          the same plane as in <xref ref="eg-least-squares-normal-equations" text="type-global" />,
+          whose matrix had the columns <m>\vec{a}_1</m> and <m>\vec{a}_2</m>, so the
+          closest point to <m>\vec{b}</m> is the same point
+          <m>\left( \frac{1}{3}, \frac{1}{3}, \frac{2}{3} \right)</m>. The closest point
+          depends only on the plane, not on which vectors are used to span it, and it is
+          unique. What is no longer unique is the recipe for reaching it: since
+          <m>\vec{a}_3 = \vec{a}_1 + \vec{a}_2</m>, the closest point is a combination of
+          the three columns in infinitely many ways, for instance
+          <m>\frac{1}{3}\vec{a}_1 + \frac{1}{3}\vec{a}_2</m> or
+          <m>\frac{1}{3}\vec{a}_3</m>.
+        </p>
+        <p>
+          <alert>The input space.</alert> Each recipe is a least-squares solution, and
+          together they form the line through <m>\vec{p}</m> parallel to
+          <m>\operatorname{Nul} A</m>
+          (<xref ref="fig-least-squares-dependent-input" text="type-global" />). This is
+          the familiar picture of <xref ref="fig-translated-solutions" text="type-global" />:
+          the least-squares solutions are the solutions of the consistent system
+          <m>A\vec{x} = \vec{b}_{\parallel}</m>, a particular solution plus the solutions
+          of the homogeneous system.
+        </p>
+      </solution>
+    </example>
+
+    <figure xml:id="fig-least-squares-dependent-output">
+      <caption>
+        The output space of <xref ref="eg-least-squares-dependent-columns" text="type-global" />.
+        The three columns <m>\vec{a}_1</m>, <m>\vec{a}_2</m>,
+        <m>\vec{a}_3 = \vec{a}_1 + \vec{a}_2</m> all lie in the plane
+        <m>\operatorname{Col} A</m>. The closest point <m>A\vec{x}_*</m> to
+        <m>\vec{b}</m> is the foot of the perpendicular from <m>\vec{b}</m> to the plane,
+        however it is written in terms of the columns. In the web version the picture can
+        be rotated.
+      </caption>
+      <image width="65%">
+        <description>
+          <p>
+            Coordinate axes y 1, y 2, y 3 and a shaded plane through the origin, labelled
+            Col A. Three mustard arrows a 1, a 2, a 3 run from the origin inside the plane,
+            to the points 1, 0, 1 and 0, 1, 1 and 1, 1, 2; a 3 is the longest. A dark
+            arrow b runs to the point 1, 1, 0, outside the plane. An olive arrow A x star
+            runs inside the plane to the point one third, one third, two thirds, and a
+            wine arrow, the residual, runs from its tip to the tip of b, with a small
+            square marking its right angle with the plane.
+          </p>
+        </description>
+        <asymptote label="asymptote-least-squares-dependent-output"><![CDATA[
+import graph3;
+texpreamble("\usepackage[T1]{fontenc}\usepackage[sc]{mathpazo}\usepackage{amsmath}");
+// Larger lettering, so that the labels stay readable on a phone.
+defaultpen(fontsize(13pt));
+viewportmargin=(16,16);
+// HTML remains rotatable; print output uses vector rendering.
+if(settings.outformat != "html") settings.render=0;
+size(10.5cm,9.5cm);
+currentprojection=orthographic(camera=(1.5,-3,2.5),up=Z);
+currentlight=nolight;
+
+// The book's colours.
+pen wine=rgb("5E011C"), olive=rgb("4A5D23"), mustard=rgb("876801"), slate=rgb("404040");
+
+// The three columns of A all lie in one plane: a3 = a1 + a2.
+triple a1=(1,0,1), a2=(0,1,1), a3=a1+a2, b=(1,1,0);
+triple n=cross(a1,a2);                       // a normal vector to Col A
+triple bpar=b-dot(b,n)/dot(n,n)*n;           // the closest point A x*
+triple P(real s, real t) {return s*a1+t*a2;}
+
+// Coordinate axes.
+pen ax=gray(0.45)+linewidth(0.5pt);
+draw(Label("$y_1$",1),(-0.4,0,0)--(1.6,0,0),ax,Arrow3(size=5));
+draw(Label("$y_2$",1),(0,-0.4,0)--(0,1.6,0),ax,Arrow3(size=5));
+draw(Label("$y_3$",1),(0,0,-0.4)--(0,0,2.3),ax,Arrow3(size=5));
+
+// A patch of Col A, with lines parallel to a1 and to a2.
+real lo=-0.45, hi=1.35;
+path3 patch=P(lo,lo)--P(hi,lo)--P(hi,hi)--P(lo,hi)--cycle;
+draw(surface(patch),olive+opacity(0.20));
+draw(patch,olive+opacity(0.7)+linewidth(0.6pt));
+for(real k=lo+0.3; k<hi; k+=0.3) {
+  draw(P(k,lo)--P(k,hi),olive+opacity(0.28)+linewidth(0.3pt));
+  draw(P(lo,k)--P(hi,k),olive+opacity(0.28)+linewidth(0.3pt));
+}
+label("$\operatorname{Col} A$",P(lo+0.25,hi-0.1),olive);
+
+// The right angle at the closest point: one side in the plane, back along
+// bpar, one side along the residual.
+real d=0.18;
+triple ep=unit(bpar), en=unit(b-bpar);
+draw(bpar-d*ep--bpar-d*ep+d*en--bpar+d*en,black+linewidth(0.7pt));
+draw(bpar--b,wine+linewidth(1.8pt),Arrow3(size=7));
+
+draw(O--a1,mustard+linewidth(2pt),Arrow3(size=7));
+draw(O--a2,mustard+linewidth(2pt),Arrow3(size=7));
+draw(O--a3,mustard+linewidth(2pt),Arrow3(size=7));
+draw(O--bpar,olive+linewidth(2.4pt),Arrow3(size=8));
+draw(O--b,slate+linewidth(2pt),Arrow3(size=8));
+
+label("$\vec{a}_1$",a1,S,mustard);
+label("$\vec{a}_2$",a2,E,mustard);
+label("$\vec{a}_3$",a3,N,mustard);
+label("$\vec{b}$",b,S,slate);
+label("$A\vec{x}_*$",bpar,1.6W,olive);
+dot(O,black+linewidth(3.5pt));
+
+// Reserve space around strokes and labels in the interactive viewport.
+currentpicture.addBox((-1.0,-1.0,-0.7),(2.0,2.0,2.7));
+]]></asymptote>
+      </image>
+    </figure>
+
+    <figure xml:id="fig-least-squares-dependent-input">
+      <caption>
+        The input space of <xref ref="eg-least-squares-dependent-columns" text="type-global" />.
+        The least-squares solutions <m>\vec{x}_* = \vec{p} + t\,\vec{d}</m> form a line
+        (wine) parallel to the line <m>\operatorname{Nul} A</m> (dashed), through
+        <m>\vec{p} = \left( \frac{1}{3}, \frac{1}{3}, 0 \right)</m>. The marked points
+        are <m>\vec{p}</m> and <m>\left( 0, 0, \frac{1}{3} \right)</m>, two of the
+        solutions. In the web version the picture can be rotated.
+      </caption>
+      <image width="80%">
+        <description>
+          <p>
+            Coordinate axes x 1, x 2, x 3. A dashed mustard line through the origin,
+            labelled Nul A, with a mustard arrow d along it from the origin to the point
+            negative 1, negative 1, 1. A thick wine line parallel to it, labelled x star
+            equals p plus t d, passes through two marked wine points: p, at one third, one
+            third, 0 in the x 1 x 2 plane, and the point 0, 0, one third on the x 3 axis.
+          </p>
+        </description>
+        <asymptote label="asymptote-least-squares-dependent-input"><![CDATA[
+import graph3;
+texpreamble("\usepackage[T1]{fontenc}\usepackage[sc]{mathpazo}\usepackage{amsmath}");
+// Larger lettering, so that the labels stay readable on a phone.
+defaultpen(fontsize(13pt));
+viewportmargin=(16,16);
+// HTML remains rotatable; print output uses vector rendering.
+if(settings.outformat != "html") settings.render=0;
+size(10.5cm,9.5cm);
+currentprojection=orthographic(camera=(3,-5,2.5),up=Z);
+currentlight=nolight;
+
+// The book's colours.
+pen wine=rgb("5E011C"), olive=rgb("4A5D23"), mustard=rgb("876801"), slate=rgb("404040");
+
+// Nul A is the line spanned by d; the least-squares solutions are p + t d.
+triple d=(-1,-1,1), p=(1/3,1/3,0), q=p+(1/3)*d;
+
+// Coordinate axes.
+pen ax=gray(0.45)+linewidth(0.5pt);
+draw(Label("$x_1$",1),(-1.4,0,0)--(1.6,0,0),ax,Arrow3(size=5));
+draw(Label("$x_2$",1),(0,-1.4,0)--(0,1.6,0),ax,Arrow3(size=5));
+draw(Label("$x_3$",1),(0,0,-1.0)--(0,0,1.6),ax,Arrow3(size=5));
+
+// The line Nul A through the origin, and the parallel line of solutions.
+draw(-1.0*d--1.25*d,mustard+linewidth(1.2pt)+linetype(new real[] {5,4}));
+label("$\operatorname{Nul} A$",-1.0*d,S,mustard);
+draw(p-0.9*d--p+1.2*d,wine+linewidth(2.4pt));
+label("$\vec{x}_* = \vec{p} + t\,\vec{d}$",p+1.2*d,N,wine);
+
+// The direction d along Nul A, and two of the solutions.
+draw(O--d,mustard+linewidth(2pt),Arrow3(size=7));
+label("$\vec{d}$",d,W,mustard);
+dot(p,wine+linewidth(6pt));
+dot(q,wine+linewidth(6pt));
+label("$\vec{p}$",p,SE,wine);
+label("$(0,0,\tfrac{1}{3})$",q,NE,wine);
+dot(O,black+linewidth(3.5pt));
+
+// Reserve space around strokes and labels in the interactive viewport.
+currentpicture.addBox((-1.5,-1.5,-1.1),(1.7,1.7,1.7));
+]]></asymptote>
+      </image>
+    </figure>
+  </subsection>
+
+  <!-- ================================================================ -->
+  <subsection xml:id="subsec-least-squares-qr">
+    <title>Least Squares via the <m>QR</m> Factorization</title>
+
+    <p>
+      This subsection uses <xref ref="sec-gram-schmidt" text="type-global" />. Suppose
+      <m>A</m> has independent columns and <m>A = QR</m> as in
+      <xref ref="thm-qr-factorization" text="type-global" />. Substituting into the normal
+      equations and using <m>Q^TQ = I</m>,
+      <md alignment="align">
+        <mrow>A^TA \amp = R^TQ^TQR = R^TR,</mrow>
+        <mrow>A^T\vec{b} \amp = R^TQ^T\vec{b},</mrow>
+      </md>
+      so the normal equations read <m>R^TR\,\vec{x}_* = R^TQ^T\vec{b}</m>. Since
+      <m>R^T</m> is invertible it can be cancelled:
+      <md>
+        R\,\vec{x}_* = Q^T\vec{b}.
+      </md>
+      This is an upper triangular system, solved by back substitution with no matrix
+      inverse in sight.
+    </p>
+
+    <p>
+      The same substitution simplifies the projection matrix
+      <m>P = A(A^TA)^{-1}A^T</m> of
+      <xref ref="rem-closest-point-projection" text="type-global" />. Since
+      <m>A^TA = R^TR</m>, and the inverse of a product is the product of the inverses in
+      the reverse order,
+      <md>
+        (A^TA)^{-1} = (R^TR)^{-1} = R^{-1}(R^T)^{-1}.
+      </md>
+      Using also <m>A = QR</m> and <m>A^T = R^TQ^T</m>,
+      <md alignment="align">
+        <mrow>P \amp = A(A^TA)^{-1}A^T</mrow>
+        <mrow>\amp = QR \, R^{-1}(R^T)^{-1} \, R^TQ^T</mrow>
+        <mrow>\amp = Q \, (RR^{-1}) \, \big( (R^T)^{-1}R^T \big) \, Q^T</mrow>
+        <mrow>\amp = QQ^T.</mrow>
+      </md>
+      So the two formulas for the projection matrix onto <m>\operatorname{Col} A</m>
+      agree: <m>P = A(A^TA)^{-1}A^T</m> of
+      <xref ref="rem-closest-point-projection" text="type-global" />, built from the
+      columns of <m>A</m> (any basis of <m>\operatorname{Col} A</m>), and
+      <m>P = QQ^T</m> of <xref ref="thm-projection-matrix" text="type-global" />, built
+      from the columns of <m>Q</m> (an orthonormal basis of the same subspace).
+    </p>
+
+    <example xml:id="eg-least-squares-two-routes">
+      <title>The Two Routes Compared</title>
+      <statement>
+        <p>
+          Find the least-squares solution of <m>A\vec{x} = \vec{b}</m> for the matrix
+          <m>A = \begin{bmatrix} 1 \amp 1 \\ 2 \amp -1 \\ 2 \amp 5 \end{bmatrix}</m> of
+          <xref ref="eg-qr-3x2" text="type-global" /> and
+          <m>\vec{b} = \begin{bmatrix} 3 \\ 0 \\ 3 \end{bmatrix}</m>.
+        </p>
+      </statement>
+      <solution>
+        <p>
+          <alert>By <m>QR</m>.</alert> From <xref ref="eg-qr-3x2" text="type-global" />,
+          <md alignment="gather">
+            <mrow>R = \begin{bmatrix} 3 \amp 3 \\ 0 \amp 3\sqrt{2} \end{bmatrix},</mrow>
+            <mrow>Q^T\vec{b} = \begin{bmatrix} \vec{u}_1 \cdot \vec{b} \\ \vec{u}_2 \cdot \vec{b} \end{bmatrix} = \begin{bmatrix} 3 \\ 3/\sqrt{2} \end{bmatrix}.</mrow>
+          </md>
+          Back substitution in <m>R\,\vec{x}_* = Q^T\vec{b}</m>: the second equation
+          <m>3\sqrt{2}\,x_2 = 3/\sqrt{2}</m> gives <m>x_2 = \frac{1}{2}</m>, and then
+          <m>3x_1 + 3x_2 = 3</m> gives <m>x_1 = \frac{1}{2}</m>.
+        </p>
+        <p>
+          <alert>By the normal equations.</alert>
+          <md>
+            A^TA = \begin{bmatrix} 9 \amp 9 \\ 9 \amp 27 \end{bmatrix},
+            \qquad
+            A^T\vec{b} = \begin{bmatrix} 9 \\ 18 \end{bmatrix}.
+          </md>
+          Subtracting the first equation from the second gives <m>18x_2 = 9</m>, so again
+          <m>\vec{x}_* = \begin{bmatrix} 1/2 \\ 1/2 \end{bmatrix}</m>.
+        </p>
+      </solution>
+    </example>
+
+    <example xml:id="eg-least-squares-orthonormal-true-false">
+      <title>True or False? Orthonormal Columns</title>
+      <introduction>
+        <p>
+          Each statement is about an <m>m \times n</m> matrix <m>A</m> and a vector
+          <m>\vec{b}</m> in <m>\R^m</m>. Choose <em>True</em> or <em>False</em> for each
+          statement, then select <em>Check Me</em> to see feedback. You can change your
+          answer and check again.
+        </p>
+      </introduction>
+      <task xml:id="tf-orthonormal-qr">
+        <statement correct="yes">
+          <p>
+            If the columns of <m>A</m> are orthonormal, then <m>A = QR</m> with
+            <m>Q = A</m> and <m>R = I</m>.
+          </p>
+        </statement>
+        <feedback>
+          <p>
+            True. <m>A = AI</m> is a factorization of the kind in
+            <xref ref="thm-qr-factorization" text="type-global" />: <m>A</m> has
+            orthonormal columns, and <m>I</m> is upper triangular with positive diagonal
+            entries. Gram<ndash />Schmidt leaves orthonormal vectors unchanged, so this is
+            the factorization it produces.
+          </p>
+        </feedback>
+      </task>
+      <task xml:id="tf-orthonormal-least-squares">
+        <statement correct="yes">
+          <p>
+            If the columns of <m>A</m> are orthonormal, then the least-squares solution
+            of <m>A\vec{x} = \vec{b}</m> is <m>\vec{x}_* = A^T\vec{b}</m>.
+          </p>
+        </statement>
+        <feedback>
+          <p>
+            True. With <m>Q = A</m> and <m>R = I</m>, the system
+            <m>R\,\vec{x}_* = Q^T\vec{b}</m> reads <m>\vec{x}_* = A^T\vec{b}</m>. The
+            entries of <m>\vec{x}_*</m> are the dot products of <m>\vec{b}</m> with the
+            columns, and
+            <m>A\vec{x}_* = (\vec{b} \cdot \vec{a}_1)\vec{a}_1 + \cdots + (\vec{b} \cdot \vec{a}_n)\vec{a}_n</m>
+            is the projection formula of
+            <xref ref="thm-orthogonal-projection" text="type-global" /> in disguise.
+          </p>
+        </feedback>
+      </task>
+      <task xml:id="tf-orthogonal-least-squares">
+        <statement correct="no">
+          <p>
+            If the columns of <m>A</m> are orthogonal and nonzero, then the least-squares
+            solution of <m>A\vec{x} = \vec{b}</m> is <m>\vec{x}_* = A^T\vec{b}</m>.
+          </p>
+        </statement>
+        <feedback>
+          <p>
+            False. Then <m>A^TA</m> is diagonal, with the numbers
+            <m>\vec{a}_j \cdot \vec{a}_j</m> on its diagonal, so the normal equations give
+            <m>x_j = \dfrac{\vec{b} \cdot \vec{a}_j}{\vec{a}_j \cdot \vec{a}_j}</m>. For
+            example, the single column <m>(2, 0)</m> and <m>\vec{b} = (2, 0)</m> give
+            <m>\vec{x}_* = 1</m>, since <m>\vec{b}</m> is the column itself, while
+            <m>A^T\vec{b} = 4</m>. The columns must also be unit vectors.
+          </p>
+        </feedback>
+      </task>
+      <task xml:id="tf-orthonormal-projection-not-b">
+        <statement correct="no">
+          <p>
+            If the columns of <m>A</m> are orthonormal, then
+            <m>AA^T\vec{b} = \vec{b}</m> for every <m>\vec{b}</m> in <m>\R^m</m>.
+          </p>
+        </statement>
+        <feedback>
+          <p>
+            False. <m>AA^T\vec{b} = A\vec{x}_*</m> is the projection
+            <m>\vec{b}_{\parallel}</m> of <m>\vec{b}</m> onto <m>\operatorname{Col} A</m>,
+            and it equals <m>\vec{b}</m> only when <m>\vec{b}</m> is in
+            <m>\operatorname{Col} A</m>. For example, the single column <m>(1, 0)</m> and
+            <m>\vec{b} = (0, 1)</m> give <m>AA^T\vec{b} = \vec{0}</m>. It is
+            <m>A^TA</m> that equals <m>I</m>.
+          </p>
+        </feedback>
+      </task>
+    </example>
+  </subsection>
+
+  <!-- ================================================================ -->
+  <subsection xml:id="subsec-fitting-lines">
+    <title>Fitting a Line to Data</title>
+
+    <p>
+      Suppose an experiment produces data points <m>(t_1, y_1), \ldots, (t_m, y_m)</m>,
+      and we expect <m>y</m> to depend on <m>t</m> through a straight line
+      <m>y = c_0 + c_1 t</m>. If the points lay exactly on a line, the unknown
+      coefficients <m>c_0, c_1</m> would satisfy all <m>m</m> equations
+      <md alignment="align">
+        <mrow>c_0 + c_1 t_1 \amp = y_1</mrow>
+        <mrow>\amp \;\; \vdots</mrow>
+        <mrow>c_0 + c_1 t_m \amp = y_m,</mrow>
+      </md>
+      that is, <m>A\vec{c} = \vec{y}</m> with
+      <md>
+        A = \begin{bmatrix} 1 \amp t_1 \\ \vdots \amp \vdots \\ 1 \amp t_m \end{bmatrix},
+        \quad
+        \vec{c} = \begin{bmatrix} c_0 \\ c_1 \end{bmatrix},
+        \quad
+        \vec{y} = \begin{bmatrix} y_1 \\ \vdots \\ y_m \end{bmatrix}.
+      </md>
+      Real data never lie exactly on a line, so this system is inconsistent, and we take
+      its least-squares solution. As in
+      <xref ref="sec-polynomial-interpolation" text="type-global" />, the unknowns are the
+      coefficients; the <m>t_i</m> and <m>y_i</m> are known numbers. The matrix
+      <m>A</m> is called the <term>design matrix</term>.
+    </p>
+
+    <p>
+      What does <q>best</q> mean here? The <m>i</m>th entry of
+      <m>\vec{y} - A\vec{c}</m> is <m>y_i - (c_0 + c_1 t_i)</m>, the vertical gap between
+      the <m>i</m>th data point and the line. So the least-squares line is the one that
+      minimizes
+      <md>
+        \| \vec{y} - A\vec{c} \|^2 = \sum_{i=1}^{m} \big( y_i - (c_0 + c_1 t_i) \big)^2,
+      </md>
+      the sum of the squares of the vertical gaps. The two columns of <m>A</m> are
+      linearly independent as soon as two of the <m>t_i</m> are different, so
+      <xref ref="thm-least-squares-independent" text="type-global" /> applies and the
+      best line is unique. Multiplying out <m>A^TA</m> and <m>A^T\vec{y}</m>, the normal
+      equations are
+      <md>
+        \begin{bmatrix} m \amp \sum t_i \\ \sum t_i \amp \sum t_i^2 \end{bmatrix}
+        \begin{bmatrix} c_0 \\ c_1 \end{bmatrix}
+        = \begin{bmatrix} \sum y_i \\ \sum t_i y_i \end{bmatrix}.
+      </md>
+    </p>
+
+    <example xml:id="eg-least-squares-line-four-points">
+      <title>A Line Through Four Points</title>
+      <statement>
+        <p>
+          Find the least-squares line for the data <m>(0, 1)</m>, <m>(1, 2)</m>,
+          <m>(2, 2)</m>, <m>(3, 4)</m>.
+        </p>
+      </statement>
+      <solution>
+        <p>
+          Here <m>m = 4</m>, <m>\sum t_i = 6</m>, <m>\sum t_i^2 = 14</m>,
+          <m>\sum y_i = 9</m>, and <m>\sum t_i y_i = 0 + 2 + 4 + 12 = 18</m>. The normal
+          equations are
+          <md>
+            \begin{bmatrix} 4 \amp 6 \\ 6 \amp 14 \end{bmatrix}
+            \begin{bmatrix} c_0 \\ c_1 \end{bmatrix}
+            = \begin{bmatrix} 9 \\ 18 \end{bmatrix},
+          </md>
+          with solution <m>c_0 = \frac{9}{10}</m>, <m>c_1 = \frac{9}{10}</m>. The
+          least-squares line is <m>y = 0.9 + 0.9t</m>
+          (<xref ref="fig-least-squares-line-four-points" text="type-global" />). Its
+          values at <m>t = 0, 1, 2, 3</m> are <m>0.9, 1.8, 2.7, 3.6</m>, so the residual
+          vector is
+          <md>
+            \vec{y} - A\vec{c} = \begin{bmatrix} 0.1 \\ 0.2 \\ -0.7 \\ 0.4 \end{bmatrix},
+          </md>
+          and
+          <md alignment="align">
+            <mrow>\| \vec{y} - A\vec{c} \|^2 \amp = 0.01 + 0.04 + 0.49 + 0.16</mrow>
+            <mrow>\amp = 0.70.</mrow>
+          </md>
+          The residual is orthogonal to both columns of <m>A</m>. Orthogonality to the
+          column of ones says the residuals add up to zero:
+          <m>0.1 + 0.2 - 0.7 + 0.4 = 0</m>. Orthogonality to the column of
+          <m>t</m>-values says <m>0(0.1) + 1(0.2) + 2(-0.7) + 3(0.4) = 0</m>.
+        </p>
+      </solution>
+    </example>
+
+    <figure xml:id="fig-least-squares-line-four-points">
+      <caption>
+        The least-squares line <m>y = 0.9 + 0.9t</m> for four data points. The wine
+        segments are the residuals; the line minimizes the sum of their squares.
+      </caption>
+      <image width="55%">
+        <shortdescription>Four data points, the least-squares line, and the short vertical residual segments between them.</shortdescription>
+        <prefigure label="pf-least-squares-line-four-points" xmlns="https://prefigure.org">
+          <diagram dimensions="(300,364)" margins="(24,26,10,10)">
+            <coordinates bbox="(-0.6,-0.5,3.6,4.6)">
+              <group at="ls-line-four">
+                <axes xlabel="t" ylabel="y" h-frame="bottom" v-frame="left" hticks="(0,1,3)" vticks="(0,1,4)"/>
+                <group at="ls4-line">
+                  <line endpoints="((-0.4,0.54),(3.5,4.05))" stroke="#4A5D23" thickness="2.5"/>
+                </group>
+                <group at="ls4-residuals">
+                  <line endpoints="((0,1),(0,0.9))" stroke="#5E011C" thickness="3"/>
+                  <line endpoints="((1,2),(1,1.8))" stroke="#5E011C" thickness="3"/>
+                  <line endpoints="((2,2),(2,2.7))" stroke="#5E011C" thickness="3"/>
+                  <line endpoints="((3,4),(3,3.6))" stroke="#5E011C" thickness="3"/>
+                </group>
+                <group at="ls4-points">
+                  <point p="(0,1)" fill="#404040" size="4"/>
+                  <point p="(1,2)" fill="#404040" size="4"/>
+                  <point p="(2,2)" fill="#404040" size="4"/>
+                  <point p="(3,4)" fill="#404040" size="4"/>
+                </group>
+              </group>
+            </coordinates>
+            <annotations>
+              <annotation ref="ls-line-four" text="Four data points and their least-squares line, with t on the horizontal axis and y on the vertical axis, both from 0 to about 4">
+                <annotation ref="ls4-points" text="Dark dots at the data points 0 comma 1, 1 comma 2, 2 comma 2, and 3 comma 4"/>
+                <annotation ref="ls4-line" text="The olive least-squares line y equals 0.9 plus 0.9 t, rising from left to right"/>
+                <annotation ref="ls4-residuals" text="Short vertical wine segments join each dot to the line: lengths 0.1, 0.2, 0.7, and 0.4. The third point, 2 comma 2, lies below the line; the others lie above it"/>
+              </annotation>
+            </annotations>
+          </diagram>
+        </prefigure>
+      </image>
+    </figure>
+
+    <p>
+      <alert>A real data set.</alert> <xref ref="tab-co2-mauna-loa" text="type-global" />
+      lists the annual mean concentration of carbon dioxide in the atmosphere, in parts
+      per million, measured at the Mauna Loa Observatory in Hawaii.<fn>NOAA Global
+      Monitoring Laboratory, <em>Trends in Atmospheric Carbon Dioxide</em>, Mauna Loa
+      annual mean data,
+      <url href="https://gml.noaa.gov/ccgg/trends/data.html" visual="gml.noaa.gov/ccgg/trends/data.html" />.</fn>
+    </p>
+
+    <table xml:id="tab-co2-mauna-loa">
+      <title>Annual mean <m>\mathrm{CO_2}</m> at Mauna Loa (ppm)</title>
+      <tabular halign="center" top="minor" bottom="minor">
+        <col /><col right="medium" /><col /><col />
+        <row header="yes" bottom="medium">
+          <cell>Year</cell><cell>ppm</cell><cell>Year</cell><cell>ppm</cell>
+        </row>
+        <row><cell>2014</cell><cell>398.81</cell><cell>2019</cell><cell>411.65</cell></row>
+        <row><cell>2015</cell><cell>401.01</cell><cell>2020</cell><cell>414.21</cell></row>
+        <row><cell>2016</cell><cell>404.41</cell><cell>2021</cell><cell>416.41</cell></row>
+        <row><cell>2017</cell><cell>406.76</cell><cell>2022</cell><cell>418.53</cell></row>
+        <row><cell>2018</cell><cell>408.72</cell><cell>2023</cell><cell>421.08</cell></row>
+      </tabular>
+    </table>
+
+    <p>
+      Let <m>t</m> be the number of years since 2014, so <m>t = 0, 1, \ldots, 9</m>. The
+      cell below builds the design matrix, solves the normal equations, and plots the line
+      through the data.
+    </p>
+
+    <sage xml:id="sage-least-squares-co2">
+      <input>
+        co2 = [398.81, 401.01, 404.41, 406.76, 408.72,
+               411.65, 414.21, 416.41, 418.53, 421.08]
+        t = list(range(10))                       # years since 2014
+        A = matrix(RDF, [[1, ti] for ti in t])    # design matrix
+        y = vector(RDF, co2)
+        c = (A.transpose() * A).solve_right(A.transpose() * y)
+        print("c0, c1 =", c)
+        print("error  =", (y - A * c).norm())
+
+        from matplotlib import rcParams
+        rcParams['font.family'] = 'serif'
+        rcParams['font.serif'] = ['TeX Gyre Pagella', 'Palatino', 'DejaVu Serif']
+        graph = plot(c[0] + c[1] * x, (x, -0.5, 9.5), thickness=2, color='#4A5D23')
+        graph = graph + points(list(zip(t, co2)), color='#5E011C', size=40)
+        show(graph, axes_labels=['years since 2014', 'ppm'])
+      </input>
+    </sage>
+
+    <p>
+      The normal equations are
+      <md>
+        \begin{bmatrix} 10 \amp 45 \\ 45 \amp 285 \end{bmatrix}
+        \begin{bmatrix} c_0 \\ c_1 \end{bmatrix}
+        = \begin{bmatrix} 4101.59 \\ 18661.33 \end{bmatrix},
+      </md>
+      and the result is
+      <md>
+        y \approx 399.02 + 2.475\,t.
+      </md>
+      The slope has a meaning: over this decade the concentration rose by about
+      <m>2.5</m> parts per million per year. The least-squares error is
+      <m>\| \vec{y} - A\vec{c} \| \approx 0.96</m>, and no single year is off the line by
+      more than <m>0.49</m> ppm, on measurements of about <m>400</m>
+      (<xref ref="fig-least-squares-co2" text="type-global" />). The residual vector
+      <m>\vec{y} - A\vec{c}</m> is the part of the data that the line does not explain,
+      and its length is a single number measuring how well the line fits. In the language
+      of <xref ref="sec-orthogonal-bases-projections" text="type-global" /> it is
+      <m>\| \vec{y}_{\perp} \|</m>.
+    </p>
+
+    <figure xml:id="fig-least-squares-co2">
+      <caption>
+        Annual mean <m>\mathrm{CO_2}</m> at Mauna Loa, 2014<ndash />2023, with the
+        least-squares line <m>y \approx 399.02 + 2.475\,t</m>. Here <m>t</m> is the number
+        of years since 2014 and <m>y</m> is the concentration in parts per million.
+      </caption>
+      <image width="75%">
+        <shortdescription>Ten yearly carbon dioxide measurements rising almost exactly along the least-squares line.</shortdescription>
+        <prefigure label="pf-least-squares-co2" xmlns="https://prefigure.org">
+          <diagram dimensions="(340,250)" margins="(36,26,10,10)">
+            <coordinates bbox="(-0.8,395,9.8,424)">
+              <group at="ls-co2">
+                <axes xlabel="t" ylabel="y" h-frame="bottom" v-frame="left" hticks="(0,1,9)" vticks="(400,5,420)"/>
+                <group at="co2-line">
+                  <line endpoints="((-0.5,397.78),(9.5,422.53))" stroke="#4A5D23" thickness="2.5"/>
+                </group>
+                <group at="co2-points">
+                  <point p="(0,398.81)" fill="#5E011C" size="4"/>
+                  <point p="(1,401.01)" fill="#5E011C" size="4"/>
+                  <point p="(2,404.41)" fill="#5E011C" size="4"/>
+                  <point p="(3,406.76)" fill="#5E011C" size="4"/>
+                  <point p="(4,408.72)" fill="#5E011C" size="4"/>
+                  <point p="(5,411.65)" fill="#5E011C" size="4"/>
+                  <point p="(6,414.21)" fill="#5E011C" size="4"/>
+                  <point p="(7,416.41)" fill="#5E011C" size="4"/>
+                  <point p="(8,418.53)" fill="#5E011C" size="4"/>
+                  <point p="(9,421.08)" fill="#5E011C" size="4"/>
+                </group>
+              </group>
+            </coordinates>
+            <annotations>
+              <annotation ref="ls-co2" text="Annual mean carbon dioxide at Mauna Loa, with years since 2014 from 0 to 9 on the horizontal axis and the concentration in parts per million, from about 395 to 424, on the vertical axis">
+                <annotation ref="co2-points" text="Ten wine dots, one per year, rising steadily from about 399 at t equals 0 to about 421 at t equals 9"/>
+                <annotation ref="co2-line" text="The olive least-squares line y equals about 399.02 plus 2.475 t. Every dot lies within half a unit of it"/>
+              </annotation>
+            </annotations>
+          </diagram>
+        </prefigure>
+      </image>
+    </figure>
+  </subsection>
+
+  <!-- ================================================================ -->
+  <subsection xml:id="subsec-fitting-curves">
+    <title>Beyond Lines: Fitting Curves and Surfaces</title>
+
+    <p>
+      Nothing in the previous subsection used the fact that the model was a line. What
+      mattered was that the model is <em>linear in its unknown coefficients</em>. Any
+      model of the form
+      <md>
+        y = c_1 f_1(t) + c_2 f_2(t) + \cdots + c_n f_n(t),
+      </md>
+      with known functions <m>f_1, \ldots, f_n</m> and unknown coefficients, leads to a
+      least-squares problem <m>A\vec{c} = \vec{y}</m>. Only the design matrix changes:
+      its <m>j</m>th column lists the values <m>f_j(t_1), \ldots, f_j(t_m)</m>. The
+      functions <m>f_j</m> may be as nonlinear as we like.
+    </p>
+
+    <example xml:id="eg-least-squares-parabola">
+      <title>Fitting a Parabola</title>
+      <statement>
+        <p>
+          Fit <m>y = c_0 + c_1 t + c_2 t^2</m> to the data <m>(-2, 3)</m>,
+          <m>(-1, 1)</m>, <m>(0, 0)</m>, <m>(1, 1)</m>, <m>(2, 4)</m>.
+        </p>
+      </statement>
+      <solution>
+        <p>
+          The design matrix has columns <m>1, t_i, t_i^2</m>:
+          <md>
+            A = \begin{bmatrix} 1 \amp -2 \amp 4 \\ 1 \amp -1 \amp 1 \\ 1 \amp 0 \amp 0 \\ 1 \amp 1 \amp 1 \\ 1 \amp 2 \amp 4 \end{bmatrix},
+          </md>
+          and
+          <md alignment="gather">
+            <mrow>A^TA = \begin{bmatrix} 5 \amp 0 \amp 10 \\ 0 \amp 10 \amp 0 \\ 10 \amp 0 \amp 34 \end{bmatrix},</mrow>
+            <mrow>A^T\vec{y} = \begin{bmatrix} 9 \\ 2 \\ 30 \end{bmatrix}.</mrow>
+          </md>
+          The middle equation gives <m>c_1 = \frac{1}{5}</m> at once, and the other two,
+          <m>5c_0 + 10c_2 = 9</m> and <m>10c_0 + 34c_2 = 30</m>, give
+          <m>c_2 = \frac{6}{7}</m> and <m>c_0 = \frac{3}{35}</m>. The least-squares
+          parabola is
+          <md>
+            y = \tfrac{3}{35} + \tfrac{1}{5}t + \tfrac{6}{7}t^2,
+          </md>
+          with <m>\| \vec{y} - A\vec{c} \|^2 = \frac{4}{35} \approx 0.11</m>. The best
+          line for the same data is <m>y = \frac{9}{5} + \frac{1}{5}t</m>, with squared
+          error <m>\frac{52}{5} = 10.4</m>. The data bend, and the parabola can follow
+          them (<xref ref="fig-least-squares-parabola" text="type-global" />).
+        </p>
+      </solution>
+    </example>
+
+    <figure xml:id="fig-least-squares-parabola">
+      <caption>
+        The least-squares parabola of
+        <xref ref="eg-least-squares-parabola" text="type-global" />, with the
+        least-squares line for the same data dashed.
+      </caption>
+      <image width="55%">
+        <shortdescription>Five data points that bend upward, the least-squares parabola through them, and the flat dashed least-squares line.</shortdescription>
+        <prefigure label="pf-least-squares-parabola" xmlns="https://prefigure.org">
+          <diagram dimensions="(300,312)" margins="8">
+            <coordinates bbox="(-2.6,-0.8,2.6,4.6)">
+              <definition>f(t) = 3/35 + t/5 + 6*t^2/7</definition>
+              <definition>g(t) = 9/5 + t/5</definition>
+              <group at="ls-parabola">
+                <axes xlabel="t" ylabel="y" hticks="(-2,1,2)" vticks="(0,1,4)"/>
+                <group at="lsp-line">
+                  <graph function="g" domain="(-2.5,2.5)" stroke="#876801" thickness="2" dash="6 4"/>
+                </group>
+                <group at="lsp-parabola">
+                  <graph function="f" domain="(-2.45,2.4)" stroke="#4A5D23" thickness="2.5"/>
+                </group>
+                <group at="lsp-points">
+                  <point p="(-2,3)" fill="#5E011C" size="4"/>
+                  <point p="(-1,1)" fill="#5E011C" size="4"/>
+                  <point p="(0,0)" fill="#5E011C" size="4"/>
+                  <point p="(1,1)" fill="#5E011C" size="4"/>
+                  <point p="(2,4)" fill="#5E011C" size="4"/>
+                </group>
+              </group>
+            </coordinates>
+            <annotations>
+              <annotation ref="ls-parabola" text="Five data points with the least-squares parabola and the least-squares line, t from negative 2 to 2 and y from 0 to 4">
+                <annotation ref="lsp-points" text="Wine dots at negative 2 comma 3, negative 1 comma 1, 0 comma 0, 1 comma 1, and 2 comma 4, high at both ends and low in the middle"/>
+                <annotation ref="lsp-parabola" text="The olive parabola y equals three thirty-fifths plus one fifth t plus six sevenths t squared, a bowl opening upward that passes very close to all five dots"/>
+                <annotation ref="lsp-line" text="The dashed mustard line y equals nine fifths plus one fifth t, nearly flat, far from most of the dots"/>
+              </annotation>
+            </annotations>
+          </diagram>
+        </prefigure>
+      </image>
+    </figure>
+
+    <table xml:id="tab-monthly-temperatures">
+      <title>Sample monthly mean temperatures</title>
+      <tabular halign="center" top="minor" bottom="minor">
+        <col /><col right="medium" /><col /><col />
+        <row header="yes" bottom="medium">
+          <cell><m>t</m></cell><cell><m>y</m> (<m>{}^\circ</m>C)</cell><cell><m>t</m></cell><cell><m>y</m> (<m>{}^\circ</m>C)</cell>
+        </row>
+        <row><cell>0</cell><cell>10</cell><cell>6</cell><cell>23</cell></row>
+        <row><cell>1</cell><cell>11</cell><cell>7</cell><cell>23</cell></row>
+        <row><cell>2</cell><cell>13</cell><cell>8</cell><cell>21</cell></row>
+        <row><cell>3</cell><cell>15</cell><cell>9</cell><cell>18</cell></row>
+        <row><cell>4</cell><cell>18</cell><cell>10</cell><cell>13</cell></row>
+        <row><cell>5</cell><cell>21</cell><cell>11</cell><cell>10</cell></row>
+      </tabular>
+    </table>
+
+    <example xml:id="eg-least-squares-periodic">
+      <title>A Periodic Model</title>
+      <statement>
+        <p>
+          <xref ref="tab-monthly-temperatures" text="type-global" /> gives sample monthly
+          mean temperatures, in degrees Celsius, for a town with mild winters;
+          <m>t = 0</m> is January and <m>t = 11</m> is December. Temperatures repeat
+          every twelve months, so a line is the wrong model. Fit instead
+          <md>
+            y = c_0 + c_1 \cos\left( \frac{\pi t}{6} \right) + c_2 \sin\left( \frac{\pi t}{6} \right).
+          </md>
+        </p>
+      </statement>
+      <solution>
+        <p>
+          The design matrix is <m>12 \times 3</m>, with columns <m>1</m>,
+          <m>\cos(\pi t_i / 6)</m>, <m>\sin(\pi t_i / 6)</m>. A pleasant surprise is
+          waiting in the normal equations:
+          <md>
+            A^TA = \begin{bmatrix} 12 \amp 0 \amp 0 \\ 0 \amp 6 \amp 0 \\ 0 \amp 0 \amp 6 \end{bmatrix}.
+          </md>
+          The three columns of <m>A</m> are mutually orthogonal, so the normal equations
+          decouple and each coefficient is a single dot product divided by a squared
+          length:
+          <md alignment="align">
+            <mrow>c_0 \amp = \frac{\sum y_i}{12} = \frac{49}{3} \approx 16.33,</mrow>
+            <mrow>c_1 \amp = \frac{\sum y_i \cos(\pi t_i / 6)}{6} \approx -6.57,</mrow>
+            <mrow>c_2 \amp = \frac{\sum y_i \sin(\pi t_i / 6)}{6} \approx -1.02.</mrow>
+          </md>
+          The constant term is the average of the data. The fitted curve
+          <md alignment="align">
+            <mrow>y \amp \approx 16.33 - 6.57\cos\left( \frac{\pi t}{6} \right)</mrow>
+            <mrow>\amp \qquad - 1.02\sin\left( \frac{\pi t}{6} \right)</mrow>
+          </md>
+          is shown in <xref ref="fig-least-squares-periodic" text="type-global" />.
+          Readers of <xref ref="sec-orthogonal-bases-projections" text="type-global" />
+          will recognize the formula for the coefficients: they are the weights in the
+          projection formula of <xref ref="thm-orthogonal-projection" text="type-global" />,
+          with the columns of <m>A</m> as the orthogonal basis of
+          <m>\operatorname{Col} A</m>.
+        </p>
+      </solution>
+    </example>
+
+    <figure xml:id="fig-least-squares-periodic">
+      <caption>
+        The periodic fit of <xref ref="eg-least-squares-periodic" text="type-global" />:
+        the twelve monthly temperatures and the least-squares curve
+        <m>y \approx 16.33 - 6.57\cos(\pi t / 6) - 1.02\sin(\pi t / 6)</m>. Here <m>t</m>
+        is the month (<m>0</m> for January) and <m>y</m> the temperature in degrees
+        Celsius.
+      </caption>
+      <image width="75%">
+        <shortdescription>Twelve monthly temperatures and the smooth least-squares wave through them, low in winter and high in summer.</shortdescription>
+        <prefigure label="pf-least-squares-periodic" xmlns="https://prefigure.org">
+          <diagram dimensions="(340,250)" margins="(28,26,10,10)">
+            <coordinates bbox="(-0.8,6,11.8,26)">
+              <definition>h(t) = 49/3 - 6.5698*cos(pi*t/6) - 1.0164*sin(pi*t/6)</definition>
+              <group at="ls-periodic">
+                <axes xlabel="t" ylabel="y" h-frame="bottom" v-frame="left" hticks="(0,1,11)" hlabels="(0,2,10)" vticks="(10,5,25)"/>
+                <group at="lsper-curve">
+                  <graph function="h" domain="(-0.5,11.5)" stroke="#4A5D23" thickness="2.5"/>
+                </group>
+                <group at="lsper-points">
+                  <point p="(0,10)" fill="#5E011C" size="4"/>
+                  <point p="(1,11)" fill="#5E011C" size="4"/>
+                  <point p="(2,13)" fill="#5E011C" size="4"/>
+                  <point p="(3,15)" fill="#5E011C" size="4"/>
+                  <point p="(4,18)" fill="#5E011C" size="4"/>
+                  <point p="(5,21)" fill="#5E011C" size="4"/>
+                  <point p="(6,23)" fill="#5E011C" size="4"/>
+                  <point p="(7,23)" fill="#5E011C" size="4"/>
+                  <point p="(8,21)" fill="#5E011C" size="4"/>
+                  <point p="(9,18)" fill="#5E011C" size="4"/>
+                  <point p="(10,13)" fill="#5E011C" size="4"/>
+                  <point p="(11,10)" fill="#5E011C" size="4"/>
+                </group>
+              </group>
+            </coordinates>
+            <annotations>
+              <annotation ref="ls-periodic" text="Monthly temperatures with the periodic least-squares fit, month t from 0 to 11 on the horizontal axis and temperature from about 6 to 26 degrees Celsius on the vertical axis">
+                <annotation ref="lsper-points" text="Twelve wine dots: 10, 11, 13, 15, 18, 21, 23, 23, 21, 18, 13, and 10 degrees, low in winter and highest in July and August"/>
+                <annotation ref="lsper-curve" text="The olive least-squares curve, one period of a smooth wave with its low point near January at about 9.7 degrees and its high point in early July at about 23 degrees, passing within about one degree of every dot"/>
+              </annotation>
+            </annotations>
+          </diagram>
+        </prefigure>
+      </image>
+    </figure>
+
+    <p>
+      The same method fits a function of several variables. To model <m>y</m> as
+      <m>c_0 + c_1 s + c_2 t</m> from measurements <m>(s_i, t_i, y_i)</m>, use a design
+      matrix with columns <m>1, s_i, t_i</m>; the least-squares solution is then the
+      best-fitting plane.
+    </p>
+
+    <p>
+      <alert>Least squares and interpolation.</alert>
+      <xref ref="sec-polynomial-interpolation" text="type-global" /> fitted a polynomial
+      of degree <m>m - 1</m> exactly through <m>m</m> data points. That is the special
+      case in which the design matrix is square and invertible: the system
+      <m>A\vec{c} = \vec{y}</m> is consistent, the least-squares solution is the ordinary
+      solution, and the error is zero. Least squares takes over when the model has fewer
+      coefficients than there are data points.
+    </p>
+
+    <p>
+      <alert>A caution about overfitting.</alert> A smaller error is not the same as a
+      better model. Adding coefficients to a model never increases the least-squares
+      error, and with as many coefficients as data points the error reaches zero.
+      <xref ref="sec-polynomial-interpolation" text="type-global" /> showed what that can
+      cost. The degree-nine polynomial through the ten measurements there passes through
+      every point, and one step beyond the data it predicts <m>p(10) = -6</m>, although
+      every measurement lies between <m>3</m> and <m>10</m>. The least-squares line for
+      the same ten points, <m>y = \frac{56}{11} + \frac{37}{165}x</m>, misses every point
+      and predicts about <m>7.3</m> at <m>x = 10</m>. A model with fewer coefficients
+      than data points cannot chase every wobble in the measurements, and that restraint
+      is what makes its predictions believable.
+    </p>
+  </subsection>
+
+  <!-- ================================================================ -->
+  <exercises xml:id="exercises-least-squares">
+    <title>Practice: Least Squares</title>
+
+    <exercise xml:id="exer-least-squares-average">
+      <statement>
+        <p>
+          Three measurements of the same quantity give <m>x = b_1</m>, <m>x = b_2</m>,
+          <m>x = b_3</m>. Write this as a system <m>A\vec{x} = \vec{b}</m> with one
+          unknown and find its least-squares solution.
+        </p>
+      </statement>
+      <answer>
+        <p>
+          <m>A = \begin{bmatrix} 1 \\ 1 \\ 1 \end{bmatrix}</m>, so <m>A^TA = 3</m> and
+          <m>A^T\vec{b} = b_1 + b_2 + b_3</m>. The least-squares solution is the average,
+          <m>x_* = \frac{1}{3}(b_1 + b_2 + b_3)</m>.
+        </p>
+      </answer>
+    </exercise>
+
+    <exercise xml:id="exer-least-squares-line-three">
+      <statement>
+        <p>
+          Find the least-squares line for the data <m>(-1, 0)</m>, <m>(0, 1)</m>,
+          <m>(1, 3)</m>.
+        </p>
+      </statement>
+      <answer>
+        <p>
+          <m>A^TA = \begin{bmatrix} 3 \amp 0 \\ 0 \amp 2 \end{bmatrix}</m> and
+          <m>A^T\vec{y} = \begin{bmatrix} 4 \\ 3 \end{bmatrix}</m>, so
+          <m>y = \frac{4}{3} + \frac{3}{2}t</m>.
+        </p>
+      </answer>
+    </exercise>
+
+    <exercise xml:id="exer-least-squares-residuals">
+      <statement>
+        <p>
+          Find the least-squares line for the data <m>(1, 1)</m>, <m>(2, 2)</m>,
+          <m>(3, 2)</m>, and check that the residuals add up to zero.
+        </p>
+      </statement>
+      <answer>
+        <p>
+          <m>\begin{bmatrix} 3 \amp 6 \\ 6 \amp 14 \end{bmatrix} \begin{bmatrix} c_0 \\ c_1 \end{bmatrix} = \begin{bmatrix} 5 \\ 11 \end{bmatrix}</m>
+          gives <m>y = \frac{2}{3} + \frac{1}{2}t</m>. The residuals are
+          <m>-\frac{1}{6}</m>, <m>\frac{1}{3}</m>, <m>-\frac{1}{6}</m>, and they add up
+          to zero.
+        </p>
+      </answer>
+    </exercise>
+  </exercises>
+</section>

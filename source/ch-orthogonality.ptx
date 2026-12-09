@@ -3,15 +3,18 @@
   Chapter: Orthogonality and Its Applications
   MATH 53, Linear Algebra (Mehdi Ahmadi)
 
-  Status: Sections 10.1 to 10.4 are written (December 2026), in
+  Status: Sections 10.1 to 10.5 are written (December 2026), in
   source/orthogonality/sec-dot-product-rn.ptx,
   source/orthogonality/sec-orthogonal-complements.ptx,
-  source/orthogonality/sec-orthogonal-bases-projections.ptx and
-  source/orthogonality/sec-gram-schmidt.ptx. Sections 10.5 and 10.6 (in this file)
-  are still the OUTLINE: each subsection carries a one-paragraph description of what
-  it will contain, and the mathematics is to be written later. As a section is
-  written, move it to source/orthogonality/sec-*.ptx and pull it in with xi:include,
-  exactly as the other chapters do.
+  source/orthogonality/sec-orthogonal-bases-projections.ptx,
+  source/orthogonality/sec-gram-schmidt.ptx and
+  source/orthogonality/sec-least-squares.ptx. Section 10.6 (in this file) is still
+  the OUTLINE: each subsection carries a one-paragraph description of what it will
+  contain, and the mathematics is to be written later. It carries
+  component="sec-orthogonality-applications", which is not in the release list of
+  publication/student.ptx, so the published book leaves it out. When it is written,
+  move it to source/orthogonality/sec-*.ptx, pull it in with xi:include, and add its
+  component to the release list.
 
   Included in source/main.ptx as the final content chapter, after ch-applications.ptx
   and before ch-problems.ptx. (It draws on Chapters 2, 4, 5 and the dot product of
@@ -71,98 +74,15 @@
   <xi:include href="orthogonality/sec-gram-schmidt.ptx" />
 
   <!-- ================================================================ -->
-  <section xml:id="sec-least-squares">
-    <title>Orthogonal Least Squares</title>
-
-    <introduction>
-      <p>
-        A system <m>A\vec{x} = \vec{b}</m> with more equations than unknowns is usually
-        inconsistent: the measured <m>\vec{b}</m> does not lie in
-        <m>\operatorname{Col} A</m>. The method of least squares asks instead for the
-        <m>\vec{x}</m> that makes <m>A\vec{x}</m> as close to <m>\vec{b}</m> as possible,
-        and orthogonal projection answers the question completely. This section derives
-        the normal equations, solves them efficiently with the <m>QR</m> factorization,
-        and applies the method to the problem that motivates it in practice: fitting a
-        line or curve to data.
-      </p>
-    </introduction>
-
-    <subsection xml:id="subsec-least-squares-problem">
-      <title>Inconsistent Systems and the Least-Squares Problem</title>
-      <p>
-        Introduces the setting with a small overdetermined system that has no solution,
-        and defines a <term>least-squares solution</term> as a vector <m>\hat{\vec{x}}</m>
-        minimizing <m>\| \vec{b} - A\vec{x} \|</m> over all <m>\vec{x} \in \R^n</m>.
-        Since <m>A\vec{x}</m> ranges over <m>\operatorname{Col} A</m>, the closest point is
-        the projection <m>\vec{b}_{\parallel}</m> of <m>\vec{b}</m> onto
-        <m>\operatorname{Col} A</m>, and a least-squares solution is any
-        <m>\hat{\vec{x}}</m> with <m>A\hat{\vec{x}} = \vec{b}_{\parallel}</m>. The
-        minimal error is <m>\| \vec{b}_{\perp} \|</m>. An interactive figure shows
-        <m>\vec{b}</m> hovering above the plane <m>\operatorname{Col} A</m> in <m>\R^3</m>.
-      </p>
-    </subsection>
-
-    <subsection xml:id="subsec-normal-equations">
-      <title>The Normal Equations</title>
-      <p>
-        Uses <m>(\operatorname{Col} A)^{\perp} = \operatorname{Nul} A^T</m> to convert
-        <m>\vec{b} - A\hat{\vec{x}} \in (\operatorname{Col} A)^{\perp}</m> into the
-        <term>normal equations</term> <m>A^TA\,\hat{\vec{x}} = A^T\vec{b}</m>, a square
-        system that is always consistent. Proves that <m>A^TA</m> is invertible exactly
-        when the columns of <m>A</m> are linearly independent, in which case the
-        least-squares solution is unique,
-        <m>\hat{\vec{x}} = (A^TA)^{-1}A^T\vec{b}</m>, and the projection matrix onto
-        <m>\operatorname{Col} A</m> is <m>P = A(A^TA)^{-1}A^T</m>. Worked examples solve
-        the normal equations by row reduction and check that the residual
-        <m>\vec{b} - A\hat{\vec{x}}</m> is orthogonal to every column of <m>A</m>.
-      </p>
-    </subsection>
-
-    <subsection xml:id="subsec-least-squares-qr">
-      <title>Least Squares via the <m>QR</m> Factorization</title>
-      <p>
-        Substitutes <m>A = QR</m> into the normal equations and uses <m>Q^TQ = I</m> to
-        reduce them to <m>R\hat{\vec{x}} = Q^T\vec{b}</m>, an upper triangular system
-        solved by back substitution with no matrix inverse in sight. Compares the two
-        routes on the same example, and notes that when the columns of <m>A</m> are
-        orthonormal already the answer is simply <m>\hat{\vec{x}} = A^T\vec{b}</m>,
-        which is the projection formula in disguise.
-      </p>
-    </subsection>
-
-    <subsection xml:id="subsec-fitting-lines">
-      <title>Fitting a Line to Data</title>
-      <p>
-        Given data points <m>(t_1, y_1), \ldots, (t_m, y_m)</m>, seeks the line
-        <m>y = c_0 + c_1 t</m> that best fits them and shows this is the least-squares
-        problem <m>A\vec{c} = \vec{y}</m> with
-        <m>A = \begin{bmatrix} 1 \amp t_1 \\ \vdots \amp \vdots \\ 1 \amp t_m \end{bmatrix}</m>.
-        Explains what <q>best</q> means (minimizing the sum of squared vertical
-        residuals), works a complete example by hand, and provides a Sage cell that fits
-        and plots a line through a real data set. Interprets the residual vector and the
-        quantity <m>\| \vec{y}_{\perp} \|</m> as a measure of how well the line explains
-        the data.
-      </p>
-    </subsection>
-
-    <subsection xml:id="subsec-fitting-curves">
-      <title>Beyond Lines: Fitting Curves and Surfaces</title>
-      <p>
-        Observes that nothing in the previous subsection used the fact that the model was
-        a line: any model that is linear in its unknown coefficients <mdash /> a
-        quadratic <m>y = c_0 + c_1 t + c_2 t^2</m>, a sum of sines and cosines, or a
-        function of several input variables <mdash /> leads to a least-squares problem
-        with a different design matrix <m>A</m>. Fits a parabola and a periodic model to
-        sample data, connects the polynomial case back to the interpolation problem of
-        <xref ref="sec-polynomial-interpolation" text="type-global" /> (exact fit when
-        there are as many parameters as data points, least squares when there are fewer),
-        and closes with a caution about overfitting.
-      </p>
-    </subsection>
-  </section>
+  <xi:include href="orthogonality/sec-least-squares.ptx" />
 
   <!-- ================================================================ -->
-  <section xml:id="sec-orthogonality-applications">
+  <!--
+    Section 10.6 is still the OUTLINE and is withheld from the published book: its
+    component is not in the release list of publication/student.ptx, so the web
+    target leaves it out. It appears only in builds that publish every component.
+  -->
+  <section xml:id="sec-orthogonality-applications" component="sec-orthogonality-applications">
     <title>Further Applications of Orthogonality</title>
 
     <introduction>

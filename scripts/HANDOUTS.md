@@ -17,8 +17,11 @@ pretext build full --no-generate       # the complete book, on your computer onl
 ```
 
 So far Chapters 1 to 9 have handouts and release labels. Chapter 10 is still
-being written (Sections 10.1 to 10.4 so far): its sections carry no release
-label and it has no handouts yet.
+being written (Sections 10.1 to 10.5 so far): those sections carry no release
+label and it has no handouts yet. Section 10.6 is still an outline and is
+withheld: it carries `component="sec-orthogonality-applications"`, which is not
+in the release list, and so do the two sentences of Sections 10.1 and 10.2 that
+point forward to it.
 
 ## Handouts
 
@@ -361,8 +364,9 @@ python3 scripts/check-release.py --strict
 
 - Release in book order. Skipping a section renumbers the sections after it,
   and a later section may refer back to the one skipped.
-- Content without a `component` attribute is always published. The sections
-  of Chapter 10 carry no label, so the chapter is public whatever the list says.
+- Content without a `component` attribute is always published. Sections 10.1
+  to 10.5 carry no label, so they are public whatever the list says; the
+  outline Section 10.6 is labelled and withheld.
 - `include=""` withholds every labelled section. Leaving the `<version>`
   element out publishes everything.
 - Each staged chapter element carries the label of its *first* section, so the

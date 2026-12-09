@@ -3,7 +3,7 @@ Static graphs use the book's olive (`#4A5D23`), wine (`#5E011C`), dark mustard
 matrices keep their original data values and colors. Figure captions and image
 descriptions name the corresponding accents.
 
-To regenerate the 67 PreFigure diagrams, two TikZ figures, and recognition
+To regenerate the 72 PreFigure diagrams, two TikZ figures, and recognition
 mind map with the book's fonts, use Python 3.12, Node 22+, XeLaTeX, and Cairo:
 
 ```sh
@@ -111,7 +111,7 @@ also hide the player on the web page behind a picture that has to be clicked.)
 
 ## Asymptote figures
 
-Sixteen figures are drawn with Asymptote. Twelve are in Chapter 10: `fig-length-r3`
+Nineteen figures are drawn with Asymptote. Fifteen are in Chapter 10: `fig-length-r3`
 (Section 10.1: a vector in R^3, its shadow on the floor and the two right
 triangles that give its length), `fig-plane-normal-line` (Section 10.2: a
 plane through the origin and its normal line, with a right-angle marker that is
@@ -134,6 +134,12 @@ lies along the axes so that the steps are easy to read), `fig-qr-read-backwards`
 (the same vectors written in terms of u1, u2, u3), and `fig-qr-cube-shear` and
 `fig-qr-cube-rotate` (the unit cube under R and then Q for the matrix of
 `eg-qr-unit-cube`; both use the camera (3.5, -5, 4.5), so they can be compared).
+Three are in Section 10.5: `fig-least-squares-geometry` (a plane Col A without
+coordinates, b above it, the closest point A x_* with the residual at a right
+angle, and another point A x joined to b by a longer dashed segment), and
+`fig-least-squares-dependent-output` and `fig-least-squares-dependent-input`
+(the example with dependent columns: the three columns in one plane with b and
+the closest point, and the line of least-squares solutions parallel to Nul A).
 The other four
 are in Section 5.1: `fig-plane-subspace`
 (a plane through the origin with two vectors and a linear combination of them),
@@ -167,7 +173,7 @@ picture can be cut off; an `invisible` stroke just beyond it makes room.
 
 ## Annotations
 
-Every PreFigure diagram in the book, 60 in the source and 4 standalone ones in
+Every PreFigure diagram in the book, 65 in the source and 4 standalone ones in
 `scripts/prefigure/`, has an `<annotations>` block: related elements are grouped
 with `<group at="...">` and each handle gets a spoken description. Every 2D
 graph that is not interactive is a PreFigure diagram; that includes the
