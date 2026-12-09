@@ -258,9 +258,10 @@
 
     <p>
       For an orthonormal set <m>\{ \vec{u}_1, \ldots, \vec{u}_n \}</m> the denominators
-      are all <m>1</m>, and the formula reads
-      <md>
-        \vec{b} = (\vec{b} \cdot \vec{u}_1) \, \vec{u}_1 + \cdots + (\vec{b} \cdot \vec{u}_n) \, \vec{u}_n.
+      are all <m>1</m>, and the formula of part (b) reads
+      <md alignment="align">
+        <mrow>\vec{b} \amp = (\vec{b} \cdot \vec{u}_1) \, \vec{u}_1 + \cdots</mrow>
+        <mrow xml:id="eq-orthonormal-expansion" number="yes">\amp \quad + (\vec{b} \cdot \vec{u}_n) \, \vec{u}_n.</mrow>
       </md>
     </p>
 
@@ -314,7 +315,7 @@
           be an <m>m \times n</m> matrix. The columns of <m>Q</m> form an orthonormal set
           exactly when <m>Q^TQ = I_n</m>. In that case, for all <m>\vec{x}</m> and
           <m>\vec{y}</m> in <m>\R^n</m>,
-          <md>
+          <md xml:id="eq-orthonormal-columns-dots" number="yes">
             (Q\vec{x}) \cdot (Q\vec{y}) = \vec{x} \cdot \vec{y}.
           </md>
         </p>
@@ -393,8 +394,7 @@
       </statement>
       <proof>
         <p>
-          Take <m>\vec{y} = \vec{x}</m> in
-          <xref ref="thm-orthonormal-columns" text="type-global" />:
+          Take <m>\vec{y} = \vec{x}</m> in <xref ref="eq-orthonormal-columns-dots" />:
           <m>\| Q\vec{x} \|^2 = (Q\vec{x}) \cdot (Q\vec{x}) = \vec{x} \cdot \vec{x} = \| \vec{x} \|^2</m>.
           Lengths are never negative, so <m>\| Q\vec{x} \| = \| \vec{x} \|</m>.
         </p>
@@ -965,11 +965,9 @@ currentpicture.addBox((-1.6,-1.6,-0.6),(3.8,3.8,3.3));
           Let <m>W</m> be a subspace of <m>\R^m</m> with orthogonal basis
           <m>\vec{w}_1, \ldots, \vec{w}_n</m>, let <m>\vec{b}</m> be a vector in
           <m>\R^m</m>, and put
-          <md>
-            \vec{b}_{\parallel}
-            = \frac{\vec{b} \cdot \vec{w}_1}{\vec{w}_1 \cdot \vec{w}_1} \vec{w}_1
-            + \cdots
-            + \frac{\vec{b} \cdot \vec{w}_n}{\vec{w}_n \cdot \vec{w}_n} \vec{w}_n.
+          <md alignment="align">
+            <mrow>\vec{b}_{\parallel} \amp = \frac{\vec{b} \cdot \vec{w}_1}{\vec{w}_1 \cdot \vec{w}_1} \vec{w}_1 + \cdots</mrow>
+            <mrow xml:id="eq-projection-formula" number="yes">\amp \quad + \frac{\vec{b} \cdot \vec{w}_n}{\vec{w}_n \cdot \vec{w}_n} \vec{w}_n.</mrow>
           </md>
         </p>
         <p>
@@ -1060,7 +1058,8 @@ currentpicture.addBox((-1.6,-1.6,-0.6),(3.8,3.8,3.3));
       Part (b) of the theorem is what makes this a sound definition:
       <m>\vec{b}_{\parallel}</m> is pinned down by the subspace <m>W</m> alone, so a
       different orthogonal basis of <m>W</m> produces the same vector. Compare the
-      formula for <m>\vec{b}_{\parallel}</m> with the coordinate formula of
+      formula <xref ref="eq-projection-formula" /> for <m>\vec{b}_{\parallel}</m> with
+      the coordinate formula of
       <xref ref="thm-orthogonal-sets-independent" text="type-global" />. It is the same
       expression, now applied to a vector <m>\vec{b}</m> that need not lie in
       <m>W</m>. If <m>\vec{b}</m> happens to be in <m>W</m>, then
@@ -1202,7 +1201,8 @@ currentpicture.addBox((-1.4,-1.8,-1.1),(4.2,3.6,4.5));
     <title>The Projection Matrix <m>P = QQ^T</m></title>
 
     <p>
-      The projection formula is linear in <m>\vec{b}</m>, so orthogonal projection onto
+      The projection formula <xref ref="eq-projection-formula" /> is linear in
+      <m>\vec{b}</m>, so orthogonal projection onto
       <m>W</m> is a linear transformation of <m>\R^m</m>. With an orthonormal basis its
       matrix is easy to write down.
     </p>
@@ -1215,7 +1215,7 @@ currentpicture.addBox((-1.4,-1.8,-1.1),(4.2,3.6,4.5));
           <m>W</m> of <m>\R^m</m>, and let
           <m>Q = \begin{bmatrix} \vec{u}_1 \amp \cdots \amp \vec{u}_n \end{bmatrix}</m>.
           Then for every <m>\vec{b}</m> in <m>\R^m</m>,
-          <md>
+          <md xml:id="eq-projection-matrix" number="yes">
             \vec{b}_{\parallel} = QQ^T\vec{b}.
           </md>
           The matrix <m>P = QQ^T</m> satisfies <m>P^2 = P</m> and <m>P^T = P</m>, and
@@ -1235,7 +1235,7 @@ currentpicture.addBox((-1.4,-1.8,-1.1),(4.2,3.6,4.5));
             <mrow>QQ^T\vec{b} \amp = (\vec{b} \cdot \vec{u}_1) \, \vec{u}_1 + \cdots + (\vec{b} \cdot \vec{u}_n) \, \vec{u}_n</mrow>
             <mrow>\amp = \vec{b}_{\parallel}.</mrow>
           </md>
-          The last step is the formula of
+          The last step is the formula <xref ref="eq-projection-formula" /> of
           <xref ref="thm-orthogonal-projection" text="type-global" />, in which every
           denominator <m>\vec{u}_i \cdot \vec{u}_i</m> is <m>1</m>.
         </p>
@@ -1318,7 +1318,7 @@ currentpicture.addBox((-1.4,-1.8,-1.1),(4.2,3.6,4.5));
         the simplest instances. Projection into the <m>x</m>-axis of <m>\R^2</m> is
         orthogonal projection onto
         <m>W = \operatorname{Span}\{ \vec{e}_1 \}</m>, and with <m>Q = \vec{e}_1</m> the
-        formula gives
+        formula <xref ref="eq-projection-matrix" /> gives
         <md>
           P = \vec{e}_1\vec{e}_1^T
           = \begin{bmatrix} 1 \\ 0 \end{bmatrix} \begin{bmatrix} 1 \amp 0 \end{bmatrix}
@@ -1352,7 +1352,7 @@ currentpicture.addBox((-1.4,-1.8,-1.1),(4.2,3.6,4.5));
         <p>
           Let <m>W</m> be a subspace of <m>\R^m</m>. Every vector <m>\vec{b}</m> in
           <m>\R^m</m> can be written in exactly one way as
-          <md>
+          <md xml:id="eq-orthogonal-decomposition" number="yes">
             \vec{b} = \vec{b}_{\parallel} + \vec{b}_{\perp}
           </md>
           with <m>\vec{b}_{\parallel}</m> in <m>W</m> and <m>\vec{b}_{\perp}</m> in
@@ -1360,8 +1360,9 @@ currentpicture.addBox((-1.4,-1.8,-1.1),(4.2,3.6,4.5));
           of <m>\vec{b}</m> onto <m>W</m>, and
           <m>\vec{b}_{\perp} = \vec{b} - \vec{b}_{\parallel}</m> is the orthogonal
           projection of <m>\vec{b}</m> onto <m>W^{\perp}</m>. Moreover
-          <md>
-            \| \vec{b} \|^2 = \| \vec{b}_{\parallel} \|^2 + \| \vec{b}_{\perp} \|^2,
+          <md alignment="align">
+            <mrow>\| \vec{b} \|^2 \amp = \| \vec{b}_{\parallel} \|^2</mrow>
+            <mrow xml:id="eq-decomposition-pythagoras" number="yes">\amp \quad + \| \vec{b}_{\perp} \|^2,</mrow>
           </md>
           and the distance from <m>\vec{b}</m> to <m>W</m>, meaning the smallest value
           of <m>\| \vec{b} - \vec{w} \|</m> for <m>\vec{w}</m> in <m>W</m>, is
@@ -1388,7 +1389,8 @@ currentpicture.addBox((-1.4,-1.8,-1.1),(4.2,3.6,4.5));
           projection of <m>\vec{b}</m> onto <m>W^{\perp}</m>.
         </p>
         <p>
-          The Pythagorean relation holds because <m>\vec{b}_{\parallel}</m> and
+          The Pythagorean relation <xref ref="eq-decomposition-pythagoras" /> holds
+          because <m>\vec{b}_{\parallel}</m> and
           <m>\vec{b}_{\perp}</m> are orthogonal
           (<xref ref="thm-pythagorean-rn" text="type-global" />), and the distance
           statement is part (c).
@@ -1404,7 +1406,7 @@ currentpicture.addBox((-1.4,-1.8,-1.1),(4.2,3.6,4.5));
           <m>\R^m</m>, so that <m>\vec{b}_{\parallel} = P\vec{b}</m> for every
           <m>\vec{b}</m> in <m>\R^m</m>
           (<xref ref="thm-projection-matrix" text="type-global" />). The decomposition
-          <m>\vec{b} = \vec{b}_{\parallel} + \vec{b}_{\perp}</m> can then be written
+          <xref ref="eq-orthogonal-decomposition" /> can then be written
           with matrices. Choose <em>True</em> or <em>False</em> for each statement, then
           select <em>Check Me</em> to see feedback. You can change your answer and check
           again.
@@ -1437,7 +1439,7 @@ currentpicture.addBox((-1.4,-1.8,-1.1),(4.2,3.6,4.5));
             <m>W^{\perp}</m>, and <m>\vec{b}_{\perp} = (I - P)\vec{b}</m> for every
             <m>\vec{b}</m>. So multiplying by <m>I - P</m> projects onto
             <m>W^{\perp}</m>, and the decomposition
-            <m>\vec{b} = \vec{b}_{\parallel} + \vec{b}_{\perp}</m> is the matrix identity
+            <xref ref="eq-orthogonal-decomposition" /> is the matrix identity
             <m>I = P + (I - P)</m> applied to <m>\vec{b}</m>.
           </p>
         </feedback>
@@ -1482,7 +1484,7 @@ currentpicture.addBox((-1.4,-1.8,-1.1),(4.2,3.6,4.5));
           Find the distance from
           <m>\vec{b} = \begin{bmatrix} 1 \\ 2 \\ 3 \end{bmatrix}</m> to the plane
           <m>W</m> of <xref ref="eg-projecting-onto-plane" text="type-global" />, and
-          check the Pythagorean relation of
+          check the Pythagorean relation <xref ref="eq-decomposition-pythagoras" /> of
           <xref ref="thm-orthogonal-decomposition" text="type-global" />.
         </p>
       </statement>
@@ -1501,7 +1503,7 @@ currentpicture.addBox((-1.4,-1.8,-1.1),(4.2,3.6,4.5));
           </md>
         </p>
         <p>
-          The Pythagorean relation checks:
+          The Pythagorean relation <xref ref="eq-decomposition-pythagoras" /> checks:
           <m>\| \vec{b} \|^2 = 1 + 4 + 9 = 14</m>,
           <m>\| \vec{b}_{\parallel} \|^2 = \dfrac{49 + 4 + 25}{9} = \dfrac{26}{3}</m>,
           <m>\| \vec{b}_{\perp} \|^2 = \dfrac{16}{3}</m>, and

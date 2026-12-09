@@ -34,7 +34,7 @@
       Consider the system
       <md alignment="align">
         <mrow>x_1 \amp = 1</mrow>
-        <mrow>x_2 \amp = 1</mrow>
+        <mrow xml:id="eq-ls-example-system" number="yes">x_2 \amp = 1</mrow>
         <mrow>x_1 + x_2 \amp = 0,</mrow>
       </md>
       that is, <m>A\vec{x} = \vec{b}</m> with
@@ -85,7 +85,8 @@
     </p>
 
     <p>
-      Before any linear algebra, the system above can be handled with the tools of
+      Before any linear algebra, the system <xref ref="eq-ls-example-system" /> can be
+      handled with the tools of
       multivariable calculus: the sum of the squared errors is a function of
       <m>x_1</m> and <m>x_2</m>, and we want its minimum.
     </p>
@@ -94,7 +95,8 @@
       <title>The Closest Point by Calculus</title>
       <statement>
         <p>
-          Graph the three equations of the system above as lines in the
+          Graph the three equations of the system <xref ref="eq-ls-example-system" /> as
+          lines in the
           <m>x_1x_2</m>-plane. Then use calculus to find the point
           <m>(x_1, x_2)</m> that makes the sum of the squared errors as small as
           possible.
@@ -123,8 +125,9 @@
             <mrow>\amp = 2x_1 + 4x_2 - 2.</mrow>
           </md>
           Setting both equal to zero and dividing by <m>2</m> gives
-          <md>
-            2x_1 + x_2 = 1, \qquad x_1 + 2x_2 = 1,
+          <md alignment="align">
+            <mrow>2x_1 + x_2 \amp = 1,</mrow>
+            <mrow xml:id="eq-ls-critical-point" number="yes">x_1 + 2x_2 \amp = 1,</mrow>
           </md>
           whose only solution is <m>x_1 = x_2 = \frac{1}{3}</m>. The second partial
           derivatives are <m>f_{x_1x_1} = f_{x_2x_2} = 4</m> and
@@ -154,7 +157,8 @@
 
     <figure xml:id="fig-least-squares-three-lines">
       <caption>
-        The three equations of the system as lines in the <m>x_1x_2</m>-plane. They bound
+        The three equations of the system <xref ref="eq-ls-example-system" /> as lines
+        in the <m>x_1x_2</m>-plane. They bound
         the shaded triangle, and no point lies on all three. The point
         <m>\vec{x}_* = \left( \frac{1}{3}, \frac{1}{3} \right)</m> makes the sum of the
         squared errors smallest; the dashed segments are its perpendiculars to the three
@@ -330,7 +334,7 @@ currentpicture.addBox((-1.6,-1.6,-0.6),(3.8,3.8,3.3));
       <statement>
         <p>
           The <term>normal equations</term> for <m>A\vec{x} = \vec{b}</m> are the system
-          <md>
+          <md xml:id="eq-normal-equations" number="yes">
             A^TA\,\vec{x}_* = A^T\vec{b}.
           </md>
         </p>
@@ -350,9 +354,10 @@ currentpicture.addBox((-1.6,-1.6,-0.6),(3.8,3.8,3.3));
         <p>
           Let <m>A</m> be an <m>m \times n</m> matrix with linearly independent columns.
           Then <m>A^TA</m> is invertible, and for every <m>\vec{b}</m> in <m>\R^m</m> the
-          system <m>A\vec{x} = \vec{b}</m> has exactly one least-squares solution, namely
-          the solution of the normal equations:
-          <md>
+          system <m>A\vec{x} = \vec{b}</m> has exactly one least-squares solution,
+          namely the solution of the normal equations
+          <xref ref="eq-normal-equations" />:
+          <md xml:id="eq-ls-solution" number="yes">
             \vec{x}_* = (A^TA)^{-1}A^T\vec{b}.
           </md>
         </p>
@@ -391,8 +396,12 @@ currentpicture.addBox((-1.6,-1.6,-0.6),(3.8,3.8,3.3));
           By Step 2 the two pieces on the right are orthogonal, so the Pythagorean theorem
           (<xref ref="thm-pythagorean-rn" text="type-global" />) gives
           <md alignment="align">
-            <mrow>\| \vec{b} - A\vec{x} \|^2 \amp = \| \vec{b} - A\vec{x}_* \|^2 + \| A(\vec{x}_* - \vec{x}) \|^2</mrow>
-            <mrow>\amp \geq \| \vec{b} - A\vec{x}_* \|^2.</mrow>
+            <mrow>\| \vec{b} - A\vec{x} \|^2 \amp = \| \vec{b} - A\vec{x}_* \|^2</mrow>
+            <mrow>\amp \quad + \| A(\vec{x}_* - \vec{x}) \|^2,</mrow>
+          </md>
+          and therefore, since lengths are not negative,
+          <md xml:id="eq-ls-pythagoras" number="yes">
+            \| \vec{b} - A\vec{x} \| \geq \| \vec{b} - A\vec{x}_* \|.
           </md>
           So <m>\vec{x}_*</m> is a least-squares solution. Equality holds only when
           <m>A(\vec{x}_* - \vec{x}) = \vec{0}</m>, which by independence of the columns
@@ -416,7 +425,8 @@ currentpicture.addBox((-1.6,-1.6,-0.6),(3.8,3.8,3.3));
       <title>Solving the Normal Equations</title>
       <statement>
         <p>
-          Find the least-squares solution of the system at the start of this section, and
+          Find the least-squares solution of the system
+          <xref ref="eq-ls-example-system" /> at the start of this section, and
           compare it with the answer of
           <xref ref="eg-least-squares-calculus" text="type-global" />.
         </p>
@@ -439,8 +449,9 @@ currentpicture.addBox((-1.6,-1.6,-0.6),(3.8,3.8,3.3));
           point that calculus found in
           <xref ref="eg-least-squares-calculus" text="type-global" />. That is no
           coincidence: the normal equations are exactly the equations
+          <xref ref="eq-ls-critical-point" /> that calculus produced there,
           <m>\partial f / \partial x_1 = 0</m> and <m>\partial f / \partial x_2 = 0</m>
-          there, divided by <m>2</m>. In general the gradient of
+          divided by <m>2</m>. In general the gradient of
           <m>f(\vec{x}) = \| \vec{b} - A\vec{x} \|^2</m> is
           <m>-2A^T(\vec{b} - A\vec{x})</m>, so setting the gradient equal to zero gives
           the normal equations.
@@ -503,9 +514,9 @@ currentpicture.addBox((-1.6,-1.6,-0.6),(3.8,3.8,3.3));
         <m>A\vec{x}_*</m> is the orthogonal projection <m>\vec{b}_{\parallel}</m> of
         <m>\vec{b}</m> onto <m>\operatorname{Col} A</m>, the residual is
         <m>\vec{b}_{\perp}</m>, and the least-squares error is
-        <m>\| \vec{b}_{\perp} \|</m>. Since
-        <m>A\vec{x}_* = A(A^TA)^{-1}A^T\vec{b}</m>, the matrix
-        <md>
+        <m>\| \vec{b}_{\perp} \|</m>. Since <m>A\vec{x}_* = A(A^TA)^{-1}A^T\vec{b}</m>
+        by <xref ref="eq-ls-solution" />, the matrix
+        <md xml:id="eq-ls-projection-matrix" number="yes">
           P = A(A^TA)^{-1}A^T
         </md>
         is the projection matrix onto <m>\operatorname{Col} A</m>. This formula needs
@@ -531,7 +542,7 @@ currentpicture.addBox((-1.6,-1.6,-0.6),(3.8,3.8,3.3));
         <m>\vec{x}_*</m> solves the normal equations. The arguments of Steps 2 and 3 of
         the proof above apply to any solution of the normal equations and never use
         independence, so every solution of the normal equations is a least-squares
-        solution. Equality in Step 3 holds exactly when
+        solution. Equality in <xref ref="eq-ls-pythagoras" /> holds exactly when
         <m>A(\vec{x}_* - \vec{x}) = \vec{0}</m>. So when the columns are dependent there
         are infinitely many least-squares solutions, differing by vectors of
         <m>\operatorname{Nul} A</m>, but they all give the same closest point
@@ -772,15 +783,15 @@ currentpicture.addBox((-1.5,-1.5,-1.1),(1.7,1.7,1.7));
     <p>
       This subsection uses <xref ref="sec-gram-schmidt" text="type-global" />. Suppose
       <m>A</m> has independent columns and <m>A = QR</m> as in
-      <xref ref="thm-qr-factorization" text="type-global" />. Substituting into the normal
-      equations and using <m>Q^TQ = I</m>,
+      <xref ref="thm-qr-factorization" text="type-global" />. Substituting into the
+      normal equations <xref ref="eq-normal-equations" /> and using <m>Q^TQ = I</m>,
       <md alignment="align">
         <mrow>A^TA \amp = R^TQ^TQR = R^TR,</mrow>
         <mrow>A^T\vec{b} \amp = R^TQ^T\vec{b},</mrow>
       </md>
       so the normal equations read <m>R^TR\,\vec{x}_* = R^TQ^T\vec{b}</m>. Since
       <m>R^T</m> is invertible it can be cancelled:
-      <md>
+      <md xml:id="eq-ls-qr" number="yes">
         R\,\vec{x}_* = Q^T\vec{b}.
       </md>
       This is an upper triangular system, solved by back substitution with no matrix
@@ -788,9 +799,8 @@ currentpicture.addBox((-1.5,-1.5,-1.1),(1.7,1.7,1.7));
     </p>
 
     <p>
-      The same substitution simplifies the projection matrix
-      <m>P = A(A^TA)^{-1}A^T</m> of
-      <xref ref="rem-closest-point-projection" text="type-global" />. Since
+      The same substitution simplifies the projection matrix <m>P = A(A^TA)^{-1}A^T</m>
+      of <xref ref="eq-ls-projection-matrix" />. Since
       <m>A^TA = R^TR</m>, and the inverse of a product is the product of the inverses in
       the reverse order,
       <md>
@@ -804,10 +814,9 @@ currentpicture.addBox((-1.5,-1.5,-1.1),(1.7,1.7,1.7));
         <mrow>\amp = QQ^T.</mrow>
       </md>
       So the two formulas for the projection matrix onto <m>\operatorname{Col} A</m>
-      agree: <m>P = A(A^TA)^{-1}A^T</m> of
-      <xref ref="rem-closest-point-projection" text="type-global" />, built from the
-      columns of <m>A</m> (any basis of <m>\operatorname{Col} A</m>), and
-      <m>P = QQ^T</m> of <xref ref="thm-projection-matrix" text="type-global" />, built
+      agree: <m>P = A(A^TA)^{-1}A^T</m> in <xref ref="eq-ls-projection-matrix" />, built
+      from the columns of <m>A</m> (any basis of <m>\operatorname{Col} A</m>), and
+      <m>P = QQ^T</m> in <xref ref="eq-projection-matrix" />, built
       from the columns of <m>Q</m> (an orthonormal basis of the same subspace).
     </p>
 
@@ -828,7 +837,7 @@ currentpicture.addBox((-1.5,-1.5,-1.1),(1.7,1.7,1.7));
             <mrow>R = \begin{bmatrix} 3 \amp 3 \\ 0 \amp 3\sqrt{2} \end{bmatrix},</mrow>
             <mrow>Q^T\vec{b} = \begin{bmatrix} \vec{u}_1 \cdot \vec{b} \\ \vec{u}_2 \cdot \vec{b} \end{bmatrix} = \begin{bmatrix} 3 \\ 3/\sqrt{2} \end{bmatrix}.</mrow>
           </md>
-          Back substitution in <m>R\,\vec{x}_* = Q^T\vec{b}</m>: the second equation
+          Back substitution in <xref ref="eq-ls-qr" />: the second equation
           <m>3\sqrt{2}\,x_2 = 3/\sqrt{2}</m> gives <m>x_2 = \frac{1}{2}</m>, and then
           <m>3x_1 + 3x_2 = 3</m> gives <m>x_1 = \frac{1}{2}</m>.
         </p>
@@ -881,13 +890,12 @@ currentpicture.addBox((-1.5,-1.5,-1.1),(1.7,1.7,1.7));
         </statement>
         <feedback>
           <p>
-            True. With <m>Q = A</m> and <m>R = I</m>, the system
-            <m>R\,\vec{x}_* = Q^T\vec{b}</m> reads <m>\vec{x}_* = A^T\vec{b}</m>. The
+            True. With <m>Q = A</m> and <m>R = I</m>, the system <xref ref="eq-ls-qr" />
+            reads <m>\vec{x}_* = A^T\vec{b}</m>. The
             entries of <m>\vec{x}_*</m> are the dot products of <m>\vec{b}</m> with the
             columns, and
             <m>A\vec{x}_* = (\vec{b} \cdot \vec{a}_1)\vec{a}_1 + \cdots + (\vec{b} \cdot \vec{a}_n)\vec{a}_n</m>
-            is the projection formula of
-            <xref ref="thm-orthogonal-projection" text="type-global" /> in disguise.
+            is the projection formula <xref ref="eq-projection-formula" /> in disguise.
           </p>
         </feedback>
       </task>
@@ -901,7 +909,8 @@ currentpicture.addBox((-1.5,-1.5,-1.1),(1.7,1.7,1.7));
         <feedback>
           <p>
             False. Then <m>A^TA</m> is diagonal, with the numbers
-            <m>\vec{a}_j \cdot \vec{a}_j</m> on its diagonal, so the normal equations give
+            <m>\vec{a}_j \cdot \vec{a}_j</m> on its diagonal, so the normal equations
+            <xref ref="eq-normal-equations" /> give
             <m>x_j = \dfrac{\vec{b} \cdot \vec{a}_j}{\vec{a}_j \cdot \vec{a}_j}</m>. For
             example, the single column <m>(2, 0)</m> and <m>\vec{b} = (2, 0)</m> give
             <m>\vec{x}_* = 1</m>, since <m>\vec{b}</m> is the column itself, while
@@ -972,10 +981,9 @@ currentpicture.addBox((-1.5,-1.5,-1.1),(1.7,1.7,1.7));
       <xref ref="thm-least-squares-independent" text="type-global" /> applies and the
       best line is unique. Multiplying out <m>A^TA</m> and <m>A^T\vec{y}</m>, the normal
       equations are
-      <md>
-        \begin{bmatrix} m \amp \sum t_i \\ \sum t_i \amp \sum t_i^2 \end{bmatrix}
-        \begin{bmatrix} c_0 \\ c_1 \end{bmatrix}
-        = \begin{bmatrix} \sum y_i \\ \sum t_i y_i \end{bmatrix}.
+      <md alignment="gather">
+        <mrow>\begin{bmatrix} m \amp \sum t_i \\ \sum t_i \amp \sum t_i^2 \end{bmatrix} \begin{bmatrix} c_0 \\ c_1 \end{bmatrix}</mrow>
+        <mrow xml:id="eq-ls-line-normal-equations" number="yes">= \begin{bmatrix} \sum y_i \\ \sum t_i y_i \end{bmatrix}.</mrow>
       </md>
     </p>
 
@@ -991,7 +999,7 @@ currentpicture.addBox((-1.5,-1.5,-1.1),(1.7,1.7,1.7));
         <p>
           Here <m>m = 4</m>, <m>\sum t_i = 6</m>, <m>\sum t_i^2 = 14</m>,
           <m>\sum y_i = 9</m>, and <m>\sum t_i y_i = 0 + 2 + 4 + 12 = 18</m>. The normal
-          equations are
+          equations <xref ref="eq-ls-line-normal-equations" /> are
           <md>
             \begin{bmatrix} 4 \amp 6 \\ 6 \amp 14 \end{bmatrix}
             \begin{bmatrix} c_0 \\ c_1 \end{bmatrix}
@@ -1110,7 +1118,7 @@ currentpicture.addBox((-1.5,-1.5,-1.1),(1.7,1.7,1.7));
     </sage>
 
     <p>
-      The normal equations are
+      The normal equations <xref ref="eq-ls-line-normal-equations" /> are
       <md>
         \begin{bmatrix} 10 \amp 45 \\ 45 \amp 285 \end{bmatrix}
         \begin{bmatrix} c_0 \\ c_1 \end{bmatrix}
@@ -1319,7 +1327,7 @@ currentpicture.addBox((-1.5,-1.5,-1.1),(1.7,1.7,1.7));
           is shown in <xref ref="fig-least-squares-periodic" text="type-global" />.
           Readers of <xref ref="sec-orthogonal-bases-projections" text="type-global" />
           will recognize the formula for the coefficients: they are the weights in the
-          projection formula of <xref ref="thm-orthogonal-projection" text="type-global" />,
+          projection formula <xref ref="eq-projection-formula" />,
           with the columns of <m>A</m> as the orthogonal basis of
           <m>\operatorname{Col} A</m>.
         </p>
