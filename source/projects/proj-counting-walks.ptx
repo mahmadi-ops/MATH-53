@@ -1,0 +1,754 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Mini-project 1.  scripts/make-project-packet.py makes the printed packet from  -->
+<!-- this file.  It reads `workspace` (the height of the space to write in) and the -->
+<!-- <?packet ...?> instructions; PreTeXt ignores both.  See scripts/PROJECTS.md.   -->
+<section xml:id="proj-counting-walks" xmlns:xi="http://www.w3.org/2001/XInclude">
+  <title>Counting Walks in a Social Network</title>
+  <shorttitle>Counting Walks</shorttitle>
+
+  <introduction>
+    <p>
+      A social network is a record of who knows whom, and that record is a matrix. In this
+      project you use the powers of one matrix to find close groups of friends, suggest new
+      friends, measure how far apart people are, and predict how a real club broke in two.
+    </p>
+
+    <?packet web-only?>
+    <p xml:id="cw-print">
+      <dataurl source="projects/counting-walks-packet.pdf">Print this project (PDF)</dataurl>
+    </p>
+  </introduction>
+
+  <subsection xml:id="cw-how">
+    <title>How Your Group Works</title>
+
+    <p xml:id="cw-need">
+      You need
+      <url href="https://mahmadi-ops.github.io/MATH-53/sec-matrix-multiplication.html">Section 4.2</url>
+      (matrix multiplication) for every part,
+      <url href="https://mahmadi-ops.github.io/MATH-53/sec-inverse.html">Section 4.4</url>
+      (the inverse) for Part D, and
+      <url href="https://mahmadi-ops.github.io/MATH-53/sec-transpose.html">Section 4.3</url>
+      (the transpose) for Part E.
+    </p>
+
+    <p>
+      <ol xml:id="cw-steps">
+        <li><p>
+          <em>Start Together</em> (10 minutes). Everyone reads <q>Networks as Matrices</q> and
+          <q>The Karate Club,</q> and then does the warm-up.
+        </p></li>
+        <li><p>
+          <em>Lead one part</em> (35 minutes). Each member leads one of Parts A to E. You can
+          all work at the same time: no part waits for another.
+        </p></li>
+        <li><p>
+          <em>Check another part</em> (5 minutes). Swap parts. Redo one step, run the Sage cells,
+          and ask about anything you could not explain yourself. Then initial the part.
+        </p></li>
+        <li><p>
+          <em>Finish Together</em> (10 minutes). Put the parts together and predict how the club
+          split.
+        </p></li>
+      </ol>
+    </p>
+
+    <p xml:id="cw-write">
+      Print the packet and write your answers in it. Use this page for reading and for Sage. If
+      you use a screen reader, read the project here; the PDF is a print copy only.
+    </p>
+
+    <p xml:id="cw-points">
+      The project is worth 30 points: 2 for Start Together, 5 for each part, and 3 for Finish
+      Together. In each part, 3 points are for correct work with reasons, 1 is for the line you
+      typed in Sage and what it returned, and 1 is for saying in words what a result means. The
+      whole group gets one mark.
+    </p>
+  </subsection>
+
+  <subsection xml:id="cw-networks">
+    <title>Networks as Matrices</title>
+
+    <p>
+      Number the people in a network <m>1, 2, \dots, n</m>. The <term>adjacency matrix</term> of
+      the network is the <m>n \times n</m> matrix <m>A = \begin{bmatrix} a_{ij} \end{bmatrix}</m>
+      with
+      <md>
+        a_{ij} = \begin{cases} 1 \amp \text{if persons } i \text{ and } j \text{ are friends,} \\
+                               0 \amp \text{otherwise,} \end{cases}
+      </md>
+      and <m>a_{ii} = 0</m>. Friendship is mutual, so <m>a_{ij} = a_{ji}</m>; that is, <m>A^T = A</m>.
+    </p>
+
+    <p>
+      A <term>walk of length <m>k</m></term> from <m>i</m> to <m>j</m> takes <m>k</m> steps, each
+      from a person to one of their friends, starting at <m>i</m> and ending at <m>j</m>. People
+      may repeat: <m>1, 2, 1</m> is a walk of length <m>2</m> from person <m>1</m> back to person
+      <m>1</m>.
+    </p>
+
+    <theorem xml:id="cw-thm-walks">
+      <title>Counting Walks</title>
+      <statement>
+        <p>
+          For every <m>k \geq 1</m>, the <m>(i,j)</m>-entry of <m>A^k</m> is the number of walks of
+          length <m>k</m> from <m>i</m> to <m>j</m>.
+        </p>
+      </statement>
+    </theorem>
+
+    <p xml:id="cw-why-two">
+      Here is the reason for <m>k = 2</m>. The <m>(i,j)</m>-entry of <m>A^2</m> is
+      <md>
+        (A^2)_{ij} = a_{i1}a_{1j} + a_{i2}a_{2j} + \cdots + a_{in}a_{nj}.
+      </md>
+      The term <m>a_{im}a_{mj}</m> is <m>1</m> when <m>i, m, j</m> is a walk, and <m>0</m>
+      otherwise. So the sum counts the walks of length <m>2</m> from <m>i</m> to <m>j</m>. Part E
+      finishes the proof for every <m>k</m>.
+    </p>
+  </subsection>
+
+  <subsection xml:id="cw-data">
+    <title>The Karate Club</title>
+
+    <p>
+      From 1970 to 1972 the anthropologist Wayne Zachary studied a university karate club
+      <xref ref="cw-ref-zachary" />. He recorded which of its <m>34</m> members spent time
+      together outside the club: <m>78</m> friendships in all. Meanwhile a dispute over the price
+      of lessons grew between the instructor, whom Zachary calls Mr. Hi (member <m>1</m>), and the
+      club president, John A. (member <m>34</m>). In the end the club split in two.
+    </p>
+
+    <xi:include href="fig-karate-club.ptx" />
+
+    <?packet web-only?>
+    <p>
+      Run Cell 1 before any other cell. If you reload the page, what you typed is gone and
+      Cell 1 has to be run again, so copy your Sage lines into the packet as you go.
+    </p>
+
+    <sage xml:id="cw-sage-data"><input>
+# Cell 1: the karate club. Run this first; the other cells use it.
+edges = [(1,2),(1,3),(1,4),(1,5),(1,6),(1,7),(1,8),(1,9),(1,11),(1,12),
+         (1,13),(1,14),(1,18),(1,20),(1,22),(1,32),(2,3),(2,4),(2,8),
+         (2,14),(2,18),(2,20),(2,22),(2,31),(3,4),(3,8),(3,9),(3,10),
+         (3,14),(3,28),(3,29),(3,33),(4,8),(4,13),(4,14),(5,7),(5,11),
+         (6,7),(6,11),(6,17),(7,17),(9,31),(9,33),(9,34),(10,34),(14,34),
+         (15,33),(15,34),(16,33),(16,34),(19,33),(19,34),(20,34),(21,33),
+         (21,34),(23,33),(23,34),(24,26),(24,28),(24,30),(24,33),(24,34),
+         (25,26),(25,28),(25,32),(26,32),(27,30),(27,34),(28,34),(29,32),
+         (29,34),(30,33),(30,34),(31,33),(31,34),(32,33),(32,34),(33,34)]
+A = matrix(ZZ, 34, 34)
+for (i, j) in edges:
+    A[i-1, j-1] = 1
+    A[j-1, i-1] = 1
+A2 = A^2
+A3 = A^3
+
+# Sage numbers rows and columns from 0. The function entry numbers them from 1,
+# as we do: entry(A, 1, 34) is the entry of A in row 1, column 34.
+def entry(M, i, j):
+    return M[i-1, j-1]
+
+print(len(edges), "friendships. Is A symmetric?", A == A.transpose())
+</input></sage>
+  </subsection>
+
+  <subsection xml:id="cw-start">
+    <title>Start Together</title>
+
+    <p>
+      Four people have the friendships <m>1</m><ndash /><m>2</m>, <m>1</m><ndash /><m>3</m>,
+      <m>2</m><ndash /><m>3</m> and <m>3</m><ndash /><m>4</m>.
+    </p>
+
+    <figure xml:id="cw-fig-four">
+      <caption>Four people and their four friendships.</caption>
+      <image width="42%">
+        <prefigure label="pf-cw-four" xmlns="https://prefigure.org">
+          <diagram dimensions="(240,130)" margins="12">
+            <coordinates bbox="(-0.4,-0.4,4.4,2.2)">
+              <group at="cw-four">
+                <group at="cw-four-links">
+                  <line at="cw-four-1-2" endpoints="((0.1,1.8),(0.1,0))" stroke="black" thickness="1"/>
+                  <line at="cw-four-1-3" endpoints="((0.1,1.8),(2,0.9))" stroke="black" thickness="1"/>
+                  <line at="cw-four-2-3" endpoints="((0.1,0),(2,0.9))" stroke="black" thickness="1"/>
+                  <line at="cw-four-3-4" endpoints="((2,0.9),(4,0.9))" stroke="black" thickness="1"/>
+                </group>
+                <group at="cw-four-people">
+                  <group at="cw-four-p1"><point p="(0.1,1.8)" fill="white" size="12"/><label p="(0.1,1.8)" alignment="center"><m>1</m></label></group>
+                  <group at="cw-four-p2"><point p="(0.1,0)" fill="white" size="12"/><label p="(0.1,0)" alignment="center"><m>2</m></label></group>
+                  <group at="cw-four-p3"><point p="(2,0.9)" fill="white" size="12"/><label p="(2,0.9)" alignment="center"><m>3</m></label></group>
+                  <group at="cw-four-p4"><point p="(4,0.9)" fill="white" size="12"/><label p="(4,0.9)" alignment="center"><m>4</m></label></group>
+                </group>
+              </group>
+            </coordinates>
+            <annotations>
+              <annotation ref="cw-four" text="A network of 4 people, drawn as numbered circles, with 4 friendships, drawn as lines">
+                <annotation ref="cw-four-people" text="The four people">
+                  <annotation ref="cw-four-p1" text="Person 1, at the upper left. Friends: 2 and 3."/>
+                  <annotation ref="cw-four-p2" text="Person 2, at the lower left. Friends: 1 and 3."/>
+                  <annotation ref="cw-four-p3" text="Person 3, in the middle. Friends: 1, 2 and 4."/>
+                  <annotation ref="cw-four-p4" text="Person 4, at the right. Friend: 3."/>
+                </annotation>
+                <annotation ref="cw-four-links" text="The four friendships">
+                  <annotation ref="cw-four-1-2" text="Persons 1 and 2 are friends"/>
+                  <annotation ref="cw-four-1-3" text="Persons 1 and 3 are friends"/>
+                  <annotation ref="cw-four-2-3" text="Persons 2 and 3 are friends"/>
+                  <annotation ref="cw-four-3-4" text="Persons 3 and 4 are friends"/>
+                </annotation>
+              </annotation>
+            </annotations>
+          </diagram>
+        </prefigure>
+      </image>
+    </figure>
+
+    <activity xml:id="cw-q-start">
+      <task xml:id="cw-start-square" workspace="2.6in">
+        <p>
+          Write down the adjacency matrix <m>A</m> and compute <m>A^2</m> by hand.
+        </p>
+      </task>
+      <task xml:id="cw-start-diagonal" workspace="1in">
+        <p>
+          What do the diagonal entries of <m>A^2</m> tell you about each person?
+        </p>
+      </task>
+      <task xml:id="cw-start-mutual" workspace="1in">
+        <p>
+          Persons <m>1</m> and <m>4</m> are not friends. What does <m>(A^2)_{14}</m> tell you
+          about them?
+        </p>
+      </task>
+    </activity>
+  </subsection>
+
+  <subsection xml:id="cw-part-a">
+    <title>Part A: Friends and Triangles</title>
+
+    <p>
+      Who has the most friends, and whose friends also know each other?
+    </p>
+
+    <activity xml:id="cw-q-a">
+      <task xml:id="cw-a-degrees" workspace="1.3in">
+        <p>
+          Let <m>\vec{u}</m> be the vector in <m>\R^{34}</m> whose entries are all <m>1</m>.
+          Explain why entry <m>i</m> of <m>A\vec{u}</m> is the number of friends of member
+          <m>i</m>. Then complete Cell A1: which three members have the most friends, and how many
+          does each have?
+        </p>
+
+        <sage xml:id="cw-sage-a"><input>
+# Cell A1: how many friends does each member have?
+u = vector(ZZ, [1]*34)      # the vector of R^34 whose entries are all 1
+# your turn: complete the line d = with the product of A and u.
+# How: for B = matrix(ZZ, [[1, 2], [3, 4]]) and v = vector(ZZ, [5, 6]), the
+# product Bv is typed
+#     B*v
+d =
+for i in range(1, 35):
+    print("member", i, "- friends:", d[i-1])
+</input></sage>
+        <?packet sage?>
+      </task>
+      <task xml:id="cw-a-square-diagonal" workspace="2.2in">
+        <p>
+          Show that in any friendship network, <m>(A^2)_{ii}</m> is the number of friends of person
+          <m>i</m>. (Use <m>a_{im} = a_{mi}</m> and <m>a_{im}^2 = a_{im}</m>.)
+        </p>
+      </task>
+      <?packet newpage?>
+      <task xml:id="cw-a-triangles" workspace="1.9in">
+        <p>
+          A <term>triangle</term> is a set of three people who are all friends with one another. The
+          <term>trace</term> of a square matrix <m>M</m>, written <m>\operatorname{tr} M</m>, is the
+          sum of its diagonal entries. Explain why the number of triangles in a friendship network is
+          <m>\frac{1}{6}\operatorname{tr}(A^3)</m>. Then complete Cell A2: how many triangles does the
+          karate club have?
+        </p>
+
+        <sage xml:id="cw-sage-a-trace"><input>
+# Cell A2: triangles. Cell 1 has already computed A3, the cube of A.
+# your turn: print the trace of A3 divided by 6.
+# How: for B = matrix(ZZ, [[1, 2], [3, 4]]), the trace of B is B.trace().
+
+# your turn: print the entries of A3 in row 8, column 8 and in row 1, column 1.
+# How: entry(B, 1, 2) is the entry of B in row 1, column 2.
+
+</input></sage>
+        <?packet sage?>
+      </task>
+      <task xml:id="cw-a-fractions" workspace="1.9in">
+        <p>
+          Member <m>i</m> belongs to <m>\frac{1}{2}(A^3)_{ii}</m> triangles. A person with <m>d</m>
+          friends can belong to at most <m>\frac{1}{2}d(d-1)</m> triangles, one for each pair of
+          friends. Member <m>8</m> has <m>4</m> friends and member <m>1</m> has <m>16</m>. For each
+          of them, find the number of triangles and the fraction of the maximum.
+        </p>
+      </task>
+      <task xml:id="cw-a-meaning" workspace="1.2in">
+        <p>
+          In words: what do the two fractions say about the place each of these members has in the
+          club?
+        </p>
+      </task>
+    </activity>
+  </subsection>
+
+  <subsection xml:id="cw-part-b">
+    <title>Part B: Friend Suggestions</title>
+
+    <p>
+      Social media sites suggest <q>people you may know.</q> The simplest rule: suggest to person
+      <m>i</m> the people <m>j</m> who are not yet friends of <m>i</m> and have the largest
+      <m>(A^2)_{ij}</m>.
+    </p>
+
+    <activity xml:id="cw-q-b">
+      <task xml:id="cw-b-mutual" workspace="1.2in">
+        <p>
+          Explain why, for two different people <m>i</m> and <m>j</m>, the entry
+          <m>(A^2)_{ij}</m> is the number of friends they have in common.
+        </p>
+      </task>
+      <task xml:id="cw-b-leaders" workspace="0.9in">
+        <p>
+          Mr. Hi (member <m>1</m>) and John A. (member <m>34</m>) were not friends. How many friends
+          did they have in common? Complete Cell B1, and then name these friends.
+        </p>
+
+        <sage xml:id="cw-sage-b-leaders"><input>
+# Cell B1: friends in common
+# your turn: print the entry of A2 (the square of A) in row 1, column 34.
+# How: entry(B, 1, 2) is the entry of B in row 1, column 2.
+
+
+def friends(i):
+    return [j for j in range(1, 35) if entry(A, i, j) == 1]
+
+print("Friends of member 1: ", friends(1))
+print("Friends of member 34:", friends(34))
+</input></sage>
+        <?packet sage?>
+      </task>
+      <task xml:id="cw-b-member-25" workspace="1.2in">
+        <p>
+          Member <m>25</m> has three friends. Run Cell B2. Whom does the rule suggest first? Explain
+          the tie at the top of the list.
+        </p>
+
+        <sage xml:id="cw-sage-b-suggest"><input>
+# Cell B2: suggestions for member i, best first
+def suggest(i):
+    scores = [(entry(A2, i, j), j) for j in range(1, 35)
+              if j != i and entry(A, i, j) == 0 and entry(A2, i, j) > 0]
+    return sorted(scores, key=lambda s: (-s[0], s[1]))
+
+for common, j in suggest(25):
+    print("member", j, "- friends in common:", common)
+</input></sage>
+      </task>
+      <?packet newpage?>
+      <task xml:id="cw-b-own" workspace="2.2in">
+        <p>
+          <em>Your choice.</em> Pick another member with at least three friends and change the
+          <c>25</c> in Cell B2 to that number. Which member did you pick, and whom does the rule
+          suggest first? If there is a tie, choose one. Check the score by hand: name the
+          friends they have in common, using
+          <xref ref="cw-fig-karate" text="custom">the picture of the club</xref>.
+        </p>
+      </task>
+      <task xml:id="cw-b-pair" workspace="0.8in">
+        <p>
+          Complete Cell B3. Which two members have the most friends in common without being friends,
+          and how many do they share?
+        </p>
+
+        <sage xml:id="cw-sage-b-pair"><input>
+# Cell B3: search all pairs. The last line printed is the winner.
+best = 1
+for i in range(1, 35):
+    for j in range(i+1, 35):
+        # your turn: replace False by the condition that the entry of A in
+        # row i, column j is 0.
+        # How: the condition that the entry of B in row 1, column 2 is 5 is
+        #     entry(B, 1, 2) == 5
+        # (two equal signs ask a question; one equal sign gives a value).
+        not_friends = False
+        if not_friends and entry(A2, i, j) >= best:
+            best = entry(A2, i, j)
+            print("members", i, "and", j, "- friends in common:", best)
+</input></sage>
+        <?packet sage?>
+      </task>
+      <task xml:id="cw-b-meaning" workspace="1.5in">
+        <p>
+          In words: would you trust this rule? Name one thing about real friendships that it does
+          not see.
+        </p>
+      </task>
+    </activity>
+  </subsection>
+
+  <subsection xml:id="cw-part-c">
+    <title>Part C: Degrees of Separation</title>
+
+    <p>
+      The <term>distance</term> from <m>i</m> to <m>j</m> is the length of the shortest walk from
+      <m>i</m> to <m>j</m>. The distance from a person to themselves is <m>0</m>.
+    </p>
+
+    <activity xml:id="cw-q-c">
+      <task xml:id="cw-c-powers" workspace="2.3in">
+        <p>
+          Show that <m>(I + A)^2 = I + 2A + A^2</m>. Use this to explain why the <m>(i,j)</m>-entry
+          of <m>(I + A)^2</m> is positive exactly when the distance from <m>i</m> to <m>j</m> is at
+          most <m>2</m>.
+        </p>
+      </task>
+      <task xml:id="cw-c-diameter" workspace="1.4in">
+        <p>
+          In the same way, the <m>(i,j)</m>-entry of <m>(I + A)^k</m> is positive exactly when the
+          distance is at most <m>k</m>. Let <m>z_k</m> be the number of zero entries of
+          <m>(I + A)^k</m>. Complete Cell C1 and record <m>z_1, \dots, z_6</m>. The largest distance
+          between two members is the <term>diameter</term> of the network. What is the diameter of
+          the karate club, and how do you know?
+        </p>
+
+        <sage xml:id="cw-sage-c-zeros"><input>
+# Cell C1: counting the zero entries of (I + A)^k
+I34 = identity_matrix(ZZ, 34)
+P = I34
+for k in range(1, 7):
+    # your turn: change the next line so that P is multiplied by I34 + A.
+    # How: the line
+    #     Q = Q*(B + C)
+    # replaces the matrix Q by the product of Q and B + C.
+    P = P
+    print("k =", k, " zero entries:", P.list().count(0))
+</input></sage>
+        <?packet sage?>
+      </task>
+      <?packet newpage?>
+      <task xml:id="cw-c-farthest" workspace="1.5in">
+        <p>
+          How many pairs of members are at the largest distance? Choose the right <m>k</m> in Cell
+          C2 to list them. One member is in every pair. Find that member in
+          <xref ref="cw-fig-karate" text="custom">the picture of the club</xref> and say what is special about their place in the club.
+        </p>
+
+        <sage xml:id="cw-sage-c-pairs"><input>
+# Cell C2: the pairs i, j for which the (i,j)-entry of (I + A)^k is zero
+# your turn: change k so that only the pairs at the largest distance are listed.
+k = 1
+far = (identity_matrix(ZZ, 34) + A)^k
+pairs = [(i, j) for i in range(1, 35) for j in range(i+1, 35)
+         if entry(far, i, j) == 0]
+print(len(pairs), "pairs:", pairs)
+</input></sage>
+      </task>
+      <task xml:id="cw-c-average" workspace="2in">
+        <p>
+          Let <m>z_0 = 34 \cdot 33 = 1122</m>, the number of ordered pairs of different members.
+          Then <m>z_k</m> counts the ordered pairs at distance greater than <m>k</m>. Explain why
+          the average distance between two different members is
+          <md>
+            \frac{z_0 + z_1 + z_2 + \cdots}{1122},
+          </md>
+          and compute it. (How many of <m>z_0, z_1, z_2, \dots</m> count a pair at distance
+          <m>3</m>?)
+        </p>
+      </task>
+      <task xml:id="cw-c-facebook" workspace="1.2in">
+        <p>
+          In 2011 Facebook had about <m>721</m> million people, and the average distance between two
+          of them was <m>4.74</m> <xref ref="cw-ref-backstrom" />. That network was about <m>21</m>
+          million times as large as the karate club. In words: what does the comparison with your
+          answer to <xref ref="cw-c-average" text="custom">(d)</xref> say about how distance grows
+          with size?
+        </p>
+      </task>
+    </activity>
+  </subsection>
+
+  <subsection xml:id="cw-part-d">
+    <title>Part D: Influence</title>
+
+    <p>
+      Counting friends treats all friends alike. In 1953 Leo Katz proposed counting walks of every
+      length, with a walk of length <m>k</m> multiplied by <m>\alpha^k</m> for a number
+      <m>0 \lt \alpha \lt 1</m>, so that long connections count less <xref ref="cw-ref-katz" />. Let
+      <md>
+        S = \alpha A + \alpha^2 A^2 + \alpha^3 A^3 + \cdots
+      </md>
+      and let <m>\vec{x} = S\vec{u}</m>, where every entry of <m>\vec{u}</m> is <m>1</m>. Entry
+      <m>i</m> of <m>\vec{x}</m> is the
+      <term>Katz score</term> of member <m>i</m>.
+    </p>
+
+    <activity xml:id="cw-q-d">
+      <task xml:id="cw-d-telescope" workspace="1.7in">
+        <p>
+          Multiply out to show that for every <m>m \geq 1</m>,
+          <md alignment="align">
+            <mrow>(I - \alpha A)(I + \alpha A \amp + \alpha^2 A^2 + \cdots + \alpha^m A^m)</mrow>
+            <mrow>\amp = I - \alpha^{m+1} A^{m+1}.</mrow>
+          </md>
+        </p>
+      </task>
+      <task xml:id="cw-d-shrink" workspace="2.1in">
+        <p>
+          No member of the club starts more than <m>69</m> walks of length <m>2</m>. Explain why no
+          member starts more than <m>69^k</m> walks of length <m>2k</m>. Then take
+          <m>\alpha = \frac{1}{10}</m> and explain why every entry of <m>\alpha^{2k}A^{2k}</m>
+          shrinks to <m>0</m> as <m>k</m> grows. (Odd powers shrink in the same way.)
+        </p>
+      </task>
+      <?packet newpage?>
+      <task xml:id="cw-d-scores" workspace="1.5in">
+        <p>
+          Let <m>m \to \infty</m> in <xref ref="cw-d-telescope" text="custom">(a)</xref> to conclude
+          that <m>S = (I - \alpha A)^{-1} - I</m>. Then complete Cell D1 and list the five members
+          with the highest Katz scores.
+        </p>
+
+        <sage xml:id="cw-sage-d"><input>
+# Cell D1: Katz scores
+alpha = 1/10
+I34 = identity_matrix(QQ, 34)
+u = vector(QQ, [1]*34)
+print("Most walks of length 2 from one member:", max(A2*u))
+
+# your turn: complete the line S = with the formula for S. Type alpha for the
+# number and I34 for the identity matrix.
+# How: for B = matrix(QQ, [[2, 1], [1, 1]]), the inverse of B is B.inverse(),
+# and the inverse of 3B + C is (3*B + C).inverse().
+S =
+x = S*u
+ranking = sorted([(x[i-1], i) for i in range(1, 35)], reverse=True)
+for score, i in ranking[:10]:
+    print("member", i, " score", score.n(digits=4), " friends", sum(A.row(i-1)))
+</input></sage>
+        <?packet sage?>
+      </task>
+      <task xml:id="cw-d-compare" workspace="1.4in">
+        <p>
+          Members <m>9</m> and <m>14</m> have <m>5</m> friends each, yet both score higher than
+          members <m>4</m> and <m>32</m>, who have <m>6</m>. Look at who their friends are in
+          <xref ref="cw-fig-karate" text="custom">the picture of the club</xref>. In words: what does the Katz score reward that counting
+          friends does not?
+        </p>
+      </task>
+      <task xml:id="cw-d-alpha" workspace="1.6in">
+        <p>
+          Change <m>\alpha</m> to <m>\frac{1}{100}</m> in Cell D1 and run it again. In what order do
+          members <m>4</m>, <m>9</m>, <m>14</m> and <m>32</m> come now? Explain why a very small
+          <m>\alpha</m> almost ranks the members by their number of friends.
+        </p>
+      </task>
+    </activity>
+  </subsection>
+
+  <subsection xml:id="cw-part-e">
+    <title>Part E: Followers Instead of Friends</title>
+
+    <p>
+      On Instagram, connections run one way. Set <m>a_{ij} = 1</m> if account <m>i</m> follows
+      account <m>j</m>. Now <m>A</m> need not be symmetric. Here is an invented example with four
+      accounts.
+    </p>
+
+    <figure xml:id="cw-fig-follow">
+      <caption>An arrow from <m>i</m> to <m>j</m> means that account <m>i</m> follows account <m>j</m>.</caption>
+      <sidebyside widths="38% 40%" valign="middle">
+        <image xml:id="cw-img-follow">
+          <prefigure label="pf-cw-follow" xmlns="https://prefigure.org">
+            <diagram dimensions="(230,170)" margins="12">
+              <coordinates bbox="(-0.4,-0.4,4.2,3)">
+                <group at="cw-follow">
+                  <group at="cw-follow-links">
+                    <line at="cw-follow-1-2" endpoints="((0.3,2.3),(0.3,0.64))" stroke="black" thickness="2" arrows="1"/>
+                    <line at="cw-follow-1-3" endpoints="((0.62,2.52),(3.18,2.52))" stroke="black" thickness="2" arrows="1"/>
+                    <line at="cw-follow-3-1" endpoints="((3.18,2.7),(0.62,2.7))" stroke="black" thickness="2" arrows="1"/>
+                    <line at="cw-follow-2-3" endpoints="((0.55,0.48),(3.24,2.4))" stroke="black" thickness="2" arrows="1"/>
+                    <line at="cw-follow-4-2" endpoints="((3.16,0.3),(0.64,0.3))" stroke="black" thickness="2" arrows="1"/>
+                    <line at="cw-follow-4-3" endpoints="((3.5,0.64),(3.5,2.27))" stroke="black" thickness="2" arrows="1"/>
+                  </group>
+                  <group at="cw-follow-accounts">
+                    <group at="cw-follow-a1"><point p="(0.3,2.6)" fill="white" size="12"/><label p="(0.3,2.6)" alignment="center"><m>1</m></label></group>
+                    <group at="cw-follow-a2"><point p="(0.3,0.3)" fill="white" size="12"/><label p="(0.3,0.3)" alignment="center"><m>2</m></label></group>
+                    <group at="cw-follow-a3"><point p="(3.5,2.6)" fill="white" size="12"/><label p="(3.5,2.6)" alignment="center"><m>3</m></label></group>
+                    <group at="cw-follow-a4"><point p="(3.5,0.3)" fill="white" size="12"/><label p="(3.5,0.3)" alignment="center"><m>4</m></label></group>
+                  </group>
+                </group>
+              </coordinates>
+              <annotations>
+                <annotation ref="cw-follow" text="A directed network of 4 accounts, drawn as numbered circles, with 6 arrows showing who follows whom">
+                  <annotation ref="cw-follow-accounts" text="The four accounts">
+                    <annotation ref="cw-follow-a1" text="Account 1, at the upper left. It follows accounts 2 and 3."/>
+                    <annotation ref="cw-follow-a2" text="Account 2, at the lower left. It follows account 3."/>
+                    <annotation ref="cw-follow-a3" text="Account 3, at the upper right. It follows account 1."/>
+                    <annotation ref="cw-follow-a4" text="Account 4, at the lower right. It follows accounts 2 and 3."/>
+                  </annotation>
+                  <annotation ref="cw-follow-links" text="The six arrows">
+                    <annotation ref="cw-follow-1-2" text="Account 1 follows account 2"/>
+                    <annotation ref="cw-follow-1-3" text="Account 1 follows account 3"/>
+                    <annotation ref="cw-follow-3-1" text="Account 3 follows account 1"/>
+                    <annotation ref="cw-follow-2-3" text="Account 2 follows account 3"/>
+                    <annotation ref="cw-follow-4-2" text="Account 4 follows account 2"/>
+                    <annotation ref="cw-follow-4-3" text="Account 4 follows account 3"/>
+                  </annotation>
+                </annotation>
+              </annotations>
+            </diagram>
+          </prefigure>
+        </image>
+        <p>
+          <md>
+            A = \begin{bmatrix} 0 \amp 1 \amp 1 \amp 0 \\ 0 \amp 0 \amp 1 \amp 0 \\
+                                1 \amp 0 \amp 0 \amp 0 \\ 0 \amp 1 \amp 1 \amp 0 \end{bmatrix}
+          </md>
+        </p>
+      </sidebyside>
+    </figure>
+
+    <activity xml:id="cw-q-e">
+      <task xml:id="cw-e-sums" workspace="0.9in">
+        <p>
+          What do the row sums of <m>A</m> count? What do the column sums count? Which account has
+          the most followers?
+        </p>
+      </task>
+      <task xml:id="cw-e-square" workspace="1.6in">
+        <p>
+          Compute <m>A^2</m> by hand. What does <m>(A^2)_{ij}</m> count now?
+        </p>
+      </task>
+      <?packet newpage?>
+      <task xml:id="cw-e-products" workspace="2.2in">
+        <p>
+          Compute <m>A^T A</m> and <m>A A^T</m> by hand, and check all three products in Cell E1. Show
+          from the definition of the matrix product that <m>(A^T A)_{ij}</m> is the number of accounts
+          that follow both <m>i</m> and <m>j</m>. What does <m>(A A^T)_{ij}</m> count?
+        </p>
+
+        <sage xml:id="cw-sage-e"><input>
+# Cell E1: check your hand work. It does not need Cell 1.
+F = matrix(ZZ, [[0, 1, 1, 0], [0, 0, 1, 0], [1, 0, 0, 0], [0, 1, 1, 0]])
+# your turn: print the square of F, then the product of the transpose of F
+# with F, then the product of F with its transpose.
+# How: for a matrix B, the transpose is B.transpose(), the product of B and C
+# is B*C, and a matrix M is shown by print(M).
+
+</input></sage>
+        <?packet sage?>
+      </task>
+      <task xml:id="cw-e-use" workspace="0.8in">
+        <p>
+          In words: which of the two matrices in <xref ref="cw-e-products" text="custom">(c)</xref>
+          would you use to find people whose tastes are like yours, and why?
+        </p>
+      </task>
+      <task xml:id="cw-e-proof" workspace="1.7in">
+        <p>
+          The theorem <xref ref="cw-thm-walks" text="title" /> also holds when connections run one way. Finish its
+          proof: assume that it holds for some <m>k \geq 1</m>, and use <m>A^{k+1} = A^k A</m> to show
+          that it holds for <m>k + 1</m>. (A walk of length <m>k+1</m> from <m>i</m> to <m>j</m> is a
+          walk of length <m>k</m> from <m>i</m> to some <m>m</m>, and then one step from <m>m</m> to
+          <m>j</m>.)
+        </p>
+      </task>
+    </activity>
+  </subsection>
+
+  <subsection xml:id="cw-finish">
+    <title>Finish Together: Predict the Split</title>
+
+    <p>
+      After the dispute every member had to choose: Mr. Hi's new club, or the old club with John A.
+      Here is a rule that uses nothing but the friendship matrix. Member <m>i</m> follows the leader
+      to whom there are more walks of length <m>3</m>: Mr. Hi if
+      <m>(A^3)_{i,1} \gt (A^3)_{i,34}</m>, and John A. if <m>(A^3)_{i,1} \lt (A^3)_{i,34}</m>.
+    </p>
+
+    <sage xml:id="cw-sage-f"><input>
+# Cell F1: run it as it is.
+hi   = [i for i in range(1, 35) if entry(A3, i, 1) > entry(A3, i, 34)]
+john = [i for i in range(1, 35) if entry(A3, i, 34) > entry(A3, i, 1)]
+print("Predicted for Mr. Hi: ", hi)
+print("Predicted for John A.:", john)
+</input></sage>
+
+    <activity xml:id="cw-q-finish">
+      <task xml:id="cw-f-predict" workspace="0.8in">
+        <p>
+          Run Cell F1. Whom does the rule predict for Mr. Hi?
+        </p>
+      </task>
+      <task xml:id="cw-f-actual" workspace="0.8in">
+        <p>
+          What happened: members <m>1</m><ndash /><m>9</m>, <m>11</m><ndash /><m>14</m>, <m>17</m>,
+          <m>18</m>, <m>20</m> and <m>22</m> joined Mr. Hi, and the others stayed with John A.
+          <xref ref="cw-ref-zachary" />. How many of the <m>34</m> predictions are right, and for whom
+          does the rule fail?
+        </p>
+      </task>
+      <task xml:id="cw-f-report" workspace="3.3in">
+        <p>
+          Write one paragraph about the club just before it split, for a reader who knows no linear
+          algebra. Use a result from at least two of Parts A to E. End with one thing about the club
+          that a friendship matrix cannot show.
+        </p>
+      </task>
+    </activity>
+  </subsection>
+
+  <subsection xml:id="cw-hand-in">
+    <title>Hand In Your Work</title>
+
+    <p>
+      <ol xml:id="cw-hand-in-steps">
+        <li><p>Check that every part has a second member's initials, and that everyone has signed the
+          cover.</p></li>
+        <li><p>Scan all the pages of the packet, in order, into one PDF.</p></li>
+        <li><p>One member uploads the PDF to Gradescope and adds the other members to the
+          submission. Everyone in the group then sees the same mark and the same comments.</p></li>
+      </ol>
+    </p>
+  </subsection>
+
+  <?packet web-only?>
+  <subsection xml:id="cw-further">
+    <title>Going Further (Not Graded)</title>
+
+    <p>
+      <ol>
+        <li><p>
+          In Cell F1, use <c>A2</c> in place of <c>A3</c>. The rule gets worse. Look at members
+          <m>10</m> and <m>12</m>: what do walks of length exactly <m>2</m> fail to see? Build a
+          matrix from <m>A</m> that repairs this, and test it.
+        </p></li>
+        <li><p>
+          <url href="https://mahmadi-ops.github.io/MATH-53/sec-pagerank.html">PageRank</url> also
+          ranks by the importance of one's neighbors. How does its matrix differ from <m>A</m>, and
+          what plays the part of <m>\alpha</m>?
+        </p></li>
+        <li><p>
+          Stanford's SNAP collection has anonymized Facebook friend lists with <m>4039</m> people and
+          <m>88234</m> friendships <xref ref="cw-ref-snap" />. Try Parts A to C on them. Which
+          computations become slow?
+        </p></li>
+      </ol>
+    </p>
+  </subsection>
+
+  <references xml:id="cw-references">
+    <title>References</title>
+    <biblio type="raw" xml:id="cw-ref-zachary">W. W. Zachary, <title>An information flow model for conflict and fission in small groups</title>, Journal of Anthropological Research 33 (1977), no. 4, 452<ndash />473.</biblio>
+    <biblio type="raw" xml:id="cw-ref-backstrom">L. Backstrom, P. Boldi, M. Rosa, J. Ugander and S. Vigna, <title>Four degrees of separation</title>, Proceedings of the ACM Web Science Conference (2012), <url href="https://arxiv.org/abs/1111.4570" visual="arxiv.org/abs/1111.4570">arXiv:1111.4570</url>.</biblio>
+    <biblio type="raw" xml:id="cw-ref-katz">L. Katz, <title>A new status index derived from sociometric analysis</title>, Psychometrika 18 (1953), no. 1, 39<ndash />43.</biblio>
+    <biblio type="raw" xml:id="cw-ref-snap">J. McAuley and J. Leskovec, <title>Learning to discover social circles in ego networks</title>, NIPS (2012). Data: <url href="https://snap.stanford.edu/data/ego-Facebook.html" visual="snap.stanford.edu/data/ego-Facebook.html">ego-Facebook</url>.</biblio>
+  </references>
+</section>

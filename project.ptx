@@ -1,9 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- This file, the project manifest, provides the overall configuration for your PreTeXt project. To edit the content of your document, open `source/main.ptx`. See https://pretextbook.org/doc/guide/html/processing-CLI.html#cli-project-manifest. -->
-<!-- Three outputs come from one source (see scripts/HANDOUTS.md):                      -->
+<!-- Three outputs come from one source (see scripts/HANDOUTS.md), and the projects     -->
+<!-- from a source of their own:                                                        -->
 <!--   web       the student notes: the book, with only the sections released in        -->
 <!--             publication/student.ptx.  Deployed at the site root.                   -->
 <!--   handouts  the lecture handouts.  Deployed under handouts/.                       -->
+<!--   projects  the mini-projects (see scripts/PROJECTS.md).  Deployed under projects/.  -->
 <!--   full      the complete book.  It has no deploy-dir, so it is never deployed.     -->
 <!-- Both deployed targets need a deploy-dir: with one on `handouts` alone, the book    -->
 <!-- would be dropped from the site.  The site/ folder keeps the CLI from generating a  -->
@@ -15,6 +17,9 @@
     </target>
     <target name="handouts" format="html" source="handouts.ptx" publication="handouts.ptx" deploy-dir="handouts">
       <stringparams html.css.extra="external/custom.css external/handouts.css external/handouts-workspace.css" html.js.extra="external/custom.js" />
+    </target>
+    <target name="projects" format="html" source="projects.ptx" publication="projects.ptx" deploy-dir="projects">
+      <stringparams html.css.extra="external/custom.css external/projects.css" html.js.extra="external/custom.js" />
     </target>
     <target name="full" format="html">
       <stringparams html.css.extra="external/custom.css" html.js.extra="external/custom.js" />

@@ -1,0 +1,69 @@
+/* Extra styles of the mini-projects (target `projects`).  Loaded after
+   custom.css, which gives the projects the book's type and colors.
+   See scripts/PROJECTS.md. */
+
+/* The questions of a part are one PreTeXt <activity>.  The part's own title is
+   the heading, so "Activity 1.5" is not shown, and neither is the print icon:
+   the packet is the one printed version. */
+.ptx-content article.activity > .heading,
+.ptx-content .print-links {
+    display: none !important;   /* the theme's own rules for both are more specific */
+}
+
+/* The book's panel (the olive of its examples) in place of the theme's teal box. */
+.ptx-content article.activity {
+    margin-top: 1.5em;
+    padding: 4px 18px 14px;
+    border: none;
+    border-left: 4px solid #4A5D23;
+    border-radius: 0;
+    box-shadow: none;
+}
+.ptx-content article.activity article.task {
+    margin: 1.4em 0 0;
+    background: none;
+}
+html:root:not(.dark-mode) .ptx-content article.activity {
+    background-color: #EDF0E6;
+}
+html.dark-mode .ptx-content article.activity {
+    background-color: var(--knowl-background);
+}
+.ptx-content article.activity article.task > .heading .codenumber {
+    color: #3A4A1C;
+}
+html.dark-mode .ptx-content article.activity article.task > .heading .codenumber {
+    color: inherit;
+}
+
+/* Room to write belongs to the packet, not to this page. */
+.ptx-content article.activity .workspace {
+    display: none;
+}
+
+/* Sage cells */
+.ptx-content article.activity :is(.ptx-sagecell, [class*="sagecell-"]) {
+    margin: 0.9em 0 0.4em;
+}
+
+/* The print button */
+.ptx-content [id$="-print"] a {
+    display: inline-block;
+    box-sizing: border-box;
+    min-height: 44px;
+    padding: 9px 18px;
+    border: 1px solid #4A5D23;
+    border-radius: 5px;
+    background: #4A5D23;
+    color: #fff;
+    font-weight: 700;
+    text-decoration: none;
+}
+.ptx-content [id$="-print"] a:hover {
+    background: #3A4A1C;
+    color: #fff;
+}
+.ptx-content [id$="-print"] a:focus-visible {
+    outline: 3px solid #4A5D23;
+    outline-offset: 3px;
+}
