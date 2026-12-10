@@ -110,16 +110,16 @@ mathematics in a PDF reliably, and the first line of every handout says so.
   title.
 - `<prompt ref="ID" of="FINGERPRINT" workspace="2in">...</prompt>` turns a
   remark or a paragraph of the book into a question in the handout, with space
-  under it: the claim of Remarks 3.27, 3.36 and 3.43 without the reason, the
-  question of Remark 3.45, Remark 1.17 asked about Example 1.15, and the set-up
+  under it: the claim of Remarks 3.30, 3.39 and 3.46 without the reason, the
+  question of Remark 3.48, Remark 1.18 asked about Example 1.16, and the set-up
   of the interpolation system (1.5) and of the rotation matrix (3.3). Chapters
   4 to 6 add the question remarks 4.14, 4.29 and 4.32, the observations 4.60,
   4.62, 5.27 and 5.32 and the remarks 4.69 and 5.22 asked as questions, the
   derivation of x = A^(-1)b (4.4), what each matrix operation does to a picture
   (4.7, which has no definitions, theorems or examples of its own), and the
   derivation of the Jacobian determinant as an area factor (6.4). Chapters 7
-  to 9 add the open questions of remarks 7.7, 8.5 and 9.3, remarks 7.12, 7.65,
-  8.19 and 8.22 asked, the plane of cats (7.6) and the distance, nearest
+  to 9 add the open questions of remarks 7.7, 8.5 and 9.4, remarks 7.12, 7.65,
+  8.20 and 8.23 asked, the plane of cats (7.6) and the distance, nearest
   reference and score of the recognition section (7.7) worked as questions,
   the characteristic equation (8.1), the verification and prediction parts of
   the two challenges of 8.2, the transition matrix and steady states of the
@@ -142,7 +142,7 @@ mathematics in a PDF reliably, and the first line of every handout says so.
 
 ### Numbers match the book
 
-Handout 1.4 is Section 1.4, and Example 1.38 is Example 1.38 in both. For
+Handout 1.4 is Section 1.4, and Example 1.40 is Example 1.40 in both. For
 every numbered item of the book that a handout leaves out, the script writes an
 empty placeholder in the same place: an empty `<remark>` for a remark, figure,
 table or inline exercise, and a paragraph with one numbered equation for a
@@ -256,11 +256,14 @@ for class.
 
 A kept statement may refer to something the handouts do not contain. The script
 replaces such a reference by plain text ("Figure 1.11") and lists it in its
-report. Chapters 1 to 9 have five: Subsection 3.3.1, named in the example on
-rotations by shears (4.5); Section 4.1, named in the kept paragraph on the
-grayscale matrix (4.7); Section 4.7, named in a kept paragraph of 7.6; Section
-7.6 and Table 7.49, named in the question of 7.7; and Figure 9.28, the
-animation named in the example of 9.5.
+report. Chapters 1 to 9 have three: Section 7.6 and Table 7.49, named in the
+question of 7.7, and Figure 9.29, the animation named in the example of 9.5.
+
+A reference opens in place, as a preview, only when it points to a block: a
+definition, theorem, example, remark, figure, numbered equation, or a paragraph
+with an xml:id. A reference to a section, subsection or chapter leaves the
+page. So point to the block, and write the definitions and theorems that a
+`<prompt>` or `<statement>` uses as `<xref>`s too.
 
 ### What the script refuses
 
@@ -395,7 +398,7 @@ work yet, for two reasons:
 
 - Chapter 10 refers back into the first nine, and each such reference becomes
   an error once its target is withheld (`check-release.py --released ""` lists
-  eleven);
+  59);
 - with Chapters 1 to 9 hidden, Chapter 10 becomes "Chapter 1".
 
 Both go away when Chapter 10 is staged too and the book is released from the

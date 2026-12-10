@@ -44,7 +44,8 @@
       with the resulting entries rounded to integers. Read that formula again with the
       chapter in mind: it is a linear combination of three matrices, built from exactly
       the scalar multiplication and addition of
-      <xref ref="sec-matrix-operations" text="title" />. The weights are
+      <xref ref="def-scalar-multiplication" text="type-global" /> and
+      <xref ref="def-matrix-addition" text="type-global" />. The weights are
       unequal because the human eye is far more sensitive to green light than to blue,
       so an unweighted average <m>\frac{1}{3}(R + G + B)</m> would render greens too dark
       and blues too light.
@@ -234,7 +235,8 @@
     <title>Transposition: Reflecting Across the Diagonal</title>
 
     <p xml:id="p-image-transpose">
-      Transposition interchanges the roles of the row index and the column index, so the
+      Transposition (<xref ref="def-transpose" text="type-global" />) interchanges the
+      roles of the row index and the column index, so the
       pixel in row <m>i</m> and column <m>j</m> of <m>M^T</m> is the pixel in row
       <m>j</m> and column <m>i</m> of <m>M</m>. Geometrically, the picture is reflected
       across the main diagonal, the line running from the upper-left corner to the
@@ -293,8 +295,9 @@
     </p>
 
     <remark xml:id="rem-images-noncommutative">
+      <title>Noncommutativity Made Visible</title>
       <p>
-        Here is <xref ref="sec-matrix-multiplication" text="title" /> made visible: the
+        Here is <xref ref="eg-ab-not-ba" text="type-global" /> made visible: the
         products <m>K M</m> and <m>M K</m> are genuinely different pictures, one flipped
         top to bottom and the other left to right. Multiplication does not commute, and
         which side you multiply on decides what happens.
@@ -308,8 +311,8 @@
         M^T K_m,
       </md>
       which is <m>M</m> rotated a quarter turn clockwise. So a rotation is a
-      transposition followed by a flip, exactly as promised in
-      <xref ref="subsec-images-transpose" text="title" />.
+      transposition followed by a flip, exactly as promised after
+      <xref ref="fig-sca-transpose" text="type-global" />.
     </p>
 
     <figure xml:id="fig-sca-flips">
@@ -340,7 +343,7 @@
       <m>k \times n</m> matrix consisting of just those rows. Doing the same on the right
       selects columns, so a rectangular crop is a product <m>EMF</m>. This is how the
       <m>80 \times 60</m> patch around the eye in
-      <xref ref="subsec-images-grayscale" text="title" /> is cut out of <m>M</m>: by
+      <xref ref="fig-sca-detail" text="type-global" /> is cut out of <m>M</m>: by
       multiplication alone, with no need to speak of indices at all.
     </p>
 
@@ -379,8 +382,9 @@
     <p xml:id="p-permutation-matrix">
       The reversal matrix <m>K_n</m> is one example of a <term>permutation matrix</term>:
       a matrix obtained from an identity matrix by rearranging its rows. Every such
-      matrix is a product of the row-swap elementary matrices of
-      <xref ref="sec-elementary-matrices" text="title" />, and so is invertible. If
+      matrix is a product of row-swap elementary matrices
+      (<xref ref="def-elementary-matrix" text="type-global" />), and so is invertible
+      (<xref ref="obs-inverse-elementary" text="type-global" />). If
       <m>P</m> is an <m>m \times m</m> permutation matrix, then <m>PM</m> is the picture
       with its rows of pixels shuffled into a new order <mdash /> unrecognizable, if the
       shuffle is thorough.
@@ -446,6 +450,7 @@
     </p>
 
     <remark xml:id="rem-images-encryption">
+      <title>Is This Encryption?</title>
       <p>
         It is tempting to call this encryption, and in a very weak sense it is: <m>P</m>
         is the key, <m>PM</m> is the ciphertext, and <m>P^T</m> is the decryption key.

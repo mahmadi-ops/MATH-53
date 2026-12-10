@@ -21,8 +21,10 @@
           <term>Statement 1 <m>\Longrightarrow</m> Statement 2.</term>
           If <m>A_{n \times n}</m> is invertible, then we know that
           <m>\left[ A \mid I \right]</m> can be carried to
-          <m>\left[ I \mid A^{-1} \right]</m> by elementary operations. We also know that
-          elementary operations are reversible. Hence <m>A</m> can be obtained from
+          <m>\left[ I \mid A^{-1} \right]</m> by elementary operations
+          (<xref ref="thm-matrix-inverses-equivalences" text="type-global" />). We also
+          know that elementary operations are reversible
+          (<xref ref="rem-operations-reversible" text="type-global" />). Hence <m>A</m> can be obtained from
           <m>I</m> by performing a sequence of elementary operations. By
           <xref ref="thm-row-ops-determinant" text="type-global" />, each such operation
           multiplies the determinant by a nonzero factor, so we conclude that
@@ -33,9 +35,15 @@
           <term>Statement 2 <m>\Longrightarrow</m> Statement 1.</term>
           We show that if Statement 1 is NOT true, then Statement 2 is NOT true. If
           <m>A</m> is not invertible, then <m>A</m> must have fewer than <m>n</m> pivot
-          positions. This means the reduced row-echelon matrix will have at least one zero
+          positions (<xref ref="thm-invertible-matrix-theorem" text="type-global" />).
+          This means the reduced row-echelon matrix will have at least one zero
           on its main diagonal, and since that matrix is upper triangular, its determinant
-          is the product of the entries on the main diagonal, and hence <m>\det A = 0</m>.
+          is the product of the entries on the main diagonal
+          (<xref ref="thm-triangular-determinant" text="type-global" />), which is
+          <m>0</m>. Each elementary row operation multiplies the determinant by a nonzero
+          factor (<xref ref="thm-row-ops-determinant" text="type-global" />), so
+          <m>\det A</m> is a nonzero multiple of the determinant of the reduced matrix, and
+          hence <m>\det A = 0</m>.
         </p>
         <p>
           The fact that <m>\det A^{-1} = \dfrac{1}{\det A}</m> is shown in
@@ -117,7 +125,8 @@
       <proof>
         <p>
           <term>Case (I): <m>A</m> is not invertible.</term>
-          If <m>A</m> is not invertible, then <m>\det A = 0</m>. Also, if <m>A</m> is not
+          If <m>A</m> is not invertible, then <m>\det A = 0</m>
+          (<xref ref="thm-det-nonzero-iff-invertible" text="type-global" />). Also, if <m>A</m> is not
           invertible, then <m>AB</m> is not invertible by
           <xref ref="eg-noninvertible-product" text="type-global" />, and so
           <m>\det(AB) = 0</m>. Hence, in this case,
@@ -125,7 +134,8 @@
         </p>
         <p>
           <term>Case (II): <m>A</m> is invertible.</term>
-          Hence <m>A</m> can be written as a product of elementary matrices,
+          Hence <m>A</m> can be written as a product of elementary matrices, as in
+          <xref ref="eg-product-of-elementary" text="type-global" />,
           <md>
             A = E_1 E_2 \cdots E_p,
           </md>
@@ -175,7 +185,8 @@
       </statement>
       <proof>
         <p>
-          Since <m>A A^{-1} = I</m>, then
+          Since <m>A A^{-1} = I</m>, then by
+          <xref ref="thm-det-product" text="type-global" />
           <md>
             \det \left( A A^{-1} \right) = \det A \, \det A^{-1} = \det I = 1,
           </md>

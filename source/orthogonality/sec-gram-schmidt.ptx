@@ -13,11 +13,11 @@
       onto a subspace (<xref ref="thm-orthogonal-projection" text="type-global" />)
       needs an orthogonal
       basis of the subspace, and most bases are not orthogonal. The
-      Gram<ndash />Schmidt algorithm facilitates this: starting from any basis of a
+      Gram<ndash />Schmidt algorithm solves this problem: starting from any basis of a
       subspace, it subtracts off projections one vector at a time and leaves an
       orthogonal basis behind. Recording the algorithm in matrix form produces the
       <m>QR</m> factorization, the orthogonal counterpart of the elementary-matrix
-      factorization of <xref ref="sec-elementary-matrices" text="type-global" />.
+      factorization of <xref ref="eg-product-of-elementary" text="type-global" />.
     </p>
   </introduction>
 
@@ -467,7 +467,7 @@ currentpicture.addBox((-0.8,-0.8,-0.5),(3.1,3.1,3.0));
       <proof>
         <p>
           A nonzero subspace <m>W</m> has a basis
-          (<xref ref="subsec-dimension" text="type-global" />). Gram<ndash />Schmidt turns
+          (<xref ref="cor-subspaces-independent-spans" text="type-global" />). Gram<ndash />Schmidt turns
           it into an orthogonal basis of <m>W</m> by
           <xref ref="thm-gram-schmidt" text="type-global" />, and dividing each vector by
           its length turns that into an orthonormal basis.
@@ -478,8 +478,10 @@ currentpicture.addBox((-0.8,-0.8,-0.5),(3.1,3.1,3.0));
     <p>
       This corollary completes the work of
       <xref ref="sec-orthogonal-bases-projections" text="type-global" />. The results
-      there on the orthogonal projection and the decomposition
-      <m>\vec{b} = \vec{b}_{\parallel} + \vec{b}_{\perp}</m> were stated for a subspace
+      there on the orthogonal projection
+      (<xref ref="thm-orthogonal-projection" text="type-global" />) and the decomposition
+      <m>\vec{b} = \vec{b}_{\parallel} + \vec{b}_{\perp}</m>
+      (<xref ref="thm-orthogonal-decomposition" text="type-global" />) were stated for a subspace
       with an orthogonal basis, and now we know that every subspace has one.
     </p>
 
@@ -565,7 +567,7 @@ currentpicture.addBox((-0.8,-0.8,-0.5),(3.1,3.1,3.0));
   <subsection xml:id="subsec-orthonormal-from-orthogonal">
     <title>From Orthogonal to Orthonormal</title>
 
-    <p>
+    <p xml:id="p-normalizing-a-basis">
       To turn the orthogonal basis into an orthonormal one, divide each vector by its
       length:
       <md>
@@ -597,7 +599,7 @@ currentpicture.addBox((-0.8,-0.8,-0.5),(3.1,3.1,3.0));
       everything in <m>W</m>, and by <xref ref="thm-dim-complement" text="type-global" />
       there are <m>m - \dim W</m> of them. So together with the basis of <m>W</m> they
       make <m>m</m> orthonormal vectors in <m>\R^m</m>, an orthonormal basis of
-      <m>\R^m</m>.
+      <m>\R^m</m> (<xref ref="thm-orthogonal-sets-independent" text="type-global" />).
     </p>
 
     <example xml:id="eg-completing-orthonormal-basis">
@@ -870,8 +872,8 @@ currentpicture.addBox((-0.8,-0.8,-0.5),(3.1,3.1,3.0));
       </statement>
       <solution>
         <p>
-          The orthonormal vectors were found in
-          <xref ref="subsec-orthonormal-from-orthogonal" text="type-global" />. They are
+          The orthonormal vectors were found
+          <xref ref="p-normalizing-a-basis" text="custom">when we normalized this basis</xref>. They are
           the columns of
           <md>
             Q = \begin{bmatrix} \frac{1}{\sqrt{2}} \amp \frac{1}{\sqrt{6}} \amp -\frac{1}{\sqrt{3}} \\ \frac{1}{\sqrt{2}} \amp -\frac{1}{\sqrt{6}} \amp \frac{1}{\sqrt{3}} \\ 0 \amp \frac{2}{\sqrt{6}} \amp \frac{1}{\sqrt{3}} \end{bmatrix},
@@ -885,7 +887,8 @@ currentpicture.addBox((-0.8,-0.8,-0.5),(3.1,3.1,3.0));
           <m>\frac{2}{\sqrt{3}} = \sqrt{4/3}</m> are the lengths of
           <m>\vec{w}_1, \vec{w}_2, \vec{w}_3</m> from
           <xref ref="eg-gram-schmidt-r3" text="type-global" />. Since <m>A</m> is square,
-          <m>Q</m> is an orthogonal matrix.
+          <m>Q</m> is an orthogonal matrix
+          (<xref ref="def-orthogonal-matrix" text="type-global" />).
         </p>
       </solution>
     </example>
@@ -893,9 +896,11 @@ currentpicture.addBox((-0.8,-0.8,-0.5),(3.1,3.1,3.0));
     <remark xml:id="rem-why-qr">
       <title>Why Software Prefers <m>QR</m></title>
       <p>
-        Row reduction factors a matrix into elementary matrices, which can stretch
+        Row reduction factors a matrix into elementary matrices
+        (<xref ref="eg-product-of-elementary" text="type-global" />), which can stretch
         vectors by large amounts, so small rounding errors in the data can be magnified
-        along the way. An orthogonal factor <m>Q</m> changes no lengths at all, so it
+        along the way. An orthogonal factor <m>Q</m> changes no lengths at all
+        (<xref ref="cor-orthonormal-columns-lengths" text="type-global" />), so it
         cannot magnify an error. For this reason numerical software solves
         least-squares problems, and computes eigenvalues, with factorizations built from
         orthogonal matrices instead of with row reduction. The programs do not run
@@ -974,11 +979,12 @@ currentpicture.addBox((-0.8,-0.8,-0.5),(3.1,3.1,3.0));
         <p>
           <em>What <m>R</m> does.</em> It maps <m>(x, y, z)</m> to
           <m>(x + y, y, 2z)</m>: a shear in the <m>x</m>-direction proportional to
-          <m>y</m>, like the shears of
-          <xref ref="subsec-shear-projection" text="type-global" />, together with a
+          <m>y</m>, like the horizontal shear of
+          <xref ref="eg-horizontal-shear" text="type-global" />, together with a
           stretch by the factor <m>2</m> in the <m>z</m>-direction. (Here the two
           operations can be done in either order.) The cube becomes a slanted box, a
-          parallelepiped, of volume <m>\det R = 2</m>
+          parallelepiped, of volume <m>\det R = 2</m> by
+          <xref ref="thm-volume-det" text="type-global" />
           (<xref ref="fig-qr-cube-shear" text="type-global" />).
         </p>
         <p>
@@ -992,7 +998,8 @@ currentpicture.addBox((-0.8,-0.8,-0.5),(3.1,3.1,3.0));
           <m>x</m>-axis: it is the rotation through <m>45^\circ</m> about the
           <m>y</m>-axis. It preserves lengths, angles, and volumes, so the box is moved but
           not deformed (<xref ref="fig-qr-cube-rotate" text="type-global" />). In
-          particular the final box has volume <m>\det A = (\det Q)(\det R) = 2</m> as
+          particular the final box has volume <m>\det A = (\det Q)(\det R) = 2</m>
+          (<xref ref="thm-det-product" text="type-global" />) as
           well.
         </p>
       </solution>
@@ -1181,9 +1188,11 @@ currentpicture.addBox((-0.6,-0.6,-1.7),(3.3,2.1,2.9));
       The matrix of <xref ref="eg-qr-unit-cube" text="type-global" /> is
       <m>A = Q(\pi/4)R(1, 2)</m>. The transformed cube has volume
       <m>\det\bigl( Q(\theta)R(s, k) \bigr) = 1 \cdot k = k</m>, whatever <m>s</m> and
-      <m>\theta</m> are. The angle <m>\alpha</m> between the images of <m>\vec{e}_1</m>
+      <m>\theta</m> are. The angle <m>\alpha</m>
+      (<xref ref="def-angle-rn" text="type-global" />) between the images of <m>\vec{e}_1</m>
       and <m>\vec{e}_2</m> does not depend on <m>\theta</m> either, because
-      <m>Q(\theta)</m> preserves angles. It can be read off from
+      <m>Q(\theta)</m> preserves angles
+      (<xref ref="thm-orthogonal-matrix-properties" text="type-global" />). It can be read off from
       <m>R\vec{e}_1 = (1, 0, 0)</m> and <m>R\vec{e}_2 = (s, 1, 0)</m>:
       <md xml:id="eq-qr-angle" number="yes">
         \cos\alpha = \frac{s}{\sqrt{1 + s^2}}.
@@ -1202,8 +1211,8 @@ currentpicture.addBox((-0.6,-0.6,-1.7),(3.3,2.1,2.9));
         diagonal matrix of those entries. Then <m>R = DU</m>, where
         <m>U = D^{-1}R</m> is upper triangular with <m>1</m>'s on the diagonal. Such a
         <m>U</m> is a product of elementary matrices of the row-replacement type
-        (<xref ref="sec-elementary-matrices" text="type-global" />), each of which is a
-        shear. So <m>R</m> is a sequence of shears followed by stretches along the
+        (<xref ref="def-elementary-matrix" text="type-global" />), each of which is
+        <xref ref="p-shear-matrices" text="custom">a shear</xref>. So <m>R</m> is a sequence of shears followed by stretches along the
         coordinate axes.
       </p>
       <p>
@@ -1579,7 +1588,8 @@ currentpicture.addBox((-0.6,-0.6,-1.7),(3.3,2.1,2.9));
       </statement>
       <answer>
         <p>
-          From Exercise 1, <m>\vec{u}_1 = \frac{1}{\sqrt{3}}(1, 1, 1)</m> and
+          From <xref ref="exer-gram-schmidt-two" text="type-global" />,
+          <m>\vec{u}_1 = \frac{1}{\sqrt{3}}(1, 1, 1)</m> and
           <m>\vec{u}_2 = \frac{1}{\sqrt{2}}(-1, 0, 1)</m>, so
           <md alignment="align">
             <mrow>Q \amp = \begin{bmatrix} 1/\sqrt{3} \amp -1/\sqrt{2} \\ 1/\sqrt{3} \amp 0 \\ 1/\sqrt{3} \amp 1/\sqrt{2} \end{bmatrix},</mrow>

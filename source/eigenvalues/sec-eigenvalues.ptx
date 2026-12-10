@@ -59,7 +59,8 @@
       <li>
         <p>
           <em>Change coordinates with <m>P^{-1}</m>.</em> Express the same vector
-          in the eigenvector basis: <m>P^{-1}\vec{x} = (c_1,c_2)</m>.
+          in the eigenvector basis (<xref ref="def-change-of-basis" text="type-global" />):
+          <m>P^{-1}\vec{x} = (c_1,c_2)</m>.
         </p>
       </li>
       <li>
@@ -75,7 +76,7 @@
         </p>
       </li>
     </ol>
-    <p>
+    <p xml:id="p-change-scale-return">
       Thus <m>A\vec{x} = PDP^{-1}\vec{x}</m> for every <m>\vec{x}</m>, so
       <m>A = PDP^{-1}</m>. Read the product from right to left: change
       coordinates, scale, and return. This is why the columns of <m>P</m> in
@@ -107,7 +108,8 @@
         <p>
           Consider the matrix
           <m>P = \begin{bmatrix} 2 \amp -1 \\ 1 \amp 3 \end{bmatrix}</m> and note that
-          <m>P^{-1} = \frac{1}{7} \begin{bmatrix} 3 \amp 1 \\ -1 \amp 2 \end{bmatrix}</m>.
+          <m>P^{-1} = \frac{1}{7} \begin{bmatrix} 3 \amp 1 \\ -1 \amp 2 \end{bmatrix}</m>
+          (<xref ref="thm-two-by-two-inverse" text="type-global" />).
           Let us compute <m>P^{-1}AP</m>:
           <md>
             P^{-1}AP
@@ -195,7 +197,8 @@
           The process of finding an <em>invertible</em> matrix <m>P</m> and a
           <em>diagonal</em> matrix <m>D</m> such that <m>A = PDP^{-1}</m> is known as
           <term>diagonalizing</term> the matrix <m>A</m>, and <m>P</m> is referred to as
-          the <term>diagonalizing</term> matrix.
+          the <term>diagonalizing</term> matrix. If such matrices <m>P</m> and <m>D</m>
+          exist, then <m>A</m> is called <term>diagonalizable</term>.
         </p>
       </statement>
     </definition>
@@ -246,8 +249,7 @@
       </statement>
       <solution>
         <p>
-          Let <m>A = \begin{bmatrix} 2 \amp 3 \\ 2 \amp 3 \end{bmatrix}</m> and
-          <m>\vec{x} = \begin{bmatrix} 1 \\ 1 \end{bmatrix}</m>. Then
+          Multiplying gives
           <md>
             A\vec{x} = \begin{bmatrix} 2 \amp 3 \\ 2 \amp 3 \end{bmatrix}
               \begin{bmatrix} 1 \\ 1 \end{bmatrix}
@@ -265,7 +267,8 @@
       <title>A Geometric Eigenvector</title>
       <statement>
         <p>
-          Consider reflection with respect to the <m>x</m>-axis in <m>\R^2</m>, with matrix
+          Consider reflection with respect to the <m>x</m>-axis in <m>\R^2</m>
+          (<xref ref="eg-reflection-x-axis" text="type-global" />), with matrix
           <m>A = \begin{bmatrix} 1 \amp 0 \\ 0 \amp -1 \end{bmatrix}</m>, and take
           <m>\vec{x} = \vec{e}_1 = \begin{bmatrix} 1 \\ 0 \end{bmatrix}</m>. Is
           <m>\vec{x}</m> an eigenvector of <m>A</m>? If so, for which eigenvalue? Explain the
@@ -274,9 +277,7 @@
       </statement>
       <solution>
         <p>
-          Consider reflection with respect to the <m>x</m>-axis in <m>\R^2</m>, with matrix
-          <m>A = \begin{bmatrix} 1 \amp 0 \\ 0 \amp -1 \end{bmatrix}</m>, and take
-          <m>\vec{x} = \vec{e}_1 = \begin{bmatrix} 1 \\ 0 \end{bmatrix}</m>. Then
+          Multiplying gives
           <md>
             \begin{bmatrix} 1 \amp 0 \\ 0 \amp -1 \end{bmatrix}
             \begin{bmatrix} 1 \\ 0 \end{bmatrix}
@@ -608,7 +609,9 @@
       </md>
       This is a system of linear equations with coefficient matrix
       <m>\lambda I - A</m>, and if there exists a nontrivial solution <m>\vec{x}</m>, then
-      <m>(\lambda I - A)</m> is not invertible and therefore
+      <m>(\lambda I - A)</m> is not invertible
+      (<xref ref="thm-invertible-matrix-theorem" text="type-global" />) and therefore, by
+      <xref ref="thm-det-nonzero-iff-invertible" text="type-global" />,
       <md>
         \det(\lambda I - A) = 0.
       </md>
@@ -661,7 +664,8 @@
       <statement>
         <p>
           <term>Question: How can we calculate the eigenvectors of a matrix?</term>
-          Continue the previous example and find the eigenvectors.
+          Continue <xref ref="eg-characteristic-polynomial" text="type-global" /> and find
+          the eigenvectors.
         </p>
       </statement>
       <solution>

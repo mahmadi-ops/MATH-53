@@ -13,6 +13,39 @@
   <subsection xml:id="subsec-augmented-matrix">
     <title>The Augmented Matrix</title>
 
+    <definition xml:id="def-augmented-matrix">
+      <title>Augmented, Coefficient, and Constant Matrix</title>
+      <statement>
+        <p>
+          Consider a system of <m>m</m> linear equations in <m>n</m> variables, written
+          with the variables in the same order in every equation and the constants on the
+          right.
+        </p>
+        <p>
+          <ul>
+            <li>
+              <p>
+                The <term>coefficient matrix</term> is the rectangular array of numbers
+                with <m>m</m> rows and <m>n</m> columns whose <m>i</m>th row lists the
+                coefficients of the <m>i</m>th equation.
+              </p>
+            </li>
+            <li>
+              <p>
+                The <term>constant matrix</term> is the column of the <m>m</m> constants.
+              </p>
+            </li>
+            <li>
+              <p>
+                The <term>augmented matrix</term> is the coefficient matrix with the
+                constant matrix added as a last column, set off by a vertical line.
+              </p>
+            </li>
+          </ul>
+        </p>
+      </statement>
+    </definition>
+
     <example xml:id="eg-augmented-matrix">
       <title>Forming the Augmented Matrix</title>
       <statement>
@@ -31,7 +64,8 @@
       </statement>
       <solution>
         <p>
-          The system is represented by the <term>augmented matrix</term>
+          By <xref ref="def-augmented-matrix" text="type-global" />, the system is
+          represented by the augmented matrix
           <md>
             \left[ \begin{array}{ccc|c}
               1 \amp -2 \amp -7 \amp -1 \\
@@ -40,8 +74,7 @@
           </md>
         </p>
         <p>
-          Two other matrices associated with a system of linear equations are the
-          <term>coefficient matrix</term> and the <term>constant matrix</term>:
+          Its coefficient matrix and its constant matrix are
           <md>
             \begin{bmatrix} 1 \amp -2 \amp -7 \\ -1 \amp 3 \amp 6 \end{bmatrix},
             \qquad
@@ -55,7 +88,7 @@
       The three elementary operations of
       <xref ref="def-elementary-operations" text="type-global" /> become
       <term>elementary row operations</term> on the augmented matrix. The shorthand is
-      the one we used for equations, with <m>r_i</m>, denoting row <m>i</m>, in place of
+      the one we used for equations, with <m>r_i</m> denoting row <m>i</m>, in place of
       <m>E_i</m>:
       <md>
         <mrow>
@@ -72,7 +105,8 @@
       the row that changes; row <m>j</m> is only read, and is left as it was. Thus
       <m>-2r_1 + r_3</m> means <q>replace row <m>3</m> by row <m>3</m> minus twice row
       <m>1</m>,</q> and row <m>1</m> stays put. (Some books write this operation as
-      <m>r_3 \to r_3 - 2r_1</m>; the meaning is the same.)
+      <m>r_3 \to r_3 - 2r_1</m>; the meaning is the same.) When two operations are
+      written on one arrow, the one above the arrow is performed first.
     </p>
 
     <definition xml:id="def-row-equivalent">

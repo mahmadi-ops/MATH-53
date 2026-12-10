@@ -35,7 +35,8 @@
               <p>
                 <m>A\vec{X} = \vec{0}</m> has only the trivial solution,
                 <m>\vec{X} = \vec{0}</m>.
-                (Equivalently, <m>T_A(\vec{x}) = A\vec{x}</m> is one-to-one.)
+                (Equivalently, <m>T_A(\vec{x}) = A\vec{x}</m> is one-to-one, by
+                <xref ref="thm-injective-iff-trivial" text="type-global" />.)
               </p>
             </li>
             <li>
@@ -43,12 +44,18 @@
                 <m>A</m> can be transformed to <m>I_n</m> by elementary row operations.
               </p>
             </li>
-            <li><p><m>A</m> has <m>n</m> pivot positions.</p></li>
+            <li>
+              <p>
+                <m>A</m> has <m>n</m> pivot positions
+                (<xref ref="def-pivot" text="type-global" />).
+              </p>
+            </li>
             <li><p>The columns of <m>A</m> are linearly independent.</p></li>
             <li>
               <p>
                 The columns of <m>A</m> span <m>\R^n</m>.
-                (Equivalently, <m>T_A(\vec{x}) = A\vec{x}</m> is onto.)
+                (Equivalently, <m>T_A(\vec{x}) = A\vec{x}</m> is onto, by
+                <xref ref="def-surjective" text="type-global" />.)
               </p>
             </li>
             <li>
@@ -76,11 +83,11 @@
     </theorem>
 
     <remark xml:id="rem-imt-one-sided">
+      <title>One-Sided Inverses</title>
       <p>
         Conditions (8) and (9) are worth pausing over. They say that for
         <em>square</em> matrices, a one-sided inverse is automatically a two-sided
-        inverse. This is what completes the argument left unfinished in the proof of
-        <xref ref="thm-matrix-inverses-equivalences" text="type-global" />.
+        inverse.
       </p>
     </remark>
 
@@ -108,7 +115,9 @@
             invertible. Then condition (6) holds as well: the columns of <m>A</m> span
             <m>\R^n</m>, which says that <m>T_A</m> is onto. The same argument runs
             from (6) back to (2). For a square matrix, <m>T_A</m> is one-to-one exactly
-            when it is onto, and exactly when <m>A</m> is invertible.
+            when it is onto
+            (<xref ref="rem-square-injective-iff-surjective" text="type-global" />), and
+            exactly when <m>A</m> is invertible.
           </p>
         </feedback>
       </task>
@@ -133,7 +142,9 @@
               = \begin{bmatrix} 0 \\ 0 \end{bmatrix}.
             </md>
             Onto requires a pivot position in every row, and one-to-one requires a pivot
-            position in every column. Both can hold only when <m>m = n</m>, and then
+            position in every column. Both can hold only when <m>m = n</m>
+            (<xref ref="rem-wide-never-injective" text="type-global" /> and
+            <xref ref="rem-tall-never-surjective" text="type-global" />), and then
             <m>A</m> is invertible.
           </p>
         </feedback>
@@ -146,7 +157,9 @@
 
     <p>
       <term>(1) <m>\Longleftrightarrow</m> (2).</term>
-      We already discussed that if (1) holds, then the reduced row-echelon matrix of
+      We already discussed
+      (<xref ref="thm-matrix-inverses-equivalences" text="type-global" />) that if (1)
+      holds, then the reduced row-echelon matrix of
       <m>A</m> will be <m>I_n</m>, which means <m>A\vec{x} = \vec{0}</m> implies
       <m>\vec{x} = \vec{0}</m>, which is (2). Conversely, if (2) holds, then the system
       has no free variables, so after row reduction there is a leading one in every row.
@@ -156,25 +169,31 @@
 
     <p>
       <term>(1) <m>\Longleftrightarrow</m> (3).</term>
-      We already discussed this equivalence.
+      We already discussed this equivalence in
+      <xref ref="thm-matrix-inverses-equivalences" text="type-global" />.
     </p>
 
     <p>
       <term>(1) <m>\Longleftrightarrow</m> (4).</term>
-      We have also already discussed this equivalence. Note that the reduced row-echelon
+      We have also already discussed this equivalence
+      (<xref ref="thm-matrix-inverses-equivalences" text="type-global" />). Note that the
+      reduced row-echelon
       matrix being <m>I_n</m> is the same as having <m>n</m> pivot positions.
     </p>
 
     <p>
       <term>(2) <m>\Longleftrightarrow</m> (5).</term>
-      We proved a few sessions ago that the columns of <m>A</m> are linearly independent
+      We proved earlier
+      (<xref ref="thm-independence-trivial-solution" text="type-global" />) that the
+      columns of <m>A</m> are linearly independent
       if and only if <m>A\vec{x} = \vec{0}</m> implies <m>\vec{x} = \vec{0}</m>.
     </p>
 
     <p>
       <term>(3) <m>\Longleftrightarrow</m> (6).</term>
       If <m>A</m> can be transformed to <m>I_n</m>, then <m>A\vec{x} = \vec{b}</m> is a
-      consistent system of linear equations for all <m>\vec{b} \in \R^n</m>, and hence the
+      consistent system of linear equations for all <m>\vec{b} \in \R^n</m>
+      (<xref ref="rem-free-variables-count" text="type-global" />), and hence the
       columns of <m>A</m> span <m>\R^n</m>; i.e., for all <m>\vec{b}</m> in <m>\R^n</m> we
       can find a linear combination
       <md>
@@ -190,7 +209,8 @@
     <p>
       <term>(3) <m>\Longleftrightarrow</m> (7).</term>
       If <m>A</m> can be reduced to <m>I_n</m>, then we know that the solution to
-      <m>A\vec{x} = \vec{b}</m> exists uniquely for all <m>\vec{b} \in \R^n</m>.
+      <m>A\vec{x} = \vec{b}</m> exists uniquely for all <m>\vec{b} \in \R^n</m>
+      (<xref ref="rem-free-variables-count" text="type-global" />).
       Conversely, if <m>A\vec{x} = \vec{b}</m> has a unique solution for any
       <m>\vec{b} \in \R^n</m>, then the reduced row-echelon matrix cannot have a row of
       zeros, which means <m>I_n</m> is the reduced row-echelon matrix.
@@ -213,7 +233,8 @@
         </mrow>
       </md>
       so <m>A^T</m> is invertible and
-      <m>\left( A^T \right)^{-1} = \left( A^{-1} \right)^T</m>.
+      <m>\left( A^T \right)^{-1} = \left( A^{-1} \right)^T</m>, which is part (1) of
+      <xref ref="thm-inverses-transposes-products" text="type-global" />.
     </p>
     <p>
       Conversely, if <m>A^T</m> is invertible, then transposing each of
@@ -378,7 +399,9 @@
         <feedback>
           <p>
             True. In fact, every linear transformation satisfies
-            <m>T(\vec{0})=\vec{0}</m>; invertibility is not needed for this property.
+            <m>T(\vec{0})=\vec{0}</m>
+            (<xref ref="thm-linear-transformation-properties" text="type-global" />);
+            invertibility is not needed for this property.
             For a matrix transformation, <m>A\vec{0}=\vec{0}</m>.
             Condition (2) of
             <xref ref="thm-invertible-matrix-theorem" text="type-global" />
@@ -396,8 +419,10 @@
         </statement>
         <feedback>
           <p>
-            True. Every elementary matrix is invertible, so a product
-            <m>A=E_1 E_2 \cdots E_k</m> is invertible, with
+            True. Every elementary matrix is invertible
+            (<xref ref="obs-inverse-elementary" text="type-global" />), so a product
+            <m>A=E_1 E_2 \cdots E_k</m> is invertible
+            (<xref ref="thm-inverses-transposes-products" text="type-global" />), with
             <md>
               A^{-1}=E_k^{-1} E_{k-1}^{-1}\cdots E_1^{-1}.
             </md>
@@ -447,5 +472,14 @@
         </p>
       </solution>
     </example>
+
+    <p xml:id="p-interpolation-existence">
+      The theorem also supplies the half of the proof of
+      <xref ref="thm-interpolating-polynomial" text="type-global" /> that we postponed,
+      the existence of the interpolating polynomial. The system for its coefficients has
+      <m>n</m> equations in <m>n</m> unknowns, and we showed that a solution is unique
+      whenever one exists. When every <m>y_i = 0</m>, uniqueness leaves only the trivial
+      solution, so (2) <m>\Longrightarrow</m> (7) gives existence.
+    </p>
   </subsection>
 </section>

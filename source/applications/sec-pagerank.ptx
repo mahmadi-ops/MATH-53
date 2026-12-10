@@ -22,7 +22,7 @@
       The PageRank algorithm ranks pages by how many other pages link to them. A link from
       a more important page counts more than one from a less important page. For example,
       in <xref ref="fig-pagerank-graph" text="type-global" /> we would expect node
-      <m>0</m> to have a very high rank because every other node links to it.
+      <m>0</m> to have a very high rank because six of the other seven nodes link to it.
       Consequently, we would expect node <m>7</m> to have a fairly high rank because node
       <m>0</m> links to it, even though node <m>0</m> is the only node to do so.
     </p>
@@ -121,6 +121,7 @@
   </figure>
 
   <remark xml:id="rem-in-out-notation">
+    <title>The Notation at Work</title>
     <p>
       For example, in <xref ref="fig-pagerank-graph" text="type-global" />,
       <md>
@@ -269,7 +270,8 @@
 
     <p>
       Notice that every column of <m>H_0</m> sums to one <em>except</em> column
-      <m>2</m>, which sums to zero: <m>H_0</m> is not a stochastic matrix, because page
+      <m>2</m>, which sums to zero: <m>H_0</m> is not a stochastic matrix
+      (<xref ref="def-stochastic-matrix" text="type-global" />), because page
       <m>2</m> is a dangling page. This is exactly the problem addressed next.
     </p>
   </subsection>
@@ -314,7 +316,8 @@
             p_6(t+1) = \frac{p_3(t)}{3} + \frac{p_4(t)}{3} + \frac{p_5(t)}{2}
             + \underbrace{\frac{p_2(t)}{8}}_{\text{additional term}}.
           </md>
-          Now <m>H</m> is column stochastic and will preserve probabilities.
+          Now <m>H</m> is column stochastic and will preserve probabilities
+          (<xref ref="eg-stochastic-preserves-sum" text="type-global" />).
         </p>
       </solution>
     </example>
@@ -373,8 +376,11 @@
       <title>Question 6</title>
       <statement>
         <p>
-          Express the result of the previous question as a matrix equation and show that
-          it represents a Markov chain whose transition matrix is regular and stochastic.
+          Express the result of <xref ref="eg-pagerank-q5" text="type-global" /> as a
+          matrix equation and show that
+          it represents a Markov chain whose transition matrix is regular
+          (<xref ref="def-regular-matrix" text="type-global" />) and stochastic
+          (<xref ref="def-stochastic-matrix" text="type-global" />).
         </p>
       </statement>
       <solution>
@@ -412,8 +418,8 @@
             = \alpha \sum_{i=1}^{N} H_{ij} + (1-\alpha) \sum_{i=1}^{N} B_{ij}
             = \alpha(1) + (1-\alpha)(1) = 1.
           </md>
-          Also, it is obvious that <m>\alpha H + (1-\alpha)B</m> is a regular matrix,
-          since every entry is strictly positive.
+          Also, it is obvious that <m>\alpha H + (1-\alpha)B</m> is a regular matrix
+          when <m>\alpha \lt 1</m>, since every entry is then strictly positive.
         </p>
       </solution>
     </example>
@@ -423,7 +429,7 @@
       <statement>
         <p>
           Choose <m>\alpha = 0.85</m> and find the steady state of the Markov chain derived
-          in the previous question for the example shown in
+          in <xref ref="eg-pagerank-q6" text="type-global" /> for the example shown in
           <xref ref="fig-pagerank-graph" text="type-global" />.
         </p>
       </statement>
@@ -434,7 +440,8 @@
             T = \alpha H + \frac{(1-\alpha)}{N}
               \begin{bmatrix} 1 \amp \cdots \amp 1 \\ \vdots \amp \amp \vdots \\ 1 \amp \cdots \amp 1 \end{bmatrix}_{N \times N},
           </md>
-          we calculate the eigenvector corresponding to eigenvalue one, normalized to be a
+          we calculate the eigenvector corresponding to eigenvalue one
+          (<xref ref="thm-finding-steady-state" text="type-global" />), normalized to be a
           probability vector:
           <md>
             \vec{p}_* = \begin{bmatrix}

@@ -95,6 +95,9 @@
     <space ref="eg-transformation-by-multiplication" value="2.5in" />
     <space ref="eg-recovering-the-input" value="5.5in" />
     <space ref="eg-transformation-from-values" value="4in" />
+    <space ref="thm-linear-is-matrix-transformation" value="3in" />
+    <space ref="eg-matrix-of-linear-transformation" value="3in" />
+    <space ref="eg-linear-or-not" value="6.5in" />
     <space ref="eg-not-a-matrix-transformation" value="2.5in" />
     <space ref="eg-incomplete-linearity-test" value="5in" />
     <!-- 3.2 One-to-One and Onto Transformations -->
@@ -252,7 +255,7 @@
     <space ref="eg-stochastic-preserves-sum" value="2.5in" />
     <space ref="eg-stochastic-eigenvalue-one" value="3in" />
     <space ref="eg-stochastic-eigenvalue-bound" value="3in" />
-    <!-- 9.12 and 9.13: the book's proof only points to Example 9.15. -->
+    <!-- 9.13 and 9.14: the book's proof only points to Example 9.16. -->
     <space ref="thm-unique-steady-state" value="none" />
     <space ref="thm-finding-steady-state" value="none" />
     <space ref="eg-steady-state-alice" value="3.5in" />
@@ -308,6 +311,8 @@
   <keep ref="p-image-pixels" />
   <keep ref="p-grayscale" />
   <keep ref="fig-sca-gray" />
+  <!-- 6.1: the 2 x 2 determinant, where the recursion of the definitions starts. -->
+  <keep ref="p-det-two-by-two" />
   <!-- 6.4: the transformation T(x, y) = (u, v) that the derivation of the Jacobian -->
   <!-- determinant starts from. -->
   <keep ref="p-curved-patch" />
@@ -320,8 +325,8 @@
   <keep ref="p-cat-pictures" />
   <keep ref="fig-cat-basis" />
   <keep ref="fig-cat-blend" />
-  <!-- 8.2: eigenvectors of a transformation, for Theorem 8.17; basic eigenvectors -->
-  <!-- and the eigenspace, for Theorem 8.20; the two challenges (no answers in them). -->
+  <!-- 8.2: eigenvectors of a transformation, for Theorem 8.18; basic eigenvectors -->
+  <!-- and the eigenspace, for Theorem 8.21; the two challenges (no answers in them). -->
   <keep ref="p-eigen-of-transformation" />
   <keep ref="p-basic-eigenvectors-span" />
   <keep ref="p-eigenspace" />
@@ -419,29 +424,92 @@
     </p>
   </statement>
 
-  <!-- The book's statement gives the solutions and the solution derives      -->
-  <!-- them.  The handout asks for them.                                      -->
-  <statement ref="eg-parametric-solution" of="d019e14500ef">
+  <!-- 4.61: the book's statement ends with a hint. -->
+  <statement ref="eg-inverse-of-elementary" of="97698a3a56e9">
     <p>
-      Find all solutions of the system of linear equations in three variables that
-      we saw earlier,
+      Without using the matrix inversion algorithm
+      (<xref ref="alg-matrix-inversion" text="type-global" />), find the inverse of the
+      elementary matrix
       <md>
-        <mrow>
-          x_1 - 2x_2 - 7x_3 \amp = -1
-        </mrow>
-        <mrow>
-          -x_1 + 3x_2 + 6x_3 \amp = 0.
-        </mrow>
+        G = \begin{bmatrix}
+          1 \amp 0 \amp 0 \amp 0 \\
+          0 \amp 1 \amp 0 \amp 0 \\
+          -3 \amp 0 \amp 1 \amp 0 \\
+          0 \amp 0 \amp 0 \amp 1
+        \end{bmatrix}.
       </md>
     </p>
   </statement>
 
+  <!-- 1.6: Example 1.17 starts from the two solutions (a) and (b), so the handout -->
+  <!-- asks to check these two and leaves only (c) to decide.                      -->
+  <statement ref="eg-checking-solutions" of="aab2ce70326c">
+    <p>
+      For the system of <xref ref="eg-system-vocabulary" text="type-global" />, check
+      that (a) and (b) are solutions, and decide whether (c) is a solution:
+      <md>
+        <mrow>
+          \text{(a) } \amp x_1 = -3, \; x_2 = -1, \; x_3 = 0,
+        </mrow>
+        <mrow>
+          \text{(b) } \amp x_1 = 6, \; x_2 = 0, \; x_3 = 1,
+        </mrow>
+        <mrow>
+          \text{(c) } \amp x_1 = 0, \; x_2 = 0, \; x_3 = 0.
+        </mrow>
+      </md>
+    </p>
+      
+  </statement>
+
+  <!-- 3.37: parts (b) and (d) of the book say that T is one-to-one, which is the -->
+  <!-- question of Example 3.25.                                                  -->
+  <statement ref="eg-not-surjective-geometric" of="a8b5e4ebe8fe">
+    <p>
+      Let <m>T : \R^2 \to \R^3</m> be the matrix transformation of
+      <xref ref="eg-injective-geometric" text="type-global" />,
+      <m>T(\vec{x}) = A\vec{x}</m> with
+      <m>A = \begin{bmatrix} 1 \amp 0 \\ 1 \amp 1 \\ 0 \amp 1 \end{bmatrix}</m>, so
+      that <m>T(x, y) = (x,\, x + y,\, y)</m>.
+    </p>
+    <p>
+      <ol marker="(a)">
+        <li>
+          <p>
+            Find exactly which vectors
+            <m>\vec{b} = \begin{bmatrix} p \\ q \\ r \end{bmatrix}</m> are outputs of
+            <m>T</m>, and recover every input in that case. Is <m>T</m> onto?
+          </p>
+        </li>
+        <li>
+          <p>
+            What does part (a) tell you about whether <m>T</m> is one-to-one?
+          </p>
+        </li>
+        <li>
+          <p>
+            Suppose one of the three output entries is lost. In each of the three
+            cases, decide whether the two remaining entries still determine the
+            input, and give formulas for it.
+          </p>
+        </li>
+        <li>
+          <p>
+            Put (a) and (b) together: how many vectors of <m>\R^3</m> does <m>T</m>
+            reach, and how much does an output tell you about its input?
+          </p>
+        </li>
+      </ol>
+    </p>
+      
+  </statement>
+
   <!-- The book's statement says "where the span of u and v was the           -->
   <!-- yz-plane", which is the answer to the example before it.               -->
-  <statement ref="eg-span-adding-vector" of="a88fe2ba5914">
+  <statement ref="eg-span-adding-vector" of="3058c3f1086b">
     <p>
-      Consider the previous example, on the span of <m>\vec{u}</m> and
-      <m>\vec{v}</m>. Suppose we add another vector
+      Consider <xref ref="eg-span-plane" text="type-global" />, on the span of
+      <m>\vec{u}</m> and <m>\vec{v}</m>. Suppose we add another vector
       <m>\vec{w}</m>, and consider the span of <m>\vec{u}</m>, <m>\vec{v}</m>, and
       <m>\vec{w}</m>. What would happen to the span?
     </p>
@@ -488,7 +556,7 @@
   <!-- its body.  A paragraph needs an xml:id in the book.  "of" is a         -->
   <!-- fingerprint of the book's text, as for STATEMENT above.                -->
 
-  <!-- 1.17: the book's remark answers this question. -->
+  <!-- 1.18: the book's remark answers this question. -->
   <prompt ref="rem-geometric-interpretation" of="931f2f931363" workspace="2.5in">
     <p>
       What does the solution set of <xref ref="eg-parametric-solution" text="type-global"/>
@@ -515,19 +583,19 @@
     </p>
   </prompt>
 
-  <!-- 3.27, 3.36, 3.43: the claim stays, the reason is left for class. -->
-  <prompt ref="rem-wide-never-injective" of="b12a1c662e8a" workspace="2in">
+  <!-- 3.30, 3.39, 3.46: the claim stays, the reason is left for class. -->
+  <prompt ref="rem-wide-never-injective" of="627044f2b0f7" workspace="2in">
     <p>
       If <m>A</m> is an <m>m \times n</m> matrix with more columns than rows
       (<m>n \gt m</m>), then the transformation <m>T(\vec{x}) = A\vec{x}</m> is
-      <em>never</em> one-to-one. Why?
+      <em>never</em> one-to-one (<xref ref="def-injective" text="type-global" />). Why?
     </p>
   </prompt>
   <prompt ref="rem-tall-never-surjective" of="5e1d1c99fdfc" workspace="2in">
     <p>
       If <m>A</m> is an <m>m \times n</m> matrix with more rows than columns
       (<m>m \gt n</m>), then the transformation <m>T(\vec{x}) = A\vec{x}</m> is
-      <em>never</em> onto. Why?
+      <em>never</em> onto (<xref ref="def-surjective" text="type-global" />). Why?
     </p>
   </prompt>
   <prompt ref="rem-square-injective-iff-surjective" of="52aece403d1f" workspace="2.5in">
@@ -538,8 +606,8 @@
     </p>
   </prompt>
 
-  <!-- 3.45: the title asks the question; the book's body answers it. -->
-  <prompt ref="rem-rotation-is-linear" of="1c56ef6ba9e9" workspace="2.5in">
+  <!-- 3.48: the title asks the question; the book's body answers it. -->
+  <prompt ref="rem-rotation-is-linear" of="d69c11d7fe76" workspace="2.5in">
     <p>
       Justify your answer.
     </p>
@@ -562,9 +630,10 @@
       <m>AB</m> defined?
     </p>
   </prompt>
-  <prompt ref="rem-is-ab-symmetric" of="124086beaf50" workspace="2in">
+  <prompt ref="rem-is-ab-symmetric" of="d56cdc723c79" workspace="2in">
     <p>
-      Let <m>A</m> and <m>B</m> be symmetric matrices. Is <m>AB</m> symmetric? Justify
+      Let <m>A</m> and <m>B</m> be symmetric matrices
+      (<xref ref="def-symmetric" text="type-global" />). Is <m>AB</m> symmetric? Justify
       your answer.
     </p>
   </prompt>
@@ -583,14 +652,14 @@
   </prompt>
 
   <!-- 4.60, 4.62: the observations that the examples before them lead to. -->
-  <prompt ref="obs-left-multiplication" of="744ef6a61540" workspace="1.5in">
+  <prompt ref="obs-left-multiplication" of="27081d6bee17" workspace="1.5in">
     <p>
       Compare each product in <xref ref="eg-left-multiplication" text="type-global" />
       with <m>A</m>. What does left multiplication by an elementary matrix do to a
       matrix?
     </p>
   </prompt>
-  <prompt ref="obs-inverse-elementary" of="9334e3178a66" workspace="2in">
+  <prompt ref="obs-inverse-elementary" of="90af8ab26186" workspace="2in">
     <p>
       How can the inverse of an elementary matrix be found without the matrix inversion
       algorithm? Is every elementary matrix invertible, and is its inverse again an
@@ -599,7 +668,7 @@
   </prompt>
 
   <!-- 4.69: the claim of the remark, asked. -->
-  <prompt ref="rem-imt-one-sided" of="b353e92bb3a4" workspace="1.5in">
+  <prompt ref="rem-imt-one-sided" of="e568461f94f3" workspace="1.5in">
     <p>
       What do conditions (8) and (9) of
       <xref ref="thm-invertible-matrix-theorem" text="type-global" /> say about a
@@ -611,7 +680,7 @@
   <!-- hides the blocks (see assets/handouts.css), so the handout says what to -->
   <!-- do on paper.  4.6 leaves out the book's sentence on how each converse   -->
   <!-- goes.  No workspace: each problem has its own.                         -->
-  <prompt ref="intro-inverse-parsons" of="03fcb4d16829" workspace="none">
+  <prompt ref="intro-inverse-parsons" of="b45a09d1f629" workspace="none">
     <p>
       <em>Build the three proofs.</em> On this web page each is a Parsons exercise:
       arrange the valid blocks into a proof of the corresponding part of
@@ -619,7 +688,8 @@
       leaving one incorrect block unused. On paper, write each proof in the space
       below it. All matrices are <m>n\times n</m>.
       For parts (1) and (2), verify both products required by the definition of
-      an inverse, in the order specified. For part (3), use induction on the
+      an inverse (<xref ref="def-inverse" text="type-global" />), in the order
+      specified. For part (3), use induction on the
       number of factors, starting at <m>k=1</m>.
       Drag the blocks, or Tab into a puzzle and follow its keyboard instructions.
       Use the arrow keys and Space or Enter to select, move, and drop blocks.
@@ -657,9 +727,10 @@
       <m>0</m> to <m>255</m>? What happens if the operation is applied twice?
     </p>
   </prompt>
-  <prompt ref="p-image-transpose" of="40d8af4af704" workspace="2in">
+  <prompt ref="p-image-transpose" of="8bfc00118ebf" workspace="2in">
     <p>
-      What does transposing <m>M</m> do to the picture? Is the picture of <m>M^T</m> a
+      What does transposing <m>M</m> (<xref ref="def-transpose" text="type-global" />) do
+      to the picture? Is the picture of <m>M^T</m> a
       rotation of the picture of <m>M</m>?
     </p>
   </prompt>
@@ -675,37 +746,40 @@
           1 \amp 0 \amp 0 \amp 0
         \end{bmatrix}.
       </md>
-      What do the products <m>M K_n</m> and <m>K_m M</m> do to the picture? What does
+      What do the products <m>M K_n</m> and <m>K_m M</m>
+      (<xref ref="def-matrix-product" text="type-global" />) do to the picture? What does
       this say about the order of the factors in a product?
     </p>
   </prompt>
-  <prompt ref="p-quarter-turn" of="9a8041f07bfa" workspace="2in">
+  <prompt ref="p-quarter-turn" of="deabbd6f2f3f" workspace="2in">
     <p>
       How can a quarter turn of the picture be written as a product, using a transpose
       and a reversal matrix?
     </p>
   </prompt>
-  <prompt ref="p-permutation-matrix" of="9a05abb96b96" workspace="2.5in">
+  <prompt ref="p-permutation-matrix" of="92c095f3b1b5" workspace="2.5in">
     <p>
       A <term>permutation matrix</term> is a matrix obtained from an identity matrix by
       rearranging its rows; <m>K_n</m> is one. If <m>P</m> is an <m>m \times m</m>
       permutation matrix, then <m>PM</m> is the picture with its rows of pixels
-      shuffled. Why is <m>P</m> invertible, and how can the original picture be
+      shuffled. Why is <m>P</m> invertible
+      (<xref ref="def-invertible" text="type-global" />), and how can the original picture be
       recovered from <m>PM</m>? Check that <m>P^{-1} = P^T</m> for <m>P = K_4</m>.
     </p>
   </prompt>
 
   <!-- 5.22: the reason is left for class. -->
-  <prompt ref="rem-dimension-well-defined" of="f94f6c44c9ff" workspace="1.5in">
+  <prompt ref="rem-dimension-well-defined" of="39be9fec5493" workspace="1.5in">
     <p>
-      Why does the number of vectors in a basis of <m>H</m> not depend on which basis
+      Why does the number of vectors in a basis of <m>H</m>
+      (<xref ref="def-basis" text="type-global" />) not depend on which basis
       is chosen?
     </p>
   </prompt>
 
   <!-- 5.27, 5.32: the observations, asked. 5.32 keeps the book's convention on -->
   <!-- the words null space and kernel.                                        -->
-  <prompt ref="obs-rank-is-pivots" of="84602584649a" workspace="2in">
+  <prompt ref="obs-rank-is-pivots" of="9dc0ab4561e2" workspace="2in">
     <p>
       Look back at <xref ref="eg-rank-column-space" text="type-global" />. How can
       <m>\operatorname{rank} A</m> be read off from the pivots of <m>A</m>? Which
@@ -738,7 +812,7 @@
       <m>R</m> that leave the corner <m>(x_0, y_0)</m>.
     </p>
   </prompt>
-  <prompt ref="p-parallelogram-area" of="00c89b36ff59" workspace="3.5in">
+  <prompt ref="p-parallelogram-area" of="ab84916714af" workspace="3.5in">
     <p>
       Show that the parallelogram spanned by
       <m>\vec{a} = \begin{bmatrix} a_1 \\ a_2 \end{bmatrix}</m> and
@@ -756,7 +830,7 @@
     </p>
   </prompt>
 
-  <!-- 7.10: a question the book leaves open; asked with room. 9.3, 8.5: the -->
+  <!-- 7.10: a question the book leaves open; asked with room. 9.4, 8.5: the -->
   <!-- questions that open the steady states and diagonalization.             -->
   <prompt ref="rem-modify-ml" of="08da0fa49084" workspace="1.5in">
     <p>
@@ -770,7 +844,7 @@
       we diagonalize a matrix <m>A</m>? (How can we find <m>P</m> and <m>D</m>?)
     </p>
   </prompt>
-  <prompt ref="rem-steady-state-questions" of="702657a771d9" workspace="1.5in">
+  <prompt ref="rem-steady-state-questions" of="6f21dea0c316" workspace="1.5in">
     <p>
       When the state vectors of a Markov chain converge to a particular vector, that
       vector is called the <term>steady state vector</term>. How do we know if a Markov
@@ -779,14 +853,16 @@
     </p>
   </prompt>
 
-  <!-- 7.12, 8.19, 8.22: the claim of the remark, asked. -->
-  <prompt ref="rem-nul-col-are-subspaces" of="703472ac7871" workspace="2.5in">
+  <!-- 7.12, 8.20, 8.23: the claim of the remark, asked. -->
+  <prompt ref="rem-nul-col-are-subspaces" of="7edf13364739" workspace="2.5in">
     <p>
-      Show that the null space of an <m>m \times n</m> matrix is a subspace of
-      <m>\R^n</m>, and that its column space is a subspace of <m>\R^m</m>.
+      Show that the null space (<xref ref="def-null-space" text="type-global" />) of an
+      <m>m \times n</m> matrix is a subspace of
+      <m>\R^n</m>, and that its column space
+      (<xref ref="def-column-space" text="type-global" />) is a subspace of <m>\R^m</m>.
     </p>
   </prompt>
-  <prompt ref="rem-revisit-examples" of="6d07a4514988" workspace="2in">
+  <prompt ref="rem-revisit-examples" of="6c6598c86d67" workspace="2in">
     <p>
       Is the matrix <m>A</m> of <xref ref="eg-repeated-eigenvalue" text="type-global" />
       diagonalizable? Is the matrix <m>B</m> of
@@ -794,7 +870,7 @@
       with <xref ref="thm-diagonalizable-iff" text="type-global" />.
     </p>
   </prompt>
-  <prompt ref="rem-distinct-eigenvalues-diagonalizable" of="4505b9447c92" workspace="1.5in">
+  <prompt ref="rem-distinct-eigenvalues-diagonalizable" of="09203fd16ed6" workspace="1.5in">
     <p>
       Why is an <m>n \times n</m> matrix with <m>n</m> distinct eigenvalues
       diagonalizable?
@@ -805,7 +881,8 @@
   <prompt ref="p-mmn-vector-space" of="48296446a699" workspace="2in">
     <p>
       Let <m>\mathbb{M}_{mn}</m> denote the set of all <m>m \times n</m> matrices with
-      real entries. Why is <m>\mathbb{M}_{mn}</m> a vector space? Find its dimension by
+      real entries. Why is <m>\mathbb{M}_{mn}</m> a vector space
+      (<xref ref="def-vector-space" text="type-global" />)? Find its dimension by
       naming a basis.
     </p>
   </prompt>
@@ -815,7 +892,8 @@
       <m>A</m> entry <m>210</m> and <m>D</m> entry <m>75</m>; the pixel in row
       <m>601</m> and column <m>301</m>, on the floor of the box, has <m>A</m> entry
       <m>68</m> and the same <m>D</m> entry <m>75</m>. Use these two pixels to show that
-      <m>A</m> and <m>D</m> are linearly independent.
+      <m>A</m> and <m>D</m> are linearly independent
+      (<xref ref="def-linear-independence" text="type-global" />).
     </p>
   </prompt>
   <prompt ref="p-cat-blend" of="ef536e9ae63f" workspace="2in">
@@ -837,12 +915,14 @@
       <md>
         W = \operatorname{Span}\{A, D\} = \left\{ xA + yD \; \middle| \; x, y \in \R \right\}
       </md>
-      is a subspace of <m>\mathbb{M}_{780,520}</m>, and find its dimension.
+      is a subspace of <m>\mathbb{M}_{780,520}</m>
+      (<xref ref="rem-subspace-reminders" text="type-global" />), and find its dimension.
     </p>
   </prompt>
   <prompt ref="p-cats-coordinates" of="db6fd94e2462" workspace="2.5in">
     <p>
       With <m>\mathcal{B} = \{A, D\}</m>, what is the coordinate vector
+      (<xref ref="def-coordinate-vector" text="type-global" />)
       <m>[X]_{\mathcal{B}}</m> of <m>X = xA + yD</m>? Which subsets of <m>\R^2</m> do
       the blends, the combinations with <m>x + y = 1</m>, and <m>W</m> become under the
       coordinate mapping?
@@ -855,14 +935,16 @@
         M = \frac{1}{2}\left( A + D \right), \qquad \Delta = \frac{1}{2}\left( A - D \right),
       </md>
       the <term>average</term> and the <term>difference</term> of the two pictures.
-      Show that <m>\mathcal{C} = \{M, \Delta\}</m> is a second basis for <m>W</m>, and
+      Show that <m>\mathcal{C} = \{M, \Delta\}</m> is a second basis
+      (<xref ref="def-basis" text="type-global" />) for <m>W</m>, and
       write the blend <m>S_{\lambda}</m> in this basis.
     </p>
   </prompt>
   <prompt ref="p-cats-change-of-basis" of="ea11364bacc9" workspace="2.5in">
     <p>
       For <m>X = xA + yD</m>, find <m>[X]_{\mathcal{C}}</m>, and the matrix <m>P</m>
-      with <m>[X]_{\mathcal{C}} = P [X]_{\mathcal{B}}</m>. What is <m>P^{-1}</m>?
+      with <m>[X]_{\mathcal{C}} = P [X]_{\mathcal{B}}</m>
+      (<xref ref="def-change-of-basis" text="type-global" />). What is <m>P^{-1}</m>?
     </p>
   </prompt>
 
@@ -879,7 +961,7 @@
       <m>\operatorname{dist}(U, V)</m>. Which right triangle is hiding here?
     </p>
   </prompt>
-  <prompt ref="p-nearest-blends" of="02a7c0577e1e" workspace="2.5in">
+  <prompt ref="p-nearest-blends" of="eb6d2229ddc3" workspace="2.5in">
     <p>
       Take <m>P = A_0</m>, the <m>8 \times 6</m> patch around the alive cat's left eye,
       with the label <em>cat</em>, and <m>Q = D_0</m>, the patch from the same corner
@@ -887,11 +969,12 @@
       wall</em>. For the blends <m>S_{\lambda} = (1 - \lambda) A_0 + \lambda D_0</m>,
       <m>0 \leq \lambda \leq 1</m>, find <m>\operatorname{dist}(S_{\lambda}, A_0)</m>
       and <m>\operatorname{dist}(S_{\lambda}, D_0)</m> in terms of
-      <m>\| A_0 - D_0 \|</m>. What does the nearest-reference rule say for each
+      <m>\| A_0 - D_0 \|</m>. What does the nearest-reference rule
+      (<xref ref="def-nearest-reference" text="type-global" />) say for each
       <m>\lambda</m>?
     </p>
   </prompt>
-  <prompt ref="p-score-inequality" of="052dcead443d" workspace="2in">
+  <prompt ref="p-score-inequality" of="a3ad56541a86" workspace="2in">
     <p>
       Expand both sides of <m>\| X - P \|^2 \lt \| X - Q \|^2</m> to show that a
       picture <m>X</m> is closer to <m>P</m> than to <m>Q</m> exactly when
@@ -908,16 +991,18 @@
       <m>s(X) = (X - M) \cdot W</m>. What is the set where <m>s(X) = 0</m>?
     </p>
   </prompt>
-  <prompt ref="p-score-kernel" of="58bb0f7faca5" workspace="2.5in">
+  <prompt ref="p-score-kernel" of="21f4229d39c2" workspace="2.5in">
     <p>
       The map <m>T(X) = X \cdot W</m> is a linear transformation from
       <m>\mathbb{M}_{8,6}</m> to <m>\R</m>. What is its matrix with respect to the pixel
-      basis? What are its rank and the dimension of its kernel? What happens to the
+      basis? What are its rank (<xref ref="def-column-space" text="type-global" />) and
+      the dimension of its kernel
+      (<xref ref="def-kernel" text="type-global" />)? What happens to the
       score when a picture <m>G</m> in <m>\operatorname{Ker} T</m> is added to
       <m>X</m>?
     </p>
   </prompt>
-  <prompt ref="rem-picture-pythagoras" of="a7b8209416aa" workspace="1.5in">
+  <prompt ref="rem-picture-pythagoras" of="7f3a65707107" workspace="1.5in">
     <p>
       If <m>A \cdot B = 0</m>, show that
       <m>\| A + B \|^2 = \| A \|^2 + \| B \|^2</m>.
@@ -935,11 +1020,13 @@
   </prompt>
 
   <!-- 8.1: the derivation of the characteristic equation, worked out in class. -->
-  <prompt ref="p-eigenvalue-equation" of="d16a733cb517" workspace="2.5in">
+  <prompt ref="p-eigenvalue-equation" of="258cd17ba6ec" workspace="2.5in">
     <p>
       <term>Question: How can we calculate the eigenvalues of a matrix?</term> Rearrange
-      the defining equation <m>A\vec{x} = \lambda\vec{x}</m> into a homogeneous system.
-      For which <m>\lambda</m> does it have a nontrivial solution?
+      the defining equation <m>A\vec{x} = \lambda\vec{x}</m>
+      (<xref ref="def-eigenvalue" text="type-global" />) into a homogeneous system.
+      For which <m>\lambda</m> does it have a nontrivial solution
+      (<xref ref="rem-trivial-solution" text="type-global" />)?
     </p>
   </prompt>
 
@@ -975,7 +1062,7 @@
       <m>r_{k+1}</m> and <m>d_{k+1}</m> in terms of <m>s_k</m>, <m>i_k</m>,
       <m>r_k</m> and <m>d_k</m>, and write them in matrix form
       <m>\vec{S}_{k+1} = T\vec{S}_k</m>. Is the transition matrix <m>T</m> a stochastic
-      matrix?
+      matrix (<xref ref="def-stochastic-matrix" text="type-global" />)?
     </p>
   </prompt>
   <prompt ref="p-epidemic-steady-states" of="286d451ceb90" workspace="3in">
@@ -1010,13 +1097,15 @@
   </prompt>
   <prompt ref="p-carts-diagonalize" of="70f28c11b463" workspace="3in">
     <p>
-      Diagonalize <m>A</m>: find its eigenvalues and eigenvectors, and matrices
+      Diagonalize <m>A</m> (<xref ref="def-diagonalizable" text="type-global" />): find
+      its eigenvalues and eigenvectors, and matrices
       <m>P</m> and <m>D</m> with <m>A = PDP^{-1}</m>.
     </p>
   </prompt>
   <prompt ref="p-carts-decouple" of="c0d28beb5242" workspace="3.5in">
     <p>
-      Define <m>\vec{w}(t) = P^{-1}\vec{u}(t)</m>, the coordinates of the displacement
+      Define <m>\vec{w}(t) = P^{-1}\vec{u}(t)</m>, the coordinates
+      (<xref ref="def-coordinate-vector" text="type-global" />) of the displacement
       relative to the eigenvector basis. Show that
       <m>\vec{w}\,'' = -\frac{k}{m} D \vec{w}</m>, write out the two equations, and
       solve each one.

@@ -5,8 +5,10 @@
   <introduction>
     <p>
       In <xref ref="sec-images-as-matrices" text="title" /> we did arithmetic to
-      pictures, and in <xref ref="sec-superposition" text="title" /> we added and scaled
-      them. This section puts that arithmetic to work on a question of a new kind: given
+      pictures (<xref ref="fig-sca-negative" text="type-global" />), and in
+      <xref ref="sec-superposition" text="title" /> we added and scaled
+      them (<xref ref="fig-cat-blend" text="type-global" />). This section puts that
+      arithmetic to work on a question of a new kind: given
       a small patch of pixels, decide whether it was cut from the corner of the box where
       the cat's eye is, or from the same corner of the other photograph, where there is
       nothing but wall (<xref ref="fig-recognition-two-photos" text="type-global" />). The
@@ -19,8 +21,8 @@
       <caption>
         The two photographs the machine must tell apart, with the cut marked on each.
         The outlined rectangle occupies the same place in both<mdash />columns
-        <m>231</m> to <m>291</m> and rows <m>297</m> to <m>377</m> of the
-        <m>520 \times 780</m> grid of pixels<mdash />and the faint lines inside it divide
+        <m>231</m> to <m>290</m> and rows <m>297</m> to <m>376</m> of the
+        <m>780 \times 520</m> grid of pixels<mdash />and the faint lines inside it divide
         it into the <m>8 \times 6</m> array of <m>10 \times 10</m> blocks whose averages
         are the entries of the matrix. In <xref ref="fig-recognition-alive" text="type-global" />
         that rectangle holds the cat's left eye; in
@@ -46,9 +48,11 @@
     <p>
       Everything is built from tools already on the table: pictures as vectors and
       averages of pictures from <xref ref="sec-superposition" text="title" />,
-      coordinates from <xref ref="sec-coordinates" text="title" />, linear
-      transformations from <xref ref="sec-isomorphisms" text="title" />, and one import
-      from <xref ref="sec-determinant-volume" text="title" />: the dot product. The
+      coordinates (<xref ref="def-coordinate-vector" text="type-global" />), linear
+      transformations
+      (<xref ref="def-general-linear-transformation" text="type-global" />), and one import
+      from the chapter on determinants: the dot product
+      (<xref ref="def-dot-product" text="type-global" />). The
       result is a first step, not a finished subject, and the section ends with the
       failures as well as the successes. The failures are the more instructive half.
     </p>
@@ -145,8 +149,9 @@
     <p>
       It is worth naming what is being used here. Reading a picture through its pixel
       entries<mdash />listing them in a fixed order, say row by row<mdash />is the
-      coordinate map of <xref ref="sec-coordinates" text="title" /> taken with respect to
-      the pixel basis <m>\mathcal{E} = \{ E_{ij} \}</m> of
+      coordinate map of <xref ref="def-coordinate-vector" text="type-global" /> taken with
+      respect to the <xref ref="p-mmn-vector-space" text="custom">pixel basis</xref>
+      <m>\mathcal{E} = \{ E_{ij} \}</m> of
       <xref ref="sec-superposition" text="title" />, and that map is an isomorphism
       <md>
         \mathbb{M}_{mn} \;\longrightarrow\; \R^{mn},
@@ -232,7 +237,7 @@
 
     <p>
       The pictures this section will recognize are the two blocks of
-      <xref ref="subsec-superposition-numbers" text="title" />: the patch <m>A_0</m>
+      <xref ref="fig-cat-blocks" text="type-global" />: the patch <m>A_0</m>
       around the alive cat's left eye, and the patch <m>D_0</m> cut from the same corner
       of the dead-cat photograph, where the wall is bare<mdash />the rectangle marked in
       <xref ref="fig-recognition-two-photos" text="type-global" />. Enter them, together with a
@@ -293,7 +298,8 @@
         <p>
           The formula in <xref ref="def-picture-distance" text="type-global" /> reads a
           picture through its pixel entries<mdash />its coordinates with respect to the
-          pixel basis <m>\mathcal{E}</m> of
+          <xref ref="p-mmn-vector-space" text="custom">pixel basis</xref>
+          <m>\mathcal{E}</m> of
           <xref ref="sec-superposition" text="title" />. But
           <xref ref="tab-cat-coordinates" text="type-global" /> showed the same picture
           wearing different coordinates in a different basis. If we computed the same
@@ -303,7 +309,7 @@
       <answer>
         <p>
           No. Inside the plane of cats of
-          <xref ref="sec-superposition" text="title" />, the picture <m>A</m> has
+          <xref ref="fig-cats-two-bases" text="type-global" />, the picture <m>A</m> has
           <m>\mathcal{B}</m>-coordinates <m>\begin{bmatrix} 1 \\ 0 \end{bmatrix}</m>,
           whose formula gives <m>1</m>, and <m>\mathcal{C}</m>-coordinates
           <m>\begin{bmatrix} 1 \\ 1 \end{bmatrix}</m>, whose formula gives
@@ -317,9 +323,9 @@
             known as the Frobenius inner product on <m>\mathbb{M}_{mn}</m>; the pixel
             basis is orthonormal for it, and so is any other orthonormal basis, all of
             which return the same length. An arbitrary basis<mdash />such as
-            <m>\mathcal{B}</m> or <m>\mathcal{C}</m> above<mdash />does not. Inner
-            products and orthonormality belong to the course that follows this one; here
-            it is enough to fix one basis and never move.
+            <m>\mathcal{B}</m> or <m>\mathcal{C}</m> above<mdash />does not. Orthonormal
+            bases are a subject of a later chapter; here it is enough to fix one basis and
+            never move.
           </fn>
           Throughout this section that basis is fixed once and for all: the pixel basis,
           one coordinate per pixel, which is also exactly the choice under which
@@ -340,9 +346,9 @@
         <xref ref="def-picture-distance" text="type-global" /> has just carried it: read
         the picture through its pixel entries and run the formula. This section will cash
         that promise twice more, once for perpendicular pictures in
-        <xref ref="subsec-recognition-perpendicular" text="title" /> and once for the
+        <xref ref="def-picture-perpendicular" text="type-global" /> and once for the
         angle between two pictures in
-        <xref ref="subsec-recognition-limits" text="title" />.
+        <xref ref="def-picture-angle" text="type-global" />.
       </p>
     </remark>
   </subsection>
@@ -370,8 +376,8 @@
     <p xml:id="p-nearest-blends">
       Take <m>P = A_0</m> with the label <em>cat</em> and <m>Q = D_0</m> with the label
       <em>empty wall</em>, and test the rule first on pictures whose right answer we can
-      feel: the blends <m>S_{\lambda} = (1 - \lambda) A_0 + \lambda D_0</m> of
-      <xref ref="sec-superposition" text="title" />. No computer is needed, because both
+      feel: the blends <m>S_{\lambda} = (1 - \lambda) A_0 + \lambda D_0</m>, as in
+      <xref ref="fig-cat-blend" text="type-global" />. No computer is needed, because both
       distances collapse by algebra. Since
       <m>S_{\lambda} - A_0 = \lambda (D_0 - A_0)</m> and
       <m>S_{\lambda} - D_0 = (1 - \lambda)(A_0 - D_0)</m>, the scaling property of the
@@ -413,7 +419,7 @@
       and the rule declines, exactly as the algebra promised.
     </p>
 
-    <p>
+    <p xml:id="p-grain-model">
       Blends are a tame test: they live on the line segment joining the two references,
       drawn in coordinates in <xref ref="fig-cats-segment" text="type-global" />.
       A real second photograph of either corner would not. Sensors add
@@ -480,7 +486,7 @@
       </input>
     </sage>
 
-    <p>
+    <p xml:id="p-grain-surprise">
       At <c>sigma = 25</c> the rule is nearly perfect, and that should be more surprising
       than it looks. Grain of that size moves a shot about
       <m>25\sqrt{48} \approx 173</m> units<mdash />farther than the <m>125.2</m> that
@@ -501,8 +507,7 @@
 
     <p xml:id="p-score-inequality">
       The rule as stated computes two distances and compares them. Expanding both with
-      the identity <xref ref="eq-expand-square" /> of
-      <xref ref="subsec-recognition-distance" text="title" /> shows that it is secretly
+      the identity <xref ref="eq-expand-square" /> shows that it is secretly
       doing something simpler. The picture <m>X</m> is closer to <m>P</m> than to
       <m>Q</m> exactly when <m>\| X - P \|^2 \lt \| X - Q \|^2</m>, that is, when
       <md>
@@ -552,7 +557,7 @@
       empty side.
     </p>
 
-    <p>
+    <p xml:id="p-score-numbers">
       Multiplying out <m>(X - M) \cdot W</m> puts the same score in the form a machine
       would store:
       <md>
@@ -647,7 +652,8 @@
     </p>
 
     <p xml:id="p-score-kernel">
-      As in <xref ref="sec-matrix-of-transformation" text="title" />, the transformation
+      As the trace did in <xref ref="eg-trace-transformation" text="type-global" />, the
+      transformation
       <m>T</m> has a matrix with respect to the pixel basis: the <m>1 \times 48</m> row
       that lists the <m>48</m> weights. Because <m>W \neq 0</m>, that row is not the zero
       row, so <m>T</m> has rank <m>1</m>, and
@@ -678,13 +684,14 @@
         <m>S_{\lambda}</m> cuts through them at constant speed, and that is the whole
         geometric content of <m>s(S_{\lambda}) = 7839\,(1 - 2\lambda)</m>. The picture
         <m>W</m> stands perpendicular to every page, in the sense
-        <xref ref="subsec-recognition-perpendicular" text="title" /> makes precise.
+        <xref ref="def-picture-perpendicular" text="type-global" /> makes precise.
       </p>
     </remark>
 
     <p>
       The weight picture itself is worth looking at, and it is an old friend: for these
-      references, <m>W = A_0 - D_0</m> is exactly twice the difference picture
+      references, <m>W = A_0 - D_0</m> is exactly twice the
+      <xref ref="p-average-difference" text="custom">difference picture</xref>
       <m>\Delta</m> of <xref ref="sec-superposition" text="title" />. Its entries are
       near zero along the wall and the lighting that the two corners share, and largest
       in size at the eye, where they disagree (compare
@@ -898,7 +905,8 @@
         Read <xref ref="eq-expand-square" /> with <m>-B</m> in place of <m>Y</m>: it
         becomes <m>\| A + B \|^2 = \| A \|^2 + 2\, A \cdot B + \| B \|^2</m>, and the
         middle term is zero by assumption. The <m>3</m>-<m>4</m>-<m>5</m> triangle of
-        <xref ref="subsec-recognition-distance" text="title" /> was this identity in the
+        <xref ref="p-picture-distance-example" text="custom">the first example</xref> of
+        this section was this identity in the
         <m>2 \times 2</m> case.
       </p>
     </remark>
@@ -1027,7 +1035,8 @@
     </p>
 
     <p>
-      Now the surprise of <xref ref="subsec-recognition-nearest" text="title" /> can be
+      Now <xref ref="p-grain-surprise" text="custom">the surprise</xref> of
+      <xref ref="subsec-recognition-nearest" text="title" /> can be
       answered by counting directions. Grain at <m>\sigma = 25</m> moves a shot about
       <m>\sigma \sqrt{48} \approx 173</m> units, more than the <m>125.2</m> separating
       the references, and the verdicts survive anyway. They survive because those
@@ -1141,7 +1150,8 @@
       photographs<mdash />several of each thing, every one contaminated<mdash />and must
       build its own references out of them. The tool for combining several pictures into
       one has been in hand since <xref ref="sec-superposition" text="title" />: the
-      average. Before proving anything about it, look at what it does. The cell below
+      <xref ref="p-average-difference" text="custom">average</xref>. Before proving anything
+      about it, look at what it does. The cell below
       photographs the cat corner six times through deliberately brutal grain,
       <c>sigma = 35</c>, so that a single photograph is a poor memory, and puts the
       average of the six beside them.
@@ -1314,8 +1324,9 @@
               the first cell above prints.<fn xml:id="fn-recognition-root-k">
                 The <m>\sqrt{k}</m> here is the additivity of variance, not the central
                 limit theorem. At each pixel the <m>k</m> errors are independent with
-                mean <m>0</m> and standard deviation <m>\sigma</m><mdash />the grain
-                model of <xref ref="subsec-recognition-nearest" text="title" />, one
+                mean <m>0</m> and standard deviation <m>\sigma</m><mdash />the
+                <xref ref="p-grain-model" text="custom">grain model</xref> of
+                <xref ref="subsec-recognition-nearest" text="title" />, one
                 error <m>g_{ij}</m> per pixel per shot<mdash />so their average
                 <m>\overline{g}_{ij}</m> has standard deviation
                 <m>\sigma/\sqrt{k}</m>, a two-line computation whose whole content is
@@ -1610,8 +1621,9 @@
         <md>
           \Phi(125.2 / 50) = \Phi(2.504) \approx 0.9939:
         </md>
-        the expected accuracy is about <m>99.4</m> percent, which explains the nearly
-        perfect two-hundred-photograph result of
+        the expected accuracy is about <m>99.4</m> percent, which explains the
+        <xref ref="p-grain-surprise" text="custom">nearly
+        perfect two-hundred-photograph result</xref> of
         <xref ref="subsec-recognition-nearest" text="title" />. Note also what the
         formula watches: only the ratio of the separation <m>\| W \|</m> to the grain
         <m>\sigma</m><mdash />the total displacement <m>\sigma\sqrt{48}</m> never
@@ -1728,7 +1740,7 @@
 
     <p>
       Return to the clean references <m>P = A_0</m> and <m>Q = D_0</m>, so that the
-      numbers are the concrete ones of
+      numbers are the <xref ref="p-score-numbers" text="custom">concrete ones</xref> of
       <xref ref="subsec-recognition-score" text="title" />. The line that saved the
       verdicts from grain,
       <md>
@@ -1795,7 +1807,8 @@
       about <m>83</m> units and flips the verdict to <em>empty wall</em>; scaling moves
       it farther still, about <m>92</m>, and flips it too; the one-column shift moves it
       <m>74</m> units, the least of the three, and the verdict holds at <em>cat</em>.
-      Set the darkening beside the grain of
+      Set the darkening beside the
+      <xref ref="p-grain-surprise" text="custom">grain</xref> of
       <xref ref="subsec-recognition-nearest" text="title" />: grain moved a shot some
       <m>173</m> units and the verdict survived, while darkening moves it <m>83</m> and
       the verdict falls. Distance moved is not what decides. Only the score is. The
@@ -1832,8 +1845,7 @@
     <p>
       There is exactly one such <m>\theta</m> because the fraction lies between
       <m>-1</m> and <m>1</m>, and it lies there because of
-      <xref ref="lem-picture-dot-bound" text="type-global" />: the lemma proved in
-      <xref ref="subsec-recognition-perpendicular" text="title" /> is precisely the
+      <xref ref="lem-picture-dot-bound" text="type-global" />: the lemma is precisely the
       statement that this definition is legal. Perpendicular pictures are the case
       <m>\theta = \pi/2</m>.
     </p>
@@ -1904,17 +1916,17 @@
     </p>
 
     <p>
-      Each failure names the repair it is waiting for, and each repair is a course that
-      exists. One of them has already started here:
+      Each failure names the repair it is waiting for, and each repair exists. One of
+      them has already started here:
       <xref ref="def-picture-angle" text="type-global" /> divides out the overall scale
       of a picture so that only pattern remains, and it cost nothing but the dot
       product. Carried through properly, that repair and the practice of measuring pictures along a few
       well-chosen directions instead of all <m>48</m> at once are
-      the business of orthogonality, projections, and least squares<mdash />the linear
-      algebra that usually follows this book. And the deepest question raised
+      the business of orthogonality, projections, and least squares<mdash />the subject
+      of a later chapter. And the deepest question raised
       here<mdash />the verdict lived or died with one direction, <m>W</m>; which
       directions in a space does a matrix itself single out as the ones that
-      matter?<mdash />is not a later course at all. It is the next chapter.
+      matter?<mdash />comes even sooner. It is the next chapter.
     </p>
 
     <p>

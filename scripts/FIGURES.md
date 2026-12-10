@@ -25,6 +25,9 @@ files into the ignored `.cache/figure-theme/` directory. A process-local
 Fontconfig configuration gives XeLaTeX and Cairo the same Pagella font.
 PreFigure's Node renderer uses the official MathJax Pagella font through the
 scoped `figure-math-font.cjs` preload; installed library sources are unchanged.
+The same preload gives the arrow of `\vec` the measure it had before version 4.1
+of that font, so that no gap opens in front of the letter under the arrow;
+`assets/custom.js` does the same for the formulas of the web pages.
 The math rendering and accessible SVG variants retain their normal PreFigure
 pipeline. The TikZ preamble uses Pagella text and Palatino math.
 

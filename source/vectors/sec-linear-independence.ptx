@@ -11,7 +11,9 @@
         <p>
           Let <m>\{ \vec{u}_1, \vec{u}_2, \ldots, \vec{u}_k \}</m> be a set of vectors in
           <m>\R^n</m>. This set is <term>linearly independent</term> if no vector in the
-          set is in the span of the other vectors of that set.
+          set is in the span (<xref ref="def-span" text="type-global" />) of the other
+          vectors of that set. A set that is not linearly independent is called
+          <term>linearly dependent</term>.
         </p>
       </statement>
     </definition>
@@ -44,7 +46,7 @@
             \end{array} \right]
             \longrightarrow
             \left[ \begin{array}{cc|c}
-              1 \amp 0 \amp \frac{1}{2} \\ 0 \amp 1 \amp 0 \\ 0 \amp 0 \amp -\frac{1}{4}
+              1 \amp 0 \amp \frac{1}{2} \\ 0 \amp 1 \amp 0 \\ 0 \amp 0 \amp \frac{1}{2}
             \end{array} \right],
           </md>
           which has no solution. Hence <m>\vec{u}</m> is not in
@@ -86,8 +88,8 @@
         <p>
           Thus <m>\{ \vec{u}_1, \ldots, \vec{u}_k \}</m> in <m>\R^n</m> is linearly
           independent exactly when the system of linear equations <m>AX = 0</m> has only
-          the trivial solution, where <m>A</m> is the <m>n \times k</m> matrix having
-          these vectors as columns.
+          the trivial solution (<xref ref="rem-trivial-solution" text="type-global" />),
+          where <m>A</m> is the <m>n \times k</m> matrix having these vectors as columns.
         </p>
       </statement>
       <proof>
@@ -312,6 +314,7 @@
     </theorem>
 
     <remark xml:id="rem-too-many-vectors">
+      <title>More Vectors Than Entries</title>
       <p>
         In <xref ref="eg-express-as-combination" text="type-global" /> above, the set
         <m>\{ \vec{A}_1, \vec{A}_2, \vec{A}_3, \vec{A}_4, \vec{B} \}</m> in <m>\R^3</m>
@@ -321,7 +324,8 @@
       <p>
         The reason is that the associated homogeneous system has <m>n</m> equations in
         <m>k</m> unknowns; with <m>k \gt n</m> there are at most <m>n</m> pivots and hence
-        at least one free variable, so a nontrivial solution exists.
+        at least one free variable, so a nontrivial solution exists
+        (<xref ref="rem-free-variables-count" text="type-global" />).
       </p>
     </remark>
   </subsection>
@@ -346,7 +350,7 @@
 
     <figure xml:id="fig-dep-two-line">
       <caption>
-        Now <m>\vec{v}_2 = (-2,2,-4) = -2\vec{v}_1</m>. The set is linearly dependent, and two things collapse at once: the olive green range drops from a plane to a <em>line</em>, and the deep wine solution set grows from a point to a <em>line</em>. Click and drag the head of <m>\vec{x}</m> along that deep wine line <mdash /> the output never moves, which is precisely a nontrivial dependence relation.
+        Now <m>\vec{v}_1 = (1,-1,2)</m> and <m>\vec{v}_2 = (-2,2,-4) = -2\vec{v}_1</m>. The set is linearly dependent, and two things collapse at once: the olive green range drops from a plane to a <em>line</em>, and the deep wine solution set grows from a point to a <em>line</em>. Click and drag the head of <m>\vec{x}</m> along that deep wine line <mdash /> the output never moves, which is precisely a nontrivial dependence relation.
       </caption>
       <interactive xml:id="int-dep-two-line" iframe="demos-manim/axb.html?mat=1,-2:-1,2:2,-4&amp;x=3,0&amp;show=true" width="100%" aspect="5:4"/>
     </figure>
@@ -359,11 +363,12 @@
     </figure>
 
     <remark xml:id="rem-collapse">
+      <title>A Redundant Vector Adds Nothing</title>
       <p>
         This is <xref ref="def-linear-independence" text="type-global" /> made visible. In
-        the second figure <m>\vec{v}_2</m> lies in
-        <m>\operatorname{Span}\{\vec{v}_1\}</m>; in the third,
-        <m>\vec{v}_3</m> lies in
+        <xref ref="fig-dep-two-line" text="type-global" /> <m>\vec{v}_2</m> lies in
+        <m>\operatorname{Span}\{\vec{v}_1\}</m>; in
+        <xref ref="fig-dep-three-plane" text="type-global" />, <m>\vec{v}_3</m> lies in
         <m>\operatorname{Span}\{\vec{v}_1, \vec{v}_2\}</m>. Each redundant vector is one
         the span was already reaching, which is why adding it buys no new dimension.
       </p>
@@ -421,18 +426,17 @@
           <m>\{\vec{u}, \vec{v}, \vec{w}\}</m> is linearly <em>dependent</em>, so there are
           scalars <m>x, y, z</m>, not all zero, with
           <m>x\vec{u} + y\vec{v} + z\vec{w} = \vec{0}</m>. We want <m>a, b, c</m>, not all
-          zero, with <m>a + c = x</m>, <m>a + b = y</m>, <m>b + c = z</m>. That is the
-          system
+          zero, with <m>a + c = x</m>, <m>a + b = y</m>, <m>b + c = z</m>. Adding the
+          first two of these equations and subtracting the third gives
+          <m>2a = x + y - z</m>, and <m>b</m> and <m>c</m> are found in the same way:
           <md>
-            \begin{bmatrix} 1 \amp 0 \amp 1 \\ 1 \amp 1 \amp 0 \\ 0 \amp 1 \amp 1 \end{bmatrix}
-            \begin{bmatrix} a \\ b \\ c \end{bmatrix}
-            = \begin{bmatrix} x \\ y \\ z \end{bmatrix},
+            a = \frac{x + y - z}{2}, \qquad
+            b = \frac{y + z - x}{2}, \qquad
+            c = \frac{x + z - y}{2}.
           </md>
-          and the coefficient matrix has determinant
-          <m>1(1) - 0 + 1(1) = 2 \neq 0</m>. By
-          the Invertible Matrix Theorem, in the chapter on matrix algebra, it is invertible,
-          so the system has a unique solution <m>(a,b,c)</m>; and since
-          <m>(x,y,z) \neq \vec{0}</m>, that solution is not <m>\vec{0}</m> either.
+          These three numbers do satisfy the three equations. They are not all zero:
+          otherwise <m>x = a + c</m>, <m>y = a + b</m>, and <m>z = b + c</m> would all be
+          zero.
         </p>
         <p>
           For this choice of <m>a, b, c</m> the displayed identity gives
@@ -445,8 +449,8 @@
           contrapositive of the direction we wanted.
         </p>
         <p>
-          <term>A warning.</term> The <m>2</m> in that determinant is doing real work. The
-          same argument with <em>four</em> vectors and the cyclic sums
+          <term>A warning.</term> Solving for <m>a</m>, <m>b</m>, <m>c</m> is doing real
+          work. The same argument with <em>four</em> vectors and the cyclic sums
           <m>\vec{u}_1 + \vec{u}_2, \; \vec{u}_2 + \vec{u}_3, \;
           \vec{u}_3 + \vec{u}_4, \; \vec{u}_4 + \vec{u}_1</m> fails: those four sums always
           satisfy

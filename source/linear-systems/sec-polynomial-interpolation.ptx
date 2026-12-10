@@ -10,7 +10,7 @@
       found, it can be used to estimate <m>y</m>-values at points where no data was
       collected. Finding this polynomial may sound like a new kind of problem, but it is
       not: as we are about to see, it is a system of linear equations in disguise, and
-      the row reduction algorithm of <xref ref="sec-row-reduction" text="type-global"/>
+      the row reduction algorithm (<xref ref="alg-row-reduction" text="type-global" />)
       solves it.
     </p>
     <p xml:id="p-interpolation-setup">
@@ -204,8 +204,10 @@
 
   <p>
     In the language of this chapter, the theorem says that the <m>n \times (n+1)</m>
-    augmented matrix produced by the procedure above always row reduces without an
-    inconsistent row and without a free variable: its reduced row-echelon form has a
+    augmented matrix produced by the procedure of
+    <xref ref="rem-interpolation-steps" text="type-global" /> always row reduces without an
+    inconsistent row and without a free variable (compare
+    <xref ref="rem-free-variables-count" text="type-global" />): its reduced row-echelon form has a
     pivot in every variable column. Its hypotheses matter. The <m>x_i</m> must be
     distinct (two different <m>y</m>-values at the same <m>x</m> are impossible to fit),
     and the degree bound <m>n-1</m> is what makes the number of unknowns match the number
@@ -451,7 +453,7 @@
     wine), which is precisely what <m>p(x_i) = y_i</m> means.
   </p>
 
-  <p>
+  <p xml:id="p-ten-measurements">
     Let us be honest, though: a system of four equations can still be row reduced by
     hand, so the computer has not yet earned its keep. Now suppose an experiment
     produces <em>ten</em> measurements,

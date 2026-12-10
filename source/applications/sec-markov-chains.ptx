@@ -5,6 +5,41 @@
   <subsection xml:id="subsec-markov-motivation">
     <title>A First Example</title>
 
+    <definition xml:id="def-markov-chain">
+      <title>Markov Chain, State Vector, and Transition Matrix</title>
+      <statement>
+        <p>
+          A <term>Markov chain</term> describes a system that is in exactly one of
+          <m>n</m> states at each step <m>k = 0, 1, 2, \ldots</m> and that moves from
+          state to state by chance, in such a way that the probabilities for the next
+          step depend only on the state at the present step.
+        </p>
+        <p>
+          <ul>
+            <li>
+              <p>
+                The <term>state vector</term> <m>\vec{S}_k</m> is the vector in
+                <m>\R^n</m> whose <m>i</m>th entry is the probability that the system is
+                in state <m>i</m> at step <m>k</m>.
+              </p>
+            </li>
+            <li>
+              <p>
+                The <term>transition matrix</term> <m>T</m> is the <m>n \times n</m>
+                matrix whose <m>(i,j)</m>-entry is the probability that the system moves
+                to state <m>i</m> at the next step, given that it is in state <m>j</m>
+                now.
+              </p>
+            </li>
+          </ul>
+        </p>
+        <p>
+          The state vectors then satisfy <m>\vec{S}_{k+1} = T\vec{S}_k</m> for
+          <m>k = 0, 1, 2, \ldots</m>
+        </p>
+      </statement>
+    </definition>
+
     <example xml:id="eg-alice-lunch">
       <title>Alice's Lunch</title>
       <statement>
@@ -75,7 +110,7 @@
         <p>
           The initial state vector is
           <m>\vec{S}_0 = \begin{bmatrix} \frac{1}{2} \\ \frac{1}{2} \end{bmatrix}</m>, and
-          the <term>transition matrix</term> is
+          the transition matrix (<xref ref="def-markov-chain" text="type-global" />) is
           <md>
             T = \begin{bmatrix} 0 \amp \frac{1}{4} \\ 1 \amp \frac{3}{4} \end{bmatrix},
           </md>
@@ -98,7 +133,7 @@
               \vec{S}_6 \amp = T\vec{S}_5 = \begin{bmatrix} 0.2001 \\ 0.7999 \end{bmatrix},
             </mrow>
             <mrow>
-              \vec{S}_7 \amp = T\vec{S}_6 = \begin{bmatrix} 0.2001 \\ 0.7999 \end{bmatrix}.
+              \vec{S}_7 \amp = T\vec{S}_6 = \begin{bmatrix} 0.2000 \\ 0.8000 \end{bmatrix}.
             </mrow>
           </md>
         </p>
@@ -116,7 +151,8 @@
       <title>Steady State</title>
       <p>
         Sometimes, as in the example of the customer who ate lunch in restaurant <m>A</m>
-        or <m>B</m>, the state vectors converge to a particular vector, called the
+        or <m>B</m> (<xref ref="eg-alice-lunch" text="type-global" />), the state vectors
+        converge to a particular vector, called the
         <term>steady state</term> vector.
       </p>
       <p>
@@ -196,6 +232,7 @@
     </definition>
 
     <remark xml:id="rem-general-2x2-stochastic">
+      <title>A General <m>2 \times 2</m> Stochastic Matrix</title>
       <p>
         As an example, consider a <m>2 \times 2</m> stochastic matrix whose entries are
         all nonzero:
@@ -210,7 +247,8 @@
       <title>Stochastic Matrices Preserve Sums</title>
       <statement>
         <p>
-          Show that stochastic matrices (as defined above) preserve the sum of entries
+          Show that stochastic matrices
+          (<xref ref="def-stochastic-matrix" text="type-global" />) preserve the sum of entries
           when acting on vectors in <m>\R^n</m>.
         </p>
       </statement>
@@ -258,7 +296,7 @@
           probability vectors, they add up to one.
         </p>
         <p>
-          <term>(II)</term> Also,
+          <term>(II)</term> Also, by <xref ref="thm-det-transpose" text="type-global" />,
           <m>\det(A - \lambda I) = \det \left( (A - \lambda I)^T \right) = \det(A^T - \lambda I)</m>,
           which means <m>A</m> and <m>A^T</m> have the same eigenvalues.
         </p>
@@ -298,7 +336,8 @@
         </p>
         <p>
           Therefore <m>|\lambda x_i| \leq |x_i|</m> and hence <m>|\lambda| \leq 1</m>.
-          Finally, since <m>A</m> and <m>A^T</m> have the same eigenvalues, we have
+          Finally, since <m>A</m> and <m>A^T</m> have the same eigenvalues
+          (<xref ref="eg-stochastic-eigenvalue-one" text="type-global" />), we have
           completed the proof.
         </p>
       </solution>
@@ -312,7 +351,9 @@
       <title>Existence of a Unique Steady State</title>
       <statement>
         <p>
-          If the transition matrix <m>T</m> of a Markov chain is a regular stochastic
+          If the transition matrix <m>T</m> of a Markov chain is a regular
+          (<xref ref="def-regular-matrix" text="type-global" />) stochastic
+          (<xref ref="def-stochastic-matrix" text="type-global" />)
           matrix, then it has a unique steady state.
         </p>
       </statement>
@@ -329,9 +370,9 @@
       <title>Finding the Steady State</title>
       <statement>
         <p>
-          If an <m>n \times n</m> regular matrix <m>T</m> is the transition matrix of a
-          Markov chain, then the steady state vector can be found by solving
-          <m>\vec{S} = T\vec{S}</m>.
+          If an <m>n \times n</m> regular stochastic matrix <m>T</m> is the transition
+          matrix of a Markov chain, then the steady state vector can be found by solving
+          <m>\vec{S} = T\vec{S}</m> for a probability vector <m>\vec{S}</m>.
         </p>
       </statement>
       <proof>
@@ -355,19 +396,23 @@
       </statement>
       <solution>
         <p>
-          <term>(I)</term> <m>T</m> is a stochastic matrix, since the sum of entries in
+          <term>(I)</term> <m>T</m> is a stochastic matrix
+          (<xref ref="def-stochastic-matrix" text="type-global" />), since the sum of entries in
           each column is equal to one.
         </p>
         <p>
-          <term>(II)</term> <m>T</m> is a regular matrix, since
+          <term>(II)</term> <m>T</m> is a regular matrix
+          (<xref ref="def-regular-matrix" text="type-global" />), since
           <m>T^2 = \begin{bmatrix} \frac{1}{4} \amp \frac{3}{16} \\ \frac{3}{4} \amp \frac{13}{16} \end{bmatrix}</m>
           and all the entries of <m>T^2</m> are positive.
         </p>
         <p>
-          From (I) and (II), <m>T</m> has a unique steady state vector.
+          From (I) and (II), <m>T</m> has a unique steady state vector, by
+          <xref ref="thm-unique-steady-state" text="type-global" />.
         </p>
         <p>
-          To find it, solve <m>T\vec{S} = \vec{S}</m>, or <m>(T - I)\vec{S} = \vec{0}</m>,
+          To find it, as in <xref ref="thm-finding-steady-state" text="type-global" />,
+          solve <m>T\vec{S} = \vec{S}</m>, or <m>(T - I)\vec{S} = \vec{0}</m>,
           for <m>\vec{S} = \begin{bmatrix} a \\ b \end{bmatrix}</m>:
           <md>
             \left[ \begin{array}{cc|c}
@@ -428,7 +473,8 @@
           not regular. Therefore, we can ignore these two cases.
         </p>
         <p>
-          To compute <m>T^n</m>, we first diagonalize <m>T</m>. Computing the eigenvalues
+          To compute <m>T^n</m>, we first diagonalize <m>T</m>
+          (<xref ref="def-diagonalizable" text="type-global" />). Computing the eigenvalues
           and the eigenvectors gives
           <md>
             \lambda_1 = 1, \quad \lambda_2 = a + b - 1,
@@ -436,7 +482,7 @@
             \vec{x}_1 = \begin{bmatrix} b - 1 \\ a - 1 \end{bmatrix},
             \quad \vec{x}_2 = \begin{bmatrix} -1 \\ 1 \end{bmatrix}.
           </md>
-          Then
+          Then, by <xref ref="thm-powers-of-diagonalizable" text="type-global" />,
           <md>
             T^n = PD^nP^{-1}
             = \begin{bmatrix} b-1 \amp -1 \\ a-1 \amp 1 \end{bmatrix}

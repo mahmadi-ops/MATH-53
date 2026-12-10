@@ -7,8 +7,10 @@
       Rotations, reflections, projections, and shears are the geometric transformations of
       the plane one meets most often. Each is linear, and so each is given by a
       <m>2 \times 2</m> matrix. Because a linear transformation preserves linear
-      combinations, that matrix is completely determined by what the transformation does
-      to the two standard basis vectors <m>\vec{e}_1</m> and <m>\vec{e}_2</m>.
+      combinations (<xref ref="thm-linear-transformation-properties" text="type-global" />),
+      that matrix is completely determined by what the transformation does
+      to the two standard basis vectors <m>\vec{e}_1</m> and <m>\vec{e}_2</m>
+      (<xref ref="thm-linear-is-matrix-transformation" text="type-global" />).
     </p>
   </introduction>
 
@@ -28,7 +30,10 @@
     <remark xml:id="rem-rotation-is-linear">
       <title>Question: Is <m>R_\theta : \R^2 \to \R^2</m> a linear transformation?</title>
       <p>
-        Yes. Rotating the whole plane rigidly about the origin carries the parallelogram
+        Yes. It has the two properties of
+        <xref ref="def-linear-transformation" text="type-global" />, as the animation in
+        <xref ref="fig-rotation-is-linear" text="type-global" /> shows.
+        Rotating the whole plane rigidly about the origin carries the parallelogram
         determined by <m>\vec{u}</m> and <m>\vec{v}</m> to the parallelogram determined by
         <m>R_\theta(\vec{u})</m> and <m>R_\theta(\vec{v})</m>, so
         <m>R_\theta(\vec{u} + \vec{v}) = R_\theta(\vec{u}) + R_\theta(\vec{v})</m>;
@@ -107,7 +112,7 @@
 
     <p>
       Therefore the matrix of <m>R_\theta</m> is
-      <md>
+      <md xml:id="eq-rotation-matrix" number="yes">
         A_{R_\theta} = \begin{bmatrix}
           \cos\theta \amp -\sin\theta \\
           \sin\theta \amp \cos\theta
@@ -595,7 +600,8 @@
         <p>
           <term>(a)</term> Reflecting twice in the same line returns every vector to where
           it started, so <m>Q(\vec{v}) = Q(Q(\vec{u})) = \vec{u}</m>: the reflection
-          interchanges <m>\vec{u}</m> and <m>\vec{v}</m>. Since <m>Q</m> is linear,
+          interchanges <m>\vec{u}</m> and <m>\vec{v}</m>. Since <m>Q</m> is linear
+          (<xref ref="eg-reflection-y-mx" text="type-global" />),
           <md>
             Q(\vec{u} + \vec{v}) = \vec{v} + \vec{u},
             \qquad
@@ -700,7 +706,7 @@
                 </group>
                 <group at="vector-difference">
                   <line endpoints="((-1,2),(2,1))" stroke="#404040" thickness="2" arrows="1"/>
-                  <label p="(1.25,1.25)" alignment="ne" offset="(2,3)" color="#404040"><m>\vec{u}-\vec{v}</m></label>
+                  <label p="(1.6,1.4)" alignment="nw" offset="(0,0)" color="#404040"><m>\vec{u}-\vec{v}</m></label>
                 </group>
                 <group at="right-angle">
                   <line endpoints="((0.551,1.652),(0.702,1.601))" stroke="black" thickness="1"/>
@@ -757,6 +763,7 @@
             A = \begin{bmatrix} -1 \amp 0 \\ 0 \amp -1 \end{bmatrix}.
           </md>
           This can also be thought of as <m>R_\pi</m>, since
+          by <xref ref="eq-rotation-matrix" />
           <md>
             R_\pi = \begin{bmatrix} \cos\pi \amp -\sin\pi \\ \sin\pi \amp \cos\pi \end{bmatrix}
                   = \begin{bmatrix} -1 \amp 0 \\ 0 \amp -1 \end{bmatrix}.
@@ -824,7 +831,8 @@
         </p>
         <p>
           Note the contrast with <xref ref="eg-reflection-x-axis" text="type-global" />: a
-          reflection is one-to-one, while this projection is not, since every vector
+          reflection is one-to-one (<xref ref="def-injective" text="type-global" />), while
+          this projection is not, since every vector
           <m>\begin{bmatrix} x \\ y \end{bmatrix}</m> has the same image regardless of
           <m>y</m>.
         </p>
@@ -949,7 +957,8 @@
             \qquad
             \alpha = x - \beta = \frac{mx - y}{m - 1}.
           </md>
-          Linearity then leaves no choice:
+          Linearity (<xref ref="thm-linear-transformation-properties" text="type-global" />)
+          then leaves no choice:
           <md>
             T \begin{bmatrix} x \\ y \end{bmatrix}
             = \alpha\, T \begin{bmatrix} 1 \\ 1 \end{bmatrix}
@@ -957,7 +966,9 @@
             = \frac{mx - y}{m - 1} \begin{bmatrix} 1 \\ 1 \end{bmatrix}.
           </md>
           So there is at most one such <m>T</m>. There is exactly one, because this
-          formula is a matrix transformation, hence linear, and it meets both
+          formula is a matrix transformation, hence linear
+          (<xref ref="thm-matrix-transformations-linear" text="type-global" />), and it
+          meets both
           requirements: <m>(x, y) = (1, 1)</m> gives <m>\alpha = 1</m>, and
           <m>(x, y) = (1, m)</m> gives <m>\alpha = 0</m>.
         </p>

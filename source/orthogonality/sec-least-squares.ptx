@@ -44,7 +44,9 @@
         \vec{b} = \begin{bmatrix} 1 \\ 1 \\ 0 \end{bmatrix}.
       </md>
       The first two equations force <m>x_1 = x_2 = 1</m>, and then the third fails.
-      There is no solution. In <xref ref="ch-linear-systems" text="type-global" /> that
+      There is no solution: the system is inconsistent
+      (<xref ref="def-consistent" text="type-global" />). In
+      <xref ref="ch-linear-systems" text="type-global" /> that
       was the end of the story. But if the three equations are three measurements, each
       a little wrong, then <q>no solution</q> is not a practical answer. We still want
       the values of <m>x_1</m> and <m>x_2</m> that come closest to satisfying all three.
@@ -53,7 +55,8 @@
     <p>
       <q>Closest</q> needs a measure of the failure. For any <m>\vec{x}</m>, the vector
       <m>\vec{b} - A\vec{x}</m> lists how far each equation is from being satisfied, and
-      we measure its size by its length.
+      we measure its size by its length
+      (<xref ref="def-dot-product-rn" text="type-global" />).
     </p>
 
     <definition xml:id="def-least-squares-solution">
@@ -214,7 +217,8 @@
 
     <p>
       Here is the geometry behind the answer. As <m>\vec{x}</m> ranges over
-      <m>\R^n</m>, the vector <m>A\vec{x}</m> ranges over the column space of <m>A</m>.
+      <m>\R^n</m>, the vector <m>A\vec{x}</m> ranges over the column space of <m>A</m>
+      (<xref ref="def-column-space" text="type-global" />).
       So we are looking for the point of <m>\operatorname{Col} A</m> closest to
       <m>\vec{b}</m> (<xref ref="fig-least-squares-geometry" text="type-global" />). The
       picture suggests where it is: directly <q>below</q> <m>\vec{b}</m>, at the point
@@ -368,12 +372,15 @@ currentpicture.addBox((-1.6,-1.6,-0.6),(3.8,3.8,3.3));
         </p>
         <p>
           <alert>Step 1: <m>A^TA</m> is invertible.</alert> Suppose
-          <m>A^TA\vec{x} = \vec{0}</m>. Then
+          <m>A^TA\vec{x} = \vec{0}</m>. Then, by
+          <xref ref="thm-transpose-properties" text="type-global" /> and
+          <xref ref="eq-dot-as-matrix-product" />,
           <md>
             0 = \vec{x}^TA^TA\vec{x} = (A\vec{x})^T(A\vec{x}) = \| A\vec{x} \|^2,
           </md>
           so <m>A\vec{x} = \vec{0}</m>, and therefore <m>\vec{x} = \vec{0}</m> because the
-          columns of <m>A</m> are linearly independent. So the homogeneous system
+          columns of <m>A</m> are linearly independent
+          (<xref ref="thm-independence-trivial-solution" text="type-global" />). So the homogeneous system
           <m>(A^TA)\vec{x} = \vec{0}</m> has only the trivial solution, and the square
           matrix <m>A^TA</m> is invertible by the equivalence of conditions (1) and (2)
           of <xref ref="thm-invertible-matrix-theorem" text="type-global" />.
@@ -413,9 +420,10 @@ currentpicture.addBox((-1.6,-1.6,-0.6),(3.8,3.8,3.3));
     <remark xml:id="rem-least-squares-proof-ingredients">
       <title>What the Proof Used</title>
       <p>
-        Notice what the proof used: the dot product, the Pythagorean theorem of
-        <xref ref="subsec-orthogonal-vectors" text="type-global" />, and the single fact
-        <m>(\operatorname{Col} A)^{\perp} = \operatorname{Nul} A^T</m>. The picture of
+        Notice what the proof used: the dot product, the Pythagorean theorem
+        (<xref ref="thm-pythagorean-rn" text="type-global" />), and the single fact
+        <m>(\operatorname{Col} A)^{\perp} = \operatorname{Nul} A^T</m>
+        (<xref ref="thm-col-perp-nul-transpose" text="type-global" />). The picture of
         <xref ref="fig-least-squares-geometry" text="type-global" /> was a guide, but every
         step is algebra, valid in any dimension.
       </p>
@@ -512,8 +520,10 @@ currentpicture.addBox((-1.6,-1.6,-0.6),(3.8,3.8,3.3));
         <m>\vec{b} - A\vec{x}_*</m> is orthogonal to <m>\operatorname{Col} A</m>. In the
         language of <xref ref="sec-orthogonal-bases-projections" text="type-global" />,
         <m>A\vec{x}_*</m> is the orthogonal projection <m>\vec{b}_{\parallel}</m> of
-        <m>\vec{b}</m> onto <m>\operatorname{Col} A</m>, the residual is
-        <m>\vec{b}_{\perp}</m>, and the least-squares error is
+        <m>\vec{b}</m> onto <m>\operatorname{Col} A</m>
+        (<xref ref="def-orthogonal-projection" text="type-global" />), the residual is
+        <m>\vec{b}_{\perp}</m>
+        (<xref ref="thm-orthogonal-decomposition" text="type-global" />), and the least-squares error is
         <m>\| \vec{b}_{\perp} \|</m>. Since <m>A\vec{x}_* = A(A^TA)^{-1}A^T\vec{b}</m>
         by <xref ref="eq-ls-solution" />, the matrix
         <md xml:id="eq-ls-projection-matrix" number="yes">
@@ -535,12 +545,14 @@ currentpicture.addBox((-1.6,-1.6,-0.6),(3.8,3.8,3.3));
         are exactly the least-squares solutions of <m>A\vec{x} = \vec{b}</m>. Here is the
         argument, for readers of
         <xref ref="sec-orthogonal-bases-projections" text="type-global" />. The projection
-        <m>\vec{b}_{\parallel}</m> of <m>\vec{b}</m> onto <m>\operatorname{Col} A</m> lies
+        <m>\vec{b}_{\parallel}</m> of <m>\vec{b}</m> onto <m>\operatorname{Col} A</m>
+        (<xref ref="def-orthogonal-projection" text="type-global" />) lies
         in <m>\operatorname{Col} A</m>, so <m>\vec{b}_{\parallel} = A\vec{x}_*</m> for
         some <m>\vec{x}_*</m>; and <m>\vec{b} - A\vec{x}_* = \vec{b}_{\perp}</m> is in
         <m>(\operatorname{Col} A)^{\perp} = \operatorname{Nul} A^T</m>, so
         <m>\vec{x}_*</m> solves the normal equations. The arguments of Steps 2 and 3 of
-        the proof above apply to any solution of the normal equations and never use
+        the proof of <xref ref="thm-least-squares-independent" text="type-global" />
+        apply to any solution of the normal equations and never use
         independence, so every solution of the normal equations is a least-squares
         solution. Equality in <xref ref="eq-ls-pythagoras" /> holds exactly when
         <m>A(\vec{x}_* - \vec{x}) = \vec{0}</m>. So when the columns are dependent there
@@ -784,13 +796,15 @@ currentpicture.addBox((-1.5,-1.5,-1.1),(1.7,1.7,1.7));
       This subsection uses <xref ref="sec-gram-schmidt" text="type-global" />. Suppose
       <m>A</m> has independent columns and <m>A = QR</m> as in
       <xref ref="thm-qr-factorization" text="type-global" />. Substituting into the
-      normal equations <xref ref="eq-normal-equations" /> and using <m>Q^TQ = I</m>,
+      normal equations <xref ref="eq-normal-equations" /> and using <m>Q^TQ = I</m>
+      (<xref ref="thm-orthonormal-columns" text="type-global" />),
       <md alignment="align">
         <mrow>A^TA \amp = R^TQ^TQR = R^TR,</mrow>
         <mrow>A^T\vec{b} \amp = R^TQ^T\vec{b},</mrow>
       </md>
       so the normal equations read <m>R^TR\,\vec{x}_* = R^TQ^T\vec{b}</m>. Since
-      <m>R^T</m> is invertible it can be cancelled:
+      <m>R^T</m> is invertible (<xref ref="thm-inverses-transposes-products" text="type-global" />)
+      it can be cancelled:
       <md xml:id="eq-ls-qr" number="yes">
         R\,\vec{x}_* = Q^T\vec{b}.
       </md>
@@ -802,7 +816,7 @@ currentpicture.addBox((-1.5,-1.5,-1.1),(1.7,1.7,1.7));
       The same substitution simplifies the projection matrix <m>P = A(A^TA)^{-1}A^T</m>
       of <xref ref="eq-ls-projection-matrix" />. Since
       <m>A^TA = R^TR</m>, and the inverse of a product is the product of the inverses in
-      the reverse order,
+      the reverse order (<xref ref="thm-inverses-transposes-products" text="type-global" />),
       <md>
         (A^TA)^{-1} = (R^TR)^{-1} = R^{-1}(R^T)^{-1}.
       </md>
@@ -962,8 +976,8 @@ currentpicture.addBox((-1.5,-1.5,-1.1),(1.7,1.7,1.7));
         \vec{y} = \begin{bmatrix} y_1 \\ \vdots \\ y_m \end{bmatrix}.
       </md>
       Real data never lie exactly on a line, so this system is inconsistent, and we take
-      its least-squares solution. As in
-      <xref ref="sec-polynomial-interpolation" text="type-global" />, the unknowns are the
+      its least-squares solution. As in polynomial interpolation
+      (<xref ref="rem-interpolation-steps" text="type-global" />), the unknowns are the
       coefficients; the <m>t_i</m> and <m>y_i</m> are known numbers. The matrix
       <m>A</m> is called the <term>design matrix</term>.
     </p>
@@ -1135,7 +1149,7 @@ currentpicture.addBox((-1.5,-1.5,-1.1),(1.7,1.7,1.7));
       (<xref ref="fig-least-squares-co2" text="type-global" />). The residual vector
       <m>\vec{y} - A\vec{c}</m> is the part of the data that the line does not explain,
       and its length is a single number measuring how well the line fits. In the language
-      of <xref ref="sec-orthogonal-bases-projections" text="type-global" /> it is
+      of <xref ref="thm-orthogonal-decomposition" text="type-global" /> it is
       <m>\| \vec{y}_{\perp} \|</m>.
     </p>
 
@@ -1390,7 +1404,8 @@ currentpicture.addBox((-1.5,-1.5,-1.1),(1.7,1.7,1.7));
     <p>
       <alert>Least squares and interpolation.</alert>
       <xref ref="sec-polynomial-interpolation" text="type-global" /> fitted a polynomial
-      of degree <m>m - 1</m> exactly through <m>m</m> data points. That is the special
+      of degree <m>m - 1</m> exactly through <m>m</m> data points
+      (<xref ref="thm-interpolating-polynomial" text="type-global" />). That is the special
       case in which the design matrix is square and invertible: the system
       <m>A\vec{c} = \vec{y}</m> is consistent, the least-squares solution is the ordinary
       solution, and the error is zero. Least squares takes over when the model has fewer
@@ -1401,8 +1416,10 @@ currentpicture.addBox((-1.5,-1.5,-1.1),(1.7,1.7,1.7));
       <alert>A caution about overfitting.</alert> A smaller error is not the same as a
       better model. Adding coefficients to a model never increases the least-squares
       error, and with as many coefficients as data points the error reaches zero.
-      <xref ref="sec-polynomial-interpolation" text="type-global" /> showed what that can
-      cost. The degree-nine polynomial through the ten measurements there passes through
+      <xref ref="sec-polynomial-interpolation" text="type-global" /> showed
+      <xref ref="p-interpolation-caution" text="custom">what that can cost</xref>. The
+      degree-nine polynomial through
+      <xref ref="p-ten-measurements" text="custom">the ten measurements there</xref> passes through
       every point, and one step beyond the data it predicts <m>p(10) = -6</m>, although
       every measurement lies between <m>3</m> and <m>10</m>. The least-squares line for
       the same ten points, <m>y = \frac{56}{11} + \frac{37}{165}x</m>, misses every point

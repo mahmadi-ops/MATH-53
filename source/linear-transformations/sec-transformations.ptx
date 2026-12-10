@@ -66,7 +66,8 @@
       </md>
       In particular, <m>T(1,-1,2)=(-1,1)</m>. Every vector of the form
       <m>(1,-1,z)</m> has this same image: the transformation discards the
-      <m>z</m>-coordinate. The first two columns are independent, so inputs
+      <m>z</m>-coordinate. The first two columns are independent
+      (<xref ref="thm-independence-trivial-solution" text="type-global" />), so inputs
       have the same output precisely when their <m>x</m>- and
       <m>y</m>-coordinates agree.
     </p>
@@ -78,7 +79,8 @@
       <title>Matrix Transformation</title>
       <statement>
         <p>
-          If <m>T</m> acts by matrix multiplication of a matrix <m>A</m>, we call
+          If <m>T</m> acts by matrix multiplication of a matrix <m>A</m>
+          (<xref ref="def-matrix-vector-product" text="type-global" />), we call
           <m>T</m> a <term>matrix transformation</term>, and write
           <m>T_A(\vec{x}) = A\vec{x}</m>. The vector <m>T_A(\vec{x}) = A\vec{x}</m> is
           called the <term>image</term> of <m>\vec{x}</m>, and the set of all images is
@@ -662,7 +664,8 @@
           <term>(1) Preservation of addition.</term>
           Let <m>A</m> be <m>m \times n</m> with columns
           <m>\vec{A}_1, \ldots, \vec{A}_n</m>, and let
-          <m>\vec{x}, \vec{y} \in \R^n</m>. Then
+          <m>\vec{x}, \vec{y} \in \R^n</m>. Then, by
+          <xref ref="def-matrix-vector-product" text="type-global" />,
           <md>
             <mrow>
               T_A(\vec{x} + \vec{y}) \amp = A(\vec{x} + \vec{y})
@@ -700,6 +703,169 @@
       </proof>
     </theorem>
 
+    <theorem xml:id="thm-linear-is-matrix-transformation">
+      <title>Every Linear Transformation Is a Matrix Transformation</title>
+      <statement>
+        <p>
+          Let <m>T : \R^n \to \R^m</m> be a linear transformation. Then <m>T</m> is a
+          matrix transformation. Furthermore, <m>T</m> is induced by the <em>unique</em>
+          matrix
+          <md>
+            A = \begin{bmatrix}
+              T(\vec{e}_1) \amp T(\vec{e}_2) \amp \cdots \amp T(\vec{e}_n)
+            \end{bmatrix},
+          </md>
+          where <m>\vec{e}_j</m> is the <m>j</m>th column of the <m>n \times n</m> identity
+          matrix <m>I_n</m>, which has <m>1</m>s on its diagonal and <m>0</m>s everywhere
+          else, and <m>T(\vec{e}_j)</m> is the <m>j</m>th column of <m>A</m>.
+        </p>
+      </statement>
+      <proof>
+        <p>
+          Let <m>\vec{x} \in \R^n</m> have the entries <m>x_1, x_2, \ldots, x_n</m>. Then
+          <m>\vec{x} = x_1\vec{e}_1 + x_2\vec{e}_2 + \cdots + x_n\vec{e}_n</m>. Since
+          <m>T</m> preserves linear combinations
+          (<xref ref="thm-linear-transformation-properties" text="type-global" />),
+          <md>
+            T(\vec{x}) = x_1 T(\vec{e}_1) + x_2 T(\vec{e}_2) + \cdots + x_n T(\vec{e}_n)
+            = A\vec{x},
+          </md>
+          by <xref ref="def-matrix-vector-product" text="type-global" />. So <m>T</m> is a
+          matrix transformation.
+        </p>
+        <p>
+          To see that <m>A</m> is unique, suppose that <m>T(\vec{x}) = B\vec{x}</m> for all
+          <m>\vec{x} \in \R^n</m>. Then <m>T(\vec{e}_j) = B\vec{e}_j</m>, which is the
+          <m>j</m>th column of <m>B</m>. So <m>A</m> and <m>B</m> have the same columns, and
+          <m>B = A</m>.
+        </p>
+      </proof>
+    </theorem>
+
+    <example xml:id="eg-matrix-of-linear-transformation">
+      <title>Finding the Matrix of a Linear Transformation</title>
+      <statement>
+        <p>
+          Let <m>T : \R^2 \to \R^2</m> be the linear transformation defined by
+          <md>
+            T \begin{bmatrix} x \\ y \end{bmatrix}
+            = \begin{bmatrix} x + 2y \\ x - y \end{bmatrix}
+            \qquad \text{for each } \begin{bmatrix} x \\ y \end{bmatrix} \in \R^2.
+          </md>
+          Find the matrix <m>A</m> of <m>T</m>.
+        </p>
+      </statement>
+      <solution>
+        <p>
+          The columns of
+          <m>I_2 = \begin{bmatrix} 1 \amp 0 \\ 0 \amp 1 \end{bmatrix}</m> are
+          <m>\vec{e}_1</m> and <m>\vec{e}_2</m>, and
+          <md>
+            T(\vec{e}_1) = T \begin{bmatrix} 1 \\ 0 \end{bmatrix}
+            = \begin{bmatrix} 1 \\ 1 \end{bmatrix},
+            \qquad
+            T(\vec{e}_2) = T \begin{bmatrix} 0 \\ 1 \end{bmatrix}
+            = \begin{bmatrix} 2 \\ -1 \end{bmatrix}.
+          </md>
+          By <xref ref="thm-linear-is-matrix-transformation" text="type-global" />,
+          <md>
+            A = \begin{bmatrix} T(\vec{e}_1) \amp T(\vec{e}_2) \end{bmatrix}
+            = \begin{bmatrix} 1 \amp 2 \\ 1 \amp -1 \end{bmatrix}.
+          </md>
+        </p>
+        <p>
+          Note that in fact
+          <md>
+            T(\vec{x}) = A\vec{x}
+            = \begin{bmatrix} 1 \amp 2 \\ 1 \amp -1 \end{bmatrix}
+              \begin{bmatrix} x \\ y \end{bmatrix}
+            = \begin{bmatrix} x + 2y \\ x - y \end{bmatrix}.
+          </md>
+        </p>
+      </solution>
+    </example>
+
+    <example xml:id="eg-linear-or-not">
+      <title>Linear or Not?</title>
+      <statement>
+        <p>
+          Let <m>T_1 : \R^2 \to \R^2</m> and <m>T_2 : \R^2 \to \R^3</m> be the
+          transformations defined by
+          <md>
+            T_1 \begin{bmatrix} x \\ y \end{bmatrix}
+            = \begin{bmatrix} xy \\ x + y \end{bmatrix}
+            \qquad \text{and} \qquad
+            T_2 \begin{bmatrix} x \\ y \end{bmatrix}
+            = \begin{bmatrix} 2x \\ y \\ -x + 2y \end{bmatrix}.
+          </md>
+          Determine whether these transformations are linear or not and, if possible, find
+          the matrix corresponding to the transformation.
+        </p>
+      </statement>
+      <solution>
+        <p>
+          <m>T_1</m> is NOT linear, since it does not preserve the negative of a vector
+          (<xref ref="thm-linear-transformation-properties" text="type-global" />):
+          <md>
+            T_1(-\vec{x}) = T_1 \begin{bmatrix} -x \\ -y \end{bmatrix}
+            = \begin{bmatrix} xy \\ -x - y \end{bmatrix},
+            \qquad
+            -T_1(\vec{x}) = \begin{bmatrix} -xy \\ -x - y \end{bmatrix},
+          </md>
+          so <m>T_1(-\vec{x}) \neq -T_1(\vec{x})</m> whenever <m>xy \neq 0</m>.
+        </p>
+        <p>
+          <m>T_2</m> is a linear transformation, since
+          <md>
+            T_2(\vec{x})
+            = \begin{bmatrix} 2 \amp 0 \\ 0 \amp 1 \\ -1 \amp 2 \end{bmatrix}
+              \begin{bmatrix} x \\ y \end{bmatrix}
+            = \begin{bmatrix} 2x \\ y \\ -x + 2y \end{bmatrix}.
+          </md>
+          Hence <m>T_2</m> is a matrix transformation, and every matrix transformation is a
+          linear transformation
+          (<xref ref="thm-matrix-transformations-linear" text="type-global" />). By
+          <xref ref="thm-linear-is-matrix-transformation" text="type-global" />, the columns
+          of its matrix are the images of <m>\vec{e}_1</m> and <m>\vec{e}_2</m>:
+          <md>
+            T_2(\vec{e}_1) = \begin{bmatrix} 2 \\ 0 \\ -1 \end{bmatrix},
+            \qquad
+            T_2(\vec{e}_2) = \begin{bmatrix} 0 \\ 1 \\ 2 \end{bmatrix},
+            \qquad
+            A = \begin{bmatrix} 2 \amp 0 \\ 0 \amp 1 \\ -1 \amp 2 \end{bmatrix}.
+          </md>
+        </p>
+        <p>
+          One can also show that <m>T_2</m> is a linear transformation by showing that it
+          preserves vector addition and scalar multiplication. Let
+          <m>\vec{v} = \begin{bmatrix} x_1 \\ y_1 \end{bmatrix}</m> and
+          <m>\vec{u} = \begin{bmatrix} x_2 \\ y_2 \end{bmatrix}</m>, and let
+          <m>c \in \R</m>. Then
+          <md>
+            <mrow>
+              T_2(\vec{v} + \vec{u})
+              \amp = \begin{bmatrix}
+                2(x_1 + x_2) \\ y_1 + y_2 \\ -(x_1 + x_2) + 2(y_1 + y_2)
+              \end{bmatrix}
+            </mrow>
+            <mrow>
+              \amp = \begin{bmatrix} 2x_1 \\ y_1 \\ -x_1 + 2y_1 \end{bmatrix}
+              + \begin{bmatrix} 2x_2 \\ y_2 \\ -x_2 + 2y_2 \end{bmatrix}
+              = T_2(\vec{v}) + T_2(\vec{u}),
+            </mrow>
+            <mrow>
+              T_2(c\vec{v})
+              \amp = \begin{bmatrix} 2cx_1 \\ cy_1 \\ -cx_1 + 2cy_1 \end{bmatrix}
+              = c \begin{bmatrix} 2x_1 \\ y_1 \\ -x_1 + 2y_1 \end{bmatrix}
+              = c\,T_2(\vec{v}).
+            </mrow>
+          </md>
+          Note that the downside of this method is that it does not provide the matrix
+          <m>A</m>.
+        </p>
+      </solution>
+    </example>
+
     <example xml:id="eg-not-a-matrix-transformation">
       <title>Transformations That Are Not Matrix Transformations</title>
       <statement>
@@ -714,7 +880,10 @@
           <m>T(\vec{x}) = \vec{x} + \begin{bmatrix} 0 \\ 1 \end{bmatrix}</m>. You can
           easily check that <m>T</m> does not preserve <m>\vec{0}</m>, since
           <m>T(\vec{0}) = \begin{bmatrix} 0 \\ 1 \end{bmatrix} \neq \vec{0}</m>, and hence
-          it is not a linear transformation.
+          it is not a linear transformation
+          (<xref ref="thm-linear-transformation-properties" text="type-global" />), so by
+          <xref ref="thm-matrix-transformations-linear" text="type-global" /> it is not a
+          matrix transformation.
         </p>
         <p>
           Also, we cannot find a matrix <m>A</m> such that for all
@@ -814,7 +983,9 @@
         </p>
         <p>
           <term>(c)</term> The statement about columns is a statement about linear
-          transformations. If <m>T</m> is known to be linear, then
+          transformations
+          (<xref ref="thm-linear-is-matrix-transformation" text="type-global" />). If
+          <m>T</m> is known to be linear, then
           <m>T \begin{bmatrix} x \\ y \end{bmatrix} = xT(\vec{e}_1) + yT(\vec{e}_2)</m>
           by <xref ref="thm-linear-transformation-properties" text="type-global" />, so
           the two basis images determine <m>T</m>. For a function that is not known to be

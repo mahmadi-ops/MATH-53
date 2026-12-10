@@ -12,7 +12,8 @@
           A <term>linear transformation</term> from a vector space <m>V</m> to another
           vector space <m>W</m> is a rule that assigns to each <m>\vec{x} \in V</m> a
           unique vector <m>T(\vec{x}) \in W</m> and it preserves vector addition and
-          scalar multiplication.
+          scalar multiplication, as in
+          <xref ref="def-linear-transformation" text="type-global" />.
         </p>
         <p>
           Equivalently, for every <m>\vec{x}_1</m> and <m>\vec{x}_2 \in V</m> and
@@ -27,8 +28,11 @@
     </definition>
 
     <remark xml:id="rem-nul-col-are-subspaces">
+      <title>The Null Space and the Column Space Are Subspaces</title>
       <p>
-        The null space and the column space of an <m>m \times n</m> matrix are subspaces
+        The null space (<xref ref="def-null-space" text="type-global" />) and the column
+        space (<xref ref="def-column-space" text="type-global" />) of an
+        <m>m \times n</m> matrix are subspaces
         of <m>\R^n</m> and <m>\R^m</m> respectively.
       </p>
       <p>
@@ -66,13 +70,15 @@
           <ul>
             <li>
               <p>
-                <m>T</m> is one to one. That is, if <m>T(\vec{x}) = T(\vec{y})</m>, then
+                <m>T</m> is one to one, as in
+                <xref ref="def-injective" text="type-global" />. That is, if <m>T(\vec{x}) = T(\vec{y})</m>, then
                 <m>\vec{x} = \vec{y}</m>.
               </p>
             </li>
             <li>
               <p>
-                <m>T</m> is onto. That is, if <m>\vec{w} \in W</m>, there exists
+                <m>T</m> is onto, as in
+                <xref ref="def-surjective" text="type-global" />. That is, if <m>\vec{w} \in W</m>, there exists
                 <m>\vec{v} \in V</m> such that <m>T(\vec{v}) = \vec{w}</m>.
               </p>
             </li>
@@ -86,6 +92,7 @@
     </definition>
 
     <remark xml:id="rem-isomorphic-same">
+      <title>Why Isomorphic Spaces Count as the Same</title>
       <p>
         We consider isomorphic spaces to be the same, because there is a one-to-one
         correspondence between their elements and the structure of the vector space
@@ -144,7 +151,8 @@
         </p>
         <p>
           Using the isomorphism between <m>\mathbb{P}_2</m> and <m>\R^3</m> that sends
-          <m>ax^2 + bx + c</m> to <m>\begin{bmatrix} c \\ b \\ a \end{bmatrix}</m>, the
+          <m>ax^2 + bx + c</m> to <m>\begin{bmatrix} c \\ b \\ a \end{bmatrix}</m>
+          (<xref ref="eg-rn-isomorphic-pn" text="type-global" />), the
           matrix of <m>T</m> is
           <md>
             A = \begin{bmatrix} T(\vec{e}_1) \amp T(\vec{e}_2) \amp T(\vec{e}_3) \end{bmatrix}
@@ -158,7 +166,8 @@
           </md>
         </p>
         <p>
-          <term>(B)</term> No, since <m>A\vec{x} = \vec{0}</m> has non-trivial solutions:
+          <term>(B)</term> No, by <xref ref="thm-injective-iff-trivial" text="type-global" />,
+          since <m>A\vec{x} = \vec{0}</m> has non-trivial solutions:
           <md>
             \left[ \begin{array}{ccc|c}
               1 \amp 0 \amp 0 \amp 0 \\ 0 \amp 1 \amp 2 \amp 0

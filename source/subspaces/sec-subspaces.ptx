@@ -29,8 +29,8 @@
       <title>Which of These Is a Subspace?</title>
       <statement>
         <p>
-          Among the collection of vectors described below, which one is a subspace of
-          <m>\R^n</m>?
+          Each collection of vectors described below is a subset of <m>\R^3</m> or of
+          <m>\R^2</m>. Which one is a subspace?
         </p>
         <p>
           <ol>
@@ -158,7 +158,7 @@ currentpicture.addBox((-1.8,-1.8,-1.6),(4.8,4.8,3.2));
                 <line at="lns-line" endpoints="((-2.6,0.2),(2.6,2.0))" stroke="#5E011C" thickness="2"/>
                 <group at="lns-u">
                   <line endpoints="((0,0),(1.4,1.58))" stroke="#876801" thickness="2" arrows="1"/>
-                  <label p="(1.4,1.58)" alignment="e" offset="(6,2)" color="#876801"><m>\vec{u}</m></label>
+                  <label p="(1.4,1.58)" alignment="se" offset="(6,-4)" color="#876801"><m>\vec{u}</m></label>
                 </group>
                 <group at="lns-minus-u">
                   <line endpoints="((0,0),(-1.4,-1.58))" stroke="#606060" thickness="2" arrows="1"/>
@@ -533,7 +533,8 @@ currentpicture.addBox((-3.4,-2.4,-3.4),(3.8,3.4,3.6));
         <p>
           Let <m>H</m> be a nonempty collection of vectors in <m>\R^n</m>. Then <m>H</m>
           is a subspace of <m>\R^n</m> if and only if there exist vectors
-          <m>\{ \vec{u}_1, \ldots, \vec{u}_k \}</m> in <m>H</m> such that
+          <m>\{ \vec{u}_1, \ldots, \vec{u}_k \}</m> in <m>H</m> whose span
+          (<xref ref="def-span" text="type-global" />) is <m>H</m>:
           <md>
             H = \operatorname{Span}\{ \vec{u}_1, \ldots, \vec{u}_k \}.
           </md>
@@ -548,7 +549,9 @@ currentpicture.addBox((-3.4,-2.4,-3.4),(3.8,3.4,3.6));
           <m>\R^n</m>. We leave that to the reader to think about.
         </p>
         <p>
-          Pick a vector <m>\vec{u}_1 \in H</m>. If
+          If <m>H = \{ \vec{0} \}</m>, then
+          <m>H = \operatorname{Span}\{ \vec{0} \}</m> and we are done. Otherwise, pick a
+          vector <m>\vec{u}_1 \neq \vec{0}</m> in <m>H</m>. If
           <m>H = \operatorname{Span}\{ \vec{u}_1 \}</m>, then we are done. If
           <m>H \neq \operatorname{Span}\{ \vec{u}_1 \}</m>, then there exists another
           vector <m>\vec{u}_2 \in H</m> which is not in
@@ -574,8 +577,9 @@ currentpicture.addBox((-3.4,-2.4,-3.4),(3.8,3.4,3.6));
       <title>Subspaces Are Spans of Linearly Independent Vectors</title>
       <statement>
         <p>
-          If <m>H</m> is a subspace of <m>\R^n</m>, then there exist linearly independent
-          vectors <m>\{ \vec{u}_1, \ldots, \vec{u}_k \}</m> of <m>H</m> such that
+          If <m>H</m> is a subspace of <m>\R^n</m> and <m>H \neq \{ \vec{0} \}</m>, then
+          there exist linearly independent vectors
+          <m>\{ \vec{u}_1, \ldots, \vec{u}_k \}</m> of <m>H</m> such that
           <md>
             H = \operatorname{Span}\{ \vec{u}_1, \ldots, \vec{u}_k \}.
           </md>
@@ -583,8 +587,10 @@ currentpicture.addBox((-3.4,-2.4,-3.4),(3.8,3.4,3.6));
       </statement>
       <proof>
         <p>
-          Since the vectors <m>\vec{u}_i</m> we picked in the proof above are not in the
-          span of the previous vectors, they must be linearly independent.
+          Since <m>\vec{u}_1 \neq \vec{0}</m> and the other vectors <m>\vec{u}_i</m> we
+          picked in the proof above are not in the span of the previous vectors, they must
+          be linearly independent, as in part (b) of
+          <xref ref="eg-one-check-enough" text="type-global" />.
         </p>
       </proof>
     </corollary>

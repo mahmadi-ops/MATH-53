@@ -12,8 +12,35 @@
     function withPagella(config) {
         if (config && typeof config === "object") {
             config.output = Object.assign({}, config.output, { font: "mathjax-pagella" });
+            closeVectorGap(config);
         }
         return config;
+    }
+
+    // Since version 4.1 of the Pagella formula font, the arrow of \vec is measured in
+    // a way that leaves a gap in front of the letter under it. Once MathJax is ready,
+    // give the arrow the measure it had before: it stays where it is over the letter,
+    // and the gap closes.
+    function closeVectorGap(config) {
+        var startup = config.startup = Object.assign({}, config.startup);
+        var ready = startup.ready;
+        startup.ready = function () {
+            if (ready) {
+                ready.apply(this, arguments);
+            } else {
+                window.MathJax.startup.defaultReady();
+            }
+            try {
+                var arrow = window.MathJax.startup.document.outputJax.font.getChar("normal", 0x20D7);
+                var options = arrow && arrow[3];
+                if (options && options.sk && options.dx && !arrow[2]) {
+                    options.dx -= options.sk;
+                    options.sk = 0;
+                }
+            } catch (error) {
+                // Leave the font as it is.
+            }
+        };
     }
 
     if (window.MathJax) {
@@ -315,5 +342,86 @@
     checkpoints.forEach(function (checkpoint) {
         observer.observe(checkpoint, { subtree: true, childList: true, attributes: true,
             attributeFilter: ["aria-label", "data-semantic-speech-none"] });
+    });
+})();
+
+/* Cross-references in the feedback of a self-checking problem.
+
+   PreTeXt gives every cross-reference its in-place preview once, when the
+   page loads. Runestone writes its feedback later, so a cross-reference there
+   had no preview, and a click left the page. This opens the same preview under
+   the feedback. A second click closes it, and checking an answer again removes
+   it. Cross-references that PreTeXt has set up itself (they carry
+   data-knowl-uid) are left alone, and so is a click that asks for a new tab. */
+(function () {
+    var previews = new WeakMap();   // link -> its preview
+
+    function label(link, isOpen) {
+        var name = link.getAttribute("data-base-title");
+        if (!name) {
+            name = link.getAttribute("title") || link.textContent;
+            link.setAttribute("data-base-title", name);
+        }
+        var verb = link.getAttribute(isOpen ? "data-close-label" : "data-reveal-label") ||
+            (isOpen ? "Close" : "Reveal");
+        link.setAttribute("title", verb + " " + name);
+        link.setAttribute("aria-label", verb + " " + name);
+        link.setAttribute("aria-expanded", String(isOpen));
+        link.classList.toggle("active", isOpen);
+    }
+
+    function show(link, preview, isOpen) {
+        preview.style.display = isOpen ? "" : "none";
+        label(link, isOpen);
+        if (isOpen) preview.scrollIntoView({ block: "nearest" });
+    }
+
+    function create(link) {
+        var preview = document.createElement("div");
+        preview.className = "knowl__content";
+        preview.style.display = "none";
+
+        // Outside the feedback box: that is a live region, so a screen reader
+        // would read the whole preview aloud. (A link in a preview has no
+        // feedback box around it; its preview goes after its paragraph.)
+        var feedback = link.closest(".alert");
+        (feedback || link.parentElement).after(preview);
+        if (feedback) {
+            var watcher = new MutationObserver(function () {
+                if (link.isConnected) return;
+                watcher.disconnect();
+                preview.remove();
+            });
+            watcher.observe(feedback.parentElement, { childList: true, subtree: true });
+        }
+
+        fetch(link.getAttribute("data-knowl")).then(function (response) {
+            if (!response.ok) throw new Error(String(response.status));
+            return response.text();
+        }).then(function (text) {
+            var body = new DOMParser().parseFromString(text, "text/html").body;
+            while (body.firstChild) preview.appendChild(body.firstChild);
+            show(link, preview, true);
+            return window.MathJax.typesetPromise([preview]);
+        }).then(function () {
+            preview.scrollIntoView({ block: "nearest" });
+        }).catch(function () {
+            if (!preview.firstChild) window.location.href = link.href;
+        });
+        return preview;
+    }
+
+    document.addEventListener("click", function (event) {
+        if (event.defaultPrevented || event.button || event.ctrlKey || event.metaKey ||
+            event.shiftKey || event.altKey || document.readyState !== "complete") return;
+        var link = event.target.closest("a[data-knowl]");
+        if (!link || link.hasAttribute("data-knowl-uid")) return;
+        event.preventDefault();
+        var preview = previews.get(link);
+        if (!preview || !preview.isConnected) {
+            previews.set(link, create(link));
+        } else {
+            show(link, preview, preview.style.display === "none");
+        }
     });
 })();

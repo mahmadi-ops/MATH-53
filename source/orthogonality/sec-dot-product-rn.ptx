@@ -5,7 +5,8 @@
   <introduction>
     <p>
       <xref ref="sec-determinant-volume" text="type-global" /> introduced the dot product,
-      length, and angle in <m>\R^3</m> in order to measure volume. This short section
+      length, and angle in <m>\R^3</m>
+      (<xref ref="def-dot-product" text="type-global" />) in order to measure volume. This short section
       lifts those definitions to <m>\R^n</m>, where there is no picture to lean on but
       every formula survives unchanged, and it records the handful of algebraic rules
       that the rest of the chapter uses on every page.
@@ -166,7 +167,7 @@ currentpicture.addBox((-1.4,-1.4,-0.9),(5.4,5.0,4.1));
     <p>
       The right sides of <xref ref="eq-length-r2" /> and <xref ref="eq-length-r3" /> are
       both the dot product of <m>\vec{u}</m> with itself, and the dot product of
-      <xref ref="sec-determinant-volume" text="type-global" />,
+      <xref ref="def-dot-product" text="type-global" />,
       <m>\vec{u} \cdot \vec{v} = u_1v_1 + u_2v_2 + u_3v_3</m>, is the same recipe with two
       different vectors: multiply matching coordinates and add.
     </p>
@@ -174,7 +175,8 @@ currentpicture.addBox((-1.4,-1.4,-0.9),(5.4,5.0,4.1));
     <p>
       Nothing in that recipe cares how many coordinates there are.
       <xref ref="sec-recognition" text="type-global" /> already used this observation to
-      measure the distance between two pictures, which have one coordinate per pixel. In
+      measure the distance between two pictures
+      (<xref ref="def-picture-distance" text="type-global" />), which have one coordinate per pixel. In
       <m>\R^n</m> with <m>n \ge 4</m> there is no triangle to look at, so we turn the
       argument around: we take the formula as the <em>definition</em>, and then check
       that what it defines deserves the names <q>length</q> and <q>perpendicular.</q>
@@ -563,12 +565,12 @@ currentpicture.addBox((-1.4,-1.4,-0.9),(5.4,5.0,4.1));
       angle between its legs is a right angle. In higher dimensions we have not yet said
       what an angle <em>is</em>. The formula
       <m>\vec{u} \cdot \vec{v} = \| \vec{u} \| \, \| \vec{v} \| \cos\theta</m> of
-      <xref ref="sec-determinant-volume" text="type-global" /> suggests the answer, but
+      <xref ref="def-dot-product" text="type-global" /> suggests the answer, but
       before it can be used as a definition we must know that the number
       <m>\dfrac{\vec{u} \cdot \vec{v}}{\| \vec{u} \| \, \| \vec{v} \|}</m> lies between
       <m>-1</m> and <m>1</m>, since otherwise it is not the cosine of anything. That is
       the content of the next theorem, which
-      <xref ref="sec-recognition" text="type-global" /> proved for pictures.
+      <xref ref="lem-picture-dot-bound" text="type-global" /> proved for pictures.
     </p>
 
     <theorem xml:id="thm-cauchy-schwarz">
@@ -689,16 +691,19 @@ currentpicture.addBox((-1.4,-1.4,-0.9),(5.4,5.0,4.1));
     <title>The Dot Product as a Matrix Product</title>
 
     <p>
-      A vector in <m>\R^n</m> is also an <m>n \times 1</m> matrix, and its transpose is a
+      A vector in <m>\R^n</m> is also an <m>n \times 1</m> matrix, and its transpose
+      (<xref ref="def-transpose" text="type-global" />) is a
       <m>1 \times n</m> matrix. Multiplying the row <m>\vec{u}^T</m> by the column
       <m>\vec{v}</m> gives a <m>1 \times 1</m> matrix whose single entry is
-      <m>u_1v_1 + \cdots + u_nv_n</m>. Identifying a <m>1 \times 1</m> matrix with its
+      <m>u_1v_1 + \cdots + u_nv_n</m>
+      (<xref ref="thm-ij-entry-of-product" text="type-global" />). Identifying a <m>1 \times 1</m> matrix with its
       entry,
       <md xml:id="eq-dot-as-matrix-product" number="yes">
         \vec{u} \cdot \vec{v} = \vec{u}^T \vec{v}.
       </md>
       This innocent-looking identity is the bridge between the geometry of this chapter
-      and the matrix algebra of <xref ref="sec-transpose" text="type-global" />.
+      and the matrix algebra of <xref ref="sec-transpose" text="type-global" />
+      (<xref ref="thm-transpose-properties" text="type-global" />).
     </p>
 
     <example xml:id="eg-row-times-column">

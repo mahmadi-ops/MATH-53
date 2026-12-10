@@ -331,6 +331,30 @@ html:root:not(.dark-mode) {
     --knowl-background: #EDF0E6;
 }
 
+/* Previews (the panels that a cross-reference opens in place). An
+   example shown in a preview keeps its title bar and the rule under it,
+   which the theme paints navy; use the dark olive of the example titles.
+   A preview opened inside another panel (an example, a solution, a proof,
+   or another preview) took the theme's two pale blues; alternate two
+   olive tints instead, so that each preview still stands out from the
+   panel around it: #F6F8F1 inside a statement (#EDF0E6), a proof
+   (#d9d9d9) or a first preview (#EDF0E6), and #EDF0E6 inside a solution
+   (#DDE2CF). */
+html:root:not(.dark-mode) {
+    --example-like-border-color: #3A4A1C;
+    --knowl-nested-1-background: #F6F8F1;
+    --knowl-nested-2-background: #EDF0E6;
+    --knowl-nested-3-background: #F6F8F1;
+    --knowl-nested-4-background: #EDF0E6;
+}
+
+/* Cross-references inside a self-checking problem, in its statement and in
+   its feedback, took Runestone's own blue (#0645AD). They are links of the
+   book like the others. */
+html:root:not(.dark-mode) .ptx-runestone-container {
+    --links: var(--link-text-color);
+}
+
 /* Clicked/active and hovered items in the table of contents use the
    same dark olive as the example titles instead of the theme's blue. */
 html:root:not(.dark-mode) {

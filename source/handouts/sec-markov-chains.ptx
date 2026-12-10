@@ -7,6 +7,41 @@
 
   <introduction><p>If you use a screen reader, read this handout on this web page; its PDF is a print copy only.</p></introduction>
 
+  <definition xml:id="def-markov-chain">
+    <title>Markov Chain, State Vector, and Transition Matrix</title>
+    <statement>
+      <p>
+        A <term>Markov chain</term> describes a system that is in exactly one of
+        <m>n</m> states at each step <m>k = 0, 1, 2, \ldots</m> and that moves from
+        state to state by chance, in such a way that the probabilities for the next
+        step depend only on the state at the present step.
+      </p>
+      <p>
+        <ul>
+          <li>
+            <p>
+              The <term>state vector</term> <m>\vec{S}_k</m> is the vector in
+              <m>\R^n</m> whose <m>i</m>th entry is the probability that the system is
+              in state <m>i</m> at step <m>k</m>.
+            </p>
+          </li>
+          <li>
+            <p>
+              The <term>transition matrix</term> <m>T</m> is the <m>n \times n</m>
+              matrix whose <m>(i,j)</m>-entry is the probability that the system moves
+              to state <m>i</m> at the next step, given that it is in state <m>j</m>
+              now.
+            </p>
+          </li>
+        </ul>
+      </p>
+      <p>
+        The state vectors then satisfy <m>\vec{S}_{k+1} = T\vec{S}_k</m> for
+        <m>k = 0, 1, 2, \ldots</m>
+      </p>
+    </statement>
+  </definition>
+
   <example xml:id="eg-alice-lunch" workspace="4in">
     <title>Alice's Lunch</title>
     <statement>
@@ -134,7 +169,8 @@
     <title>Stochastic Matrices Preserve Sums</title>
     <statement>
       <p>
-        Show that stochastic matrices (as defined above) preserve the sum of entries
+        Show that stochastic matrices
+        (<xref ref="def-stochastic-matrix" text="type-global"/>) preserve the sum of entries
         when acting on vectors in <m>\R^n</m>.
       </p>
     </statement>
@@ -161,7 +197,9 @@
     <title>Existence of a Unique Steady State</title>
     <statement>
       <p>
-        If the transition matrix <m>T</m> of a Markov chain is a regular stochastic
+        If the transition matrix <m>T</m> of a Markov chain is a regular
+        (<xref ref="def-regular-matrix" text="type-global"/>) stochastic
+        (<xref ref="def-stochastic-matrix" text="type-global"/>)
         matrix, then it has a unique steady state.
       </p>
     </statement>
@@ -171,9 +209,9 @@
     <title>Finding the Steady State</title>
     <statement>
       <p>
-        If an <m>n \times n</m> regular matrix <m>T</m> is the transition matrix of a
-        Markov chain, then the steady state vector can be found by solving
-        <m>\vec{S} = T\vec{S}</m>.
+        If an <m>n \times n</m> regular stochastic matrix <m>T</m> is the transition
+        matrix of a Markov chain, then the steady state vector can be found by solving
+        <m>\vec{S} = T\vec{S}</m> for a probability vector <m>\vec{S}</m>.
       </p>
     </statement>
   </theorem>

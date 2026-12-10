@@ -12,8 +12,25 @@
     <statement>
       <p>
         A <term>basic eigenvector</term> of an <m>n \times n</m> matrix <m>A</m> is any
-        nonzero multiple of a basic solution to <m>(\lambda I - A)\vec{x} = 0</m>, where
+        nonzero multiple of a basic solution
+        (<xref ref="def-basic-solutions" text="type-global"/>) to
+        <m>(\lambda I - A)\vec{x} = 0</m>, where
         <m>\lambda</m> is an eigenvalue of <m>A</m>.
+      </p>
+    </statement>
+  </definition>
+
+  <definition xml:id="def-multiplicity">
+    <title>Multiplicity of an Eigenvalue</title>
+    <statement>
+      <p>
+        Let <m>\lambda_0</m> be an eigenvalue of an <m>n \times n</m> matrix <m>A</m>.
+        The <term>multiplicity</term> of <m>\lambda_0</m> is the number of times the
+        factor <m>(\lambda - \lambda_0)</m> occurs in the characteristic polynomial
+        <m>\det(\lambda I - A)</m>
+        (<xref ref="def-characteristic-polynomial" text="type-global"/>); that is, the
+        largest integer <m>m</m> for which <m>(\lambda - \lambda_0)^m</m> is a factor
+        of it.
       </p>
     </statement>
   </definition>
@@ -61,23 +78,31 @@
   </theorem>
 
   <p xml:id="p-basic-eigenvectors-span">
-    Note that if an <m>n \times n</m> matrix <m>A</m> has <m>m</m> distinct basic
-    eigenvectors <m>\vec{x}_1, \vec{x}_2, \ldots, \vec{x}_m</m>, then, as we have seen
-    in the previous examples, the set
-    <m>\{ \vec{x}_1, \vec{x}_2, \ldots, \vec{x}_m \}</m> is a linearly independent set
-    (this follows from the definition of a basic eigenvector). Hence
-    <m>\operatorname{Span}\{ \vec{x}_1, \ldots, \vec{x}_m \}</m> is a subspace.
+    Let <m>\lambda</m> be an eigenvalue of an <m>n \times n</m> matrix <m>A</m>, and let
+    <m>\vec{x}_1, \vec{x}_2, \ldots, \vec{x}_m</m> be the basic solutions of
+    <m>(\lambda I - A)\vec{x} = \vec{0}</m>. As we have seen in the previous examples
+    (<xref ref="eg-repeated-eigenvalue" text="type-global"/> and
+    <xref ref="eg-three-distinct-eigenvalues" text="type-global"/>), these vectors are
+    basic eigenvectors corresponding to <m>\lambda</m>. The set
+    <m>\{ \vec{x}_1, \vec{x}_2, \ldots, \vec{x}_m \}</m> is a linearly independent set,
+    because each basic solution has a <m>1</m> in the position of its own free variable
+    and a <m>0</m> in the positions of the other free variables (see
+    <xref ref="def-basic-solutions" text="type-global"/>). Also,
+    <m>\operatorname{Span}\{ \vec{x}_1, \ldots, \vec{x}_m \}</m> is a subspace
+    (<xref ref="thm-subspaces-are-spans" text="type-global"/>).
   </p>
 
   <p xml:id="p-eigenspace">
-    In fact, since the vectors <m>\vec{x}_i</m> (<m>1 \leq i \leq m</m>) are solutions
-    of <m>(\lambda I - A)\vec{x} = \vec{0}</m>, we know that
+    In fact, since the solutions of <m>(\lambda I - A)\vec{x} = \vec{0}</m> are exactly
+    the linear combinations of the basic solutions <m>\vec{x}_i</m>
+    (<m>1 \leq i \leq m</m>), we know, by
+    <xref ref="def-null-space" text="type-global"/>, that
     <md>
       \operatorname{Span}\{ \vec{x}_1, \vec{x}_2, \ldots, \vec{x}_m \}
       = \operatorname{Nul}(\lambda I - A).
     </md>
-    Since this set is a subspace of <m>\R^n</m>, it is known as the
-    <term>eigenspace</term> of <m>A</m>.
+    This subspace of <m>\R^n</m> is known as the <term>eigenspace</term> of <m>A</m>
+    corresponding to <m>\lambda</m>, and the basic solutions form a basis for it.
   </p>
 
   <theorem xml:id="thm-diagonalizable-iff">
@@ -92,6 +117,7 @@
   </theorem>
 
   <remark xml:id="rem-revisit-examples">
+    <title>The Previous Examples, Revisited</title>
     <p>
       Is the matrix <m>A</m> of <xref ref="eg-repeated-eigenvalue" text="type-global"/>
       diagonalizable? Is the matrix <m>B</m> of
@@ -160,6 +186,7 @@
   </theorem>
 
   <remark xml:id="rem-distinct-eigenvalues-diagonalizable">
+    <title>When the Eigenvalues Are Distinct</title>
     <p>
       Why is an <m>n \times n</m> matrix with <m>n</m> distinct eigenvalues
       diagonalizable?
@@ -207,7 +234,8 @@
     <title>Using Similarity to Find Eigenvalues</title>
     <statement>
       <p>
-        Use the previous theorem to find the eigenvalues of the following matrix:
+        Use <xref ref="thm-similar-same-eigenvalues" text="type-global"/> to find the
+        eigenvalues of the following matrix:
         <md>
           A = \begin{bmatrix}
             33 \amp 105 \amp 105 \\

@@ -4,7 +4,8 @@
 
   <introduction>
     <p>
-      We now have all the pieces: elementary row operations preserve the solution set, and
+      We now have all the pieces: elementary row operations preserve the solution set
+      (<xref ref="rem-operations-reversible" text="type-global" />), and
       echelon forms make the solution set easy to read off. The row reduction algorithm
       ties them together into a procedure that solves <em>any</em> system of linear
       equations.
@@ -38,6 +39,7 @@
     </algorithm>
 
     <remark xml:id="rem-forward-backward">
+      <title>The Forward Phase and the Backward Phase</title>
       <p>
         Note that steps 1<ndash />4 will produce a row-echelon matrix, and step 5 will
         convert it to a reduced row-echelon matrix:
@@ -273,6 +275,7 @@
     </example>
 
     <remark xml:id="rem-inconsistency-test">
+      <title>Recognizing an Inconsistent System</title>
       <p>
         In general, a system is inconsistent exactly when the row-echelon form of its
         augmented matrix has a row of the form
@@ -728,7 +731,8 @@
           equation <m>0 = d</m>, which no values of the variables can satisfy, so a system
           whose echelon form contains such a row is inconsistent. Conversely, suppose there
           is no such row. Then every nonzero row of <m>R</m> has its leading entry in a
-          variable column, and the backward phase of the algorithm carries <m>R</m> to a
+          variable column, and the backward phase of
+          <xref ref="alg-row-reduction" text="type-global" /> carries <m>R</m> to a
           reduced row-echelon matrix in which each basic variable appears, with
           coefficient <m>1</m>, in exactly one equation, and in no other. Assign arbitrary
           values to the free variables; each equation then determines the value of its

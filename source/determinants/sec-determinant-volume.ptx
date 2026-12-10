@@ -4,8 +4,8 @@
 
   <introduction>
     <p>
-      When we first met the determinant in
-      <xref ref="sec-cofactor-expansion" text="type-global"/>, we mentioned that for a
+      When we first met the determinant, in
+      <xref ref="fig-det-area" text="type-global" />, we mentioned that for a
       <m>2 \times 2</m> matrix, <m>|\det A|</m> is the area of the parallelogram spanned
       by the columns of <m>A</m>. In this section we prove the three-dimensional
       version of that statement: the volume of the slanted box spanned by three vectors
@@ -93,13 +93,13 @@
                   </group>
                   <group at="jm-rectangle">
                     <polygon points="((1.5,1.3),(3.1,1.3),(3.1,2.5),(1.5,2.5),(1.5,1.3))" fill="#EDF0E6" stroke="#4A5D23" thickness="2"/>
-                    <label p="(2.3,1.3)" alignment="s" offset="(0,-7)"><m>\Delta x</m></label>
+                    <label p="(2.55,1.3)" alignment="s" offset="(0,-7)"><m>\Delta x</m></label>
                     <label p="(1.5,1.9)" alignment="w" offset="(-7,0)"><m>\Delta y</m></label>
                     <label p="(2.3,1.95)" alignment="c"><m>R</m></label>
                   </group>
                   <group at="jm-corner">
                     <point p="(1.5,1.3)" fill="#4A5D23" size="5"/>
-                    <label p="(1.5,1.25)" alignment="sw" offset="(-4,-6)"><m>(x_0,y_0)</m></label>
+                    <label p="(1.5,1.25)" alignment="s" offset="(0,-6)"><m>(x_0,y_0)</m></label>
                   </group>
                 </group>
                 <group at="jm-arrow">
@@ -134,7 +134,7 @@
                   </group>
                   <group at="jm-image-corner">
                     <point p="(7.0,1.2)" fill="#4A5D23" size="5"/>
-                    <label p="(7.0,1.15)" alignment="s" offset="(6,-8)"><m>T(x_0,y_0)</m></label>
+                    <label p="(7.0,1.15)" alignment="se" offset="(4,-2)"><m>T(x_0,y_0)</m></label>
                   </group>
                 </group>
               </group>
@@ -169,7 +169,10 @@
       <m>\vec{b} = \begin{bmatrix} b_1 \\ b_2 \end{bmatrix}</m> has area
       <m>| a_1b_2 - a_2b_1 |</m></em> <mdash/> and the number inside the absolute
       value is exactly the <m>2 \times 2</m> determinant
-      <m>\det [\, \vec{a} \mid \vec{b} \,]</m>. To see it, look at
+      <m>\det [\, \vec{a} \mid \vec{b} \,]</m>. We may assume that the angle between
+      <m>\vec{a}</m> and <m>\vec{b}</m> is at most <m>90^\circ</m>. If it is larger,
+      replace <m>\vec{a}</m> with <m>-\vec{a}</m>: this only shifts the parallelogram,
+      and it changes only the sign of <m>a_1b_2 - a_2b_1</m>. To see it, look at
       <xref ref="fig-parallelogram-area-proof" text="type-global"/>: for the pictured
       configuration, enclose the parallelogram in the rectangle with sides
       <m>a_1 + b_1</m> and <m>a_2 + b_2</m>, and subtract the six pieces that
@@ -389,12 +392,12 @@
                   </group>
                   <group at="pj-rectangle">
                     <polygon points="((1.6,1.4),(2.9,1.4),(2.9,2.4),(1.6,2.4),(1.6,1.4))" fill="#EDF0E6" stroke="#4A5D23" thickness="2"/>
-                    <label p="(2.25,1.4)" alignment="s" offset="(0,-7)"><m>\Delta r</m></label>
+                    <label p="(2.5,1.4)" alignment="s" offset="(0,-7)"><m>\Delta r</m></label>
                     <label p="(1.6,1.9)" alignment="w" offset="(-7,0)"><m>\Delta\theta</m></label>
                   </group>
                   <group at="pj-corner">
                     <point p="(1.6,1.4)" fill="#4A5D23" size="5"/>
-                    <label p="(1.6,1.35)" alignment="sw" offset="(-4,-6)"><m>(r_0,\theta_0)</m></label>
+                    <label p="(1.6,1.35)" alignment="s" offset="(0,-6)"><m>(r_0,\theta_0)</m></label>
                   </group>
                 </group>
                 <group at="pj-arrow">
@@ -418,7 +421,7 @@
                     <line endpoints="((6.2,0.7),(7.14,2.47))" stroke="black" thickness="1"/>
                     <arc center="(6.2,0.7)" radius="0.7" range="(30,62)" stroke="black" thickness="1"/>
                     <label p="(7.0,1.32)" alignment="se" offset="(2,-4)"><m>r_0</m></label>
-                    <label p="(6.98,1.55)" alignment="nw" offset="(-2,2)"><m>\Delta\theta</m></label>
+                    <label p="(7.25,1.70)" alignment="c"><m>\Delta\theta</m></label>
                   </group>
                   <group at="pj-polar-rectangle">
                     <arc center="(6.2,0.7)" radius="2.0" range="(30,62)" stroke="#5E011C" thickness="2"/>
@@ -512,10 +515,11 @@
     </definition>
 
     <remark xml:id="rem-cross-mnemonic">
+      <title>A Way to Remember the Cross Product</title>
       <p>
         There is no need to memorize the entries: they are exactly the three
         <m>2 \times 2</m> cofactors from
-        <xref ref="sec-cofactor-expansion" text="type-global"/>. Symbolically,
+        <xref ref="def-minor-cofactor" text="type-global" />. Symbolically,
         expanding along the first row,
         <md>
           \vec{u} \times \vec{v}
@@ -700,7 +704,9 @@
           <m>\vec{u}</m> and <m>\vec{v}</m> are parallel (or one is
           <m>\vec{0}</m>), the box is flat, and <m>\operatorname{vol} = 0</m>.
           Consistently, the matrix has linearly dependent columns and its determinant
-          is <m>0</m>. The theorem holds in all cases.
+          is <m>0</m> (<xref ref="thm-invertible-matrix-theorem" text="type-global" /> and
+          <xref ref="thm-det-nonzero-iff-invertible" text="type-global" />). The theorem
+          holds in all cases.
         </p>
       </proof>
     </theorem>
@@ -751,8 +757,8 @@
         is <m>|\det|</m>. Property (II) also explains shear invariance:
         <m>D(\vec{u}, \vec{v}, \vec{w} + c\vec{u}) = D(\vec{u}, \vec{v}, \vec{w})</m>,
         so sliding the top face parallel to the base changes neither the base nor the
-        height. This is the geometric face of a fact we proved algebraically in
-        <xref ref="sec-determinants-row-operations" text="type-global"/>: adding a
+        height. This is the geometric face of
+        <xref ref="rem-column-operations" text="type-global" />: adding a
         multiple of one column to another does not change the determinant.
       </p>
     </remark>
@@ -791,7 +797,7 @@
       </statement>
       <proof>
         <p>
-          By linearity,
+          By linearity (<xref ref="thm-linear-transformation-properties" text="type-global" />),
           <m>T(t_1\vec{u} + t_2\vec{v} + t_3\vec{w}) = t_1A\vec{u} + t_2A\vec{v} + t_3A\vec{w}</m>
           with the same coefficients <m>t_i \in [0, 1]</m>: the image of a
           parallelepiped under a linear map is again a parallelepiped, spanned by the
@@ -825,7 +831,9 @@
         | \det A | = \frac{\operatorname{vol} T(P)}{\operatorname{vol} P}
         \qquad \text{for every parallelepiped } P \text{ of positive volume.}
       </md>
-      And if <m>\det A = 0</m>, the columns of <m>A</m> are dependent, every image box
+      And if <m>\det A = 0</m>, the columns of <m>A</m> are dependent
+      (<xref ref="thm-det-nonzero-iff-invertible" text="type-global" /> and
+      <xref ref="thm-invertible-matrix-theorem" text="type-global" />), every image box
       lies in a plane (or a line) through the origin, and every image volume is zero
       <mdash/> the formula holds trivially.
     </p>
@@ -854,7 +862,8 @@
         so a tiny box of volume <m>dV</m> at <m>\vec{x}_0</m> is carried to
         (approximately) a tiny parallelepiped of volume
         <m>| \det D\Phi(\vec{x}_0) | \, dV</m>. Summing over a fine grid and passing
-        to the limit gives the formula from multivariable calculus,
+        to the limit gives the formula from multivariable calculus, which holds when
+        <m>\Phi</m> is one-to-one on <m>E</m>,
         <md>
           \iiint_{\Phi(E)} f \; dV
           = \iiint_{E} (f \circ \Phi) \left| \det D\Phi \right| dV.

@@ -245,7 +245,7 @@
       condition("trace", analysis.trace === 4n, math("tr(<var>A</var>) = 4"), `Your trace is ${displayInteger(analysis.trace)}. This determines the coefficient of t², with its sign reversed.`);
       condition("principal-minors", analysis.principalMinorSum === 5n, document.createTextNode("Sum of the three principal 2 × 2 minors = 5"), `Your sum is ${displayInteger(analysis.principalMinorSum)}. This is the coefficient of t.`);
       condition("determinant", analysis.determinant === 2n, math("det(<var>A</var>) = 2"), `Your determinant is ${displayInteger(analysis.determinant)}. Its negative is the constant term.`);
-      let rankDetail = `Your rank is ${analysis.shiftedRank}, so dim ker(A − I) = 3 − ${analysis.shiftedRank} = ${analysis.shiftedNullity}.`;
+      let rankDetail = `Your rank is ${analysis.shiftedRank}, so dim Nul(A − I) = 3 − ${analysis.shiftedRank} = ${analysis.shiftedNullity}.`;
       if (analysis.targetPolynomial && analysis.shiftedRank === 1) rankDetail += " The eigenspace for 1 has dimension 2; together with the eigenvector for 2, this matrix is diagonalizable.";
       if (!analysis.targetPolynomial && analysis.shiftedRank === 2) rankDetail += " The characteristic polynomial must also match before this is the requested counterexample.";
       condition("rank", analysis.shiftedRank === 2, math("rank(<var>A</var> − <var>I</var>) = 2"), rankDetail);
@@ -274,7 +274,7 @@
       const heading = element("h3");
       heading.append(math(`Eigenvalue ${eigenvalue}: <var>E</var><sub>${eigenvalue}</sub>`));
       const equation = element("div", undefined, "basis-equation");
-      equation.append(math(`<var>E</var><sub>${eigenvalue}</sub> = ker(<var>A</var> − ${eigenvalue === 1 ? "" : "2"}<var>I</var>) = span {`));
+      equation.append(math(`<var>E</var><sub>${eigenvalue}</sub> = Nul(<var>A</var> − ${eigenvalue === 1 ? "" : "2"}<var>I</var>) = span {`));
       const vectors = element("span", undefined, "basis-vectors");
       vectors.id = `basis-e${eigenvalue}`;
       basis.forEach((vector) => vectors.append(vectorNode(vector)));

@@ -56,7 +56,8 @@
           <md>
             B = BI = B(AC) = (BA)C = IC = C,
           </md>
-          where the middle equality uses the associativity of matrix multiplication.
+          where the middle equality uses the associativity of matrix multiplication
+          (<xref ref="thm-matrix-product-properties" text="type-global" />).
         </p>
       </proof>
     </theorem>
@@ -90,6 +91,7 @@
     </definition>
 
     <remark xml:id="rem-the-inverse">
+      <title>Why We Say <q>the</q> Inverse</title>
       <p>
         <xref ref="thm-inverse-unique" text="type-global" /> is what entitles us to say
         <em>the</em> inverse rather than <em>an</em> inverse, and to give it the name
@@ -113,11 +115,10 @@
         </p>
       </statement>
       <proof>
-        <title>Sketch</title>
         <p>
           Finding <m>A^{-1}</m> amounts to solving the two systems
           <m>A \vec{x} = \vec{e}_1</m> and <m>A \vec{x} = \vec{e}_2</m> at once, so we
-          row reduce the augmented matrix
+          write them as one augmented matrix
           <md>
             \left[ \begin{array}{cc|cc}
               a \amp b \amp 1 \amp 0 \\
@@ -126,26 +127,37 @@
           </md>
         </p>
         <p>
-          Replacing the first row by <m>d R_1 - b R_2</m> and the second by
-          <m>a R_2 - c R_1</m> gives
+          Every solution also satisfies the combinations <m>d R_1 - b R_2</m> and
+          <m>a R_2 - c R_1</m> of these equations, which are the rows of
           <md>
             \left[ \begin{array}{cc|cc}
               ad - bc \amp 0 \amp d \amp -b \\
               0 \amp ad - bc \amp -c \amp a
             \end{array} \right].
           </md>
-          If <m>ad - bc \neq 0</m>, we may divide each row by <m>ad - bc</m> to obtain
-          <m>\left[ I_2 \mid A^{-1} \right]</m> with <m>A^{-1}</m> as claimed. If instead
-          <m>ad - bc = 0</m>, the reduction produces a row of zeros on the left, the
-          systems are inconsistent, and no inverse exists.
+        </p>
+        <p>
+          If <m>ad - bc \neq 0</m>, dividing each row by <m>ad - bc</m> leaves only one
+          candidate for the inverse,
+          <md>
+            B = \frac{1}{ad - bc} \begin{bmatrix} d \amp -b \\ -c \amp a \end{bmatrix},
+          </md>
+          and multiplying out gives <m>AB = I</m> and <m>BA = I</m>. Hence
+          <m>A^{-1} = B</m>.
+        </p>
+        <p>
+          If <m>ad - bc = 0</m>, the left half is zero. If both systems had solutions, the
+          right half would have to be zero too, so <m>a = b = c = d = 0</m>. But then
+          <m>A\vec{x} = \vec{e}_1</m> has no solution. So no inverse exists.
         </p>
       </proof>
     </theorem>
 
     <remark xml:id="rem-hw5">
+      <title>A Direct Check</title>
       <p>
-        In HW5, students will prove that the inverse of a <m>2 \times 2</m> matrix is in
-        the form above.
+        The formula can also be checked directly: multiply <m>A</m> by the matrix above,
+        in both orders. Each product is <m>I</m>.
       </p>
     </remark>
 
@@ -218,7 +230,8 @@
             <li>
               <p>
                 Perform elementary row operations to transform
-                <m>\left[ \, A \mid I_n \, \right]</m> into a reduced row-echelon matrix.
+                <m>\left[ \, A \mid I_n \, \right]</m> into a reduced row-echelon matrix
+                (<xref ref="def-reduced-row-echelon" text="type-global" />).
               </p>
             </li>
           </ul>
@@ -249,7 +262,7 @@
                 2 \amp -7 \amp 1 \amp 0 \\
                 5 \amp -18 \amp 0 \amp 1
               \end{array} \right]
-              \xrightarrow{R_2 - 2R_1}
+              \xrightarrow{-2R_1 + R_2}
               \left[ \begin{array}{cc|cc}
                 2 \amp -7 \amp 1 \amp 0 \\
                 1 \amp -4 \amp -2 \amp 1
@@ -261,14 +274,14 @@
                 1 \amp -4 \amp -2 \amp 1 \\
                 2 \amp -7 \amp 1 \amp 0
               \end{array} \right]
-              \xrightarrow{R_2 - 2R_1}
+              \xrightarrow{-2R_1 + R_2}
               \left[ \begin{array}{cc|cc}
                 1 \amp -4 \amp -2 \amp 1 \\
                 0 \amp 1 \amp 5 \amp -2
               \end{array} \right]
             </mrow>
             <mrow>
-              \amp \xrightarrow{R_1 + 4R_2}
+              \amp \xrightarrow{4R_2 + R_1}
               \left[ \begin{array}{cc|cc}
                 1 \amp 0 \amp 18 \amp -7 \\
                 0 \amp 1 \amp 5 \amp -2
@@ -298,9 +311,11 @@
     </example>
 
     <remark xml:id="rem-which-method">
+      <title>Which Method to Use</title>
       <p>
-        Although the above formula for <m>A^{-1}</m> is much quicker for
-        <m>2 \times 2</m> matrices, as we will see later, the general formula for
+        Although the above formula for <m>A^{-1}</m>
+        (<xref ref="thm-two-by-two-inverse" text="type-global" />) is much quicker for
+        <m>2 \times 2</m> matrices, the general formula for
         <m>n \times n</m> matrices (<m>n \geq 3</m>) is less efficient and more
         complicated to use when compared to the matrix inversion algorithm.
       </p>
@@ -321,7 +336,7 @@
               <p>
                 <m>\left[ \, A \mid I_n \, \right]</m> can be transformed into
                 <m>\left[ \, I_n \mid A^{-1} \, \right]</m> using the Matrix Inversion
-                Algorithm.
+                Algorithm (<xref ref="alg-matrix-inversion" text="type-global" />).
               </p>
             </li>
           </ol>
@@ -329,9 +344,26 @@
       </statement>
       <proof>
         <p>
-          Assume that <m>\left[ \, A \mid I_n \, \right]</m> can be transformed into
-          <m>\left[ \, I_n \mid B \, \right]</m> using elementary row operations. This
-          means the reduced row-echelon matrix of <m>A</m> is <m>I</m>.
+          <term>(1) <m>\Longrightarrow</m> (2).</term>
+          Assume that <m>A</m> is invertible. If <m>A\vec{x} = \vec{0}</m>, then
+          <md>
+            \vec{x} = I\vec{x} = \left( A^{-1}A \right)\vec{x}
+            = A^{-1}\left( A\vec{x} \right) = A^{-1}\vec{0} = \vec{0}.
+          </md>
+          So the system <m>A\vec{x} = \vec{0}</m> has only the trivial solution, which
+          means there are no free variables
+          (<xref ref="rem-free-variables-count" text="type-global" />). Hence every column
+          of the reduced row-echelon matrix of <m>A</m> has a leading one. Since this
+          matrix is <m>n \times n</m>, it is <m>I</m>.
+        </p>
+        <p>
+          <term>(2) <m>\Longrightarrow</m> (3).</term>
+          Assume that the reduced row-echelon matrix of <m>A</m> is <m>I</m>. The
+          elementary row operations that transform <m>A</m> into <m>I_n</m> transform
+          <m>\left[ \, A \mid I_n \, \right]</m> into
+          <m>\left[ \, I_n \mid B \, \right]</m> for some <m>n \times n</m> matrix
+          <m>B</m>. We show that <m>AB = I</m> and <m>BA = I</m>, and hence
+          <m>B = A^{-1}</m>.
         </p>
         <p>
           Writing the columns of <m>I_n</m> as <m>\vec{e}_1, \ldots, \vec{e}_n</m> and the
@@ -355,9 +387,24 @@
           </md>
         </p>
         <p>
-          Later we will show that if <m>AB = I</m>, then <m>BA = I</m> and hence
-          <m>B = A^{-1}</m>. This will be shown when we study the Invertible Matrix
-          Theorem, later in this chapter.
+          To show that <m>BA = I</m>, recall that every elementary row operation can be
+          undone by an elementary row operation (see the proof of
+          <xref ref="rem-operations-reversible" text="type-global" />). So elementary row
+          operations also transform <m>\left[ \, I_n \mid B \, \right]</m> back into
+          <m>\left[ \, A \mid I_n \, \right]</m>. If we exchange the two halves, the same
+          operations give the reduction
+          <md>
+            \left[ \, B \mid I_n \, \right]
+            \longrightarrow
+            \left[ \, I_n \mid A \, \right].
+          </md>
+          This is the reduction we started with, with the roles of <m>A</m> and <m>B</m>
+          exchanged. Hence the argument above shows that <m>BA = I</m>, and therefore
+          <m>B = A^{-1}</m>.
+        </p>
+        <p>
+          <term>(3) <m>\Longrightarrow</m> (1).</term>
+          If (3) holds, then <m>A</m> has an inverse, so <m>A</m> is invertible.
         </p>
       </proof>
     </theorem>
@@ -379,7 +426,7 @@
                 1 \amp 2 \amp 1 \amp 0 \\
                 0 \amp -1 \amp 0 \amp 1
               \end{array} \right]
-            \xrightarrow{R_1 + 2R_2}
+            \xrightarrow{2R_2 + R_1}
             \left[ \begin{array}{cc|cc}
                 1 \amp 0 \amp 1 \amp 2 \\
                 0 \amp -1 \amp 0 \amp 1
@@ -437,7 +484,7 @@
               \end{array} \right]
             </mrow>
             <mrow>
-              \amp \xrightarrow[R_3 - R_1]{R_2 - 3R_1}
+              \amp \xrightarrow[-R_1 + R_3]{-3R_1 + R_2}
               \left[ \begin{array}{ccc|ccc}
                 1 \amp -1 \amp 3 \amp 0 \amp 1 \amp 0 \\
                 0 \amp 4 \amp -7 \amp 1 \amp -3 \amp 0 \\
@@ -445,7 +492,7 @@
               \end{array} \right]
             </mrow>
             <mrow>
-              \amp \xrightarrow{R_2 - R_3}
+              \amp \xrightarrow{-R_3 + R_2}
               \left[ \begin{array}{ccc|ccc}
                 1 \amp -1 \amp 3 \amp 0 \amp 1 \amp 0 \\
                 0 \amp 1 \amp -8 \amp 1 \amp -2 \amp -1 \\
@@ -453,7 +500,7 @@
               \end{array} \right]
             </mrow>
             <mrow>
-              \amp \xrightarrow{R_3 - 3R_2}
+              \amp \xrightarrow{-3R_2 + R_3}
               \left[ \begin{array}{ccc|ccc}
                 1 \amp -1 \amp 3 \amp 0 \amp 1 \amp 0 \\
                 0 \amp 1 \amp -8 \amp 1 \amp -2 \amp -1 \\
@@ -461,7 +508,7 @@
               \end{array} \right]
             </mrow>
             <mrow>
-              \amp \xrightarrow{R_1 + R_2}
+              \amp \xrightarrow{R_2 + R_1}
               \left[ \begin{array}{ccc|ccc}
                 1 \amp 0 \amp -5 \amp 1 \amp -1 \amp -1 \\
                 0 \amp 1 \amp -8 \amp 1 \amp -2 \amp -1 \\
@@ -477,7 +524,7 @@
               \end{array} \right]
             </mrow>
             <mrow>
-              \amp \xrightarrow[R_1 + 5R_3]{R_2 + 8R_3}
+              \amp \xrightarrow[5R_3 + R_1]{8R_3 + R_2}
               \left[ \begin{array}{ccc|ccc}
                 1 \amp 0 \amp 0 \amp \frac{10}{25} \amp 0 \amp \frac{-5}{25} \\
                 0 \amp 1 \amp 0 \amp \frac{1}{25} \amp \frac{-10}{25} \amp \frac{7}{25} \\
@@ -618,7 +665,8 @@
       <xref ref="thm-inverses-transposes-products" text="type-global" />,
       leaving one incorrect block unused. All matrices are <m>n\times n</m>.
       For parts (1) and (2), verify both products required by the definition of
-      an inverse, in the order specified. For part (3), use induction on the
+      an inverse (<xref ref="def-inverse" text="type-global" />), in the order
+      specified. For part (3), use induction on the
       number of factors, starting at <m>k=1</m>.
       Drag the blocks, or Tab into a puzzle and follow its keyboard instructions.
       Use the arrow keys and Space or Enter to select, move, and drop blocks.
@@ -654,7 +702,9 @@
         </blocks>
         <hint>
           <p>
-            Use <m>(UV)^T=V^TU^T</m> and <m>I_n^T=I_n</m>.
+            Use <m>(UV)^T=V^TU^T</m>
+            (<xref ref="thm-transpose-properties" text="type-global" />) and
+            <m>I_n^T=I_n</m>.
             Transposing reverses the order of the factors. The matrix
             <m>A</m> need not be symmetric.
           </p>
@@ -687,7 +737,9 @@
         </blocks>
         <hint>
           <p>
-            Use associativity to put <m>BB^{-1}</m> or <m>A^{-1}A</m>
+            Use associativity
+            (<xref ref="thm-matrix-product-properties" text="type-global" />) to put
+            <m>BB^{-1}</m> or <m>A^{-1}A</m>
             next to each other. You may regroup factors, but you cannot
             assume matrix multiplication is commutative.
           </p>
@@ -733,8 +785,10 @@
     </paragraphs>
 
     <remark xml:id="rem-prove-2-and-3">
+      <title>Inverting a Product Reverses the Order</title>
       <p>
-        As with the transpose of a product, taking inverses
+        As with the transpose of a product
+        (<xref ref="rem-transpose-reverses-order" text="type-global" />), taking inverses
         <em>reverses the order</em> of the factors. Associativity lets us
         regroup adjacent factors; it does not let us exchange their order.
       </p>
@@ -746,7 +800,8 @@
 
     <p>
       A matrix <m>A</m> acts on vectors through its matrix transformation
-      <m>T_A(\vec{x}) = A\vec{x}</m>. When <m>A</m> is invertible, what does
+      <m>T_A(\vec{x}) = A\vec{x}</m>
+      (<xref ref="def-matrix-transformation" text="type-global" />). When <m>A</m> is invertible, what does
       <m>A^{-1}</m> do to vectors? To answer this we first need a name for applying one
       transformation after another.
     </p>

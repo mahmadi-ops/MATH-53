@@ -46,8 +46,8 @@
       </caption>
       <image width="82%">
         <prefigure label="pf-injection-schematic" xmlns="https://prefigure.org">
-          <diagram dimensions="(520,220)" margins="8">
-            <coordinates bbox="(0,0,10.4,4.4)">
+          <diagram dimensions="(520,234)" margins="8">
+            <coordinates bbox="(0,-0.3,10.4,4.4)">
               <group at="schematic">
                 <group at="left-pair">
                   <ellipse at="left-domain" center="(1.3,2.2)" axes="(1.0,1.9)" stroke="black" thickness="2"/>
@@ -66,7 +66,7 @@
                     <line endpoints="((1.5,2.2),(4.0,1.2))" stroke="#5E011C" thickness="1" arrows="1"/>
                     <line endpoints="((1.5,1.3),(4.0,3.0))" stroke="#5E011C" thickness="1" arrows="1"/>
                   </group>
-                  <label at="left-label" p="(2.75,0.15)" alignment="n"><m>\text{not one-to-one}</m></label>
+                  <label at="left-label" p="(2.75,-0.25)" alignment="n"><m>\text{not one-to-one}</m></label>
                 </group>
                 <group at="right-pair">
                   <ellipse at="right-domain" center="(6.6,2.2)" axes="(1.0,1.9)" stroke="black" thickness="2"/>
@@ -84,7 +84,7 @@
                     <line endpoints="((6.8,3.0),(9.3,3.1))" stroke="#5E011C" thickness="1" arrows="1"/>
                     <line endpoints="((6.8,1.3),(9.3,1.2))" stroke="#5E011C" thickness="1" arrows="1"/>
                   </group>
-                  <label at="right-label" p="(8.05,0.15)" alignment="n"><m>\text{one-to-one}</m></label>
+                  <label at="right-label" p="(8.05,-0.25)" alignment="n"><m>\text{one-to-one}</m></label>
                 </group>
               </group>
             </coordinates>
@@ -119,8 +119,8 @@
         <p>
           Let <m>A</m> be an <m>m \times n</m> matrix and let <m>\vec{x}</m> be a vector
           of length <m>n</m>. Then the transformation induced by <m>A</m>, <m>T_A</m>, is
-          one-to-one (1) if and only if <m>A\vec{x} = \vec{0}</m> implies
-          <m>\vec{x} = \vec{0}</m> (2).
+          one-to-one if and only if <m>A\vec{x} = \vec{0}</m> implies
+          <m>\vec{x} = \vec{0}</m>.
         </p>
       </statement>
       <proof>
@@ -187,7 +187,7 @@
               \left[ \begin{array}{cc|c}
                 1 \amp 0 \amp 1 \\ 0 \amp 1 \amp 2 \\ 1 \amp 0 \amp 3
               \end{array} \right]
-              \xrightarrow{r_3 - r_1}
+              \xrightarrow{-r_1 + r_3}
               \left[ \begin{array}{cc|c}
                 1 \amp 0 \amp 1 \\ 0 \amp 1 \amp 2 \\ 0 \amp 0 \amp 2
               \end{array} \right],
@@ -216,7 +216,8 @@
         </statement>
         <feedback>
           <p>
-            True. Note that
+            True. Combine <xref ref="thm-injective-iff-trivial" text="type-global" /> with
+            <xref ref="thm-independence-trivial-solution" text="type-global" />. Note that
             <md>
               A\vec{x} = \vec{0}
               \iff x_1\vec{A}_1 + x_2\vec{A}_2 + \cdots + x_n\vec{A}_n = \vec{0}.
@@ -258,7 +259,7 @@
           <term>(A)</term> The corresponding matrix is
           <m>A = \begin{bmatrix} 1 \amp 0 \\ 0 \amp -1 \end{bmatrix}</m> and the system
           <m>A\vec{x} = \vec{0}</m> has only the trivial solution, hence this is an
-          injection.
+          injection (<xref ref="thm-injective-iff-trivial" text="type-global" />).
         </p>
         <p>
           <term>(B)</term> Similarly,
@@ -297,9 +298,9 @@
           Row reducing <m>A</m> gives
           <md>
             \begin{bmatrix} 1 \amp 0 \\ 1 \amp 1 \\ 0 \amp 1 \end{bmatrix}
-            \xrightarrow{r_2 - r_1}
+            \xrightarrow{-r_1 + r_2}
             \begin{bmatrix} 1 \amp 0 \\ 0 \amp 1 \\ 0 \amp 1 \end{bmatrix}
-            \xrightarrow{r_3 - r_2}
+            \xrightarrow{-r_2 + r_3}
             \begin{bmatrix} 1 \amp 0 \\ 0 \amp 1 \\ 0 \amp 0 \end{bmatrix},
           </md>
           so there is a pivot in every column. Hence <m>A\vec{x} = \vec{0}</m> has only
@@ -379,8 +380,10 @@
         (<m>n \gt m</m>), then <m>A</m> cannot have a pivot in every column: there is
         at most one pivot per row, and there are fewer rows than columns. Hence
         <m>A\vec{x} = \vec{0}</m> has a free variable, and the transformation
-        <m>T(\vec{x}) = A\vec{x}</m> is <em>never</em> one-to-one. This is why the
-        transformation <m>T : \R^3 \to \R^2</m> in the previous example had no chance:
+        <m>T(\vec{x}) = A\vec{x}</m> is <em>never</em> one-to-one
+        (<xref ref="thm-injective-iff-trivial" text="type-global" />). This is why the
+        transformation <m>T : \R^3 \to \R^2</m> in
+        <xref ref="eg-not-injective-geometric" text="type-global" /> had no chance:
         a transformation from a bigger space to a smaller space must collapse
         different inputs together.
       </p>
@@ -409,8 +412,8 @@
       </caption>
       <image width="82%">
         <prefigure label="pf-surjection-schematic" xmlns="https://prefigure.org">
-          <diagram dimensions="(520,220)" margins="8">
-            <coordinates bbox="(0,0,10.4,4.4)">
+          <diagram dimensions="(520,234)" margins="8">
+            <coordinates bbox="(0,-0.3,10.4,4.4)">
               <group at="schematic">
                 <group at="left-pair">
                   <ellipse at="left-domain" center="(1.3,2.2)" axes="(1.0,1.9)" stroke="black" thickness="2"/>
@@ -429,7 +432,7 @@
                     <line endpoints="((1.5,2.2),(4.0,1.2))" stroke="#5E011C" thickness="1" arrows="1"/>
                     <line endpoints="((1.5,1.3),(4.0,3.0))" stroke="#5E011C" thickness="1" arrows="1"/>
                   </group>
-                  <label at="left-label" p="(2.75,0.15)" alignment="n"><m>\text{onto}</m></label>
+                  <label at="left-label" p="(2.75,-0.25)" alignment="n"><m>\text{onto}</m></label>
                 </group>
                 <group at="right-pair">
                   <ellipse at="right-domain" center="(6.6,2.2)" axes="(1.0,1.9)" stroke="black" thickness="2"/>
@@ -447,7 +450,7 @@
                     <line endpoints="((6.8,3.0),(9.3,3.1))" stroke="#5E011C" thickness="1" arrows="1"/>
                     <line endpoints="((6.8,1.3),(9.3,1.2))" stroke="#5E011C" thickness="1" arrows="1"/>
                   </group>
-                  <label at="right-label" p="(8.05,0.15)" alignment="n"><m>\text{not onto}</m></label>
+                  <label at="right-label" p="(8.05,-0.25)" alignment="n"><m>\text{not onto}</m></label>
                 </group>
               </group>
             </coordinates>
@@ -518,7 +521,8 @@
       </statement>
       <solution>
         <p>
-          <term>(I)</term> The matrix is
+          <term>(I)</term> By
+          <xref ref="thm-linear-is-matrix-transformation" text="type-global" />, the matrix is
           <md>
             A = \begin{bmatrix} T(\vec{e}_1) \amp T(\vec{e}_2) \amp T(\vec{e}_3) \end{bmatrix}
               = \begin{bmatrix} 1 \amp 0 \amp -1 \\ 0 \amp 1 \amp 1 \end{bmatrix}.
@@ -600,7 +604,8 @@
           row of the form
           <m>\left[ \begin{array}{ccc|c} 0 \amp 0 \amp 0 \amp d \end{array} \right]</m>
           with <m>d \neq 0</m> can occur: the system is consistent for every <m>u</m> and
-          <m>v</m>, and <m>T</m> is onto. The third column has no pivot, so
+          <m>v</m> (<xref ref="rem-free-variables-count" text="type-global" />), and
+          <m>T</m> is onto. The third column has no pivot, so
           <m>z = t</m> is free and
           <md>
             \vec{x} = \begin{bmatrix} u - t \\ v - t \\ t \end{bmatrix}
@@ -838,14 +843,16 @@
           <p>
             <m>T</m> is <em>one-to-one</em> if and only if <m>A</m> has a pivot in
             every <em>column</em>, that is, if and only if the columns of <m>A</m> are
-            linearly independent.
+            linearly independent
+            (<xref ref="thm-injective-iff-trivial" text="type-global" /> and
+            <xref ref="thm-independence-trivial-solution" text="type-global" />).
           </p>
         </li>
         <li>
           <p>
             <m>T</m> is <em>onto</em> if and only if <m>A</m> has a pivot in every
             <em>row</em>, that is, if and only if the columns of <m>A</m> span
-            <m>\R^m</m>.
+            <m>\R^m</m> (<xref ref="def-span" text="type-global" />).
           </p>
         </li>
       </ul>
@@ -874,7 +881,7 @@
           Row reducing,
           <md>
             \begin{bmatrix} 1 \amp 2 \amp -1 \\ 2 \amp 4 \amp -2 \end{bmatrix}
-            \xrightarrow{r_2 - 2r_1}
+            \xrightarrow{-2r_1 + r_2}
             \begin{bmatrix} 1 \amp 2 \amp -1 \\ 0 \amp 0 \amp 0 \end{bmatrix},
           </md>
           so <m>A</m> has a single pivot. There is no pivot in the second or third
@@ -918,7 +925,9 @@
       </statement>
       <solution>
         <p>
-          First find the matrix. Since <m>P(\vec{e}_1) = \vec{e}_1</m>,
+          First find the matrix
+          (<xref ref="thm-linear-is-matrix-transformation" text="type-global" />). Since
+          <m>P(\vec{e}_1) = \vec{e}_1</m>,
           <m>P(\vec{e}_2) = \vec{e}_2</m> and <m>P(\vec{e}_3) = \vec{0}</m>,
           <md>
             A = \begin{bmatrix}
@@ -956,10 +965,10 @@
           inconsistent.
         </p>
         <p>
-          Both failures are visible in <m>\det A = 0</m>: by
-          the Invertible Matrix Theorem, in the chapter on matrix algebra, a square matrix
-          that is not invertible is neither one-to-one nor onto, consistent with
-          <xref ref="rem-square-injective-iff-surjective" text="type-global" />.
+          Both failures are visible in the pivots: <m>A</m> is in reduced row-echelon
+          form and has only two pivots, so it has neither a pivot in every column nor a
+          pivot in every row. For a square matrix the two failures always come together
+          (<xref ref="rem-square-injective-iff-surjective" text="type-global" />).
         </p>
 
         <figure xml:id="fig-projection-xy-geometric">
@@ -995,9 +1004,9 @@
             \begin{bmatrix} 2 \amp 1 \\ 1 \amp 1 \end{bmatrix}
             \xrightarrow{r_1 \leftrightarrow r_2}
             \begin{bmatrix} 1 \amp 1 \\ 2 \amp 1 \end{bmatrix}
-            \xrightarrow{r_2 - 2r_1}
+            \xrightarrow{-2r_1 + r_2}
             \begin{bmatrix} 1 \amp 1 \\ 0 \amp -1 \end{bmatrix}
-            \xrightarrow[r_1 + r_2]{-r_2}
+            \xrightarrow[-r_2 + r_1]{-r_2}
             \begin{bmatrix} 1 \amp 0 \\ 0 \amp 1 \end{bmatrix},
           </md>
           so <m>A</m> has a pivot in every column (<m>T</m> is one-to-one) and in every

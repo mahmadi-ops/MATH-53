@@ -10,8 +10,25 @@
       <statement>
         <p>
           A <term>basic eigenvector</term> of an <m>n \times n</m> matrix <m>A</m> is any
-          nonzero multiple of a basic solution to <m>(\lambda I - A)\vec{x} = 0</m>, where
+          nonzero multiple of a basic solution
+          (<xref ref="def-basic-solutions" text="type-global" />) to
+          <m>(\lambda I - A)\vec{x} = 0</m>, where
           <m>\lambda</m> is an eigenvalue of <m>A</m>.
+        </p>
+      </statement>
+    </definition>
+
+    <definition xml:id="def-multiplicity">
+      <title>Multiplicity of an Eigenvalue</title>
+      <statement>
+        <p>
+          Let <m>\lambda_0</m> be an eigenvalue of an <m>n \times n</m> matrix <m>A</m>.
+          The <term>multiplicity</term> of <m>\lambda_0</m> is the number of times the
+          factor <m>(\lambda - \lambda_0)</m> occurs in the characteristic polynomial
+          <m>\det(\lambda I - A)</m>
+          (<xref ref="def-characteristic-polynomial" text="type-global" />); that is, the
+          largest integer <m>m</m> for which <m>(\lambda - \lambda_0)^m</m> is a factor
+          of it.
         </p>
       </statement>
     </definition>
@@ -44,7 +61,8 @@
               \amp = (\lambda - 4)^2 (\lambda - 1).
             </mrow>
           </md>
-          We say that <m>\lambda = 4</m> has <term>multiplicity</term> <m>2</m>.
+          So <m>\lambda = 4</m> has multiplicity <m>2</m>
+          (<xref ref="def-multiplicity" text="type-global" />).
         </p>
         <p>
           <term>For <m>\lambda_1 = 4</m>,</term> solving <m>(4I - A)\vec{x} = \vec{0}</m>:
@@ -89,8 +107,8 @@
           basic eigenvector corresponding to <m>\lambda_2 = 1</m>.
         </p>
         <p>
-          Note that any linear combination of basic eigenvectors corresponding to the same
-          eigenvalue is also an eigenvector of <m>A</m>. For instance, since
+          Note that any nonzero linear combination of basic eigenvectors corresponding to the
+          same eigenvalue is also an eigenvector of <m>A</m>. For instance, since
           <md>
             A \begin{bmatrix} 1 \\ 0 \\ 0 \end{bmatrix} = 4 \begin{bmatrix} 1 \\ 0 \\ 0 \end{bmatrix}
             \qquad \text{and} \qquad
@@ -162,7 +180,10 @@
       <xref ref="eg-three-distinct-eigenvalues" text="type-global" />
       the three eigenvalues of <m>B</m> are distinct, and the three basic eigenvectors
       found there form a linearly independent set: the matrix with these vectors as its
-      columns has determinant <m>-1</m>. In both examples, eigenvectors that correspond
+      columns has determinant <m>-1</m>
+      (<xref ref="thm-det-nonzero-iff-invertible" text="type-global" /> and
+      <xref ref="thm-invertible-matrix-theorem" text="type-global" />). In both examples,
+      eigenvectors that correspond
       to different eigenvalues turn out to be linearly independent. This is not a
       coincidence.
     </p>
@@ -251,22 +272,30 @@
     <title>Eigenspaces and Diagonalizability</title>
 
     <p xml:id="p-basic-eigenvectors-span">
-      Note that if an <m>n \times n</m> matrix <m>A</m> has <m>m</m> distinct basic
-      eigenvectors <m>\vec{x}_1, \vec{x}_2, \ldots, \vec{x}_m</m>, then, as we have seen
-      in the previous examples, the set
-      <m>\{ \vec{x}_1, \vec{x}_2, \ldots, \vec{x}_m \}</m> is a linearly independent set
-      (this follows from the definition of a basic eigenvector). Hence
-      <m>\operatorname{Span}\{ \vec{x}_1, \ldots, \vec{x}_m \}</m> is a subspace.
+      Let <m>\lambda</m> be an eigenvalue of an <m>n \times n</m> matrix <m>A</m>, and let
+      <m>\vec{x}_1, \vec{x}_2, \ldots, \vec{x}_m</m> be the basic solutions of
+      <m>(\lambda I - A)\vec{x} = \vec{0}</m>. As we have seen in the previous examples
+      (<xref ref="eg-repeated-eigenvalue" text="type-global" /> and
+      <xref ref="eg-three-distinct-eigenvalues" text="type-global" />), these vectors are
+      basic eigenvectors corresponding to <m>\lambda</m>. The set
+      <m>\{ \vec{x}_1, \vec{x}_2, \ldots, \vec{x}_m \}</m> is a linearly independent set,
+      because each basic solution has a <m>1</m> in the position of its own free variable
+      and a <m>0</m> in the positions of the other free variables (see
+      <xref ref="def-basic-solutions" text="type-global" />). Also,
+      <m>\operatorname{Span}\{ \vec{x}_1, \ldots, \vec{x}_m \}</m> is a subspace
+      (<xref ref="thm-subspaces-are-spans" text="type-global" />).
     </p>
     <p xml:id="p-eigenspace">
-      In fact, since the vectors <m>\vec{x}_i</m> (<m>1 \leq i \leq m</m>) are solutions
-      of <m>(\lambda I - A)\vec{x} = \vec{0}</m>, we know that
+      In fact, since the solutions of <m>(\lambda I - A)\vec{x} = \vec{0}</m> are exactly
+      the linear combinations of the basic solutions <m>\vec{x}_i</m>
+      (<m>1 \leq i \leq m</m>), we know, by
+      <xref ref="def-null-space" text="type-global" />, that
       <md>
         \operatorname{Span}\{ \vec{x}_1, \vec{x}_2, \ldots, \vec{x}_m \}
         = \operatorname{Nul}(\lambda I - A).
       </md>
-      Since this set is a subspace of <m>\R^n</m>, it is known as the
-      <term>eigenspace</term> of <m>A</m>.
+      This subspace of <m>\R^n</m> is known as the <term>eigenspace</term> of <m>A</m>
+      corresponding to <m>\lambda</m>, and the basic solutions form a basis for it.
     </p>
 
     <theorem xml:id="thm-diagonalizable-iff">
@@ -282,7 +311,8 @@
           Assume that <m>A</m> has <m>n</m> linearly independent eigenvectors
           <m>\vec{x}_1, \vec{x}_2, \ldots, \vec{x}_n</m>. Then the matrix
           <m>P = \begin{bmatrix} \vec{x}_1 \amp \vec{x}_2 \amp \cdots \amp \vec{x}_n \end{bmatrix}</m>
-          is invertible and we have
+          is invertible (<xref ref="thm-invertible-matrix-theorem" text="type-global" />)
+          and we have
           <md>
             <mrow>
               P^{-1}AP
@@ -316,21 +346,27 @@
             A\vec{x}_i = \lambda_i \vec{x}_i,
           </md>
           which means the diagonal entries of <m>D</m> are the eigenvalues of <m>A</m> and
-          the <m>\vec{x}_i</m> are their corresponding basic eigenvectors, which are
+          the <m>\vec{x}_i</m> are their corresponding eigenvectors, which are
           linearly independent since we know <m>P</m> is invertible.
         </p>
       </proof>
     </theorem>
 
     <remark xml:id="rem-revisit-examples">
+      <title>The Previous Examples, Revisited</title>
       <p>
         Revisiting the previous examples: note that <m>A</m> in
         <xref ref="eg-repeated-eigenvalue" text="type-global" /> is <m>3 \times 3</m> and
-        has <m>3</m> distinct basic eigenvectors. As a result, <m>A</m> is
-        diagonalizable. Also, notice that <m>B</m> in
+        has <m>3</m> linearly independent eigenvectors: the matrix with the three basic
+        eigenvectors found there as its columns has determinant <m>-3</m>
+        (<xref ref="thm-det-nonzero-iff-invertible" text="type-global" /> and
+        <xref ref="thm-invertible-matrix-theorem" text="type-global" />). As a result,
+        <m>A</m> is diagonalizable. Also, notice that <m>B</m> in
         <xref ref="eg-three-distinct-eigenvalues" text="type-global" /> has <m>3</m>
         distinct eigenvalues and each eigenvalue has a basic eigenvector corresponding to
-        it, hence <m>B</m> is diagonalizable as well.
+        it. These three eigenvectors are linearly independent
+        (<xref ref="thm-distinct-eigenvalues-independent" text="type-global" />), hence
+        <m>B</m> is diagonalizable as well.
       </p>
     </remark>
 
@@ -501,6 +537,8 @@
           that <m>P^{-1}AP = D</m> is diagonal. Let <m>\mu_1, \ldots, \mu_n</m> be the
           diagonal entries of <m>D</m>. Since <m>A = PDP^{-1}</m> and
           <m>\lambda I = P(\lambda I)P^{-1}</m>,
+          <xref ref="thm-det-product" text="type-global" /> and
+          <xref ref="cor-det-inverse" text="type-global" /> give
           <md>
             <mrow>
               c_A(\lambda) \amp = \det(\lambda I - A)
@@ -537,6 +575,7 @@
     </theorem>
 
     <remark xml:id="rem-distinct-eigenvalues-diagonalizable">
+      <title>When the Eigenvalues Are Distinct</title>
       <p>
         A special case of these results is when every eigenvalue of a matrix has
         multiplicity one. An <m>n \times n</m> matrix with <m>n</m> distinct eigenvalues
@@ -544,7 +583,8 @@
         <xref ref="thm-eigenspace-bases" text="type-global" />, each of the <m>n</m>
         eigenspaces contributes at least one vector to <m>\mathcal{B}</m>, so
         <m>\mathcal{B}</m> has at least <m>n</m> vectors, and a linearly independent set
-        in <m>\R^n</m> cannot have more than <m>n</m>.
+        in <m>\R^n</m> cannot have more than <m>n</m>
+        (<xref ref="thm-too-many-vectors" text="type-global" />).
       </p>
     </remark>
   </subsection>
@@ -626,7 +666,9 @@
               = \det(\lambda I - B),
             </mrow>
           </md>
-          using <m>P^{-1}P = I</m> in the first line. Hence <m>A</m> and <m>B</m> have the
+          using <m>P^{-1}P = I</m> in the first line, then
+          <xref ref="thm-det-product" text="type-global" /> and
+          <xref ref="cor-det-inverse" text="type-global" />. Hence <m>A</m> and <m>B</m> have the
           same characteristic polynomial and therefore the same eigenvalues.
         </p>
         <p>
@@ -642,7 +684,8 @@
       <title>Using Similarity to Find Eigenvalues</title>
       <statement>
         <p>
-          Use the previous theorem to find the eigenvalues of the following matrix:
+          Use <xref ref="thm-similar-same-eigenvalues" text="type-global" /> to find the
+          eigenvalues of the following matrix:
           <md>
             A = \begin{bmatrix}
               33 \amp 105 \amp 105 \\
@@ -655,7 +698,8 @@
       <solution>
         <p>
           Note that a row operation followed by a column operation produces a much simpler
-          matrix. Applying <m>2R_2 + R_3</m> (left-multiplying by <m>E</m>) and then
+          matrix. Applying <m>2R_2 + R_3</m> (left-multiplying by <m>E</m>, as in
+          <xref ref="obs-left-multiplication" text="type-global" />) and then
           <m>-2C_3 + C_2</m> (right-multiplying by <m>E^{-1}</m>):
           <md>
             \begin{bmatrix}
@@ -683,9 +727,20 @@
           zeros in its lower-left corner, its characteristic polynomial factors
           immediately:
           <md>
-            \det(\lambda I - A) = \det(\lambda I - B)
-            = -(-2 - \lambda) \begin{vmatrix} 33 - \lambda \amp -105 \\ 10 \amp -32 - \lambda \end{vmatrix}.
+            <mrow>
+              \det(\lambda I - A) \amp = \det(\lambda I - B)
+              = -(-2 - \lambda) \begin{vmatrix} 33 - \lambda \amp -105 \\ 10 \amp -32 - \lambda \end{vmatrix}
+            </mrow>
+            <mrow>
+              \amp = (\lambda + 2) \left[ (33 - \lambda)(-32 - \lambda) + 1050 \right]
+            </mrow>
+            <mrow>
+              \amp = (\lambda + 2) \left( \lambda^2 - \lambda - 6 \right)
+              = (\lambda + 2)^2 (\lambda - 3).
+            </mrow>
           </md>
+          So the eigenvalues of <m>A</m> are <m>-2</m>, with multiplicity <m>2</m>, and
+          <m>3</m>.
         </p>
       </solution>
     </example>
@@ -700,33 +755,39 @@
       </statement>
       <proof>
         <p>
-          We know that <m>A</m> is invertible if and only if <m>\det A \neq 0</m>. To
-          prove the above theorem, we need to show that <m>\det A \neq 0</m> if and only
-          if <m>0</m> is not one of its eigenvalues.
-        </p>
-        <p>
-          We first show that <m>\det A = \lambda_1 \lambda_2 \cdots \lambda_n</m>, where
-          the <m>\lambda_i</m> are the eigenvalues of <m>A</m>. Remember that the
-          <m>\lambda_i</m> are roots of the characteristic polynomial, hence
+          By <xref ref="def-eigenvalue" text="type-global" />, <m>0</m> is an eigenvalue of
+          <m>A</m> if and only if there is a vector <m>\vec{x} \neq \vec{0}</m> with
           <md>
-            \det(\lambda I - A) = (\lambda - \lambda_1)(\lambda - \lambda_2) \cdots (\lambda - \lambda_n).
+            A\vec{x} = 0\vec{x} = \vec{0}.
           </md>
-          Now choose <m>\lambda = 0</m>. Then
-          <md>
-            \det(-A) = (-1)^n \lambda_1 \lambda_2 \cdots \lambda_n.
-          </md>
-          Also, we know <m>\det(-A) = (-1)^n \det A</m>. Therefore
-          <md>
-            \det A = \lambda_1 \lambda_2 \cdots \lambda_n.
-          </md>
-        </p>
-        <p>
-          Finally, it is clear that if one of the eigenvalues is zero, then
-          <m>\det A = 0</m>, and if <m>\det A = 0</m> then at least one of the eigenvalues
-          must be zero.
+          This says that the system <m>A\vec{x} = \vec{0}</m> has a nontrivial solution. By
+          condition (2) of <xref ref="thm-invertible-matrix-theorem" text="type-global" />,
+          this happens if and only if <m>A</m> is not invertible. Hence <m>A</m> is
+          invertible if and only if <m>0</m> is not one of its eigenvalues.
         </p>
       </proof>
     </theorem>
+
+    <p xml:id="p-det-is-product-of-eigenvalues">
+      When the characteristic polynomial of <m>A</m> factors completely into linear
+      factors, as in <xref ref="thm-characterizing-diagonalizable" text="type-global" />,
+      the determinant shows the same thing. Remember that the eigenvalues
+      <m>\lambda_1, \lambda_2, \ldots, \lambda_n</m> of <m>A</m>, each written as many times
+      as its multiplicity, are the roots of the characteristic polynomial, hence
+      <md>
+        \det(\lambda I - A) = (\lambda - \lambda_1)(\lambda - \lambda_2) \cdots (\lambda - \lambda_n).
+      </md>
+      Now choose <m>\lambda = 0</m>. Then
+      <md>
+        \det(-A) = (-1)^n \lambda_1 \lambda_2 \cdots \lambda_n.
+      </md>
+      Also, we know <m>\det(-A) = (-1)^n \det A</m>
+      (<xref ref="thm-det-scalar-multiple" text="type-global" />). Therefore
+      <md>
+        \det A = \lambda_1 \lambda_2 \cdots \lambda_n,
+      </md>
+      and <m>\det A = 0</m> exactly when at least one of the eigenvalues is zero.
+    </p>
   </subsection>
   <subsection xml:id="subsec-counterexample-diagonalization">
     <title>Challenge: Build a Counterexample</title>

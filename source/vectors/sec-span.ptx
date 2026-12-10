@@ -19,7 +19,8 @@
     <statement>
       <p>
         Let <m>\{ \vec{u}_1, \vec{u}_2, \ldots, \vec{u}_k \}</m> be a set of vectors in
-        <m>\R^n</m>. Then the collection of all linear combinations of these vectors is
+        <m>\R^n</m>. Then the collection of all linear combinations
+        (<xref ref="def-linear-combination" text="type-global" />) of these vectors is
         called the <term>span</term> of these vectors, written
         <m>\operatorname{Span}\{ \vec{u}_1, \vec{u}_2, \ldots, \vec{u}_k \}</m>.
       </p>
@@ -95,8 +96,8 @@
     <title>What Happens When We Add a Third Vector?</title>
     <statement>
       <p>
-        Consider the previous example, where the span of <m>\vec{u}</m> and
-        <m>\vec{v}</m> was the <m>yz</m>-plane. Suppose we add another vector
+        Consider <xref ref="eg-span-plane" text="type-global" />, where the span of
+        <m>\vec{u}</m> and <m>\vec{v}</m> was the <m>yz</m>-plane. Suppose we add another vector
         <m>\vec{w}</m>, and consider the span of <m>\vec{u}</m>, <m>\vec{v}</m>, and
         <m>\vec{w}</m>. What would happen to the span?
       </p>
@@ -258,6 +259,7 @@
     </figure>
 
     <remark xml:id="rem-span-normal">
+      <title>An Equation for the Plane</title>
       <p>
         The plane in these two figures has a compact description. A vector is
         perpendicular to both <m>\vec{v}_1</m> and <m>\vec{v}_2</m> exactly when it is
@@ -312,21 +314,39 @@
           <term>(1)</term> The three vectors span <m>\R^3</m> exactly when
           <m>A\vec{x} = \vec{b}</m> is consistent for every <m>\vec{b}</m>, where
           <m>A = \begin{bmatrix} \vec{v}_1 \amp \vec{v}_2 \amp \vec{v}_3 \end{bmatrix}</m>.
-          By the Invertible Matrix Theorem, in the chapter on matrix algebra, for a square
-          matrix that happens exactly when <m>A</m> is invertible, i.e., when
-          <m>\det A \neq 0</m>. Expanding along the first row,
+          We row reduce the augmented matrix of this system for a general
+          <m>\vec{b} = (b_1, b_2, b_3)</m>:
           <md>
             <mrow>
-              \det A \amp = \begin{vmatrix} 1 \amp 2 \amp 1 \\ 2 \amp 1 \amp h \\ -1 \amp 1 \amp -4 \end{vmatrix}
+              \left[ \begin{array}{ccc|c}
+                1 \amp 2 \amp 1 \amp b_1 \\
+                2 \amp 1 \amp h \amp b_2 \\
+                -1 \amp 1 \amp -4 \amp b_3
+              \end{array} \right]
+              \amp \xrightarrow[r_1 + r_3]{-2r_1 + r_2}
+              \left[ \begin{array}{ccc|c}
+                1 \amp 2 \amp 1 \amp b_1 \\
+                0 \amp -3 \amp h - 2 \amp -2b_1 + b_2 \\
+                0 \amp 3 \amp -3 \amp b_1 + b_3
+              \end{array} \right]
             </mrow>
             <mrow>
-              \amp = 1(-4 - h) - 2(-8 + h) + 1(2 + 1)
-            </mrow>
-            <mrow>
-              \amp = -4 - h + 16 - 2h + 3 = 15 - 3h.
+              \amp \xrightarrow{r_2 + r_3}
+              \left[ \begin{array}{ccc|c}
+                1 \amp 2 \amp 1 \amp b_1 \\
+                0 \amp -3 \amp h - 2 \amp -2b_1 + b_2 \\
+                0 \amp 0 \amp h - 5 \amp -b_1 + b_2 + b_3
+              \end{array} \right].
             </mrow>
           </md>
-          So <m>\det A = 0</m> precisely when <m>h = 5</m>, and therefore
+          If <m>h \neq 5</m>, this row-echelon matrix has no row of the form
+          <m>\left[ \begin{array}{ccc|c} 0 \amp 0 \amp 0 \amp d \end{array} \right]</m>
+          with <m>d \neq 0</m>, so the system is consistent for every <m>\vec{b}</m>
+          (<xref ref="rem-free-variables-count" text="type-global" />). If <m>h = 5</m>,
+          the last row is
+          <m>\left[ \begin{array}{ccc|c} 0 \amp 0 \amp 0 \amp -b_1 + b_2 + b_3 \end{array} \right]</m>,
+          and the system is inconsistent whenever <m>-b_1 + b_2 + b_3 \neq 0</m>, for
+          example for <m>\vec{b} = (0, 1, 0)</m>. Therefore
           <md>
             \operatorname{Span}\{\vec{v}_1, \vec{v}_2, \vec{v}_3\} = \R^3
             \qquad \text{for every } h \neq 5.

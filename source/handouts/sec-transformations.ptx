@@ -27,7 +27,8 @@
     <title>Matrix Transformation</title>
     <statement>
       <p>
-        If <m>T</m> acts by matrix multiplication of a matrix <m>A</m>, we call
+        If <m>T</m> acts by matrix multiplication of a matrix <m>A</m>
+        (<xref ref="def-matrix-vector-product" text="type-global"/>), we call
         <m>T</m> a <term>matrix transformation</term>, and write
         <m>T_A(\vec{x}) = A\vec{x}</m>. The vector <m>T_A(\vec{x}) = A\vec{x}</m> is
         called the <term>image</term> of <m>\vec{x}</m>, and the set of all images is
@@ -245,6 +246,60 @@
     </statement>
     <proof workspace="2.5in"/>
   </theorem>
+
+  <theorem xml:id="thm-linear-is-matrix-transformation">
+    <title>Every Linear Transformation Is a Matrix Transformation</title>
+    <statement>
+      <p>
+        Let <m>T : \R^n \to \R^m</m> be a linear transformation. Then <m>T</m> is a
+        matrix transformation. Furthermore, <m>T</m> is induced by the <em>unique</em>
+        matrix
+        <md>
+          A = \begin{bmatrix}
+            T(\vec{e}_1) \amp T(\vec{e}_2) \amp \cdots \amp T(\vec{e}_n)
+          \end{bmatrix},
+        </md>
+        where <m>\vec{e}_j</m> is the <m>j</m>th column of the <m>n \times n</m> identity
+        matrix <m>I_n</m>, which has <m>1</m>s on its diagonal and <m>0</m>s everywhere
+        else, and <m>T(\vec{e}_j)</m> is the <m>j</m>th column of <m>A</m>.
+      </p>
+    </statement>
+    <proof workspace="3in"/>
+  </theorem>
+
+  <example xml:id="eg-matrix-of-linear-transformation" workspace="3in">
+    <title>Finding the Matrix of a Linear Transformation</title>
+    <statement>
+      <p>
+        Let <m>T : \R^2 \to \R^2</m> be the linear transformation defined by
+        <md>
+          T \begin{bmatrix} x \\ y \end{bmatrix}
+          = \begin{bmatrix} x + 2y \\ x - y \end{bmatrix}
+          \qquad \text{for each } \begin{bmatrix} x \\ y \end{bmatrix} \in \R^2.
+        </md>
+        Find the matrix <m>A</m> of <m>T</m>.
+      </p>
+    </statement>
+  </example>
+
+  <example xml:id="eg-linear-or-not" workspace="6.5in">
+    <title>Linear or Not?</title>
+    <statement>
+      <p>
+        Let <m>T_1 : \R^2 \to \R^2</m> and <m>T_2 : \R^2 \to \R^3</m> be the
+        transformations defined by
+        <md>
+          T_1 \begin{bmatrix} x \\ y \end{bmatrix}
+          = \begin{bmatrix} xy \\ x + y \end{bmatrix}
+          \qquad \text{and} \qquad
+          T_2 \begin{bmatrix} x \\ y \end{bmatrix}
+          = \begin{bmatrix} 2x \\ y \\ -x + 2y \end{bmatrix}.
+        </md>
+        Determine whether these transformations are linear or not and, if possible, find
+        the matrix corresponding to the transformation.
+      </p>
+    </statement>
+  </example>
 
   <example xml:id="eg-not-a-matrix-transformation" workspace="2.5in">
     <title>Transformations That Are Not Matrix Transformations</title>
