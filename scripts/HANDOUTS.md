@@ -114,12 +114,12 @@ mathematics in a PDF reliably, and the first line of every handout says so.
   question of Remark 3.48, Remark 1.18 asked about Example 1.16, and the set-up
   of the interpolation system (1.5) and of the rotation matrix (3.3). Chapters
   4 to 6 add the question remarks 4.14, 4.29 and 4.32, the observations 4.60,
-  4.62, 5.27 and 5.32 and the remarks 4.69 and 5.22 asked as questions, the
+  4.62, 5.28 and 5.34 and the remarks 4.69 and 5.22 asked as questions, the
   derivation of x = A^(-1)b (4.4), what each matrix operation does to a picture
   (4.7, which has no definitions, theorems or examples of its own), and the
   derivation of the Jacobian determinant as an area factor (6.4). Chapters 7
-  to 9 add the open questions of remarks 7.7, 8.5 and 9.4, remarks 7.12, 7.65,
-  8.20 and 8.23 asked, the plane of cats (7.6) and the distance, nearest
+  to 9 add the open questions of remarks 7.7, 8.5 and 9.4, remarks 7.65, 8.20
+  and 8.23 asked, the plane of cats (7.6) and the distance, nearest
   reference and score of the recognition section (7.7) worked as questions,
   the characteristic equation (8.1), the verification and prediction parts of
   the two challenges of 8.2, the transition matrix and steady states of the
@@ -129,9 +129,10 @@ mathematics in a PDF reliably, and the first line of every handout says so.
   body; a paragraph needs an xml:id in the book. The workspace goes on the last
   paragraph, since PreTeXt does not take one on a remark. `of` works as for
   `<statement>` below. With `workspace="none"` a prompt only rewords a
-  paragraph: the instructions of the Parsons problems of 4.4 and 4.6 say what
-  to do on paper, and those of 4.6 leave out the book's sentence on how each
-  converse goes.
+  paragraph: the instructions of the Parsons problems of 4.4, 4.6 and 5.3 say
+  what to do on paper, those of 4.6 leave out the book's sentence on how each
+  converse goes, and those of 5.3 the sentence that names the facts each proof
+  uses.
 - `<statement ref="EXAMPLE-ID" of="FINGERPRINT">...</statement>` gives an
   example another statement in the handout only, for a statement that gives an
   answer away. The book keeps its statement. Because the handout then holds a

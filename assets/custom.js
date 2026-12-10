@@ -65,10 +65,12 @@
     });
 })();
 
-/* Open and fit the proof puzzles (inverse, IMT, orthogonal complements, rank of the
-   transpose, orthonormal columns) before Runestone measures them. A page can hold more than one group. */
+/* Open and fit the proof puzzles (inverse, IMT, column space, null space, orthogonal
+   complements, rank of the transpose, orthonormal columns) before Runestone measures
+   them. A page can hold more than one group. */
 (function () {
-    var groups = "#imt-parsons-proofs, #inverse-parsons-proofs, #complement-parsons-proofs, " +
+    var groups = "#imt-parsons-proofs, #inverse-parsons-proofs, #column-space-parsons-proofs, " +
+        "#null-space-parsons-proofs, #complement-parsons-proofs, " +
         "#rank-transpose-parsons-proofs, #orthonormal-columns-parsons-proofs";
     document.querySelectorAll(groups).forEach(fitGroup);
 

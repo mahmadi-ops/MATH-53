@@ -40,6 +40,67 @@
       </statement>
     </definition>
 
+    <p xml:id="intro-column-space-parsons">
+      The column space of an <m>m \times n</m> matrix <m>A</m> is a subspace of
+      <m>\R^m</m> (<xref ref="def-subspace" text="type-global" />).
+      <em>Build the proof.</em> In the Parsons exercise, arrange the valid blocks into a
+      proof, leaving one incorrect block unused. Remember that the linear combinations
+      of the columns of <m>A</m> are exactly the vectors <m>A\vec{x}</m> with
+      <m>\vec{x}</m> in <m>\R^n</m>
+      (<xref ref="def-matrix-vector-product" text="type-global" />), so
+      <md>
+        \operatorname{Col} A
+        = \left\{ A\vec{x} \; : \; \vec{x} \in \R^n \right\},
+      </md>
+      and that multiplication by <m>A</m> preserves linear combinations
+      (<xref ref="thm-matrix-transformations-linear" text="type-global" />).
+      Drag the blocks, or Tab into the puzzle and follow its keyboard instructions.
+      Use the arrow keys and Space or Enter to select, move, and drop blocks.
+      Select <em>Check</em> for feedback or <em>Reset</em> to start again.
+    </p>
+    <paragraphs xml:id="column-space-parsons-proofs">
+      <title>Reconstruct the Proof</title>
+      <exercise xml:id="ex-column-space-subspace-parsons" language="natural" indentation="show">
+        <title>The Column Space Is a Subspace</title>
+        <statement>
+          <p>
+            Let <m>A</m> be an <m>m \times n</m> matrix. Prove that
+            <m>\operatorname{Col} A</m> is a subspace of <m>\R^m</m>.
+          </p>
+        </statement>
+        <blocks randomize="yes">
+          <block>
+            <p>First, <m>\operatorname{Col} A</m> is not empty: <m>A\vec{0} = \vec{0}</m>, so <m>\vec{0}</m> is in <m>\operatorname{Col} A</m>.</p>
+          </block>
+          <block>
+            <p>Now let <m>\vec{u}</m> and <m>\vec{v}</m> be vectors in <m>\operatorname{Col} A</m>, and let <m>a</m> and <m>b</m> be scalars.</p>
+          </block>
+          <block>
+            <p>Then <m>\vec{u} = A\vec{x}</m> and <m>\vec{v} = A\vec{y}</m> for some vectors <m>\vec{x}</m> and <m>\vec{y}</m> in <m>\R^n</m>.</p>
+          </block>
+          <block>
+            <p>Since multiplication by <m>A</m> preserves linear combinations, <m>a\vec{u} + b\vec{v} = aA\vec{x} + bA\vec{y} = A(a\vec{x} + b\vec{y})</m>.</p>
+          </block>
+          <block>
+            <p>So <m>a\vec{u} + b\vec{v}</m> is <m>A</m> times a vector of <m>\R^n</m>, which means that <m>a\vec{u} + b\vec{v}</m> is in <m>\operatorname{Col} A</m>.</p>
+          </block>
+          <block>
+            <p>Hence <m>\operatorname{Col} A</m> is a subspace of <m>\R^m</m>.</p>
+          </block>
+          <block correct="no">
+            <p>Then <m>\vec{u}</m> and <m>\vec{v}</m> are two of the columns of <m>A</m>.</p>
+          </block>
+        </blocks>
+        <hint>
+          <p>
+            A vector in <m>\operatorname{Col} A</m> is a linear combination of the
+            columns of <m>A</m>, that is, a vector of the form <m>A\vec{x}</m>. It need
+            not be one of the columns.
+          </p>
+        </hint>
+      </exercise>
+    </paragraphs>
+
     <example xml:id="eg-rank-column-space">
       <title>Finding the Rank and Column Space</title>
       <statement>
@@ -156,6 +217,61 @@
         </p>
       </statement>
     </definition>
+
+    <p xml:id="intro-null-space-parsons">
+      The null space of an <m>m \times n</m> matrix <m>A</m> is a subspace of
+      <m>\R^n</m> (<xref ref="def-subspace" text="type-global" />).
+      <em>Build the proof.</em> In the Parsons exercise, arrange the valid blocks into a
+      proof, leaving one incorrect block unused. As for the column space
+      (<xref ref="ex-column-space-subspace-parsons" text="type-global" />), the proof
+      uses that multiplication by <m>A</m> preserves linear combinations
+      (<xref ref="thm-matrix-transformations-linear" text="type-global" />).
+      Drag the blocks, or Tab into the puzzle and follow its keyboard instructions.
+      Use the arrow keys and Space or Enter to select, move, and drop blocks.
+      Select <em>Check</em> for feedback or <em>Reset</em> to start again.
+    </p>
+    <paragraphs xml:id="null-space-parsons-proofs">
+      <title>Reconstruct the Proof</title>
+      <exercise xml:id="ex-null-space-subspace-parsons" language="natural" indentation="show">
+        <title>The Null Space Is a Subspace</title>
+        <statement>
+          <p>
+            Let <m>A</m> be an <m>m \times n</m> matrix. Prove that
+            <m>\operatorname{Nul} A</m> is a subspace of <m>\R^n</m>.
+          </p>
+        </statement>
+        <blocks randomize="yes">
+          <block>
+            <p>First, <m>\operatorname{Nul} A</m> is not empty: <m>A\vec{0} = \vec{0}</m>, so <m>\vec{0}</m> is in <m>\operatorname{Nul} A</m>.</p>
+          </block>
+          <block>
+            <p>Now let <m>\vec{u}</m> and <m>\vec{v}</m> be vectors in <m>\operatorname{Nul} A</m>, and let <m>a</m> and <m>b</m> be scalars.</p>
+          </block>
+          <block>
+            <p>Then <m>A\vec{u} = \vec{0}</m> and <m>A\vec{v} = \vec{0}</m>.</p>
+          </block>
+          <block>
+            <p>Since multiplication by <m>A</m> preserves linear combinations, <m>A(a\vec{u} + b\vec{v}) = aA\vec{u} + bA\vec{v}</m>.</p>
+          </block>
+          <block>
+            <p>The right side is <m>a\vec{0} + b\vec{0} = \vec{0}</m>, so <m>a\vec{u} + b\vec{v}</m> is in <m>\operatorname{Nul} A</m>.</p>
+          </block>
+          <block>
+            <p>Hence <m>\operatorname{Nul} A</m> is a subspace of <m>\R^n</m>.</p>
+          </block>
+          <block correct="no">
+            <p>Then <m>\vec{u} = \vec{0}</m> and <m>\vec{v} = \vec{0}</m>, because <m>A\vec{u} = \vec{0}</m> and <m>A\vec{v} = \vec{0}</m>.</p>
+          </block>
+        </blocks>
+        <hint>
+          <p>
+            A vector in <m>\operatorname{Nul} A</m> is a solution of
+            <m>A\vec{x} = \vec{0}</m>. It need not be the zero vector: a homogeneous
+            system can have nontrivial solutions.
+          </p>
+        </hint>
+      </exercise>
+    </paragraphs>
 
     <example xml:id="eg-null-space">
       <title>Finding a Null Space</title>

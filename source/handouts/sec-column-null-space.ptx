@@ -34,6 +34,50 @@
     </statement>
   </definition>
 
+  <p xml:id="intro-column-space-parsons">
+    The column space of an <m>m \times n</m> matrix <m>A</m> is a subspace of
+    <m>\R^m</m> (<xref ref="def-subspace" text="type-global"/>).
+    <em>Build the proof.</em> On this web page it is a Parsons exercise: arrange the
+    valid blocks into a proof, leaving one incorrect block unused. On paper, write
+    the proof in the space below it.
+    Drag the blocks, or Tab into the puzzle and follow its keyboard instructions.
+    Use the arrow keys and Space or Enter to select, move, and drop blocks.
+    Select <em>Check</em> for feedback or <em>Reset</em> to start again.
+  </p>
+
+  <exercise xml:id="ex-column-space-subspace-parsons" language="natural" indentation="show" label="handout-ex-column-space-subspace-parsons" workspace="2.5in">
+    <title>The Column Space Is a Subspace</title>
+    <statement>
+      <p>
+        Let <m>A</m> be an <m>m \times n</m> matrix. Prove that
+        <m>\operatorname{Col} A</m> is a subspace of <m>\R^m</m>.
+      </p>
+    </statement>
+    <blocks randomize="yes">
+      <block order="4">
+        <p>First, <m>\operatorname{Col} A</m> is not empty: <m>A\vec{0} = \vec{0}</m>, so <m>\vec{0}</m> is in <m>\operatorname{Col} A</m>.</p>
+      </block>
+      <block order="3">
+        <p>Now let <m>\vec{u}</m> and <m>\vec{v}</m> be vectors in <m>\operatorname{Col} A</m>, and let <m>a</m> and <m>b</m> be scalars.</p>
+      </block>
+      <block order="2">
+        <p>Then <m>\vec{u} = A\vec{x}</m> and <m>\vec{v} = A\vec{y}</m> for some vectors <m>\vec{x}</m> and <m>\vec{y}</m> in <m>\R^n</m>.</p>
+      </block>
+      <block order="5">
+        <p>Since multiplication by <m>A</m> preserves linear combinations, <m>a\vec{u} + b\vec{v} = aA\vec{x} + bA\vec{y} = A(a\vec{x} + b\vec{y})</m>.</p>
+      </block>
+      <block order="6">
+        <p>So <m>a\vec{u} + b\vec{v}</m> is <m>A</m> times a vector of <m>\R^n</m>, which means that <m>a\vec{u} + b\vec{v}</m> is in <m>\operatorname{Col} A</m>.</p>
+      </block>
+      <block order="1">
+        <p>Hence <m>\operatorname{Col} A</m> is a subspace of <m>\R^m</m>.</p>
+      </block>
+      <block correct="no" order="7">
+        <p>Then <m>\vec{u}</m> and <m>\vec{v}</m> are two of the columns of <m>A</m>.</p>
+      </block>
+    </blocks>
+  </exercise>
+
   <example xml:id="eg-rank-column-space" workspace="5in">
     <title>Finding the Rank and Column Space</title>
     <statement>
@@ -77,6 +121,50 @@
       </p>
     </statement>
   </definition>
+
+  <p xml:id="intro-null-space-parsons">
+    The null space of an <m>m \times n</m> matrix <m>A</m> is a subspace of
+    <m>\R^n</m> (<xref ref="def-subspace" text="type-global"/>).
+    <em>Build the proof.</em> On this web page it is a Parsons exercise: arrange the
+    valid blocks into a proof, leaving one incorrect block unused. On paper, write
+    the proof in the space below it.
+    Drag the blocks, or Tab into the puzzle and follow its keyboard instructions.
+    Use the arrow keys and Space or Enter to select, move, and drop blocks.
+    Select <em>Check</em> for feedback or <em>Reset</em> to start again.
+  </p>
+
+  <exercise xml:id="ex-null-space-subspace-parsons" language="natural" indentation="show" label="handout-ex-null-space-subspace-parsons" workspace="2.5in">
+    <title>The Null Space Is a Subspace</title>
+    <statement>
+      <p>
+        Let <m>A</m> be an <m>m \times n</m> matrix. Prove that
+        <m>\operatorname{Nul} A</m> is a subspace of <m>\R^n</m>.
+      </p>
+    </statement>
+    <blocks randomize="yes">
+      <block order="4">
+        <p>First, <m>\operatorname{Nul} A</m> is not empty: <m>A\vec{0} = \vec{0}</m>, so <m>\vec{0}</m> is in <m>\operatorname{Nul} A</m>.</p>
+      </block>
+      <block order="5">
+        <p>Now let <m>\vec{u}</m> and <m>\vec{v}</m> be vectors in <m>\operatorname{Nul} A</m>, and let <m>a</m> and <m>b</m> be scalars.</p>
+      </block>
+      <block order="1">
+        <p>Then <m>A\vec{u} = \vec{0}</m> and <m>A\vec{v} = \vec{0}</m>.</p>
+      </block>
+      <block order="6">
+        <p>Since multiplication by <m>A</m> preserves linear combinations, <m>A(a\vec{u} + b\vec{v}) = aA\vec{u} + bA\vec{v}</m>.</p>
+      </block>
+      <block order="3">
+        <p>The right side is <m>a\vec{0} + b\vec{0} = \vec{0}</m>, so <m>a\vec{u} + b\vec{v}</m> is in <m>\operatorname{Nul} A</m>.</p>
+      </block>
+      <block order="7">
+        <p>Hence <m>\operatorname{Nul} A</m> is a subspace of <m>\R^n</m>.</p>
+      </block>
+      <block correct="no" order="2">
+        <p>Then <m>\vec{u} = \vec{0}</m> and <m>\vec{v} = \vec{0}</m>, because <m>A\vec{u} = \vec{0}</m> and <m>A\vec{v} = \vec{0}</m>.</p>
+      </block>
+    </blocks>
+  </exercise>
 
   <example xml:id="eg-null-space" workspace="4in">
     <title>Finding a Null Space</title>
