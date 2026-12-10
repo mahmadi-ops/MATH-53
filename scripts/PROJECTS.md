@@ -34,6 +34,9 @@ are on the same page. Its subsections have the ids `XX-how`, the background,
   project. `make-project-packet.py` stops if the count is wrong; change the
   `workspace` values and run it again. Run it for every project when the due
   date or the script changes.
+- **Points**: 2 for Start Together, 5 for each part, 3 for Finish Together. In a
+  part, 3 are for correct work with reasons, given for the part as a whole, 1 for
+  the Sage line and its result, and 1 for the question that begins "In words".
 - **Sage cells**: the first line names the cell (`# Cell B2: ...`), because the
   packet refers to it by name. A line that students write is marked
   `# your turn:`, followed by `# How:` with the code on a small separate example

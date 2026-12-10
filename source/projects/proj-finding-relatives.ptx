@@ -60,9 +60,9 @@
 
     <p xml:id="fr-points">
       The project is worth 30 points: 2 for Start Together, 5 for each part, and 3 for Finish
-      Together. In each part, 3 points are for correct work with reasons, 1 is for the line you
-      typed in Sage and what it returned, and 1 is for saying in words what a result means. The
-      whole group gets one mark.
+      Together. In each part, 3 points are for correct work with reasons (for the part as a
+      whole, not question by question), 1 is for the line you typed in Sage and what it
+      returned, and 1 is for saying in words what a result means. The whole group gets one mark.
     </p>
   </subsection>
 
@@ -136,9 +136,11 @@
       <md>
         z = \frac{x - 2p_j}{\sqrt{2p_j(1-p_j)}},
       </md>
-      so that every SNP has mean <m>0</m> and variance <m>1</m>. Put the standardized genotypes
-      of <m>n</m> people at <m>m</m> SNPs into the rows of an <m>n \times m</m> matrix <m>Z</m>.
-      The <term>relationship matrix</term> <xref ref="fr-ref-yang" /> is
+      which gives every SNP mean <m>0</m> and variance <m>1</m> if the two copies of a person
+      are independent draws from the population. (A SNP with <m>p_j = 0</m> or <m>p_j = 1</m>
+      does not vary, and is left out.) Put the standardized genotypes of <m>n</m> people at
+      <m>m</m> SNPs into the rows of an <m>n \times m</m> matrix <m>Z</m>. The
+      <term>relationship matrix</term> <xref ref="fr-ref-yang" /> is
       <md>
         G = \frac{1}{m}ZZ^T.
       </md>
@@ -480,8 +482,8 @@ print(G3.n(digits=3))
         <p>
           <em>Your choice.</em> Cell A2 invents families and strangers with <m>k</m> SNPs each,
           and prints six scores of each kind. Try <m>k = 10</m>, and then at least two other
-          values. From about which <m>k</m> on can you always tell a parent and child from two
-          strangers?
+          values, and run each of them several times. From about which <m>k</m> on do the scores
+          reliably separate a parent and child from two strangers?
         </p>
 
         <sage xml:id="fr-sage-a-simulate"><input>
@@ -503,10 +505,10 @@ print("parent and child:", [score(a, child(a, b)) for a, b in families])
       </task>
       <task xml:id="fr-a-count" workspace="1.5in">
         <p>
-          For two strangers the typical size of the score is about <m>\frac{1}{\sqrt{k}}</m>.
-          Second cousins should score <m>\frac{1}{32}</m> and third cousins
-          <m>\frac{1}{128}</m>. How many SNPs does it take before <m>\frac{1}{\sqrt{k}}</m> is
-          smaller than <m>\frac{1}{128}</m>?
+          For two strangers and <m>k</m> independent SNPs the typical size of the score is about
+          <m>\frac{1}{\sqrt{k}}</m>. Second cousins should score <m>\frac{1}{32}</m> and third
+          cousins <m>\frac{1}{128}</m>. How many SNPs does it take before
+          <m>\frac{1}{\sqrt{k}}</m> is smaller than <m>\frac{1}{128}</m>?
         </p>
       </task>
       <task xml:id="fr-a-words" workspace="1.2in">

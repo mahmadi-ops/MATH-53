@@ -62,9 +62,9 @@
 
     <p xml:id="si-points">
       The project is worth 30 points: 2 for Start Together, 5 for each part, and 3 for Finish
-      Together. In each part, 3 points are for correct work with reasons, 1 is for the line you
-      typed in Sage and what it returned, and 1 is for saying in words what a result means. The
-      whole group gets one mark.
+      Together. In each part, 3 points are for correct work with reasons (for the part as a
+      whole, not question by question), 1 is for the line you typed in Sage and what it
+      returned, and 1 is for saying in words what a result means. The whole group gets one mark.
     </p>
   </subsection>
 
@@ -74,9 +74,11 @@
     <p>
       Cut a slice of the body into small squares, called <term>pixels</term>. Number the pixels
       row by row, and let <m>x_j</m> be the density of the material in pixel <m>j</m>. An X-ray
-      that passes through the slice gets weaker, and from this a detector computes one number:
-      the sum of the densities of the pixels on the ray. This number is the <term>reading</term>
-      of the ray.
+      that passes through the slice gets weaker. We use a simple model: from this a detector
+      finds one number, the sum of the densities of the pixels on the ray. This number is the
+      <term>reading</term> of the ray. (In a real scanner the reading is the logarithm of the
+      factor by which the ray gets weaker, and each density is multiplied by the distance that
+      the ray travels inside the pixel.)
     </p>
 
     <figure xml:id="si-fig-scanner">
@@ -452,7 +454,8 @@ print(len(directions), "directions,", A.nrows(), "rays, rank", A.rank(), "of 36"
       </task>
       <task xml:id="si-c-words" workspace="1in">
         <p>
-          In words: why does a scanner need more readings than pixels? Use what you saw in (c).
+          In words: why can a scanner with more readings than pixels still fail to determine the
+          picture? Use what you saw in (c).
         </p>
       </task>
     </activity>
@@ -640,23 +643,26 @@ print("rank of the augmented matrix, noisy readings:", A.augment(noisy).rank())
     </p>
 
     <sage xml:id="si-sage-f"><input>
-# Cell F1: run it as it is.
+# Cell F1: add the eight directions of Cell 1 one at a time
+order = [1, 2, 3, 4, 5, 6, 7, 8]         # your choice: change the order
 for k in range(1, 9):
-    A = scanner(8, eight[:k])
+    A = scanner(8, [eight[i-1] for i in order[:k]])
     print(k, "directions:", A.nrows(), "rays, rank", A.rank(), " free variables", 64 - A.rank())
 </input></sage>
 
     <activity xml:id="si-q-finish">
       <task xml:id="si-f-table" workspace="1in">
         <p>
-          Run Cell F1. How many of these directions are needed so that no ghosts are left?
+          Run Cell F1. In this order, after how many directions are no ghosts left? Then change
+          the order of the numbers <m>1</m> to <m>8</m> in the cell, and run it again a few
+          times. What is the smallest number of directions that you can find?
         </p>
       </task>
       <task xml:id="si-f-wrong" workspace="1.5in">
         <p>
-          The director says: <q>Five directions give <m>68</m> readings for <m>64</m> pixels.
-          That is more equations than unknowns, so five directions are enough.</q> Is the
-          director right?
+          The director says: <q>The first five directions of the list give <m>68</m> readings
+          for <m>64</m> pixels. That is more equations than unknowns, so five directions are
+          enough.</q> Is the director right?
         </p>
       </task>
       <task xml:id="si-f-report" workspace="2.6in">

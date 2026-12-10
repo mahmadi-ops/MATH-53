@@ -61,9 +61,9 @@
 
     <p xml:id="rt-points">
       The project is worth 30 points: 2 for Start Together, 5 for each part, and 3 for Finish
-      Together. In each part, 3 points are for correct work with reasons, 1 is for the line you
-      typed in Sage and what it returned, and 1 is for saying in words what a result means. The
-      whole group gets one mark.
+      Together. In each part, 3 points are for correct work with reasons (for the part as a
+      whole, not question by question), 1 is for the line you typed in Sage and what it
+      returned, and 1 is for saying in words what a result means. The whole group gets one mark.
     </p>
   </subsection>
 
@@ -332,8 +332,9 @@ print("residual:", y3 - G3*r)
       </task>
       <task xml:id="rt-b-two" workspace="1.6in">
         <p>
-          Two leagues of three teams each never play each other. All six teams are put into one
-          game matrix. What is the dimension of its null space? Give a basis.
+          Two leagues of three teams each never play each other, but inside each league any two
+          teams are linked by a chain of games. All six teams are put into one game matrix. What
+          is the dimension of its null space? Give a basis.
         </p>
       </task>
       <?packet newpage?>
@@ -478,7 +479,7 @@ print("rating:", r[i].n(digits=4))
 early, late = games[:64], games[64:]
 B = game_matrix(early).stack(vector(QQ, [1]*12))
 b = vector(QQ, list(margins(early)) + [0])
-r = (B.transpose()*B).solve_right(B.transpose()*b)      # ratings from the first 64 games
+r = (B.transpose()*B).solve_right(B.transpose()*b)      # ratings from the early games
 # your turn: complete the line predicted = with the product of the game matrix
 # of the late games and the vector r.
 # How: the game matrix of a list of games L is game_matrix(L), and the product
@@ -498,7 +499,7 @@ print("The home team won", sum(1 for a in actual if a &gt; 0), "of these games."
         </p>
       </task>
       <?packet newpage?>
-      <task xml:id="rt-d-own" workspace="1.7in">
+      <task xml:id="rt-d-own" workspace="1.2in">
         <p>
           <em>Your choice.</em> Cell D2 lists the late games that were predicted wrongly. Choose
           one. Was it a close call or a real surprise? Compare the two margins.
@@ -512,21 +513,21 @@ for g, p, a in zip(late, predicted, actual):
         print(names[g[0]], "-", names[g[1]], round(p, 1), a)
 </input></sage>
       </task>
-      <task xml:id="rt-d-fair" workspace="2in">
+      <task xml:id="rt-d-fair" workspace="1.7in">
         <p>
           If we find the ratings from all <m>108</m> games and then <q>predict</q> the same
           <m>108</m> games, <m>78</m> winners are right, which is <m>72\%</m>. Why is this not a
           fair test of the method?
         </p>
       </task>
-      <task xml:id="rt-d-more" workspace="1.4in">
+      <task xml:id="rt-d-more" workspace="1.8in">
         <p>
-          Change the number <m>64</m> in Cell D1 (in both places) to <m>20</m> and then to
-          <m>40</m>. How many of the remaining winners are right? Does this method need a long
-          season?
+          In Cell D1 change <c>games[:64]</c> to <c>games[:20]</c> and then to
+          <c>games[:40]</c>, but keep the same <m>44</m> late games. How many winners are right
+          each time? Why must the late games stay the same? Does this method need a long season?
         </p>
       </task>
-      <task xml:id="rt-d-words" workspace="1.4in">
+      <task xml:id="rt-d-words" workspace="1.1in">
         <p>
           In words: even a perfect list of ratings would not predict every game. Name two things
           that decide a game and that are not in the matrix.
@@ -625,7 +626,9 @@ print("games decided by 3 points or fewer:", close, "of 108")
     <title>Finish Together: Who Is the Best?</title>
 
     <p>
-      The official standings count only wins. Cell F1 prints them next to the ratings.
+      The official standings are ordered by wins. Cell F1 prints the wins next to the ratings.
+      Teams with the same number of wins are printed in the order of their ratings; the
+      conference has its own rules for ties.
     </p>
 
     <sage xml:id="rt-sage-f"><input>

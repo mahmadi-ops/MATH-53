@@ -60,9 +60,9 @@
 
     <p xml:id="cw-points">
       The project is worth 30 points: 2 for Start Together, 5 for each part, and 3 for Finish
-      Together. In each part, 3 points are for correct work with reasons, 1 is for the line you
-      typed in Sage and what it returned, and 1 is for saying in words what a result means. The
-      whole group gets one mark.
+      Together. In each part, 3 points are for correct work with reasons (for the part as a whole, not
+      question by question), 1 is for the line you typed in Sage and what it returned, and 1 is for
+      saying in words what a result means. The whole group gets one mark.
     </p>
   </subsection>
 
@@ -466,7 +466,7 @@ print(len(pairs), "pairs:", pairs)
           In 2011 Facebook had about <m>721</m> million people, and the average distance between two
           of them was <m>4.74</m> <xref ref="cw-ref-backstrom" />. That network was about <m>21</m>
           million times as large as the karate club. In words: what does the comparison with your
-          answer to <xref ref="cw-c-average" text="custom">(d)</xref> say about how distance grows
+          answer to <xref ref="cw-c-average" text="custom">(d)</xref> suggest about how distance grows
           with size?
         </p>
       </task>
@@ -478,14 +478,17 @@ print(len(pairs), "pairs:", pairs)
 
     <p>
       Counting friends treats all friends alike. In 1953 Leo Katz proposed counting walks of every
-      length, with a walk of length <m>k</m> multiplied by <m>\alpha^k</m> for a number
-      <m>0 \lt \alpha \lt 1</m>, so that long connections count less <xref ref="cw-ref-katz" />. Let
+      length, with a walk of length <m>k</m> multiplied by <m>\alpha^k</m> for a small
+      positive number <m>\alpha</m>, so that long connections count less <xref ref="cw-ref-katz" />. Let
       <md>
         S = \alpha A + \alpha^2 A^2 + \alpha^3 A^3 + \cdots
       </md>
       and let <m>\vec{x} = S\vec{u}</m>, where every entry of <m>\vec{u}</m> is <m>1</m>. Entry
       <m>i</m> of <m>\vec{x}</m> is the
-      <term>Katz score</term> of member <m>i</m>.
+      <term>Katz score</term> of member <m>i</m>. The sum <m>S</m> has infinitely many terms, and it
+      converges only if <m>\alpha</m> is small enough. Question
+      <xref ref="cw-d-shrink" text="custom">(b)</xref> shows that <m>\frac{1}{10}</m> is small enough
+      for the club.
     </p>
 
     <activity xml:id="cw-q-d">
@@ -502,8 +505,11 @@ print(len(pairs), "pairs:", pairs)
         <p>
           No member of the club starts more than <m>69</m> walks of length <m>2</m>. Explain why no
           member starts more than <m>69^k</m> walks of length <m>2k</m>. Then take
-          <m>\alpha = \frac{1}{10}</m> and explain why every entry of <m>\alpha^{2k}A^{2k}</m>
-          shrinks to <m>0</m> as <m>k</m> grows. (Odd powers shrink in the same way.)
+          <m>\alpha = \frac{1}{10}</m>. Explain why no entry of <m>\alpha^{2k}A^{2k}</m> is larger than
+          <m>\left(\frac{69}{100}\right)^k</m>, and why the even powers
+          <m>\alpha^2A^2 + \alpha^4A^4 + \cdots</m> therefore have a finite sum. (The odd powers are
+          <m>\alpha A</m> times <m>I + \alpha^2A^2 + \alpha^4A^4 + \cdots</m>, so they have a finite
+          sum too.)
         </p>
       </task>
       <?packet newpage?>
@@ -732,8 +738,8 @@ print("Predicted for John A.:", john)
         </p></li>
         <li><p>
           <url href="https://mahmadi-ops.github.io/MATH-53/sec-pagerank.html">PageRank</url> also
-          ranks by the importance of one's neighbors. How does its matrix differ from <m>A</m>, and
-          what plays the part of <m>\alpha</m>?
+          ranks by the importance of one's neighbors. For the followers of Part E, how does its matrix
+          differ from <m>A</m>, and what plays the part of <m>\alpha</m>?
         </p></li>
         <li><p>
           Stanford's SNAP collection has anonymized Facebook friend lists with <m>4039</m> people and

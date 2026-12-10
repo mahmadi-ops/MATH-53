@@ -62,9 +62,9 @@
 
     <p xml:id="mc-points">
       The project is worth 30 points: 2 for Start Together, 5 for each part, and 3 for Finish
-      Together. In each part, 3 points are for correct work with reasons, 1 is for the line you
-      typed in Sage and what it returned, and 1 is for saying in words what a result means. The
-      whole group gets one mark.
+      Together. In each part, 3 points are for correct work with reasons (for the part as a
+      whole, not question by question), 1 is for the line you typed in Sage and what it
+      returned, and 1 is for saying in words what a result means. The whole group gets one mark.
     </p>
   </subsection>
 
@@ -450,7 +450,8 @@ print("matrix: ", Q[0, 0].n(digits=8))
         <p>
           Over the <m>2n</m> steps between X and Y, a site changes <m>d = 6n\alpha</m> times on
           average. Mutations are rare, so <m>\ln(1-4\alpha) \approx -4\alpha</m>. Use this to
-          obtain <m>p = \frac{3}{4}\left(1 - e^{-4d/3}\right)</m>, and solve for <m>d</m>.
+          obtain <m>p \approx \frac{3}{4}\left(1 - e^{-4d/3}\right)</m>. Then treat this as an
+          equation and solve it for <m>d</m>.
         </p>
       </task>
       <task xml:id="mc-c-table" workspace="0.3in">
@@ -471,7 +472,7 @@ for p in [0.01, 0.10, 0.30, 0.50, 0.70]:
       </task>
       <task xml:id="mc-c-words" workspace="0.7in">
         <p>
-          In words: use the figure and your table to explain why <m>d</m> is always larger than
+          In words: use the figure and your table to explain why <m>d</m> is larger than
           <m>p</m>, and why the gap grows.
         </p>
 
@@ -654,9 +655,9 @@ for a, b in Combinations(names, 2):
       <?packet newpage?>
       <task xml:id="mc-e-own" workspace="1.1in">
         <p>
-          <em>Your choice.</em> Choose two fractions <m>\alpha</m> and <m>\beta</m> with
-          <m>\alpha</m> larger than <m>\beta</m> and <m>\alpha + 2\beta \lt 1</m>. Predict the
-          four eigenvalues and check them with Cell E2.
+          <em>Your choice.</em> Choose two positive fractions <m>\alpha</m> and <m>\beta</m>
+          with <m>\alpha</m> larger than <m>\beta</m> and <m>\alpha + \beta \lt \frac{1}{2}</m>.
+          Predict the four eigenvalues and check them with Cell E2.
         </p>
 
         <sage xml:id="mc-sage-e-kimura"><input>
@@ -671,9 +672,10 @@ for v in [(1,1,1,1), (1,1,-1,-1), (1,-1,0,0), (0,0,1,-1)]:
       <task xml:id="mc-e-faster" workspace="1.9in">
         <p>
           The vector <m>(1,1,-1,-1)</m> separates the pair A, G from the pair C, T, while
-          <m>(1,-1,0,0)</m> separates A from G. If <m>\alpha</m> is much larger than
-          <m>\beta</m>, which eigenvalue has powers that die out faster? What does that say
-          about which kind of difference is hidden first?
+          <m>(1,-1,0,0)</m> separates A from G. Let <m>\alpha</m> be larger than <m>\beta</m>
+          and <m>\alpha + \beta \lt \frac{1}{2}</m>, as for rare mutations. Which eigenvalue has
+          powers that die out faster, and why? What does that say about which kind of difference
+          is hidden first?
         </p>
       </task>
       <task xml:id="mc-e-words" workspace="1.6in">
