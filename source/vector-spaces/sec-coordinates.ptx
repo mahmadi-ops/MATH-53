@@ -639,26 +639,96 @@
         <p>
           Let <m>\mathcal{B}_1 = \{ \vec{u}_1, \vec{u}_2, \ldots, \vec{u}_n \}</m> and
           <m>\mathcal{B}_2 = \{ \vec{v}_1, \vec{v}_2, \ldots, \vec{v}_n \}</m> be two
-          bases of a vector space. Then to change the basis with respect to which the
-          vector <m>\vec{x}</m> is written (<xref ref="def-coordinate-vector" text="type-global" />)
-          from <m>\mathcal{B}_1</m> to
-          <m>\mathcal{B}_2</m>, we can use the <term>change of basis matrix</term>
-          <m>P_{\mathcal{B}_2 \leftarrow \mathcal{B}_1}</m> as
-          <md>
-            P_{\mathcal{B}_2 \leftarrow \mathcal{B}_1} \, [\vec{x}]_{\mathcal{B}_1}
-            = [\vec{x}]_{\mathcal{B}_2},
-          </md>
-          where
+          bases of a vector space <m>V</m>. The <term>change of basis matrix from
+          <m>\mathcal{B}_1</m> to <m>\mathcal{B}_2</m></term> is the <m>n \times n</m>
+          matrix
           <md>
             P_{\mathcal{B}_2 \leftarrow \mathcal{B}_1}
             = \begin{bmatrix}
                 [\vec{u}_1]_{\mathcal{B}_2} \amp [\vec{u}_2]_{\mathcal{B}_2} \amp \cdots
                 \amp [\vec{u}_n]_{\mathcal{B}_2}
-              \end{bmatrix}.
+              \end{bmatrix},
           </md>
+          whose columns are the coordinate vectors
+          (<xref ref="def-coordinate-vector" text="type-global" />) of the vectors of
+          <m>\mathcal{B}_1</m> relative to <m>\mathcal{B}_2</m>.
         </p>
       </statement>
     </definition>
+
+    <p xml:id="p-change-of-basis-purpose">
+      The name says what the matrix is for: it changes the basis with respect to which
+      a vector <m>\vec{x}</m> is written, from <m>\mathcal{B}_1</m> to
+      <m>\mathcal{B}_2</m>.
+    </p>
+
+    <theorem xml:id="thm-change-of-basis-formula">
+      <title>Why the Change of Basis Matrix Works</title>
+      <statement>
+        <p>
+          Let <m>\mathcal{B}_1</m> and <m>\mathcal{B}_2</m> be two bases of a vector
+          space <m>V</m>. Then for every vector <m>\vec{x}</m> in <m>V</m>,
+          <md>
+            [\vec{x}]_{\mathcal{B}_2}
+            = P_{\mathcal{B}_2 \leftarrow \mathcal{B}_1} \, [\vec{x}]_{\mathcal{B}_1}.
+          </md>
+        </p>
+      </statement>
+      <proof>
+        <p>
+          Taking coordinates respects sums and scalar multiples. Indeed, if
+          <m>\vec{y} = a_1\vec{v}_1 + \cdots + a_n\vec{v}_n</m> and
+          <m>\vec{z} = b_1\vec{v}_1 + \cdots + b_n\vec{v}_n</m>, then
+          <md>
+            <mrow>
+              \vec{y} + \vec{z} \amp = (a_1 + b_1)\vec{v}_1 + \cdots + (a_n + b_n)\vec{v}_n,
+            </mrow>
+            <mrow>
+              k\vec{y} \amp = (k a_1)\vec{v}_1 + \cdots + (k a_n)\vec{v}_n
+            </mrow>
+          </md>
+          for every scalar <m>k</m>. Since coordinates are unique
+          (<xref ref="thm-coordinates-unique" text="type-global" />), this says that
+          <md>
+            <mrow>
+              [\vec{y} + \vec{z}]_{\mathcal{B}_2}
+              \amp = [\vec{y}]_{\mathcal{B}_2} + [\vec{z}]_{\mathcal{B}_2},
+            </mrow>
+            <mrow>
+              [k\vec{y}]_{\mathcal{B}_2} \amp = k \, [\vec{y}]_{\mathcal{B}_2}.
+            </mrow>
+          </md>
+        </p>
+        <p>
+          Now let <m>\vec{x}</m> be a vector of <m>V</m>, and let
+          <m>c_1, c_2, \ldots, c_n</m> be the entries of
+          <m>[\vec{x}]_{\mathcal{B}_1}</m>, so that
+          <m>\vec{x} = c_1\vec{u}_1 + c_2\vec{u}_2 + \cdots + c_n\vec{u}_n</m>. Taking
+          <m>\mathcal{B}_2</m>-coordinates of both sides,
+          <md>
+            [\vec{x}]_{\mathcal{B}_2}
+            = c_1 [\vec{u}_1]_{\mathcal{B}_2} + c_2 [\vec{u}_2]_{\mathcal{B}_2}
+              + \cdots + c_n [\vec{u}_n]_{\mathcal{B}_2}.
+          </md>
+          The right-hand side is the linear combination of the columns of
+          <m>P_{\mathcal{B}_2 \leftarrow \mathcal{B}_1}</m> with the weights
+          <m>c_1, c_2, \ldots, c_n</m>, which is the product
+          <m>P_{\mathcal{B}_2 \leftarrow \mathcal{B}_1} \, [\vec{x}]_{\mathcal{B}_1}</m>
+          (<xref ref="def-matrix-vector-product" text="type-global" />).
+        </p>
+      </proof>
+    </theorem>
+
+    <p xml:id="p-reading-the-arrow">
+      <em>Reading the arrow.</em> The subscript of
+      <m>P_{\mathcal{B}_2 \leftarrow \mathcal{B}_1}</m> is read from right to left, in
+      the order in which the product is carried out:
+      <m>\mathcal{B}_1</m>-coordinates go in on the right, and
+      <m>\mathcal{B}_2</m>-coordinates come out on the left. In
+      <m>P_{\mathcal{B}_2 \leftarrow \mathcal{B}_1} \, [\vec{x}]_{\mathcal{B}_1}</m>
+      the two <m>\mathcal{B}_1</m>'s stand next to each other, and the basis that is
+      left over, <m>\mathcal{B}_2</m>, is the basis of the answer.
+    </p>
 
     <example xml:id="eg-change-of-basis">
       <title>Computing a Change of Basis Matrix</title>
@@ -746,7 +816,1270 @@
             = [M]_{\mathcal{B}_2}. \checkmark
           </md>
         </p>
+        <p>
+          In this example and in <xref ref="eg-change-of-basis" text="type-global" />,
+          the relations between the two bases could be seen by inspection. When they
+          cannot, <xref ref="rem-going-through-coordinates" text="type-global" /> gives a
+          method that always works.
+        </p>
       </solution>
+    </example>
+  </subsection>
+
+  <subsection xml:id="subsec-change-of-basis-rn">
+    <title>Computing Change of Basis Matrices in <m>\R^n</m></title>
+
+    <p>
+      <xref ref="def-change-of-basis" text="type-global" /> asks for the coordinates of
+      each vector of <m>\mathcal{B}_1</m> relative to <m>\mathcal{B}_2</m>. So far we
+      have read them off from relations that were given to us. In <m>\R^n</m> there is
+      a systematic way to find them. It starts from the one basis in which coordinates
+      cost nothing: the standard basis
+      <m>\mathcal{E} = \{ \vec{e}_1, \vec{e}_2, \ldots, \vec{e}_n \}</m>, the columns
+      of <m>I_n</m>. Since
+      <m>\vec{x} = x_1\vec{e}_1 + x_2\vec{e}_2 + \cdots + x_n\vec{e}_n</m>, every vector
+      of <m>\R^n</m> is its own coordinate vector relative to <m>\mathcal{E}</m>:
+      <m>[\vec{x}]_{\mathcal{E}} = \vec{x}</m>.
+    </p>
+
+    <corollary xml:id="cor-matrix-of-a-basis">
+      <title>The Matrix of a Basis</title>
+      <statement>
+        <p>
+          Let <m>\mathcal{B} = \{ \vec{b}_1, \vec{b}_2, \ldots, \vec{b}_n \}</m> be a
+          basis of <m>\R^n</m>, and let <m>\mathcal{E}</m> be the standard basis. Then
+          <md>
+            P_{\mathcal{E} \leftarrow \mathcal{B}}
+            = \begin{bmatrix} \vec{b}_1 \amp \vec{b}_2 \amp \cdots \amp \vec{b}_n \end{bmatrix},
+          </md>
+          and for every <m>\vec{x}</m> in <m>\R^n</m>,
+          <md>
+            \vec{x} = P_{\mathcal{E} \leftarrow \mathcal{B}} \, [\vec{x}]_{\mathcal{B}}.
+          </md>
+        </p>
+      </statement>
+      <proof>
+        <p>
+          Since <m>[\vec{b}_j]_{\mathcal{E}} = \vec{b}_j</m>, the columns of
+          <m>P_{\mathcal{E} \leftarrow \mathcal{B}}</m> are
+          <m>\vec{b}_1, \vec{b}_2, \ldots, \vec{b}_n</m>
+          (<xref ref="def-change-of-basis" text="type-global" />). The second claim is
+          <xref ref="thm-change-of-basis-formula" text="type-global" /> with
+          <m>\mathcal{B}_1 = \mathcal{B}</m> and <m>\mathcal{B}_2 = \mathcal{E}</m>,
+          because <m>[\vec{x}]_{\mathcal{E}} = \vec{x}</m>.
+        </p>
+      </proof>
+    </corollary>
+
+    <p xml:id="p-coordinates-by-solving">
+      Read as an equation for the unknown <m>[\vec{x}]_{\mathcal{B}}</m>, the second
+      formula says how to find coordinates in <m>\R^n</m>:
+      <m>[\vec{x}]_{\mathcal{B}}</m> is the solution of the linear system with
+      augmented matrix
+      <m>\left[ \, \vec{b}_1 \; \cdots \; \vec{b}_n \mid \vec{x} \, \right]</m>.
+    </p>
+
+    <theorem xml:id="thm-change-of-basis-via-standard">
+      <title>Change of Basis Through the Standard Basis</title>
+      <statement>
+        <p>
+          Let <m>\mathcal{B}_1</m> and <m>\mathcal{B}_2</m> be two bases of
+          <m>\R^n</m>, and let <m>\mathcal{E}</m> be the standard basis. Then
+          <m>P_{\mathcal{E} \leftarrow \mathcal{B}_2}</m> is invertible, and
+          <md>
+            P_{\mathcal{B}_2 \leftarrow \mathcal{B}_1}
+            = \left( P_{\mathcal{E} \leftarrow \mathcal{B}_2} \right)^{-1}
+              P_{\mathcal{E} \leftarrow \mathcal{B}_1}.
+          </md>
+        </p>
+      </statement>
+      <proof>
+        <p>
+          The columns of <m>P_{\mathcal{E} \leftarrow \mathcal{B}_2}</m> are the vectors
+          of <m>\mathcal{B}_2</m> (<xref ref="cor-matrix-of-a-basis" text="type-global" />).
+          They are linearly independent, so
+          <m>P_{\mathcal{E} \leftarrow \mathcal{B}_2}</m> is invertible by
+          <xref ref="thm-invertible-matrix-theorem" text="type-global" />.
+        </p>
+        <p>
+          Let <m>\vec{x}</m> be a vector of <m>\R^n</m>. Applying
+          <xref ref="cor-matrix-of-a-basis" text="type-global" /> to each of the two
+          bases,
+          <md>
+            P_{\mathcal{E} \leftarrow \mathcal{B}_1} \, [\vec{x}]_{\mathcal{B}_1}
+            = \vec{x}
+            = P_{\mathcal{E} \leftarrow \mathcal{B}_2} \, [\vec{x}]_{\mathcal{B}_2}.
+          </md>
+          Multiplying both ends on the left by
+          <m>\left( P_{\mathcal{E} \leftarrow \mathcal{B}_2} \right)^{-1}</m> gives
+          <md>
+            [\vec{x}]_{\mathcal{B}_2}
+            = \left( P_{\mathcal{E} \leftarrow \mathcal{B}_2} \right)^{-1}
+              P_{\mathcal{E} \leftarrow \mathcal{B}_1} \, [\vec{x}]_{\mathcal{B}_1}.
+          </md>
+          So the matrix
+          <m>Q = \left( P_{\mathcal{E} \leftarrow \mathcal{B}_2} \right)^{-1}
+          P_{\mathcal{E} \leftarrow \mathcal{B}_1}</m>
+          turns <m>\mathcal{B}_1</m>-coordinates into
+          <m>\mathcal{B}_2</m>-coordinates. Now take <m>\vec{x} = \vec{u}_j</m>, the
+          <m>j</m>th vector of <m>\mathcal{B}_1</m>. Its
+          <m>\mathcal{B}_1</m>-coordinate vector is <m>\vec{e}_j</m>, and
+          <m>Q\vec{e}_j</m> is the <m>j</m>th column of <m>Q</m>. Hence the <m>j</m>th
+          column of <m>Q</m> is <m>[\vec{u}_j]_{\mathcal{B}_2}</m>, which is the
+          <m>j</m>th column of <m>P_{\mathcal{B}_2 \leftarrow \mathcal{B}_1}</m>.
+        </p>
+      </proof>
+    </theorem>
+
+    <p xml:id="p-change-of-basis-triangle">
+      <xref ref="fig-change-of-basis-triangle" text="type-global" /> shows the theorem
+      as a picture. The vector <m>\vec{x}</m> sits at the top, and its two coordinate
+      vectors at the bottom. Going up from <m>[\vec{x}]_{\mathcal{B}_1}</m> to
+      <m>\vec{x}</m> and then down to <m>[\vec{x}]_{\mathcal{B}_2}</m> gives the same
+      result as going straight across.
+    </p>
+
+    <figure xml:id="fig-change-of-basis-triangle">
+      <caption>
+        Changing coordinates in <m>\R^n</m> through the standard basis: up with
+        <m>P_{\mathcal{E} \leftarrow \mathcal{B}_1}</m> (olive), then down with
+        <m>\left( P_{\mathcal{E} \leftarrow \mathcal{B}_2} \right)^{-1}</m> (mustard),
+        is the same as across with
+        <m>P_{\mathcal{B}_2 \leftarrow \mathcal{B}_1}</m> (black). The wine arrow is
+        <m>P_{\mathcal{E} \leftarrow \mathcal{B}_2}</m>.
+      </caption>
+      <image xml:id="img-change-of-basis-triangle" width="70%">
+        <shortdescription>A triangle of arrows. The vector x is at the top, its B1 coordinate vector at the bottom left and its B2 coordinate vector at the bottom right. Arrows lead from each coordinate vector up to x, an arrow leads from x down to the B2 coordinate vector, and an arrow along the bottom leads from the B1 coordinate vector to the B2 coordinate vector.</shortdescription>
+        <prefigure xmlns="https://prefigure.org" label="pf-change-of-basis-triangle">
+          <diagram dimensions="(340,200)" margins="6">
+            <coordinates bbox="[0,14,340,214]">
+              <group at="triangle">
+                <group at="node-top">
+                  <label anchor="(170,186)" alignment="center" scale="1.1"><m>\vec{x} = [\vec{x}]_{\mathcal{E}}</m></label>
+                  <label anchor="(170,204)" alignment="center" scale="0.8" color="#6B6B6B"><m>\text{standard coordinates}</m></label>
+                </group>
+                <group at="node-left">
+                  <label anchor="(56,46)" alignment="center" scale="1.1"><m>[\vec{x}]_{\mathcal{B}_1}</m></label>
+                  <label anchor="(56,27)" alignment="center" scale="0.8" color="#6B6B6B"><m>\mathcal{B}_1\text{-coordinates}</m></label>
+                </group>
+                <group at="node-right">
+                  <label anchor="(284,46)" alignment="center" scale="1.1"><m>[\vec{x}]_{\mathcal{B}_2}</m></label>
+                  <label anchor="(284,27)" alignment="center" scale="0.8" color="#6B6B6B"><m>\mathcal{B}_2\text{-coordinates}</m></label>
+                </group>
+                <group at="arrow-left">
+                  <line endpoints="[(68,62),(152,170)]" arrows="1" stroke="#4A5D23" thickness="2"/>
+                  <label anchor="(106,118)" alignment="northwest" scale="0.9" color="#4A5D23"><m>P_{\mathcal{E} \leftarrow \mathcal{B}_1}</m></label>
+                </group>
+                <group at="arrow-right-up">
+                  <line endpoints="[(264,62),(180,170)]" arrows="1" stroke="#5E011C" thickness="2"/>
+                  <label anchor="(224,112)" alignment="southwest" scale="0.9" color="#5E011C"><m>P_{\mathcal{E} \leftarrow \mathcal{B}_2}</m></label>
+                </group>
+                <group at="arrow-right-down">
+                  <line endpoints="[(196,174),(280,66)]" arrows="1" stroke="#876801" thickness="2"/>
+                  <label anchor="(240,122)" alignment="northeast" scale="0.9" color="#876801"><m>(P_{\mathcal{E} \leftarrow \mathcal{B}_2})^{-1}</m></label>
+                </group>
+                <group at="arrow-bottom">
+                  <line endpoints="[(84,46),(256,46)]" arrows="1" stroke="black" thickness="2"/>
+                  <label anchor="(170,51)" alignment="north" scale="1"><m>P_{\mathcal{B}_2 \leftarrow \mathcal{B}_1}</m></label>
+                </group>
+              </group>
+            </coordinates>
+            <annotations>
+              <annotation ref="triangle" text="A triangle of arrows relating a vector x of R n to its coordinate vectors in two bases B 1 and B 2">
+                <annotation ref="node-top" text="At the top, the vector x itself, which is its own coordinate vector in the standard basis"/>
+                <annotation ref="node-left" text="At the bottom left, the coordinate vector of x relative to the basis B 1"/>
+                <annotation ref="node-right" text="At the bottom right, the coordinate vector of x relative to the basis B 2"/>
+                <annotation ref="arrow-left" text="An olive arrow from the B 1 coordinate vector up to x, labelled with the change of basis matrix from B 1 to the standard basis, whose columns are the vectors of B 1"/>
+                <annotation ref="arrow-right-up" text="A wine arrow from the B 2 coordinate vector up to x, labelled with the change of basis matrix from B 2 to the standard basis, whose columns are the vectors of B 2"/>
+                <annotation ref="arrow-right-down" text="A mustard arrow from x down to the B 2 coordinate vector, labelled with the inverse of the change of basis matrix from B 2 to the standard basis"/>
+                <annotation ref="arrow-bottom" text="A black arrow along the bottom from the B 1 coordinate vector to the B 2 coordinate vector, labelled with the change of basis matrix from B 1 to B 2; it equals the olive arrow followed by the mustard arrow"/>
+              </annotation>
+            </annotations>
+          </diagram>
+        </prefigure>
+      </image>
+    </figure>
+
+    <p>
+      The formula of <xref ref="thm-change-of-basis-via-standard" text="type-global" />
+      asks for an inverse and a product. Row reduction delivers both at once.
+    </p>
+
+    <algorithm xml:id="alg-change-of-basis">
+      <title>Change of Basis by Row Reduction</title>
+      <statement>
+        <p>
+          Let <m>\mathcal{B}_1 = \{ \vec{u}_1, \ldots, \vec{u}_n \}</m> and
+          <m>\mathcal{B}_2 = \{ \vec{v}_1, \ldots, \vec{v}_n \}</m> be two bases of
+          <m>\R^n</m>. To find
+          <m>P_{\mathcal{B}_2 \leftarrow \mathcal{B}_1}</m>:
+        </p>
+        <p>
+          <ul>
+            <li>
+              <p>
+                Take the <m>n \times 2n</m> matrix
+                <md>
+                  \left[ \, \vec{v}_1 \; \cdots \; \vec{v}_n \mid
+                  \vec{u}_1 \; \cdots \; \vec{u}_n \, \right],
+                </md>
+                with the vectors of the new basis <m>\mathcal{B}_2</m> to the left of
+                the bar and the vectors of the old basis <m>\mathcal{B}_1</m> to the
+                right.
+              </p>
+            </li>
+            <li>
+              <p>
+                Perform elementary row operations to transform it into a reduced
+                row-echelon matrix
+                (<xref ref="def-reduced-row-echelon" text="type-global" />).
+              </p>
+            </li>
+          </ul>
+        </p>
+        <p>
+          The result is
+          <m>\left[ \, I_n \mid P_{\mathcal{B}_2 \leftarrow \mathcal{B}_1} \, \right]</m>:
+          the change of basis matrix is the block to the right of the bar.
+        </p>
+      </statement>
+    </algorithm>
+
+    <p xml:id="p-change-of-basis-algorithm-why">
+      Why does the algorithm work? By
+      <xref ref="def-change-of-basis" text="type-global" />, column <m>j</m> of
+      <m>P_{\mathcal{B}_2 \leftarrow \mathcal{B}_1}</m> is
+      <m>[\vec{u}_j]_{\mathcal{B}_2}</m>: the weights <m>c_1, \ldots, c_n</m> for which
+      <m>c_1\vec{v}_1 + \cdots + c_n\vec{v}_n = \vec{u}_j</m>. Finding them means
+      solving the linear system with augmented matrix
+      <m>\left[ \, \vec{v}_1 \; \cdots \; \vec{v}_n \mid \vec{u}_j \, \right]</m>. The
+      <m>n</m> systems, one for each <m>j</m>, have the same coefficient matrix, so the
+      same row operations solve all of them, and nothing is lost by carrying the
+      <m>n</m> right-hand sides along together. The left block reduces to <m>I_n</m>
+      because its columns form a basis of <m>\R^n</m>
+      (<xref ref="thm-invertible-matrix-theorem" text="type-global" />), and then the
+      <m>j</m>th column to the right of the bar is the solution of the <m>j</m>th
+      system.
+    </p>
+
+    <p xml:id="p-change-of-basis-algorithm-inversion">
+      The Matrix Inversion Algorithm
+      (<xref ref="alg-matrix-inversion" text="type-global" />) is the special case in
+      which the old basis is the standard basis: the right block starts as
+      <m>I_n</m>, and the result is
+      <m>P_{\mathcal{B}_2 \leftarrow \mathcal{E}}
+      = \left( P_{\mathcal{E} \leftarrow \mathcal{B}_2} \right)^{-1}</m>, as
+      <xref ref="thm-change-of-basis-via-standard" text="type-global" /> says it
+      should be.
+    </p>
+
+    <p xml:id="p-change-of-basis-order">
+      <em>Mind the order.</em> The basis you are changing <em>to</em> goes to the left
+      of the bar, and the basis you are changing <em>from</em> goes to the right. With
+      the two blocks exchanged, the same reduction returns the matrix of the opposite
+      change, <m>P_{\mathcal{B}_1 \leftarrow \mathcal{B}_2}</m>. The two matrices are
+      related in the simplest possible way.
+    </p>
+
+    <theorem xml:id="thm-change-of-basis-inverse">
+      <title>Reversing a Change of Basis</title>
+      <statement>
+        <p>
+          Let <m>\mathcal{B}_1</m> and <m>\mathcal{B}_2</m> be two bases of a vector
+          space <m>V</m>. Then <m>P_{\mathcal{B}_2 \leftarrow \mathcal{B}_1}</m> is
+          invertible, and
+          <md>
+            \left( P_{\mathcal{B}_2 \leftarrow \mathcal{B}_1} \right)^{-1}
+            = P_{\mathcal{B}_1 \leftarrow \mathcal{B}_2}.
+          </md>
+        </p>
+      </statement>
+      <proof>
+        <p>
+          Write <m>P = P_{\mathcal{B}_2 \leftarrow \mathcal{B}_1}</m> and
+          <m>Q = P_{\mathcal{B}_1 \leftarrow \mathcal{B}_2}</m>, and let
+          <m>\mathcal{B}_1 = \{ \vec{u}_1, \ldots, \vec{u}_n \}</m>. By
+          <xref ref="thm-change-of-basis-formula" text="type-global" />, used once for
+          each matrix, every vector <m>\vec{x}</m> of <m>V</m> satisfies
+          <md>
+            QP \, [\vec{x}]_{\mathcal{B}_1} = Q \, [\vec{x}]_{\mathcal{B}_2}
+            = [\vec{x}]_{\mathcal{B}_1}.
+          </md>
+          For <m>\vec{x} = \vec{u}_j</m> the coordinate vector
+          <m>[\vec{u}_j]_{\mathcal{B}_1}</m> is <m>\vec{e}_j</m>, so
+          <m>QP\vec{e}_j = \vec{e}_j</m>: the <m>j</m>th column of <m>QP</m> is the
+          <m>j</m>th column of <m>I_n</m>. This holds for
+          <m>j = 1, 2, \ldots, n</m>, so <m>QP = I_n</m>. By
+          <xref ref="thm-invertible-matrix-theorem" text="type-global" />, <m>P</m> is
+          invertible, and multiplying <m>QP = I_n</m> on the right by <m>P^{-1}</m>
+          gives <m>Q = P^{-1}</m>.
+        </p>
+      </proof>
+    </theorem>
+
+    <example xml:id="eg-change-of-basis-three-ways">
+      <title>Three Ways to One Change of Basis Matrix</title>
+      <statement>
+        <p>
+          In <m>\R^2</m>, consider the bases
+          <md>
+            <mrow>
+              \mathcal{B}_1 \amp = \{ \vec{u}_1, \vec{u}_2 \}
+              = \left\{ \begin{bmatrix} 3 \\ 1 \end{bmatrix},
+                        \begin{bmatrix} 2 \\ 1 \end{bmatrix} \right\},
+            </mrow>
+            <mrow>
+              \mathcal{B}_2 \amp = \{ \vec{v}_1, \vec{v}_2 \}
+              = \left\{ \begin{bmatrix} 1 \\ 1 \end{bmatrix},
+                        \begin{bmatrix} 1 \\ -1 \end{bmatrix} \right\},
+            </mrow>
+          </md>
+          and the vector <m>\vec{x} = \begin{bmatrix} 7 \\ 3 \end{bmatrix}</m>.
+        </p>
+        <p>
+          <ol marker="I">
+            <li>
+              <p>
+                Find <m>[\vec{x}]_{\mathcal{B}_1}</m> and
+                <m>[\vec{x}]_{\mathcal{B}_2}</m>.
+              </p>
+            </li>
+            <li>
+              <p>
+                Find <m>P_{\mathcal{B}_2 \leftarrow \mathcal{B}_1}</m> from
+                <xref ref="def-change-of-basis" text="type-global" />, one column at a
+                time.
+              </p>
+            </li>
+            <li>
+              <p>
+                Find <m>P_{\mathcal{B}_2 \leftarrow \mathcal{B}_1}</m> again, with
+                <xref ref="alg-change-of-basis" text="type-global" />.
+              </p>
+            </li>
+            <li>
+              <p>
+                Check that
+                <m>P_{\mathcal{B}_2 \leftarrow \mathcal{B}_1} \, [\vec{x}]_{\mathcal{B}_1}
+                = [\vec{x}]_{\mathcal{B}_2}</m>, and that the matrix agrees with the
+                formula of
+                <xref ref="thm-change-of-basis-via-standard" text="type-global" />.
+              </p>
+            </li>
+            <li>
+              <p>
+                Find <m>P_{\mathcal{B}_1 \leftarrow \mathcal{B}_2}</m>.
+              </p>
+            </li>
+          </ol>
+        </p>
+      </statement>
+      <solution>
+        <p>
+          <term>(I)</term> By <xref ref="cor-matrix-of-a-basis" text="type-global" />,
+          <m>[\vec{x}]_{\mathcal{B}_1}</m> is the solution of the system with augmented
+          matrix <m>\left[ \, \vec{u}_1 \; \vec{u}_2 \mid \vec{x} \, \right]</m>:
+          <md>
+            \left[ \begin{array}{cc|c}
+              3 \amp 2 \amp 7 \\
+              1 \amp 1 \amp 3
+            \end{array} \right]
+            \xrightarrow[-r_1 + r_2]{-2r_2 + r_1}
+            \left[ \begin{array}{cc|c}
+              1 \amp 0 \amp 1 \\
+              0 \amp 1 \amp 2
+            \end{array} \right],
+          </md>
+          so <m>[\vec{x}]_{\mathcal{B}_1} = \begin{bmatrix} 1 \\ 2 \end{bmatrix}</m>.
+          Indeed, <m>1\vec{u}_1 + 2\vec{u}_2 = \vec{x}</m>. In the same way, with
+          <m>\vec{v}_1</m> and <m>\vec{v}_2</m> to the left of the bar,
+          <md>
+            <mrow>
+              \left[ \begin{array}{cc|c}
+                1 \amp 1 \amp 7 \\
+                1 \amp -1 \amp 3
+              \end{array} \right]
+              \amp \xrightarrow{-r_1 + r_2}
+              \left[ \begin{array}{cc|c}
+                1 \amp 1 \amp 7 \\
+                0 \amp -2 \amp -4
+              \end{array} \right]
+            </mrow>
+            <mrow>
+              \amp \xrightarrow[-r_2 + r_1]{-\frac{1}{2} r_2}
+              \left[ \begin{array}{cc|c}
+                1 \amp 0 \amp 5 \\
+                0 \amp 1 \amp 2
+              \end{array} \right],
+            </mrow>
+          </md>
+          so <m>[\vec{x}]_{\mathcal{B}_2} = \begin{bmatrix} 5 \\ 2 \end{bmatrix}</m>.
+        </p>
+        <p>
+          <term>(II)</term> The columns of
+          <m>P_{\mathcal{B}_2 \leftarrow \mathcal{B}_1}</m> are
+          <m>[\vec{u}_1]_{\mathcal{B}_2}</m> and <m>[\vec{u}_2]_{\mathcal{B}_2}</m>.
+          Each is found as in part (I), with <m>\vec{u}_1</m> and then
+          <m>\vec{u}_2</m> in place of <m>\vec{x}</m>:
+          <md>
+            <mrow>
+              \left[ \begin{array}{cc|c}
+                1 \amp 1 \amp 3 \\
+                1 \amp -1 \amp 1
+              \end{array} \right]
+              \amp \xrightarrow{-r_1 + r_2}
+              \left[ \begin{array}{cc|c}
+                1 \amp 1 \amp 3 \\
+                0 \amp -2 \amp -2
+              \end{array} \right]
+            </mrow>
+            <mrow>
+              \amp \xrightarrow[-r_2 + r_1]{-\frac{1}{2} r_2}
+              \left[ \begin{array}{cc|c}
+                1 \amp 0 \amp 2 \\
+                0 \amp 1 \amp 1
+              \end{array} \right],
+            </mrow>
+            <mrow>
+              \left[ \begin{array}{cc|c}
+                1 \amp 1 \amp 2 \\
+                1 \amp -1 \amp 1
+              \end{array} \right]
+              \amp \xrightarrow{-r_1 + r_2}
+              \left[ \begin{array}{cc|c}
+                1 \amp 1 \amp 2 \\
+                0 \amp -2 \amp -1
+              \end{array} \right]
+            </mrow>
+            <mrow>
+              \amp \xrightarrow[-r_2 + r_1]{-\frac{1}{2} r_2}
+              \left[ \begin{array}{cc|c}
+                1 \amp 0 \amp \frac{3}{2} \\
+                0 \amp 1 \amp \frac{1}{2}
+              \end{array} \right].
+            </mrow>
+          </md>
+          Therefore
+          <md>
+            [\vec{u}_1]_{\mathcal{B}_2} = \begin{bmatrix} 2 \\ 1 \end{bmatrix},
+            \qquad
+            [\vec{u}_2]_{\mathcal{B}_2} = \begin{bmatrix} \frac{3}{2} \\ \frac{1}{2} \end{bmatrix},
+          </md>
+          and
+          <md>
+            P_{\mathcal{B}_2 \leftarrow \mathcal{B}_1}
+            = \begin{bmatrix} 2 \amp \frac{3}{2} \\ 1 \amp \frac{1}{2} \end{bmatrix}.
+          </md>
+          The two reductions used the same row operations, because the two systems have
+          the same coefficient matrix.
+        </p>
+        <p>
+          <term>(III)</term> So we may do both reductions at once. With the new basis
+          <m>\mathcal{B}_2</m> to the left of the bar and the old basis
+          <m>\mathcal{B}_1</m> to the right,
+          <md>
+            <mrow>
+              \amp \left[ \begin{array}{cc|cc}
+                1 \amp 1 \amp 3 \amp 2 \\
+                1 \amp -1 \amp 1 \amp 1
+              \end{array} \right]
+            </mrow>
+            <mrow>
+              \xrightarrow{-r_1 + r_2} \amp
+              \left[ \begin{array}{cc|cc}
+                1 \amp 1 \amp 3 \amp 2 \\
+                0 \amp -2 \amp -2 \amp -1
+              \end{array} \right]
+            </mrow>
+            <mrow>
+              \xrightarrow[-r_2 + r_1]{-\frac{1}{2} r_2} \amp
+              \left[ \begin{array}{cc|cc}
+                1 \amp 0 \amp 2 \amp \frac{3}{2} \\
+                0 \amp 1 \amp 1 \amp \frac{1}{2}
+              \end{array} \right].
+            </mrow>
+          </md>
+          The result is
+          <m>\left[ \, I_2 \mid P_{\mathcal{B}_2 \leftarrow \mathcal{B}_1} \, \right]</m>:
+          the block to the right of the bar is the matrix of part (II).
+        </p>
+        <p>
+          <term>(IV)</term> On <m>\vec{x}</m>,
+          <md>
+            <mrow>
+              P_{\mathcal{B}_2 \leftarrow \mathcal{B}_1} \, [\vec{x}]_{\mathcal{B}_1}
+              \amp = \begin{bmatrix} 2 \amp \frac{3}{2} \\ 1 \amp \frac{1}{2} \end{bmatrix}
+                \begin{bmatrix} 1 \\ 2 \end{bmatrix}
+            </mrow>
+            <mrow>
+              \amp = \begin{bmatrix} 5 \\ 2 \end{bmatrix}
+              = [\vec{x}]_{\mathcal{B}_2}. \checkmark
+            </mrow>
+          </md>
+          For the formula, the matrices of the two bases are
+          <md>
+            P_{\mathcal{E} \leftarrow \mathcal{B}_1}
+            = \begin{bmatrix} 3 \amp 2 \\ 1 \amp 1 \end{bmatrix},
+            \qquad
+            P_{\mathcal{E} \leftarrow \mathcal{B}_2}
+            = \begin{bmatrix} 1 \amp 1 \\ 1 \amp -1 \end{bmatrix},
+          </md>
+          and <xref ref="thm-two-by-two-inverse" text="type-global" /> gives
+          <md>
+            \left( P_{\mathcal{E} \leftarrow \mathcal{B}_2} \right)^{-1}
+            = \frac{1}{2} \begin{bmatrix} 1 \amp 1 \\ 1 \amp -1 \end{bmatrix}.
+          </md>
+          Then
+          <md>
+            <mrow>
+              \amp \left( P_{\mathcal{E} \leftarrow \mathcal{B}_2} \right)^{-1}
+              P_{\mathcal{E} \leftarrow \mathcal{B}_1}
+            </mrow>
+            <mrow>
+              \amp \quad = \frac{1}{2} \begin{bmatrix} 1 \amp 1 \\ 1 \amp -1 \end{bmatrix}
+                \begin{bmatrix} 3 \amp 2 \\ 1 \amp 1 \end{bmatrix}
+            </mrow>
+            <mrow>
+              \amp \quad = \frac{1}{2} \begin{bmatrix} 4 \amp 3 \\ 2 \amp 1 \end{bmatrix}
+              = P_{\mathcal{B}_2 \leftarrow \mathcal{B}_1}. \checkmark
+            </mrow>
+          </md>
+        </p>
+        <p>
+          <term>(V)</term> By
+          <xref ref="thm-change-of-basis-inverse" text="type-global" />,
+          <m>P_{\mathcal{B}_1 \leftarrow \mathcal{B}_2}</m> is the inverse of the matrix
+          we found. Its determinant is
+          <m>2 \cdot \frac{1}{2} - \frac{3}{2} \cdot 1 = -\frac{1}{2}</m>, so
+          <md>
+            P_{\mathcal{B}_1 \leftarrow \mathcal{B}_2}
+            = \frac{1}{-\frac{1}{2}}
+              \begin{bmatrix} \frac{1}{2} \amp -\frac{3}{2} \\ -1 \amp 2 \end{bmatrix}
+            = \begin{bmatrix} -1 \amp 3 \\ 2 \amp -4 \end{bmatrix}.
+          </md>
+          As a check, its first column says that
+          <m>\vec{v}_1 = -\vec{u}_1 + 2\vec{u}_2</m>, and indeed
+          <md>
+            -\begin{bmatrix} 3 \\ 1 \end{bmatrix} + 2\begin{bmatrix} 2 \\ 1 \end{bmatrix}
+            = \begin{bmatrix} 1 \\ 1 \end{bmatrix} = \vec{v}_1. \checkmark
+          </md>
+        </p>
+      </solution>
+    </example>
+
+    <p xml:id="p-change-of-basis-sage">
+      Sage does the reduction of part (III) in one line. Each basis is entered as a
+      matrix whose columns are the basis vectors, and the new basis is augmented by the
+      old one.
+    </p>
+
+    <sage xml:id="sage-change-of-basis">
+      <input>
+        V = column_matrix(QQ, [[1, 1], [1, -1]])   # the new basis B2, one vector per column
+        U = column_matrix(QQ, [[3, 1], [2, 1]])    # the old basis B1, one vector per column
+        V.augment(U, subdivide=True).rref()        # [ B2 | B1 ]  reduces to  [ I | P ]
+      </input>
+    </sage>
+
+    <exercise xml:id="ck-basis-from-change-of-basis">
+      <title>Finding a Basis from Its Change of Basis Matrix</title>
+      <introduction>
+        <p>
+          In <m>\R^2</m>, <m>\mathcal{B}_1 = \{ \vec{u}_1, \vec{u}_2 \}</m> and
+          <m>\mathcal{B}_2 = \{ \vec{v}_1, \vec{v}_2 \}</m> are two ordered bases, and
+          the change of basis matrix from <m>\mathcal{B}_1</m> to
+          <m>\mathcal{B}_2</m> is
+          <md>
+            P_{\mathcal{B}_2 \leftarrow \mathcal{B}_1}
+            = \begin{bmatrix} 2 \amp 1 \\ 1 \amp 1 \end{bmatrix}.
+          </md>
+          In each part one of the two bases is given, and the question is what the
+          other one must be. Answer each part, then select <em>Check Me</em> to see
+          feedback. You can change an answer and check again.
+        </p>
+      </introduction>
+      <task xml:id="ck-basis-old-from-new">
+        <statement>
+          <p>
+            Suppose that the new basis is given:
+            <m>\vec{v}_1 = \begin{bmatrix} 1 \\ 1 \end{bmatrix}</m> and
+            <m>\vec{v}_2 = \begin{bmatrix} 1 \\ 2 \end{bmatrix}</m>. Then the entries of
+            <m>\vec{u}_1</m> are
+            <fillin name="oldFirstTop" mode="number" answer="3" width="5" /> and
+            <fillin name="oldFirstBottom" mode="number" answer="4" width="5" />, and
+            the entries of <m>\vec{u}_2</m> are
+            <fillin name="oldSecondTop" mode="number" answer="2" width="5" /> and
+            <fillin name="oldSecondBottom" mode="number" answer="3" width="5" />.
+          </p>
+        </statement>
+        <evaluation>
+          <evaluate name="oldFirstTop">
+            <test correct="yes">
+              <numcmp value="3" />
+              <feedback>
+                <p>
+                  Yes. The first column of the matrix is
+                  <m>[\vec{u}_1]_{\mathcal{B}_2}</m>, so
+                  <m>\vec{u}_1 = 2\vec{v}_1 + \vec{v}_2</m>, and its first entry is
+                  <m>2(1) + 1 = 3</m>.
+                </p>
+              </feedback>
+            </test>
+            <test>
+              <numcmp value="2" />
+              <feedback>
+                <p>
+                  <m>2</m> is the weight on <m>\vec{v}_1</m> in
+                  <m>\vec{u}_1 = 2\vec{v}_1 + \vec{v}_2</m>. It is an entry of
+                  <m>[\vec{u}_1]_{\mathcal{B}_2}</m>, not of <m>\vec{u}_1</m>. Carry
+                  out the combination.
+                </p>
+              </feedback>
+            </test>
+            <test>
+              <numcmp value="0" />
+              <feedback>
+                <p>
+                  That treats the given vectors as the old basis. Here they are the
+                  new basis, <m>\vec{v}_1</m> and <m>\vec{v}_2</m>, and the first
+                  column of the matrix holds the weights that build
+                  <m>\vec{u}_1</m> from them.
+                </p>
+              </feedback>
+            </test>
+            <test>
+              <numcmp min="-1000000" max="1000000" />
+              <feedback>
+                <p>
+                  By <xref ref="def-change-of-basis" text="type-global" />, the first
+                  column of the matrix is <m>[\vec{u}_1]_{\mathcal{B}_2}</m>, so
+                  <m>\vec{u}_1 = 2\vec{v}_1 + \vec{v}_2</m>. Compute this combination.
+                </p>
+              </feedback>
+            </test>
+          </evaluate>
+          <evaluate name="oldFirstBottom">
+            <test correct="yes">
+              <numcmp value="4" />
+              <feedback>
+                <p>
+                  Yes:
+                  <m>\vec{u}_1 = 2\begin{bmatrix} 1 \\ 1 \end{bmatrix}
+                  + \begin{bmatrix} 1 \\ 2 \end{bmatrix}
+                  = \begin{bmatrix} 3 \\ 4 \end{bmatrix}</m>.
+                </p>
+              </feedback>
+            </test>
+            <test>
+              <numcmp value="1" />
+              <feedback>
+                <p>
+                  <m>1</m> is the weight on <m>\vec{v}_2</m> in
+                  <m>\vec{u}_1 = 2\vec{v}_1 + \vec{v}_2</m>. It is an entry of
+                  <m>[\vec{u}_1]_{\mathcal{B}_2}</m>, not of <m>\vec{u}_1</m>. Carry
+                  out the combination.
+                </p>
+              </feedback>
+            </test>
+            <test>
+              <numcmp value="2" />
+              <feedback>
+                <p>
+                  That is the second entry of the product of the matrix with
+                  <m>\vec{v}_1</m>. The matrix does not multiply <m>\vec{v}_1</m>: its
+                  first column holds the weights in
+                  <m>\vec{u}_1 = 2\vec{v}_1 + \vec{v}_2</m>.
+                </p>
+              </feedback>
+            </test>
+            <test>
+              <numcmp min="-1000000" max="1000000" />
+              <feedback>
+                <p>
+                  Take the second entry of
+                  <m>2\vec{v}_1 + \vec{v}_2</m>.
+                </p>
+              </feedback>
+            </test>
+          </evaluate>
+          <evaluate name="oldSecondTop">
+            <test correct="yes">
+              <numcmp value="2" />
+              <feedback>
+                <p>
+                  Yes. The second column of the matrix is
+                  <m>[\vec{u}_2]_{\mathcal{B}_2}</m>, so
+                  <m>\vec{u}_2 = \vec{v}_1 + \vec{v}_2</m>, and its first entry is
+                  <m>1 + 1 = 2</m>.
+                </p>
+              </feedback>
+            </test>
+            <test>
+              <numcmp value="1" />
+              <feedback>
+                <p>
+                  <m>1</m> is a weight in <m>\vec{u}_2 = 1\vec{v}_1 + 1\vec{v}_2</m>.
+                  It is an entry of <m>[\vec{u}_2]_{\mathcal{B}_2}</m>, not of
+                  <m>\vec{u}_2</m>. Carry out the combination.
+                </p>
+              </feedback>
+            </test>
+            <test>
+              <numcmp value="4" />
+              <feedback>
+                <p>
+                  That is the first entry of the product of the matrix with
+                  <m>\vec{v}_2</m>. The matrix does not multiply <m>\vec{v}_2</m>: its
+                  second column holds the weights in
+                  <m>\vec{u}_2 = \vec{v}_1 + \vec{v}_2</m>.
+                </p>
+              </feedback>
+            </test>
+            <test>
+              <numcmp min="-1000000" max="1000000" />
+              <feedback>
+                <p>
+                  The second column of the matrix is
+                  <m>[\vec{u}_2]_{\mathcal{B}_2}</m>, so
+                  <m>\vec{u}_2 = \vec{v}_1 + \vec{v}_2</m>. Compute this combination.
+                </p>
+              </feedback>
+            </test>
+          </evaluate>
+          <evaluate name="oldSecondBottom">
+            <test correct="yes">
+              <numcmp value="3" />
+              <feedback>
+                <p>
+                  Yes:
+                  <m>\vec{u}_2 = \begin{bmatrix} 1 \\ 1 \end{bmatrix}
+                  + \begin{bmatrix} 1 \\ 2 \end{bmatrix}
+                  = \begin{bmatrix} 2 \\ 3 \end{bmatrix}</m>.
+                </p>
+              </feedback>
+            </test>
+            <test>
+              <numcmp value="1" />
+              <feedback>
+                <p>
+                  <m>1</m> is a weight in <m>\vec{u}_2 = 1\vec{v}_1 + 1\vec{v}_2</m>.
+                  It is an entry of <m>[\vec{u}_2]_{\mathcal{B}_2}</m>, not of
+                  <m>\vec{u}_2</m>. Carry out the combination.
+                </p>
+              </feedback>
+            </test>
+            <test>
+              <numcmp min="-1000000" max="1000000" />
+              <feedback>
+                <p>
+                  Take the second entry of <m>\vec{v}_1 + \vec{v}_2</m>.
+                </p>
+              </feedback>
+            </test>
+          </evaluate>
+        </evaluation>
+      </task>
+      <task xml:id="ck-basis-new-from-old">
+        <statement>
+          <p>
+            Now suppose instead that the same two vectors are the old basis:
+            <m>\vec{u}_1 = \begin{bmatrix} 1 \\ 1 \end{bmatrix}</m> and
+            <m>\vec{u}_2 = \begin{bmatrix} 1 \\ 2 \end{bmatrix}</m>, with the same
+            matrix <m>P_{\mathcal{B}_2 \leftarrow \mathcal{B}_1}</m>. Then the entries
+            of <m>\vec{v}_1</m> are
+            <fillin name="newFirstTop" mode="number" answer="0" width="5" /> and
+            <fillin name="newFirstBottom" mode="number" answer="-1" width="5" />, and
+            the entries of <m>\vec{v}_2</m> are
+            <fillin name="newSecondTop" mode="number" answer="1" width="5" /> and
+            <fillin name="newSecondBottom" mode="number" answer="3" width="5" />.
+          </p>
+        </statement>
+        <evaluation>
+          <evaluate name="newFirstTop">
+            <test correct="yes">
+              <numcmp value="0" />
+              <feedback>
+                <p>
+                  Yes. The columns of the matrix still say
+                  <m>\vec{u}_1 = 2\vec{v}_1 + \vec{v}_2</m> and
+                  <m>\vec{u}_2 = \vec{v}_1 + \vec{v}_2</m>, but now the unknowns are
+                  <m>\vec{v}_1</m> and <m>\vec{v}_2</m>. Subtracting,
+                  <m>\vec{v}_1 = \vec{u}_1 - \vec{u}_2</m>, whose first entry is
+                  <m>1 - 1 = 0</m>.
+                </p>
+              </feedback>
+            </test>
+            <test>
+              <numcmp value="3" />
+              <feedback>
+                <p>
+                  That is part (a) again: a combination of the given vectors with a
+                  column of the matrix as weights. Here the given vectors are
+                  <m>\vec{u}_1</m> and <m>\vec{u}_2</m>, and the columns say
+                  <m>\vec{u}_1 = 2\vec{v}_1 + \vec{v}_2</m> and
+                  <m>\vec{u}_2 = \vec{v}_1 + \vec{v}_2</m>. Solve these for
+                  <m>\vec{v}_1</m> and <m>\vec{v}_2</m>.
+                </p>
+              </feedback>
+            </test>
+            <test>
+              <numcmp value="1" />
+              <feedback>
+                <p>
+                  <m>1</m> is the weight on <m>\vec{u}_1</m> in
+                  <m>\vec{v}_1 = \vec{u}_1 - \vec{u}_2</m>. It is an entry of
+                  <m>[\vec{v}_1]_{\mathcal{B}_1}</m>, not of <m>\vec{v}_1</m>. Carry
+                  out the combination.
+                </p>
+              </feedback>
+            </test>
+            <test>
+              <numcmp min="-1000000" max="1000000" />
+              <feedback>
+                <p>
+                  The columns of the matrix say
+                  <m>\vec{u}_1 = 2\vec{v}_1 + \vec{v}_2</m> and
+                  <m>\vec{u}_2 = \vec{v}_1 + \vec{v}_2</m>. Solve these two equations
+                  for <m>\vec{v}_1</m> and <m>\vec{v}_2</m>, then put in the given
+                  <m>\vec{u}_1</m> and <m>\vec{u}_2</m>.
+                </p>
+              </feedback>
+            </test>
+          </evaluate>
+          <evaluate name="newFirstBottom">
+            <test correct="yes">
+              <numcmp value="-1" />
+              <feedback>
+                <p>
+                  Yes:
+                  <m>\vec{v}_1 = \vec{u}_1 - \vec{u}_2
+                  = \begin{bmatrix} 1 \\ 1 \end{bmatrix}
+                  - \begin{bmatrix} 1 \\ 2 \end{bmatrix}
+                  = \begin{bmatrix} 0 \\ -1 \end{bmatrix}</m>.
+                </p>
+              </feedback>
+            </test>
+            <test>
+              <numcmp value="4" />
+              <feedback>
+                <p>
+                  That is part (a) again. Here the unknowns are <m>\vec{v}_1</m> and
+                  <m>\vec{v}_2</m>: solve
+                  <m>\vec{u}_1 = 2\vec{v}_1 + \vec{v}_2</m> and
+                  <m>\vec{u}_2 = \vec{v}_1 + \vec{v}_2</m> for them.
+                </p>
+              </feedback>
+            </test>
+            <test>
+              <numcmp value="1" />
+              <feedback>
+                <p>
+                  Check the order of the subtraction:
+                  <m>\vec{u}_1 - \vec{u}_2
+                  = (2\vec{v}_1 + \vec{v}_2) - (\vec{v}_1 + \vec{v}_2) = \vec{v}_1</m>.
+                </p>
+              </feedback>
+            </test>
+            <test>
+              <numcmp min="-1000000" max="1000000" />
+              <feedback>
+                <p>
+                  Subtract the second relation from the first to get
+                  <m>\vec{v}_1 = \vec{u}_1 - \vec{u}_2</m>, and take its second entry.
+                </p>
+              </feedback>
+            </test>
+          </evaluate>
+          <evaluate name="newSecondTop">
+            <test correct="yes">
+              <numcmp value="1" />
+              <feedback>
+                <p>
+                  Yes. From <m>\vec{u}_2 = \vec{v}_1 + \vec{v}_2</m>,
+                  <m>\vec{v}_2 = \vec{u}_2 - \vec{v}_1 = -\vec{u}_1 + 2\vec{u}_2</m>,
+                  whose first entry is <m>-1 + 2 = 1</m>.
+                </p>
+              </feedback>
+            </test>
+            <test>
+              <numcmp value="2" />
+              <feedback>
+                <p>
+                  That is part (a) again. Here the unknowns are <m>\vec{v}_1</m> and
+                  <m>\vec{v}_2</m>: solve
+                  <m>\vec{u}_1 = 2\vec{v}_1 + \vec{v}_2</m> and
+                  <m>\vec{u}_2 = \vec{v}_1 + \vec{v}_2</m> for them.
+                </p>
+              </feedback>
+            </test>
+            <test>
+              <numcmp value="-1" />
+              <feedback>
+                <p>
+                  <m>-1</m> is the weight on <m>\vec{u}_1</m> in
+                  <m>\vec{v}_2 = -\vec{u}_1 + 2\vec{u}_2</m>. It is an entry of
+                  <m>[\vec{v}_2]_{\mathcal{B}_1}</m>, not of <m>\vec{v}_2</m>. Carry
+                  out the combination.
+                </p>
+              </feedback>
+            </test>
+            <test>
+              <numcmp min="-1000000" max="1000000" />
+              <feedback>
+                <p>
+                  Once <m>\vec{v}_1 = \vec{u}_1 - \vec{u}_2</m> is known, the relation
+                  <m>\vec{u}_2 = \vec{v}_1 + \vec{v}_2</m> gives
+                  <m>\vec{v}_2 = \vec{u}_2 - \vec{v}_1</m>.
+                </p>
+              </feedback>
+            </test>
+          </evaluate>
+          <evaluate name="newSecondBottom">
+            <test correct="yes">
+              <numcmp value="3" />
+              <feedback>
+                <p>
+                  Yes:
+                  <m>\vec{v}_2 = \begin{bmatrix} 1 \\ 3 \end{bmatrix}</m>. As a check,
+                  <m>2\vec{v}_1 + \vec{v}_2 = \begin{bmatrix} 1 \\ 1 \end{bmatrix}
+                  = \vec{u}_1</m> and
+                  <m>\vec{v}_1 + \vec{v}_2 = \begin{bmatrix} 1 \\ 2 \end{bmatrix}
+                  = \vec{u}_2</m>.
+                </p>
+              </feedback>
+            </test>
+            <test>
+              <numcmp value="2" />
+              <feedback>
+                <p>
+                  <m>2</m> is the weight on <m>\vec{u}_2</m> in
+                  <m>\vec{v}_2 = -\vec{u}_1 + 2\vec{u}_2</m>. It is an entry of
+                  <m>[\vec{v}_2]_{\mathcal{B}_1}</m>, not of <m>\vec{v}_2</m>. Carry
+                  out the combination.
+                </p>
+              </feedback>
+            </test>
+            <test>
+              <numcmp min="-1000000" max="1000000" />
+              <feedback>
+                <p>
+                  Take the second entry of
+                  <m>\vec{v}_2 = \vec{u}_2 - \vec{v}_1</m>, with
+                  <m>\vec{v}_1 = \vec{u}_1 - \vec{u}_2</m>.
+                </p>
+              </feedback>
+            </test>
+          </evaluate>
+        </evaluation>
+      </task>
+    </exercise>
+  </subsection>
+
+  <subsection xml:id="subsec-change-of-basis-other-spaces">
+    <title>Change of Basis in Other Vector Spaces</title>
+
+    <p>
+      <xref ref="alg-change-of-basis" text="type-global" /> row reduces columns of
+      numbers, so it needs vectors of <m>\R^n</m>. In <m>\mathbb{P}_n</m> or
+      <m>\mathbb{M}_{mn}</m> the vectors are polynomials or matrices, but coordinates
+      turn them into columns.
+    </p>
+
+    <remark xml:id="rem-going-through-coordinates">
+      <title>Going Through Coordinates</title>
+      <p>
+        To find a change of basis matrix
+        <m>P_{\mathcal{B}_2 \leftarrow \mathcal{B}_1}</m> in a vector space <m>V</m>
+        other than <m>\R^n</m>:
+        <ol>
+          <li>
+            <p>
+              Choose a basis <m>\mathcal{E}</m> of <m>V</m> in which coordinates can
+              be read off: <m>\{ 1, x, \ldots, x^n \}</m> in <m>\mathbb{P}_n</m>, or
+              the matrices <m>M_{ij}</m> with a single entry <m>1</m> in
+              <m>\mathbb{M}_{mn}</m>.
+            </p>
+          </li>
+          <li>
+            <p>
+              Write every vector of <m>\mathcal{B}_1</m> and of <m>\mathcal{B}_2</m>
+              as its coordinate vector relative to <m>\mathcal{E}</m>. These are
+              columns in <m>\R^k</m>, where <m>k = \dim V</m>.
+            </p>
+          </li>
+          <li>
+            <p>
+              Apply <xref ref="alg-change-of-basis" text="type-global" /> to the
+              columns, with those of the new basis <m>\mathcal{B}_2</m> to the left of
+              the bar and those of the old basis <m>\mathcal{B}_1</m> to the right.
+            </p>
+          </li>
+        </ol>
+      </p>
+      <p>
+        This is allowed because taking coordinates respects sums and scalar multiples,
+        as we saw in the proof of
+        <xref ref="thm-change-of-basis-formula" text="type-global" />, and because a
+        vector is determined by its coordinates. So a relation
+        <m>\vec{u}_j = c_1\vec{v}_1 + \cdots + c_k\vec{v}_k</m> holds in <m>V</m>
+        exactly when
+        <m>[\vec{u}_j]_{\mathcal{E}} = c_1 [\vec{v}_1]_{\mathcal{E}} + \cdots
+        + c_k [\vec{v}_k]_{\mathcal{E}}</m>
+        holds in <m>\R^k</m>: the weights that the algorithm finds for the columns are
+        the weights for the polynomials or matrices themselves.
+      </p>
+      <p>
+        Keep in mind what the matrix multiplies. If the vectors of <m>V</m> are
+        <m>2 \times 2</m> matrices, then
+        <m>P_{\mathcal{B}_2 \leftarrow \mathcal{B}_1}</m> is <m>4 \times 4</m>, and it
+        multiplies the column <m>[M]_{\mathcal{B}_1}</m> in <m>\R^4</m>, never the
+        matrix <m>M</m> itself. In the same way, in <m>\mathbb{P}_2</m> it is
+        <m>3 \times 3</m> and multiplies the coordinate column of a polynomial.
+      </p>
+    </remark>
+
+    <example xml:id="eg-change-of-basis-p2-standard">
+      <title>A Change of Basis in <m>\mathbb{P}_2</m> Through the Standard Basis</title>
+      <statement>
+        <p>
+          In <m>\mathbb{P}_2</m>, let <m>\mathcal{E} = \{ 1, x, x^2 \}</m> be the
+          standard basis, and consider the basis
+          <md>
+            \mathcal{B}_1 = \{ 1 - x^2, \; x + 2x^2, \; 1 + x \}.
+          </md>
+        </p>
+        <p>
+          <ol marker="I">
+            <li>
+              <p>
+                Find <m>P_{\mathcal{E} \leftarrow \mathcal{B}_1}</m>.
+              </p>
+            </li>
+            <li>
+              <p>
+                Find <m>P_{\mathcal{B}_1 \leftarrow \mathcal{E}}</m>.
+              </p>
+            </li>
+            <li>
+              <p>
+                Find the coordinates of <m>q(x) = 3 - 4x^2</m> relative to
+                <m>\mathcal{B}_1</m>.
+              </p>
+            </li>
+          </ol>
+        </p>
+      </statement>
+      <solution>
+        <p>
+          <term>(I)</term> Relative to <m>\mathcal{E}</m>, the coordinates of a
+          polynomial are its coefficients. Writing every polynomial of
+          <m>\mathcal{B}_1</m> with all three of them,
+          <md>
+            <mrow>
+              1 - x^2 \amp = 1 \cdot 1 + 0 \cdot x + (-1) \cdot x^2,
+            </mrow>
+            <mrow>
+              x + 2x^2 \amp = 0 \cdot 1 + 1 \cdot x + 2 \cdot x^2,
+            </mrow>
+            <mrow>
+              1 + x \amp = 1 \cdot 1 + 1 \cdot x + 0 \cdot x^2.
+            </mrow>
+          </md>
+          The three coefficients of each line form the coordinate vector of that
+          polynomial relative to <m>\mathcal{E}</m>. By
+          <xref ref="def-change-of-basis" text="type-global" />, these coordinate
+          vectors are the columns of the matrix we want:
+          <md>
+            P_{\mathcal{E} \leftarrow \mathcal{B}_1}
+            = \begin{bmatrix}
+                1 \amp 0 \amp 1 \\
+                0 \amp 1 \amp 1 \\
+                -1 \amp 2 \amp 0
+              \end{bmatrix}.
+          </md>
+          In the words of <xref ref="rem-going-through-coordinates" text="type-global" />,
+          the new basis <m>\mathcal{E}</m> has the coordinate columns
+          <m>\vec{e}_1, \vec{e}_2, \vec{e}_3</m>, so the matrix to reduce is
+          <m>\left[ \, I_3 \mid P_{\mathcal{E} \leftarrow \mathcal{B}_1} \, \right]</m>.
+          Its left block is already <m>I_3</m>, and no row operation is needed.
+        </p>
+        <p>
+          <term>(II)</term> Now <m>\mathcal{B}_1</m> is the new basis and
+          <m>\mathcal{E}</m> the old one, so the two blocks change places:
+          <md>
+            <mrow>
+              \amp \left[ \begin{array}{ccc|ccc}
+                1 \amp 0 \amp 1 \amp 1 \amp 0 \amp 0 \\
+                0 \amp 1 \amp 1 \amp 0 \amp 1 \amp 0 \\
+                -1 \amp 2 \amp 0 \amp 0 \amp 0 \amp 1
+              \end{array} \right]
+            </mrow>
+            <mrow>
+              \xrightarrow{r_1 + r_3} \amp
+              \left[ \begin{array}{ccc|ccc}
+                1 \amp 0 \amp 1 \amp 1 \amp 0 \amp 0 \\
+                0 \amp 1 \amp 1 \amp 0 \amp 1 \amp 0 \\
+                0 \amp 2 \amp 1 \amp 1 \amp 0 \amp 1
+              \end{array} \right]
+            </mrow>
+            <mrow>
+              \xrightarrow[-r_3]{-2r_2 + r_3} \amp
+              \left[ \begin{array}{ccc|ccc}
+                1 \amp 0 \amp 1 \amp 1 \amp 0 \amp 0 \\
+                0 \amp 1 \amp 1 \amp 0 \amp 1 \amp 0 \\
+                0 \amp 0 \amp 1 \amp -1 \amp 2 \amp -1
+              \end{array} \right]
+            </mrow>
+            <mrow>
+              \xrightarrow[-r_3 + r_2]{-r_3 + r_1} \amp
+              \left[ \begin{array}{ccc|ccc}
+                1 \amp 0 \amp 0 \amp 2 \amp -2 \amp 1 \\
+                0 \amp 1 \amp 0 \amp 1 \amp -1 \amp 1 \\
+                0 \amp 0 \amp 1 \amp -1 \amp 2 \amp -1
+              \end{array} \right].
+            </mrow>
+          </md>
+          Therefore
+          <md>
+            P_{\mathcal{B}_1 \leftarrow \mathcal{E}}
+            = \begin{bmatrix}
+                2 \amp -2 \amp 1 \\
+                1 \amp -1 \amp 1 \\
+                -1 \amp 2 \amp -1
+              \end{bmatrix}.
+          </md>
+          This reduction is the Matrix Inversion Algorithm
+          (<xref ref="alg-matrix-inversion" text="type-global" />) applied to
+          <m>P_{\mathcal{E} \leftarrow \mathcal{B}_1}</m>, in agreement with
+          <xref ref="thm-change-of-basis-inverse" text="type-global" />:
+          <m>P_{\mathcal{B}_1 \leftarrow \mathcal{E}}
+          = \left( P_{\mathcal{E} \leftarrow \mathcal{B}_1} \right)^{-1}</m>.
+        </p>
+        <p>
+          <term>(III)</term> The coefficients of <m>q</m> are <m>3</m>, <m>0</m> and
+          <m>-4</m>; they are the entries of <m>[q]_{\mathcal{E}}</m>. So
+          <xref ref="thm-change-of-basis-formula" text="type-global" /> gives
+          <md>
+            <mrow>
+              [q]_{\mathcal{B}_1}
+              \amp = P_{\mathcal{B}_1 \leftarrow \mathcal{E}} \, [q]_{\mathcal{E}}
+            </mrow>
+            <mrow>
+              \amp = \begin{bmatrix}
+                2 \amp -2 \amp 1 \\
+                1 \amp -1 \amp 1 \\
+                -1 \amp 2 \amp -1
+              \end{bmatrix}
+              \begin{bmatrix} 3 \\ 0 \\ -4 \end{bmatrix}
+              = \begin{bmatrix} 2 \\ -1 \\ 1 \end{bmatrix}.
+            </mrow>
+          </md>
+          As a check,
+          <md>
+            <mrow>
+              \amp 2(1 - x^2) - (x + 2x^2) + (1 + x)
+            </mrow>
+            <mrow>
+              \amp \quad = 3 - 4x^2 = q(x). \checkmark
+            </mrow>
+          </md>
+          The matrix multiplied the column <m>[q]_{\mathcal{E}}</m>, not the polynomial
+          <m>q</m>.
+        </p>
+      </solution>
+    </example>
+
+    <example xml:id="eg-change-of-basis-true-false">
+      <title>True or False? Change of Basis Matrices</title>
+      <introduction>
+        <p>
+          Let <m>\mathcal{B}_1 = \{ \vec{u}_1, \ldots, \vec{u}_n \}</m>,
+          <m>\mathcal{B}_2 = \{ \vec{v}_1, \ldots, \vec{v}_n \}</m> and
+          <m>\mathcal{B}_3</m> be bases of <m>\R^n</m>. Choose <em>True</em> or
+          <em>False</em> for each statement, then select <em>Check Me</em> to see
+          feedback. You can change your answer and check again.
+        </p>
+      </introduction>
+      <task xml:id="tf-change-of-basis-order">
+        <statement correct="no">
+          <p>
+            Row reducing
+            <m>\left[ \, \vec{u}_1 \; \cdots \; \vec{u}_n \mid
+            \vec{v}_1 \; \cdots \; \vec{v}_n \, \right]</m>
+            gives
+            <m>\left[ \, I_n \mid P_{\mathcal{B}_2 \leftarrow \mathcal{B}_1} \, \right]</m>.
+          </p>
+        </statement>
+        <feedback>
+          <p>
+            False. Here the vectors of <m>\mathcal{B}_1</m> are to the left of the
+            bar, so the columns on the right come out as the
+            <m>\mathcal{B}_1</m>-coordinates of the vectors of <m>\mathcal{B}_2</m>.
+            The result is
+            <m>\left[ \, I_n \mid P_{\mathcal{B}_1 \leftarrow \mathcal{B}_2} \, \right]</m>,
+            the matrix of the opposite change. In
+            <xref ref="alg-change-of-basis" text="type-global" /> the new basis goes to
+            the left.
+          </p>
+        </feedback>
+      </task>
+      <task xml:id="tf-change-of-basis-invertible">
+        <statement correct="yes">
+          <p>
+            Every change of basis matrix is invertible.
+          </p>
+        </statement>
+        <feedback>
+          <p>
+            True. By <xref ref="thm-change-of-basis-inverse" text="type-global" />, the
+            inverse of <m>P_{\mathcal{B}_2 \leftarrow \mathcal{B}_1}</m> is
+            <m>P_{\mathcal{B}_1 \leftarrow \mathcal{B}_2}</m>: changing back undoes the
+            change.
+          </p>
+        </feedback>
+      </task>
+      <task xml:id="tf-change-of-basis-composition">
+        <statement correct="yes">
+          <p>
+            <m>P_{\mathcal{B}_3 \leftarrow \mathcal{B}_1}
+            = P_{\mathcal{B}_3 \leftarrow \mathcal{B}_2} \,
+            P_{\mathcal{B}_2 \leftarrow \mathcal{B}_1}</m>.
+          </p>
+        </statement>
+        <feedback>
+          <p>
+            True. For every <m>\vec{x}</m>,
+            <m>P_{\mathcal{B}_3 \leftarrow \mathcal{B}_2} \,
+            P_{\mathcal{B}_2 \leftarrow \mathcal{B}_1} \, [\vec{x}]_{\mathcal{B}_1}
+            = P_{\mathcal{B}_3 \leftarrow \mathcal{B}_2} \, [\vec{x}]_{\mathcal{B}_2}
+            = [\vec{x}]_{\mathcal{B}_3}</m>
+            (<xref ref="thm-change-of-basis-formula" text="type-global" />). With
+            <m>\vec{x} = \vec{u}_j</m>, for which
+            <m>[\vec{u}_j]_{\mathcal{B}_1} = \vec{e}_j</m>, this says that column
+            <m>j</m> of the product is <m>[\vec{u}_j]_{\mathcal{B}_3}</m>, which is
+            column <m>j</m> of <m>P_{\mathcal{B}_3 \leftarrow \mathcal{B}_1}</m>. The
+            arrows chain: the two <m>\mathcal{B}_2</m>'s in the middle meet.
+          </p>
+        </feedback>
+      </task>
+      <task xml:id="tf-change-of-basis-identity">
+        <statement correct="yes">
+          <p>
+            If <m>P_{\mathcal{B}_2 \leftarrow \mathcal{B}_1} = I_n</m>, then
+            <m>\vec{u}_j = \vec{v}_j</m> for every <m>j</m>.
+          </p>
+        </statement>
+        <feedback>
+          <p>
+            True. Column <m>j</m> of the matrix is
+            <m>[\vec{u}_j]_{\mathcal{B}_2}</m>
+            (<xref ref="def-change-of-basis" text="type-global" />). If it is
+            <m>\vec{e}_j</m>, then
+            <m>\vec{u}_j = 0\vec{v}_1 + \cdots + 1\vec{v}_j + \cdots + 0\vec{v}_n
+            = \vec{v}_j</m>.
+          </p>
+        </feedback>
+      </task>
     </example>
   </subsection>
 </section>

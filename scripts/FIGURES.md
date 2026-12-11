@@ -3,7 +3,7 @@ Static graphs use the book's olive (`#4A5D23`), wine (`#5E011C`), dark mustard
 matrices keep their original data values and colors. Figure captions and image
 descriptions name the corresponding accents.
 
-To regenerate the 72 PreFigure diagrams, two TikZ figures, and recognition
+To regenerate the 78 PreFigure diagrams, two TikZ figures, and recognition
 mind map with the book's fonts, use Python 3.12, Node 22+, XeLaTeX, and Cairo:
 
 ```sh
@@ -176,7 +176,7 @@ picture can be cut off; an `invisible` stroke just beyond it makes room.
 
 ## Annotations
 
-Every PreFigure diagram in the book, 65 in the source and 4 standalone ones in
+Every PreFigure diagram in the book, 74 in the source and 4 standalone ones in
 `scripts/prefigure/`, has an `<annotations>` block: related elements are grouped
 with `<group at="...">` and each handle gets a spoken description. Every 2D
 graph that is not interactive is a PreFigure diagram; that includes the

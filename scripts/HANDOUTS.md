@@ -55,7 +55,9 @@ the reminder of the three elementary row operations and the shears H_a and V_b
 (4.5), a picture as three matrices and the grayscale matrix M with its figure
 (4.7), and the two paragraphs of 6.4 that set up the transformation
 T(x, y) = (u, v) and the linear map T(x) = Ax. In Chapters 7 to 9: the remark
-that subspace and basis carry over to a vector space (7.2), the two pictures A
+that subspace and basis carry over to a vector space (7.2), how to read the
+arrow in the name of a change of basis matrix, with the triangle figure of
+change of basis through the standard basis (7.4), the two pictures A
 and D with the row of blends (7.6), eigenvectors of a transformation, basic
 eigenvectors and the eigenspace, and the two challenge problems (8.2), the
 epidemic model (9.3), the graph model and the three kinds of surfer of
@@ -118,8 +120,10 @@ mathematics in a PDF reliably, and the first line of every handout says so.
   derivation of x = A^(-1)b (4.4), what each matrix operation does to a picture
   (4.7, which has no definitions, theorems or examples of its own), and the
   derivation of the Jacobian determinant as an area factor (6.4). Chapters 7
-  to 9 add the open questions of remarks 7.7, 8.5 and 9.4, remarks 7.65, 8.20
-  and 8.23 asked, the plane of cats (7.6) and the distance, nearest
+  to 9 add the open questions of remarks 7.7, 8.5 and 9.4, remarks 7.76, 8.20
+  and 8.23 asked, why the row reduction algorithm for a change of basis works
+  and the recipe of Remark 7.35 for other vector spaces with its reason asked
+  (7.4), the plane of cats (7.6) and the distance, nearest
   reference and score of the recognition section (7.7) worked as questions,
   the characteristic equation (8.1), the verification and prediction parts of
   the two challenges of 8.2, the transition matrix and steady states of the
@@ -249,15 +253,15 @@ The first cell of each page starts with three comment lines saying that the
 cells share their variables, so they run in order, and that each "your turn"
 comes with a small example and is completed before the cells after it. The print preview hides every
 Sage cell, and the browser check confirms it, and that each page has as many
-cells as its source. Of the 35 cells in Chapters 1 to 9, 12 are kept as in the
-book, 3 are data cells with a comment added, and 20 leave their answer lines
+cells as its source. Of the 36 cells in Chapters 1 to 9, 12 are kept as in the
+book, 3 are data cells with a comment added, and 21 leave their answer lines
 for class.
 
 ### Cross-references
 
 A kept statement may refer to something the handouts do not contain. The script
 replaces such a reference by plain text ("Figure 1.11") and lists it in its
-report. Chapters 1 to 9 have three: Section 7.6 and Table 7.49, named in the
+report. Chapters 1 to 9 have three: Section 7.6 and Table 7.60, named in the
 question of 7.7, and Figure 9.29, the animation named in the example of 9.5.
 
 A reference opens in place, as a preview, only when it points to a block: a

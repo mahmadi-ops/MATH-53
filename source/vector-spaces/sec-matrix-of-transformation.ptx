@@ -52,17 +52,25 @@
       </statement>
       <solution>
         <p>
-          First note the relations between the two bases, which we will need throughout:
+          First the two change of basis matrices, which we will need throughout. Since
+          <m>\mathcal{B}</m> is the standard basis, the columns of
+          <m>P_{\mathcal{B} \leftarrow \mathcal{B}'}</m> are the vectors of
+          <m>\mathcal{B}'</m> (<xref ref="cor-matrix-of-a-basis" text="type-global" />),
+          and <m>P_{\mathcal{B}' \leftarrow \mathcal{B}}</m> is its inverse
+          (<xref ref="thm-change-of-basis-inverse" text="type-global" />), which
+          <xref ref="thm-two-by-two-inverse" text="type-global" /> gives at once:
+          <md>
+            P_{\mathcal{B} \leftarrow \mathcal{B}'} = \begin{bmatrix} 1 \amp 2 \\ 1 \amp 1 \end{bmatrix},
+            \qquad
+            P_{\mathcal{B}' \leftarrow \mathcal{B}} = \begin{bmatrix} -1 \amp 2 \\ 1 \amp -1 \end{bmatrix}.
+          </md>
+          By <xref ref="def-change-of-basis" text="type-global" />, the columns of
+          <m>P_{\mathcal{B}' \leftarrow \mathcal{B}}</m> hold the relations between the
+          two bases:
           <md>
             \vec{e}_1 = -\vec{b}_1 + \vec{b}_2,
             \qquad
-            \vec{e}_2 = 2\vec{b}_1 - \vec{b}_2,
-          </md>
-          so that, by <xref ref="def-change-of-basis" text="type-global" />,
-          <md>
-            P_{\mathcal{B}' \leftarrow \mathcal{B}} = \begin{bmatrix} -1 \amp 2 \\ 1 \amp -1 \end{bmatrix},
-            \qquad
-            P_{\mathcal{B} \leftarrow \mathcal{B}'} = \begin{bmatrix} 1 \amp 2 \\ 1 \amp 1 \end{bmatrix}.
+            \vec{e}_2 = 2\vec{b}_1 - \vec{b}_2.
           </md>
         </p>
         <p>
@@ -301,10 +309,13 @@
           <m>A_3 [\, p \,]_{\mathcal{B}_1} = [\, T(p) \,]_{\mathcal{B}_2}</m>.
         </p>
         <p>
-          First the change-of-basis matrices, exactly as in
-          <xref ref="eg-p2-change-of-basis" text="type-global" />: reading the elements
-          of <m>\mathcal{B}_2</m> in the basis <m>\mathcal{B}_1</m> columnwise, and
-          inverting,
+          First the change-of-basis matrices. Here <m>\mathcal{B}_1</m> is the
+          standard basis of <m>\mathbb{P}_2</m>, so the coefficients of the elements of
+          <m>\mathcal{B}_2</m>, read columnwise, are the columns of
+          <m>P_{\mathcal{B}_1 \leftarrow \mathcal{B}_2}</m>
+          (<xref ref="rem-going-through-coordinates" text="type-global" />), and
+          <m>P_{\mathcal{B}_2 \leftarrow \mathcal{B}_1}</m> is its inverse
+          (<xref ref="thm-change-of-basis-inverse" text="type-global" />):
           <md>
             P_{\mathcal{B}_1 \leftarrow \mathcal{B}_2}
             = \begin{bmatrix} 1 \amp 1 \amp 1 \\ 0 \amp 1 \amp 1 \\ 0 \amp 0 \amp 1 \end{bmatrix},
@@ -1382,9 +1393,15 @@
           </md>
           The matrix we want is its inverse,
           <m>P_{\mathcal{B}_2 \leftarrow \mathcal{B}_1}
-          = \left( P_{\mathcal{B}_1 \leftarrow \mathcal{B}_2} \right)^{-1}</m>, which we
-          can also compute directly by expressing each element of <m>\mathcal{B}_1</m>
-          in the basis <m>\mathcal{B}_2</m>:
+          = \left( P_{\mathcal{B}_1 \leftarrow \mathcal{B}_2} \right)^{-1}</m>, by
+          <xref ref="thm-change-of-basis-inverse" text="type-global" />. Row reducing
+          <m>\left[ \, P_{\mathcal{B}_1 \leftarrow \mathcal{B}_2} \mid I_3 \, \right]</m>
+          to
+          <m>\left[ \, I_3 \mid P_{\mathcal{B}_2 \leftarrow \mathcal{B}_1} \, \right]</m>
+          would produce it, as in
+          <xref ref="eg-change-of-basis-p2-standard" text="type-global" />. Here we can
+          also find it directly, by expressing each element of <m>\mathcal{B}_1</m> in
+          the basis <m>\mathcal{B}_2</m>:
           <md>
             1 = (1), \qquad
             x = (1 + x) - (1), \qquad

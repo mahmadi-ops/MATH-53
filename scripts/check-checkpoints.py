@@ -90,6 +90,14 @@ CHECKPOINTS = {
         'givens': [r'\vec{u}_1=\vec{v}_1+\vec{v}_2', r'\vec{u}_2=2\vec{v}_1-\vec{v}_2',
                    r'\mathcal{B}_1=\{\vec{u}_1,\vec{u}_2\}', r'\mathcal{B}_2=\{\vec{v}_1,\vec{v}_2\}'],
     },
+    'ck-basis-from-change-of-basis': {
+        'source': 'vector-spaces/sec-coordinates.ptx',
+        'page': 'sec-coordinates',
+        'subsection': 'subsec-change-of-basis-rn',
+        'title': 'Finding a Basis from Its Change of Basis Matrix',
+        'givens': [r'\mathcal{B}_1=\{\vec{u}_1,\vec{u}_2\}', r'\mathcal{B}_2=\{\vec{v}_1,\vec{v}_2\}',
+                   r'P_{\mathcal{B}_2\leftarrow\mathcal{B}_1}=\begin{bmatrix}2\amp1\\1\amp1\end{bmatrix}'],
+    },
     'ck-powers-without-matrix': {
         'source': 'eigenvalues/sec-eigenvalues.ptx',
         'page': 'sec-eigenvalues',
@@ -361,6 +369,40 @@ def model_coordinates_without_vectors(rng):
             {'ck-coordinates-statements': [always(column) for column in zip(*votes)]}, {})
 
 
+def model_basis_from_change_of_basis(rng):
+    """P is the change of basis matrix from B1 = {u1, u2} to B2 = {v1, v2}.
+
+    In part (a) the vectors (1, 1), (1, 2) are B2 and B1 is asked for; in part (b)
+    the same two vectors are B1 and B2 is asked for. Each answer is found by a search
+    that does not use the argument of the feedback: among all pairs of integer
+    vectors in a grid, exactly one pair has the coordinate vectors that P prescribes.
+    """
+    P = [fractions([2, 1]), fractions([1, 1])]
+    columns = transpose(P)
+    given = [fractions([1, 1]), fractions([1, 2])]
+    grid = [fractions([a, b]) for a in range(-6, 7) for b in range(-6, 7)]
+
+    def only(candidates):
+        found = list(candidates)
+        assert len(found) == 1, found
+        return found[0]
+
+    # (a) u_j is the one vector whose coordinates relative to the given basis are column j.
+    old = [only(u for u in grid if coordinates(u, given) == column) for column in columns]
+    assert rank_of(old) == 2
+    # (b) the given vectors must have the coordinates of column j relative to {v1, v2}.
+    independent = [(v1, v2) for v1 in grid for v2 in grid if rank_of([v1, v2]) == 2]
+    new = only(pair for pair in independent
+               if [coordinates(u, list(pair)) for u in given] == columns)
+    # The wrong answers that the feedback names.
+    assert times(P, given[0]) == [3, 2] and times(P, given[1]) == [4, 3]
+    assert coordinates(new[0], given) == [1, -1] and coordinates(new[1], given) == [-1, 2]
+    return ({'oldFirstTop': old[0][0], 'oldFirstBottom': old[0][1],
+             'oldSecondTop': old[1][0], 'oldSecondBottom': old[1][1],
+             'newFirstTop': new[0][0], 'newFirstBottom': new[0][1],
+             'newSecondTop': new[1][0], 'newSecondBottom': new[1][1]}, {}, {})
+
+
 def model_powers_without_matrix(rng):
     once, fourth, votes = [], [], []
     for n in (2, 2, 3, 3, 4):
@@ -446,6 +488,7 @@ MODELS = {
     'ck-rank-without-entries': model_rank_without_entries,
     'ck-det-without-entries': model_det_without_entries,
     'ck-coordinates-without-vectors': model_coordinates_without_vectors,
+    'ck-basis-from-change-of-basis': model_basis_from_change_of_basis,
     'ck-powers-without-matrix': model_powers_without_matrix,
     'ck-shape-orientation': model_shape_orientation,
 }

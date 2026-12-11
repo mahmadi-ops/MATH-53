@@ -221,6 +221,12 @@
     <space ref="eg-matrix-two-bases" value="3.5in" />
     <space ref="eg-change-of-basis" value="3in" />
     <space ref="eg-change-of-basis-m22" value="3.5in" />
+    <space ref="cor-matrix-of-a-basis" value="1.5in" />
+    <space ref="thm-change-of-basis-via-standard" value="3in" />
+    <space ref="eg-change-of-basis-three-ways" value="7in" />
+    <space ref="ck-basis-old-from-new" value="2.5in" />
+    <space ref="ck-basis-new-from-old" value="2.5in" />
+    <space ref="eg-change-of-basis-p2-standard" value="6in" />
     <!-- 7.5 The Matrix of a Linear Transformation -->
     <space ref="eg-four-matrices" value="7in" />
     <space ref="eg-four-matrices-p2" value="7in" />
@@ -324,6 +330,10 @@
   <keep ref="p-linear-jacobian" />
   <!-- 7.2: subspace and basis carry over from R^n, for the example on P_2. -->
   <keep ref="rem-subspace-reminders" />
+  <!-- 7.4: how to read the arrow in the name of a change of basis matrix, and -->
+  <!-- the triangle of Theorem 7.29.                                            -->
+  <keep ref="p-reading-the-arrow" />
+  <keep ref="fig-change-of-basis-triangle" />
   <!-- 7.6: the two pictures A and D, with their figure, and the row of blends. -->
   <keep ref="p-cat-pictures" />
   <keep ref="fig-cat-basis" />
@@ -901,6 +911,55 @@
     </p>
   </prompt>
 
+  <!-- 7.4: why the row reduction algorithm gives the change of basis matrix, -->
+  <!-- and the recipe for other vector spaces with its reason asked.           -->
+  <prompt ref="p-change-of-basis-algorithm-why" of="7679dcb92bf9" workspace="2.5in">
+    <p>
+      Why does <xref ref="alg-change-of-basis" text="type-global" /> work? Which
+      linear system does column <m>j</m> of
+      <m>P_{\mathcal{B}_2 \leftarrow \mathcal{B}_1}</m> solve
+      (<xref ref="def-change-of-basis" text="type-global" />), and why can the
+      <m>n</m> systems be solved together?
+    </p>
+  </prompt>
+  <prompt ref="rem-going-through-coordinates" of="58e945abb6c7" workspace="2in">
+    <p>
+      To find a change of basis matrix
+      <m>P_{\mathcal{B}_2 \leftarrow \mathcal{B}_1}</m> in a vector space <m>V</m>
+      other than <m>\R^n</m>:
+      <ol>
+        <li>
+          <p>
+            Choose a basis <m>\mathcal{E}</m> of <m>V</m> in which coordinates can be
+            read off: <m>\{ 1, x, \ldots, x^n \}</m> in <m>\mathbb{P}_n</m>, or the
+            matrices <m>M_{ij}</m> with a single entry <m>1</m> in
+            <m>\mathbb{M}_{mn}</m>.
+          </p>
+        </li>
+        <li>
+          <p>
+            Write every vector of <m>\mathcal{B}_1</m> and of <m>\mathcal{B}_2</m> as
+            its coordinate vector relative to <m>\mathcal{E}</m>. These are columns in
+            <m>\R^k</m>, where <m>k = \dim V</m>.
+          </p>
+        </li>
+        <li>
+          <p>
+            Apply <xref ref="alg-change-of-basis" text="type-global" /> to the columns,
+            with those of the new basis <m>\mathcal{B}_2</m> to the left of the bar
+            and those of the old basis <m>\mathcal{B}_1</m> to the right.
+          </p>
+        </li>
+      </ol>
+    </p>
+    <p>
+      Why are the weights that the algorithm finds for the columns also the weights
+      for the polynomials or matrices themselves? And what does
+      <m>P_{\mathcal{B}_2 \leftarrow \mathcal{B}_1}</m> multiply: a vector of
+      <m>V</m>, or its coordinate column?
+    </p>
+  </prompt>
+
   <!-- 7.6: the plane of cats, worked out in class. -->
   <prompt ref="p-mmn-vector-space" of="48296446a699" workspace="2in">
     <p>
@@ -968,7 +1027,7 @@
     <p>
       For <m>X = xA + yD</m>, find <m>[X]_{\mathcal{C}}</m>, and the matrix <m>P</m>
       with <m>[X]_{\mathcal{C}} = P [X]_{\mathcal{B}}</m>
-      (<xref ref="def-change-of-basis" text="type-global" />). What is <m>P^{-1}</m>?
+      (<xref ref="thm-change-of-basis-formula" text="type-global" />). What is <m>P^{-1}</m>?
     </p>
   </prompt>
 
@@ -1281,6 +1340,19 @@
     graphics_array([matrix_plot(A, cmap='gray', vmin=0, vmax=255)
                     for A in [D, scrambled, restored]], nrows=1).show(figsize=6)
   ]]></sage>
+  <!-- the reduced matrix is the answer to part (III) of the example -->
+  <sage ref="sage-change-of-basis" of="bf38edd5d964"><![CDATA[
+    # The two bases of the example. Each is a matrix with the basis vectors as its columns.
+    V = column_matrix(QQ, [[1, 1], [1, -1]])   # the new basis B2
+    U = column_matrix(QQ, [[3, 1], [2, 1]])    # the old basis B1
+    # your turn: put U to the right of V and row reduce, to get [ I | P ].
+    # How, on a small example that is not this one:
+    #     A = column_matrix(QQ, [[1, 2], [3, 5]])
+    #     B = column_matrix(QQ, [[1, 0], [0, 1]])
+    #     A.augment(B, subdivide=True).rref()
+    # augment puts B to the right of A, with a bar between them, and rref() row
+    # reduces the result.
+  ]]></sage>
   <!-- data; a comment says what A0 and D0 are -->
   <sage ref="sage-cat-blocks" of="c358f7e2b2c7"><![CDATA[
     # A0, D0: the two pictures averaged down to 8 x 6 blocks of the same corner.
@@ -1312,7 +1384,7 @@
   ]]></sage>
   <!-- shows the range of entries of a blend; the question asks why -->
   <sage ref="sage-blend-slider" />
-  <!-- the last two calls answer Question 7.46 -->
+  <!-- the last two calls answer Question 7.57 -->
   <sage ref="sage-plane-report" of="170f24fd5c0e"><![CDATA[
     def report(x, y):
         X = x*A0 + y*D0

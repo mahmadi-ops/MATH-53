@@ -4,7 +4,9 @@ A checkpoint is a numbered, self-checking question placed at the end of a
 subsection. It describes a matrix or some vectors without giving their entries
 and asks what must follow. The reader opens it, answers, and selects *Check Me*;
 Runestone grades the answer in the browser. Nothing is sent to a server, so the
-checkpoints work on GitHub Pages.
+checkpoints work on GitHub Pages. One checkpoint is of another kind: the second
+one of Section 7.4 gives a change of basis matrix and the vectors of one basis,
+and asks for the vectors of the other.
 
 | Checkpoint | Section | End of subsection | Parts |
 | --- | --- | --- | --- |
@@ -13,6 +15,7 @@ checkpoints work on GitHub Pages.
 | `ck-rank-without-entries` Rank and Nullity Without the Entries | 5.3 | `subsec-rank-nullity` | fill-in, select-all |
 | `ck-det-without-entries` Determinants Without the Entries | 6.3 | `subsec-det-computations` | fill-in, fill-in, true/false |
 | `ck-coordinates-without-vectors` Coordinates Without the Vectors | 7.4 | `subsec-coordinates` | fill-in, fill-in, select-all |
+| `ck-basis-from-change-of-basis` Finding a Basis from Its Change of Basis Matrix | 7.4 | `subsec-change-of-basis-rn` | fill-in, fill-in |
 | `ck-powers-without-matrix` Powers Without the Matrix | 8.1 | `subsec-eigenvalue-definition` | fill-in, select-all |
 | `ck-shape-orientation` Redesign the Transformed Cube | 10.4 | `subsec-qr-geometry` | fill-in, fill-in, fill-in, fill-in |
 
