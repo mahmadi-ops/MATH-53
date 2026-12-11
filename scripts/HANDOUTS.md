@@ -6,14 +6,14 @@ One source gives three outputs. The targets are in `project.ptx`.
 | --- | --- | --- | --- |
 | `web` | The student notes: the book, with only the sections that have been released | `publication/student.ptx` | the site root, as before |
 | `handouts` | One handout per section, given out before the lecture | `publication/handouts.ptx` | `handouts/` |
-| `full` | The complete book | `publication/publication.ptx` | nowhere; it has no `deploy-dir` |
+| `full` | The complete book, for the instructor | `publication/publication.ptx` | `full/`, a folder that no page links to (see [The complete book](#the-complete-book)) |
 
 The existing `print` target is unchanged; it builds the complete book as a PDF.
 
 ```sh
 pretext build web --no-generate        # the student notes
 pretext build handouts --no-generate   # the handouts
-pretext build full --no-generate       # the complete book, on your computer only
+pretext build full --no-generate       # the complete book
 ```
 
 So far Chapters 1 to 9 have handouts and release labels. Chapter 10 is still
@@ -407,18 +407,49 @@ front. The sections of Chapter 10 are not labelled, so its chapter element would
 a label of its own (`component="ch-orthogonality"`), added to the list when the chapter
 is taught. Then start the term with `include=""`.
 
+## The complete book
+
+The `full` target builds every section, whatever the release list says. It is
+published for the instructor at
+
+    https://mahmadi-ops.github.io/MATH-53/full/
+
+and rebuilt at every push to `main`, like the rest of the site. A section that
+is not released yet can be read there.
+
+- **No page links to it.** The student notes, the handouts and the projects
+  are builds of their own, and none of them refers to this folder.
+- **Search engines are told to skip it.** PreTeXt has no setting for this, so
+  `scripts/unlist-full-book.py` adds
+  `<meta name="robots" content="noindex, nofollow">` to every page of the
+  build. Both workflows run it after the build, and again with `--check` on the
+  staged site. If a page lacks the mark, or a page that students see links
+  into the folder, the workflow stops and nothing is published.
+- **It is unlisted, not private.** Anyone who has the address can open it, the
+  folder is in the `gh-pages` branch, and the source of every section is in
+  this public repository. It keeps unreleased sections out of sight; it does
+  not keep them secret.
+
+To move it, change `deploy-dir="full"` on the `full` target in `project.ptx`;
+the script reads the name from there. To stop publishing it, take the
+`deploy-dir` away: the folder leaves the site at the next push.
+
 ## Deploying
 
-Both deployed targets have a `deploy-dir`: `.` for `web`, so the book stays at
-the addresses it has now, and `handouts` for the handouts. With a `deploy-dir`
-on `handouts` alone the CLI drops the book from the site. The `site/` folder
-(it holds an empty `.nojekyll`) must stay: without it the CLI generates a
-landing page of its own at the site root.
+Every deployed target has a `deploy-dir`: `.` for `web`, so the book stays at
+the addresses it has now, then `handouts`, `projects`, and `full` for the
+complete book. With a `deploy-dir` on `handouts` alone the CLI drops the book
+from the site. The `site/` folder (it holds an empty `.nojekyll`) must stay:
+without it the CLI generates a landing page of its own at the site root, and
+that page lists every deployed target, the complete book included.
 
 ```sh
 pretext build --deploys --no-generate
-pretext deploy --stage-only      # then look at output/stage
+python3 scripts/unlist-full-book.py                              # mark the complete book, check the links
+pretext deploy --stage-only                                      # then look at output/stage
+python3 scripts/unlist-full-book.py --check --site output/stage  # check what would be published
 ```
 
-The workflows are unchanged. Never run `pretext deploy` without `--stage-only`
-from a branch.
+Both workflows run these steps in this order. Never run `pretext deploy`
+without `--stage-only` from a branch, and never without the script: the
+complete book would go out unmarked.

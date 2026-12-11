@@ -64,8 +64,19 @@ jobs:
         # Figure regeneration is an authoring step (see scripts/FIGURES.md).
         run: pretext build --deploys --no-generate
 
+      - name: keep the complete book unlisted
+        # The `full` target is deployed under full/ for the instructor.  Mark its
+        # pages so that search engines skip them, and stop if a page that students
+        # see links into it (see scripts/HANDOUTS.md, "The complete book").
+        run: python3 scripts/unlist-full-book.py
+
       - name: run deploy
         run: pretext deploy --no-push
+
+      - name: check the staged site
+        # The same two checks on what is about to be published.  If one fails,
+        # the job stops here and nothing is pushed.
+        run: python3 scripts/unlist-full-book.py --check --site output/stage
 
       - name: push gh-pages branch
         run: git push origin gh-pages --force

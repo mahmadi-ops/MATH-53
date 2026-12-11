@@ -53,8 +53,15 @@ jobs:
                     echo "PreTeXt version is less than 2.5, using old build command"
                     pretext build --no-generate
                 fi
+            - name: keep the complete book unlisted
+              # See scripts/HANDOUTS.md, "The complete book".
+              run: python3 scripts/unlist-full-book.py
+
             - name: stage deployment
               run: pretext deploy --stage-only
+
+            - name: check the staged site
+              run: python3 scripts/unlist-full-book.py --check --site output/stage
 
             - name: Bundle output/stage as artifact
               uses: actions/upload-artifact@v4

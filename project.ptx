@@ -6,10 +6,14 @@
 <!--             publication/student.ptx.  Deployed at the site root.                   -->
 <!--   handouts  the lecture handouts.  Deployed under handouts/.                       -->
 <!--   projects  the mini-projects (see scripts/PROJECTS.md).  Deployed under projects/.  -->
-<!--   full      the complete book.  It has no deploy-dir, so it is never deployed.     -->
-<!-- Both deployed targets need a deploy-dir: with one on `handouts` alone, the book    -->
+<!--   full      the complete book, every section whatever the release list says, for   -->
+<!--             the instructor.  Deployed under full/.  No page links to that folder,  -->
+<!--             and scripts/unlist-full-book.py marks its pages so that search engines -->
+<!--             skip them (see scripts/HANDOUTS.md, "The complete book").  It is       -->
+<!--             unlisted, not private.  Take the deploy-dir away to stop deploying it. -->
+<!-- Every deployed target needs a deploy-dir: with one on `handouts` alone, the book   -->
 <!-- would be dropped from the site.  The site/ folder keeps the CLI from generating a  -->
-<!-- landing page of its own at the site root.                                          -->
+<!-- landing page of its own at the site root, which would list every deployed target.  -->
 <project ptx-version="2">
   <targets>
     <target name="web" format="html" publication="student.ptx" deploy-dir=".">
@@ -21,7 +25,7 @@
     <target name="projects" format="html" source="projects.ptx" publication="projects.ptx" deploy-dir="projects">
       <stringparams html.css.extra="external/custom.css external/projects.css" html.js.extra="external/custom.js" />
     </target>
-    <target name="full" format="html">
+    <target name="full" format="html" deploy-dir="full">
       <stringparams html.css.extra="external/custom.css" html.js.extra="external/custom.js" />
     </target>
     <target name="print" format="pdf" />
