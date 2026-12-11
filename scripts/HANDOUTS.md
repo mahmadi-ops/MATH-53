@@ -16,12 +16,12 @@ pretext build handouts --no-generate   # the handouts
 pretext build full --no-generate       # the complete book
 ```
 
-So far Chapters 1 to 9 have handouts and release labels. Chapter 10 is still
-being written (Sections 10.1 to 10.5 so far): those sections carry no release
-label and it has no handouts yet. Section 10.6 is still an outline and is
-withheld: it carries `component="sec-orthogonality-applications"`, which is not
-in the release list, and so do the two sentences of Sections 10.1 and 10.2 that
-point forward to it.
+Chapters 1 to 10 have handouts. Chapters 1 to 9 have release labels; Sections
+10.1 to 10.5 carry none. Section 10.6 is still an outline and is withheld: it
+carries `component="sec-orthogonality-applications"`, which is not in the
+release list, and so do the two sentences of Sections 10.1 and 10.2 that point
+forward to it. It has no handout either: a `<drop>` line in the settings leaves
+the section out.
 
 ## Handouts
 
@@ -32,6 +32,8 @@ A handout keeps, in book order,
   proof (and of every algorithm and principle); a theorem that has a proof in
   the book is followed by "Proof." and blank space to write it in class,
 - the title and statement of every example, followed by blank workspace,
+- every activity (Section 10.1 has one): its title and what it asks, followed
+  by blank workspace,
 - every true/false problem, checkpoint and Parsons problem, with blank space
   under each part,
 - a few remarks and derivations, asked as questions with space under them
@@ -62,8 +64,12 @@ and D with the row of blends (7.6), eigenvectors of a transformation, basic
 eigenvectors and the eigenspace, and the two challenge problems (8.2), the
 epidemic model (9.3), the graph model and the three kinds of surfer of
 PageRank (9.4), and the two carts with the names normal mode and natural
-frequency (9.5). Each has an xml:id in the book and a `<keep>`
-line in the settings.
+frequency (9.5). In Chapter 10: the paragraph that defines a unit vector
+(10.1), the picture of the projection onto a line, which the question before
+it refers to (10.3), and, in 10.5, the inconsistent system that opens the
+section and the table of carbon dioxide measurements that the Sage cell fits a
+line to. Each has an xml:id in
+the book and a `<keep>` line in the settings.
 
 The handout source is **generated**. `scripts/make-handouts.py` reads the book
 and writes `source/handouts.ptx` and one file per section in
@@ -105,7 +111,10 @@ mathematics in a PDF reliably, and the first line of every handout says so.
   a remark, or a paragraph that would be dropped (give the paragraph an xml:id
   in the book first). Nothing inside a solution or proof can be kept.
 - `<drop ref="ID">reason</drop>` leaves out something that would be kept, and
-  records why an interactive figure is left out.
+  records why an interactive figure is left out. With the xml:id of a section
+  it leaves the whole section without a handout (the outline 10.6). That works
+  only at the end of a chapter: a handout takes its number from its place, so
+  the script stops if a section follows a dropped one.
 - `<title ref="EXAMPLE-ID">...</title>` gives an example another title in the
   handout only, for a title that gives the answer away ("A System with a Unique
   Solution" is "A First System to Solve" in the handout). The book keeps its
@@ -128,15 +137,27 @@ mathematics in a PDF reliably, and the first line of every handout says so.
   the characteristic equation (8.1), the verification and prediction parts of
   the two challenges of 8.2, the transition matrix and steady states of the
   epidemic (9.3), and the equations of motion of the coupled carts and their
-  decoupling (9.5). A remark
+  decoupling (9.5). Chapter 10 adds remarks 10.20, 10.87, 10.110 and 10.111
+  asked, the recipe of Remark 10.31 with its reason asked, and, worked as
+  questions, the projection onto a line (10.3), the first step of
+  Gram-Schmidt and the volume and angle of the transformed cube (10.4), and the
+  normal equations, least squares through `A = QR` and the set-up of line
+  fitting (10.5). A remark
   keeps its title, name and number, and the content of the prompt replaces its
   body; a paragraph needs an xml:id in the book. The workspace goes on the last
   paragraph, since PreTeXt does not take one on a remark. `of` works as for
   `<statement>` below. With `workspace="none"` a prompt only rewords a
-  paragraph: the instructions of the Parsons problems of 4.4, 4.6 and 5.3 say
-  what to do on paper, those of 4.6 leave out the book's sentence on how each
-  converse goes, and those of 5.3 the sentence that names the facts each proof
-  uses.
+  paragraph: the instructions of the Parsons problems of 4.4, 4.6, 5.3, 10.2
+  and 10.3 say what to do on paper, those of 4.6 leave out the book's sentence
+  on how each converse goes, and those of 5.3, 10.2 and 10.3 the sentence that
+  names the facts each proof uses.
+  A prompt may carry numbered equations of the text it stands for, so that a
+  later statement can still refer to them by number: write them with the same
+  xml:ids. They must be the first numbered equations of that text, in the same
+  order; the ones after them get placeholders. The prompt of 10.4 carries the
+  matrices `R(s, k)` and `Q(theta)`, which the checkpoint after it refers to,
+  and leaves out the sentence of the book that gives the answer of the example
+  before it.
 - `<statement ref="EXAMPLE-ID" of="FINGERPRINT">...</statement>` gives an
   example another statement in the handout only, for a statement that gives an
   answer away. The book keeps its statement. Because the handout then holds a
@@ -175,13 +196,17 @@ there, and print would show "Answer. True." and the feedback. So the script
 writes such an example as an `<activity>`, with the same introduction and
 tasks. A `<rename>` in `source/handouts.ptx` makes it read "Example", and
 `publication/handouts.ptx` has no `<projects>` line, so an activity takes its
-number from the counter of the examples: name and number are the book's. (Chapters
-1 to 9 have no projects or activities, and the script stops if a handout
-chapter ever gets one. Chapter 10 has one activity, in Section 10.1.
-`publication.ptx` and `student.ptx` have no `<projects>` line either, so in the
-book it is numbered with the theorems and examples. Before Chapter 10 gets
-handouts, the script needs a way to keep that activity, because a handout
-renames every activity to "Example".)
+number from the counter of the examples: name and number are the book's.
+
+**An activity of the book** (Chapter 10 has one, in Section 10.1) cannot stay
+an `<activity>`, because a handout renames every activity to "Example". The
+script writes it as an `<exploration>`, with its title, what it asks and a
+workspace, and a second `<rename>` in `source/handouts.ptx` makes it read
+"Activity". `publication.ptx` and `student.ptx` have no `<projects>` line
+either, so in the book and in the handout it is numbered with the theorems and
+examples. `assets/handouts.css` gives it the panel of the examples. The script
+stops if the book ever uses an exploration, a project or an investigation, or
+puts a self-checking problem inside an activity.
 
 **A checkpoint**, an inline `<exercise>` of the book, stays an `<exercise>`
 and reads "Checkpoint", as in the book.
@@ -212,7 +237,7 @@ part shows instead depends on its kind:
   the paper copy shows the statement and room to write the proof; the
   instructions before the puzzles say so.
 
-The script stops if a part that needs a nudge has none. Chapters 1 to 9 have
+The script stops if a part that needs a nudge has none. Chapters 1 to 10 have
 no single-answer multiple-choice problem, so that path has not run on a real
 problem yet.
 
@@ -253,16 +278,18 @@ The first cell of each page starts with three comment lines saying that the
 cells share their variables, so they run in order, and that each "your turn"
 comes with a small example and is completed before the cells after it. The print preview hides every
 Sage cell, and the browser check confirms it, and that each page has as many
-cells as its source. Of the 36 cells in Chapters 1 to 9, 12 are kept as in the
-book, 3 are data cells with a comment added, and 21 leave their answer lines
+cells as its source. Of the 39 cells in Chapters 1 to 10, 12 are kept as in the
+book, 4 are data cells with a comment added, and 23 leave their answer lines
 for class.
 
 ### Cross-references
 
 A kept statement may refer to something the handouts do not contain. The script
-replaces such a reference by plain text ("Figure 1.11") and lists it in its
-report. Chapters 1 to 9 have three: Section 7.6 and Table 7.60, named in the
-question of 7.7, and Figure 9.29, the animation named in the example of 9.5.
+replaces such a reference by plain text ("Figure 1.11", or "(3.1)" for an
+equation) and lists it in its report. There are five: Section 7.6 and Table
+7.60, named in the question of 7.7, Figure 9.29, the animation named in the
+example of 9.5, equation (3.1), the rotation matrix, named in an example of
+10.3, and Chapter 1, named in the paragraph that opens 10.5.
 
 A reference opens in place, as a preview, only when it points to a block: a
 definition, theorem, example, remark, figure, numbered equation, or a paragraph
@@ -279,8 +306,11 @@ It stops, naming the item, when
 - a self-checking part has no nudge, or `nudges.xml` holds a nudge nothing uses,
 - an example or exercise holds a kind of self-checking problem it does not
   handle yet (matching, card sort, clickable area, and so on),
-- the book uses a project, activity, exploration or investigation, which have a
-  counter of their own,
+- the book uses a project, exploration or investigation (an activity is kept,
+  see above), or `publication.ptx` gives them a counter of their own,
+- a section that is dropped in the settings is followed by another section,
+- a prompt carries numbered equations that are not the first ones of the text
+  it stands for,
 - a chapter has an exercises division or a worksheet beside its sections.
 
 An exercises division inside a section (the Sage exercises of 9.3) is left out
@@ -288,8 +318,8 @@ and listed as skipped in the report: its exercises are numbered within the
 division, so they cannot keep the book's numbers in a handout.
 
 Footnotes are not given placeholders, so a footnote in a kept statement could
-carry a different number than in the book. The footnotes of Chapters 1 to 9
-(4.5, 7.6, 7.7) are all in paragraphs that the handout drops or rewords.
+carry a different number than in the book. The footnotes of Chapters 1 to 10
+(4.5, 7.6, 7.7, 10.5) are all in paragraphs that the handout drops or rewords.
 
 ### Checks
 

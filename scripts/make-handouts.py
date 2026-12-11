@@ -67,7 +67,12 @@ KEEP_STATEMENT = DEFINITION_LIKE | THEOREM_LIKE | AXIOM_LIKE
 # checks publication/publication.ptx to confirm that they do share it.
 BLOCK_COUNTER = (DEFINITION_LIKE | THEOREM_LIKE | AXIOM_LIKE | EXAMPLE_LIKE
                  | REMARK_LIKE | COMPUTATION_LIKE | OPENPROBLEM_LIKE
-                 | FIGURE_LIKE | {"exercise"})
+                 | FIGURE_LIKE | PROJECT_LIKE | {"exercise"})
+# An activity of the book is written into a handout under this name, because
+# <activity> is taken there: an example with self-checking parts is re-wrapped
+# as an <activity> renamed "Example".  source/handouts.ptx renames this one
+# back to "Activity".
+BOOK_ACTIVITY_AS = "exploration"
 # Divisions inside a section that number their own contents; a handout skips
 # them whole, and they need no placeholders.
 OWN_NUMBERING = {"exercises", "worksheet", "handout", "reading-questions",
@@ -89,7 +94,7 @@ TYPE_NAMES = {
     "insight": "Insight", "computation": "Computation",
     "technology": "Technology", "data": "Data", "figure": "Figure",
     "table": "Table", "listing": "Listing", "list": "List",
-    "exercise": "Checkpoint",
+    "exercise": "Checkpoint", "activity": "Activity",
 }
 
 HEADER = """<?xml version="1.0" encoding="utf-8"?>
@@ -109,7 +114,13 @@ class HandoutError(Exception):
 
 
 def local(el):
-    return etree.QName(el).localname if isinstance(el.tag, str) else ""
+    """The PreTeXt name of an element.  An element of another vocabulary (a
+    PreFigure diagram has its own <definition>, <label>, ...) has none: it is
+    never a block of the book."""
+    if not isinstance(el.tag, str):
+        return ""
+    name = etree.QName(el)
+    return name.localname if name.namespace is None else ""
 
 
 def text_of(el):
@@ -176,6 +187,30 @@ def equation_count(el):
     return 0
 
 
+def numbered_rows(el):
+    """The rows of a display that take a number of their own, in order.
+    Empty for a display numbered as a whole."""
+    name = local(el)
+    rows = el.findall("mrow") if name in ("md", "mdn") else []
+    if name == "mdn":
+        numbered = [r for r in rows if r.get("number") != "no" and not r.get("tag")]
+    elif name == "md":
+        whole = el.get("number") == "yes"
+        numbered = [r for r in rows if not r.get("tag")
+                    and (r.get("number") == "yes" or (whole and r.get("number") != "no"))]
+    else:
+        numbered = []
+    return numbered if len(numbered) == equation_count(el) else []
+
+
+def equation_ids(el):
+    """The xml:ids of the numbered equations of a display, in order (None for
+    one that has no xml:id).  As many as equation_count() counts."""
+    count = equation_count(el)
+    rows = numbered_rows(el)
+    return [r.get(XML_ID) for r in rows] if rows else [el.get(XML_ID)] * count
+
+
 def book_numbers(book):
     """Number every chapter, section, subsection, block and equation of the
     book the way PreTeXt does with this book's publication file: divisions to
@@ -194,9 +229,12 @@ def book_numbers(book):
             if numbered_block(el):
                 block += 1
                 numbers[el] = f"{c}.{block}"
-            for _ in range(equation_count(el)):
+            rows = numbered_rows(el)
+            for i in range(equation_count(el)):
                 equation += 1
                 numbers.setdefault(el, f"{c}.{equation}")
+                if rows:
+                    numbers[rows[i]] = f"{c}.{equation}"
     return numbers
 
 
@@ -314,6 +352,12 @@ class Generator:
                 "(numbering/figures). The placeholders assume that figures share "
                 "the counter of theorems and examples; extend make-handouts.py "
                 "before generating.")
+        if "projects" in levels:
+            raise HandoutError(
+                "publication.ptx gives projects and activities a counter of their "
+                "own (numbering/projects). make-handouts.py assumes that an "
+                "activity takes its number from the counter of theorems and "
+                "examples; extend it before generating.")
         if levels.get("blocks") != "1" or levels.get("equations") != "1":
             raise HandoutError(
                 "publication.ptx no longer numbers blocks and equations by "
@@ -350,7 +394,7 @@ class Generator:
         name = local(el)
         if name in KEEP_STATEMENT:
             return [c for c in el if local(c) in ("statement", "title")]
-        if name in EXAMPLE_LIKE or (name == "exercise" and interactive_kinds(el)):
+        if name in EXAMPLE_LIKE or name == "activity" or (name == "exercise" and interactive_kinds(el)):
             parts = []
             for c in el:
                 if local(c) in ("title", "statement", "introduction"):
@@ -456,6 +500,33 @@ class Generator:
                   "tasks" if tasks else f"workspace {new.get('workspace')}")
         return new
 
+    def keep_activity(self, section, el):
+        """An activity of the book: its title and what it asks, with workspace,
+        under the book's name and number.  It is written as BOOK_ACTIVITY_AS,
+        which source/handouts.ptx renames to "Activity" (see above)."""
+        ident = el.get(XML_ID)
+        if interactive_kinds(el):
+            raise HandoutError(
+                f"Activity {ident} holds a self-checking problem; handouts keep "
+                "only plain activities so far. Extend make-handouts.py.")
+        tasks = el.findall("task")
+        if el.find("statement") is None and not tasks:
+            raise HandoutError(f"Activity {ident} has no <statement> and no tasks.")
+        if tasks:
+            new = self.pruned_copy(el, ("title", "introduction", "task", "idx"))
+            for task in new.findall("task"):
+                self.plain_task(task)
+        else:
+            new = self.pruned_copy(el, ("title", "statement", "idx"))
+            space = self.workspace(ident)
+            if space:
+                new.set("workspace", space)
+        new.tag = BOOK_ACTIVITY_AS
+        self.set_title(new, ident, section)
+        self.note(section, "activity", ident,
+                  "tasks" if tasks else f"workspace {new.get('workspace')}")
+        return new
+
     def prompt(self, section, el):
         """A remark or paragraph of the book given a handout-only wording in
         settings.xml, so that it asks for what the book shows, with a
@@ -476,6 +547,19 @@ class Generator:
         paragraphs = [copy.deepcopy(c) for c in prompt if isinstance(c.tag, str)]
         if not paragraphs or any(local(c) != "p" for c in paragraphs):
             raise HandoutError(f"The prompt for {ident} in settings.xml must hold one or more <p>.")
+        # A prompt may carry numbered equations of the text it stands for, so
+        # that a later statement can still refer to them.  They must be the
+        # first numbered equations of that text, under the same xml:ids and
+        # in the same order: the ones after them get placeholders, and the
+        # equation numbers then come out as in the book.
+        carried = [i for c in paragraphs for d in c.iter() for i in equation_ids(d)]
+        original = [i for d in el.iter() for i in equation_ids(d)]
+        if carried and (None in carried or carried != original[:len(carried)]):
+            raise HandoutError(
+                f"The prompt for {ident} holds numbered equations ({carried}) that are not "
+                f"the first numbered equations of the book's text ({original}), under the "
+                "same xml:ids and in the same order.")
+        self.carried_equations = len(carried)
         space = self.workspace(ident, prompt.get("workspace"))
         if space:
             paragraphs.append(etree.Element("p", workspace=space))
@@ -786,12 +870,20 @@ class Generator:
                 dropped = cid in self.settings.drop
                 if cid in self.settings.prompts and not has_ancestor(child, REVEALING, section):
                     out.extend(self.prompt(section, child))
-                    walk_numbers_only(child)       # placeholders for what it held
+                    # placeholders for what it held, apart from the numbered
+                    # equations that the prompt carries itself
+                    walk_numbers_only(child, [self.carried_equations])
                     continue
-                if name in PROJECT_LIKE:
+                if name in PROJECT_LIKE and name != "activity":
                     raise HandoutError(
-                        f"{name} {cid}: project-like items have a counter of their "
-                        "own, and make-handouts.py has no placeholder for it yet.")
+                        f"{name} {cid}: handouts keep an activity of the book, but "
+                        f"not a {name} yet (<{BOOK_ACTIVITY_AS}> is how a handout "
+                        "writes an activity). Extend make-handouts.py.")
+                if name == "activity" and not dropped and not has_ancestor(child, REVEALING, section):
+                    out.append(self.keep_activity(section, child))
+                    self.placeholders_inside(section, child, out,
+                                             kept=("title", "statement", "introduction", "task"))
+                    continue
                 if name in KEEP_STATEMENT and not dropped and not has_ancestor(child, REVEALING, section):
                     out.append(self.keep_statement_block(child))
                     self.note(section, "kept", cid, f"{name} {self.numbers.get(child, '?')}")
@@ -842,18 +934,28 @@ class Generator:
                 else:
                     walk(child)
 
-        def walk_numbers_only(el):
-            """Placeholders for the numbered items inside a dropped block."""
+        def walk_numbers_only(el, carried=None):
+            """Placeholders for the numbered items inside a dropped block.
+            `carried` holds the number of leading numbered equations that
+            need none, because a prompt shows them."""
+            carried = carried if carried is not None else [0]
             for d in el:
                 if not isinstance(d.tag, str):
                     continue
                 if numbered_block(d):
                     out.append(self.block_stub(section, d))
-                    walk_numbers_only(d)
+                    walk_numbers_only(d, carried)
                 elif equation_count(d):
-                    out.extend(self.equation_stubs(section, d))
+                    if carried[0] >= equation_count(d):
+                        carried[0] -= equation_count(d)
+                    elif carried[0]:
+                        raise HandoutError(
+                            f"A prompt in {section.get(XML_ID)} carries only some of the "
+                            "numbered equations of one display; carry the whole display.")
+                    else:
+                        out.extend(self.equation_stubs(section, d))
                 else:
-                    walk_numbers_only(d)
+                    walk_numbers_only(d, carried)
 
         walk(section)
         self.sage_header(out)
@@ -968,6 +1070,8 @@ class Generator:
             title = text_of(target.find("title")) if target.find("title") is not None else ""
             if style == "title" and title:
                 parts.append(title)
+            elif local(target) in ("md", "mdn", "men", "mrow") and number is not None:
+                parts.append(f"({number})")       # an equation: its number in parentheses
             elif number is None or name is None:
                 parts.append(title or f"the {local(target)} in the notes")
             elif style == "global":
@@ -1005,7 +1109,22 @@ class Generator:
                     f"Chapter {cid} has {', '.join(others)} beside its sections; a "
                     "handout per section would no longer carry the section's number.")
             includes = []
+            left_out = None
             for section in chapter.findall("section"):
+                sid = section.get(XML_ID)
+                if sid in self.settings.drop:
+                    # No handout for this section.  Only at the end of a chapter:
+                    # a handout takes its number from its place, so leaving out a
+                    # section in the middle would renumber the handouts after it.
+                    left_out = sid
+                    self.report.append((sid, "skipped", sid,
+                                        "no handout: " + self.settings.drop[sid]))
+                    continue
+                if left_out:
+                    raise HandoutError(
+                        f"settings.xml drops section {left_out}, but {sid} comes after "
+                        "it: the handouts after a dropped section would no longer carry "
+                        "the numbers of their sections.")
                 out = self.handout(section)
                 all_handouts.append((section, out))
                 includes.append(f'      <xi:include href="handouts/{section.get(XML_ID)}.ptx" />')
@@ -1057,6 +1176,9 @@ class Generator:
             "    <!-- An example with self-checking parts is an <activity> here (see        -->\n"
             "    <!-- scripts/HANDOUTS.md).  It keeps the name it has in the book.           -->\n"
             '    <rename element="activity">Example</rename>\n'
+            "    <!-- An activity of the book is therefore written under another name,       -->\n"
+            "    <!-- and keeps the name it has in the book too.                             -->\n"
+            f'    <rename element="{BOOK_ACTIVITY_AS}">Activity</rename>\n'
             "  </docinfo>\n\n"
             f'  <book xml:id="{s.book_id}">\n'
             f"    <title>{s.title}</title>\n" + "".join(chapter_xml) +
@@ -1187,7 +1309,7 @@ def print_report(gen):
         kinds = {}
         for kind, ident, detail in rows:
             kinds.setdefault(kind, []).append((ident, detail))
-        for kind in ("kept", "example", "interactive", "handout-only title",
+        for kind in ("kept", "example", "activity", "interactive", "handout-only title",
                      "handout-only statement", "prompt", "figure kept", "interactive figure kept",
                      "figure dropped", "interactive figure dropped",
                      "cross-reference made plain text", "skipped"):

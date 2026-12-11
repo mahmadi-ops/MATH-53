@@ -313,11 +313,11 @@ PAGE_FACTS = r"""() => {
         .filter(b => b.getBoundingClientRect().height < innerHeight - (document.querySelector('.ptx-navbar') || {offsetHeight: 0}).offsetHeight - 1)
         .map(b => b.id),
     // The look of the book: olive panels for examples, true/false problems and checkpoints.
-    offTheme: Array.from(main.querySelectorAll('article.example-like, article.activity, article.exercise-like:not(.task)'))
+    offTheme: Array.from(main.querySelectorAll('article.example-like, article.activity, article.exploration, article.exercise-like:not(.task)'))
         .filter(b => !document.documentElement.classList.contains('dark-mode') && getComputedStyle(b).backgroundColor !== 'rgb(237, 240, 230)')
         .map(b => b.id)
         // ... and their titles in the panel's color, with no bar of the theme.
-        .concat(Array.from(main.querySelectorAll(':is(article.example-like, article.activity, article.exercise-like:not(.task), article.proof) > .heading'))
+        .concat(Array.from(main.querySelectorAll(':is(article.example-like, article.activity, article.exploration, article.exercise-like:not(.task), article.proof) > .heading'))
             .filter(h => getComputedStyle(h).backgroundColor !== 'rgba(0, 0, 0, 0)')
             .map(h => h.parentElement.id + ' (title bar)')),
     // The writing space under a Parsons problem is for paper only.
@@ -332,7 +332,8 @@ PAGE_FACTS = r"""() => {
     radios: main.querySelectorAll('.runestone input[type=radio], .runestone input[type=checkbox]').length,
     blanksFilled: Array.from(main.querySelectorAll('.runestone input[type=number], .runestone input[type=text]')).filter(i => i.value !== '').length,
     blanks: main.querySelectorAll('.runestone input[type=number], .runestone input[type=text]').length,
-    feedbackShown: Array.from(main.querySelectorAll('[id$="_feedback"], .alert, [role=status]')).filter(e => visible(e) && e.textContent.trim()).map(e => e.textContent.trim().slice(0, 80)),
+    // (An <alert> of the book is an <em class="alert">, a run-in heading and not a feedback box.)
+    feedbackShown: Array.from(main.querySelectorAll('[id$="_feedback"], .alert:not(em), [role=status]')).filter(e => visible(e) && e.textContent.trim()).map(e => e.textContent.trim().slice(0, 80)),
     math: main.querySelectorAll('mjx-container').length,
     mathErrors: main.querySelectorAll('mjx-merror, [data-mjx-error]').length,
     rawMath: (main.innerText.match(/\\\(|\\begin\{/g) || []).length,

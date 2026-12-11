@@ -42,10 +42,11 @@ html.dark-mode .handout:not(.printout) .workspace {
    A handout shows these blocks open, as plain blocks, which the theme would
    draw with a navy (example) or teal (true/false, checkpoint) title bar on a
    white ground.  These rules give the open blocks the book's panel and
-   title.  Definitions, theorems and remarks look the same in both already.
+   title.  An activity of the book (written as an "exploration" in a handout,
+   see scripts/HANDOUTS.md) gets the panel of the examples too.  Definitions, theorems and remarks look the same in both already.
    The print preview (section.printout) is left to PreTeXt.
    ------------------------------------------------------------------------ */
-.handout:not(.printout) :is(article.example-like, article.activity,
+.handout:not(.printout) :is(article.example-like, article.activity, article.exploration,
                              article.exercise-like:not(.task), article.proof) {
     margin-top: 1.5em;
     padding: 12px;
@@ -53,7 +54,7 @@ html.dark-mode .handout:not(.printout) .workspace {
     border-radius: 0;
     box-shadow: none;
 }
-.handout:not(.printout) :is(article.example-like, article.activity,
+.handout:not(.printout) :is(article.example-like, article.activity, article.exploration,
                              article.exercise-like:not(.task), article.proof) > .heading {
     margin: 0 0 0.75em;
     padding: 0;
@@ -72,16 +73,16 @@ html.dark-mode .handout:not(.printout) .workspace {
     padding: 0;
     background: none;
 }
-.handout:not(.printout) :is(article.example-like, article.activity,
+.handout:not(.printout) :is(article.example-like, article.activity, article.exploration,
                              article.exercise-like:not(.task), article.proof) > .heading * {
     color: inherit;
     font-style: normal;
 }
-html:root:not(.dark-mode) .handout:not(.printout) :is(article.example-like, article.activity,
+html:root:not(.dark-mode) .handout:not(.printout) :is(article.example-like, article.activity, article.exploration,
                                                        article.exercise-like:not(.task)) {
     background-color: #EDF0E6;
 }
-html:root:not(.dark-mode) .handout:not(.printout) :is(article.example-like, article.activity) > .heading {
+html:root:not(.dark-mode) .handout:not(.printout) :is(article.example-like, article.activity, article.exploration) > .heading {
     color: #3A4A1C;
 }
 html:root:not(.dark-mode) .handout:not(.printout) article.exercise-like:not(.task) > .heading {
@@ -93,21 +94,21 @@ html:root:not(.dark-mode) .handout:not(.printout) article.proof {
 html:root:not(.dark-mode) .handout:not(.printout) article.proof > .heading {
     color: #404040;
 }
-html.dark-mode .handout:not(.printout) :is(article.example-like, article.activity,
+html.dark-mode .handout:not(.printout) :is(article.example-like, article.activity, article.exploration,
                                             article.exercise-like:not(.task), article.proof) {
     background-color: var(--knowl-background);
 }
-html.dark-mode .handout:not(.printout) :is(article.example-like, article.activity,
+html.dark-mode .handout:not(.printout) :is(article.example-like, article.activity, article.exploration,
                                             article.exercise-like:not(.task), article.proof) > .heading {
     color: var(--knowl-link-color);
 }
 /* Inside a panel, the parts of a true/false problem or checkpoint take the
    panel's color rather than white, as in the book. */
-.handout:not(.printout) :is(article.activity, article.exercise-like:not(.task)) article.task {
+.handout:not(.printout) :is(article.activity, article.exploration, article.exercise-like:not(.task)) article.task {
     background: none;
 }
 
-/* Parsons problems (the proof puzzles of 4.4 and 4.6) in the colors and
+/* Parsons problems (the proof puzzles of 4.4, 4.6, 5.3, 10.2 and 10.3) in the colors and
    layout of the book.  custom.css styles them through the ids of the book's
    <paragraphs> wrappers, which a handout does not have.  On the web page the
    puzzle works as in the book.  In the print preview its blocks, drop area
