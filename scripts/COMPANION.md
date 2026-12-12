@@ -100,7 +100,7 @@ the first attempt, and put right later. Last answered 3 days ago."):
 | Not started | empty, dashed | no answer on the topic yet |
 | Review next | 1 segment, wine | a missed first attempt, and either the latest answer was missed (and not put right) or the misses outweigh the rest |
 | Developing | 2 segments, mustard | answered, but not yet right at the first attempt on enough different questions or problems, or not yet on a harder (level 2) one |
-| Demonstrated | 3 segments, olive | right at the first attempt on at least three different questions or problems (on all of them, for a topic with fewer), a harder one among them, and the latest answer right; marked *kept* once such answers are a week or more apart, *shown recently* before that |
+| Demonstrated | 3 segments, olive | right at the first attempt on at least three different questions or problems (on both, for a topic with only two; a topic with one question cannot be demonstrated, and says so), a harder one among them, and the latest answer right; marked *kept* once such answers are a week or more apart, *shown recently* before that |
 
 So a topic never tried is never confused with a weak one. Above the map: how
 many topics are in each state, and a **suggested next step**, looked for in
@@ -126,9 +126,10 @@ practice problem (each one is made up at random, so each is a new item). An
 item counts by its first attempt: right +1 (+1.5 for a harder question),
 missed −1 (−0.75 for a harder question), and +0.5 if a missed item is put
 right later without its answer having been revealed. Demonstrated needs, as
-well as the weighted total, right first attempts on at least three different
-items (two, or one, for a topic that offers no more), so the same question
-answered twice is never enough; and retention is told apart from a first
+well as the weighted total (2.5, or the most a topic's items can score when
+that is less), right first attempts on at least three different items (two
+for a topic that offers only two), so the same question answered twice is
+never enough, and a single question never is; and retention is told apart from a first
 success: a topic is *kept* only when right first attempts on different items
 are at least a week apart. Each is weighted by its age: full
 weight today, half after 21 days, never below 0.35, so an old topic drifts
@@ -272,7 +273,7 @@ that says so.
 `site/engine.js` is the exact arithmetic (fractions with `BigInt`): row
 reduction, products, solutions, the parser of formulas such as
 `T(x, y) = (x + 2y, 3x - y)`, the checks, the claims, and the practice
-problems. Text that cannot be read raises an `InputError`, which the page reports as a format problem rather than a wrong answer: a matrix whose rows are not all the same length, or an augmented matrix whose bar is missing from some rows, moves from row to row, or has no entry on one side of it (`[1 2 | 3; 4 5 6]`, `[| 1 2; | 3 4]`, `[1 2 |; 3 4 |]`, `[|; |]`). A check that has no answer to check says so, without a verdict: one-to-one and onto with neither question answered asks for an answer (without giving the pivots away), and a result shown on request (the matrix of \(T\) with the answer left empty) is shown in a neutral box, not as "Correct". `engine-test.js` tests it (137 tests, including each kind of
+problems. Text that cannot be read raises an `InputError`, which the page reports as a format problem rather than a wrong answer: a matrix whose rows are not all the same length, or an augmented matrix whose bar is missing from some rows, moves from row to row, or has no entry on one side of it (`[1 2 | 3; 4 5 6]`, `[| 1 2; | 3 4]`, `[1 2 |; 3 4 |]`, `[|; |]`). A check that has no answer to check says so, without a verdict: one-to-one and onto with neither question answered, a span or independence question with neither the yes/no nor weights, ask for an answer (without giving it away), and a result shown on request (the matrix of \(T\), a product, a determinant, coordinates, a projection or a least-squares solution with the answer left empty) is shown in a neutral box, not as "Correct". `engine-test.js` tests it (210 tests, including each kind of
 practice problem with 60 random seeds: the stored answer passes its own
 check, and wrong answers fail; and the formulas of the Predict–Explore–
 Explain activities, which `site/explore.js` evaluates, the states of the
@@ -308,9 +309,10 @@ the wait short or invisible:
 ### Questions about other chapters
 
 With all ten chapters searched, every defined term of the book is in the
-search, so this never fires; it matters again only if chapters are added
-before their content is. A question about a later chapter ("How do I find the inverse of a matrix?")
-still finds something in the searched chapters, so the companion also checks
+search, so this never fires; it matters only when the search covers part of
+the book (as it did, Chapters 1–3, until December 2026). Then a question
+about a later chapter ("How do I find the inverse of a matrix?") still finds
+something in the searched chapters, so the companion also checks
 the question against the terms of the chapters it does not search: the
 defined terms (`<dfn>`) and the chapter and section titles of the whole
 book. If the question uses one of them and the best match is not strong, the
@@ -368,6 +370,19 @@ corrections are in): each is marked as a draft at its top.
 
 Sections with no worked example get no authored hints (9.3, 7.6 and 7.7);
 the hint mode builds two from the ideas an example refers to instead.
+
+**Thin topics.** The mastery map needs at least two different questions or
+problems on a topic. Outside Chapter 3, many topics have fewer than three
+concept questions and no practice problems: 14 have only one question
+(elementary operations, basic and free variables, interpolation, solution
+structure, the transpose, vector spaces, subspaces of vector spaces, the
+matrix of a transformation, pictures, multiplicity, the long run, PageRank,
+coupled oscillators, dot product and length), and 2 have none (vector
+algebra, matrix arithmetic). A topic with one question shows *Developing:
+this topic has only one question so far*; a topic with none is left out of
+the map and of the quiz's list, and the map says how many. Writing a second
+question (a third, ideally, with one at level 2) for each would close the
+gap.
 
 ## Building it
 
