@@ -6,7 +6,8 @@ numbers, titles and addresses are exactly the ones a reader sees.
 A unit is one of
 
   example     an example: its title and statement, and (kept apart) its solution
-  definition  a definition
+  definition  a definition (and, for a definition of several terms in a
+              list, each item on its own as well)
   theorem     a theorem, algorithm, principle, lemma, corollary or proposition
               (statement only)
   proof       the proof of one of those
@@ -282,6 +283,17 @@ def page_units(page_path):
         proof_html = preview_html(proof_parts) if proof_parts else ""
         label = f"{kind_name} {num}".strip()
         add(kind, art, label, ttl, list(body), words(body.text_content()))
+        # A definition that defines several terms, one per item of a list
+        # (Definition 1.33: pivot positions, basic variables, free
+        # variables), is also searched item by item, so that a question about
+        # one of the terms is not diluted by the others.  Each such unit shows
+        # the whole definition; the search keeps the best one per definition.
+        if kind == "definition":
+            items = [li for li in body.xpath(".//li") if li.xpath(".//dfn")]
+            if len(items) >= 2:
+                whole = units[-1]
+                for li in items:
+                    units.append(dict(whole, text=words(li.text_content()), facet=True))
         if proof_texts and any(proof_texts):
             units.append({
                 "id": (proofs[0].get("id") or art.get("id")),
@@ -372,3 +384,51 @@ def chapter_pages(site, chapters):
         if m and m.group(1) in chapters:
             wanted.append(path)
     return wanted
+
+
+# ------------------------------------------------------ terms of each chapter
+#
+# What each chapter is about, so that the companion can tell a student that a
+# question belongs to a chapter it does not search yet ("the inverse of a
+# matrix is in Chapter 4").  Taken from the defined terms (<dfn>) and from the
+# titles of chapters and sections.
+
+TERM = re.compile(r"^[a-z][a-z' -]*[a-z]$")
+LEAD = re.compile(r"^(the|a|an|some|more|its|first|further|second)\s+")
+TRAIL = re.compile(r"\s+(of|in|and|to|for|with|on|as|by|its)$")
+
+
+def _phrases(text):
+    text = re.sub(r"\\\(.*?\\\)", " ", text)          # inline math
+    out = []
+    for part in re.split(r"[,:;()?!.—–]|\s+and\s+|\s+versus\s+|\s+vs\s+", text):
+        part = " ".join(part.lower().split())
+        for _ in range(3):
+            part = LEAD.sub("", part)
+            part = TRAIL.sub("", part)
+        part = part.replace("’", "'")
+        if part and TERM.match(part) and len(part.split()) <= 4:
+            out.append(part)
+    return out
+
+
+def book_terms(site):
+    """[(term, chapter)] for every chapter of the book."""
+    site = Path(site)
+    found = []
+    for page in sorted(site.glob("*.html")):
+        text = page.read_text(encoding="utf-8", errors="replace")
+        m = re.search(r'<section class="(section|chapter)"[^>]*>\s*<h[1-6][^>]*>.*?<span class="codenumber">(\d+)(?:\.(\d+))?</span>', text, re.S)
+        if not m:
+            continue
+        chapter = m.group(2)
+        doc = LH.fromstring(text)
+        heads = doc.xpath("//section[contains(concat(' ',@class,' '),' section ') or contains(concat(' ',@class,' '),' chapter ')][1]/*[contains(@class,'heading')]//span[contains(@class,'title')]")
+        for h in heads[:1]:
+            for p in _phrases(h.text_content()):
+                found.append((p, chapter))
+        for d in doc.xpath("//dfn[contains(concat(' ',@class,' '),' terminology ')]"):
+            t = " ".join(d.text_content().split()).strip(" :.,;")
+            if t and TERM.match(t) and len(t.split()) <= 4:
+                found.append((t, chapter))
+    return sorted(set(found), key=lambda x: (int(x[1]), x[0]))

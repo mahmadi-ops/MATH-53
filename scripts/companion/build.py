@@ -95,6 +95,16 @@ def full_build_dir():
     return ROOT / output / "full"
 
 
+def chapter_list(chapters):
+    """["1", "2"] -> "Chapters 1 and 2"; ["1", "2", "3"] -> "Chapters 1–3"."""
+    n = sorted(int(c) for c in chapters)
+    if len(n) == 1:
+        return f"Chapter {n[0]}"
+    if len(n) > 2 and n == list(range(n[0], n[-1] + 1)):
+        return f"Chapters {n[0]}\u2013{n[-1]}"
+    return "Chapters " + ", ".join(map(str, n[:-1])) + f" and {n[-1]}"
+
+
 def git_blob_id(data):
     return hashlib.sha1(b"blob %d\0" % len(data) + data).hexdigest()
 
@@ -236,6 +246,7 @@ def main():
                 "built": time.strftime("%Y-%m-%d %H:%M UTC", time.gmtime()),
                 "revision": REVISION,
                 "transformers": CDN.format(version=transformers_version()),
+                "terms": extract.book_terms(site),
                 "units": units,
             }), encoding="utf-8")
             subprocess.run(["node", str(HERE / "embed.js"), str(units_path), str(out / "index.json"),
@@ -243,6 +254,9 @@ def main():
 
         for name in SITE_FILES:
             shutil.copyfile(HERE / "site" / name, out / name)
+        launcher = out / "launcher.js"
+        launcher.write_text(launcher.read_text(encoding="utf-8").replace("__SCOPE__", chapter_list(args.chapters)),
+                            encoding="utf-8")
         (out / "vendor").mkdir()
         for name, rel in RUNTIME.items():
             shutil.copyfile(HERE / rel, out / "vendor" / name)

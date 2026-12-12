@@ -24,12 +24,13 @@ export const JOBS = {
 // The blended score is  meaning + weight * words,  where meaning is the
 // cosine of the two embeddings and words is BM25 scaled so that the best
 // unit has 1.  Tuned on the queries in check.js.
-export const KEYWORD_WEIGHT = { ask: 0.1, similar: 0 };
+export const KEYWORD_WEIGHT = { ask: 0.1, similar: 0.03 };
 
 // When to say that nothing matches closely.  The best match is weak if its
 // meaning score is below `low`, or below `unknown` while the query uses a
-// word that the searched chapters never use (a sign that it is about
-// something else, such as eigenvalues when only Chapter 1 is searched).
+// word that the searched chapters never use, or a term of a chapter that is
+// not searched (a sign that it is about something else, such as the inverse
+// of a matrix when Chapters 1 and 2 are searched).
 // Tuned on the queries in check.js; the results are shown either way.
 export const WEAK = {
     ask: { low: 0.58, unknown: 0.8 },
@@ -119,20 +120,58 @@ export function words(text) {
     return out;
 }
 
-// What a unit is embedded and searched as.  An example brings the start of
-// its solution along: the method it uses (row reduce, read off the free
-// variables, ...) is often what a student's problem has in common with it.
-export const SOLUTION_CHARS = 600;
+// What a unit is embedded and searched as: its label, title and statement.
+// (Adding the start of an example's solution helped with Chapter 1 alone and
+// hurt with Chapters 1 and 2, so the solution is left out.)
 export function unitText(u) {
     const head = [u.label, u.title].filter(Boolean).join(". ");
-    let t = plain((head ? head + ". " : "") + u.text);
-    if (u.kind === "example" && u.extra) t += " " + plain(u.extra).slice(0, SOLUTION_CHARS);
-    return t;
+    return plain((head ? head + ". " : "") + u.text);
 }
 
+// Both jobs look for passages, so both get the prefix (it helps the
+// similar-example search too, on Chapters 1 and 2).
 export function queryText(job, q) {
-    const p = plain(q);
-    return job === "ask" ? QUERY_PREFIX + p : p;
+    return QUERY_PREFIX + plain(q);
+}
+
+// ------------------------------------------------- terms of later chapters
+
+// Defined terms and title words of the chapters that are not searched, so
+// that a question about one of them can be told where it belongs.  Built
+// once, at build time, from the whole book (extract.py: book_terms).
+// A term is left out if a searched chapter defines it, uses it three times
+// or more, or if it is too common a word to point anywhere.
+const GENERIC = new Set((
+    "application|applications|two more examples|finding the cat|look at image recognition|" +
+    "plane of cats|prototype|reference pictures|score|threshold|trace|supervised|weight picture|" +
+    "grain|pixels|negative|size|square|sign|products|difference|average|midpoint|image|domain|" +
+    "range|onto|dangling|real numbers|coordinates|heat|levers|triangles|system|variables|vector|" +
+    "vectors|equivalent|coefficients|an inverse|row operations|transformation|transformations"
+).split("|"));
+
+export function laterTerms(units, candidates, searched) {
+    const inScope = new Set(searched.map(String));
+    const key = (t) => words(t).join(" ");
+    const own = new Set(candidates.filter(([, c]) => inScope.has(String(c))).map(([t]) => key(t)));
+    const text = units.map((u) => " " + words(unitText(u) + " " + (u.extra || "")).join(" ") + " ").join("\n");
+    const found = new Map();
+    for (const [term, chapter] of candidates) {
+        if (inScope.has(String(chapter)) || GENERIC.has(term)) continue;
+        const k = key(term);
+        if (!k || own.has(k)) continue;
+        if (text.split(" " + k + " ").length - 1 >= 3) continue;
+        const entry = found.get(k) || { term, chapters: [], w: k.split(" ") };
+        if (!entry.chapters.includes(Number(chapter))) entry.chapters.push(Number(chapter));
+        found.set(k, entry);
+    }
+    return [...found.values()].map((e) => ({ ...e, chapters: e.chapters.sort((a, b) => a - b) }));
+}
+
+// The terms of later chapters that a query uses, longest first.
+export function laterHits(later, query) {
+    if (!later || !later.length) return [];
+    const q = " " + words(query).join(" ") + " ";
+    return later.filter((e) => q.includes(" " + e.w.join(" ") + " ")).sort((a, b) => b.w.length - a.w.length);
 }
 
 // ------------------------------------------------------------- vectors
@@ -219,7 +258,7 @@ export class Keywords {
 
 // --------------------------------------------------------------- search
 
-// index: { units: [...], vectors: [Float32Array, ...] }
+// index: { units: [...], vectors: [Float32Array, ...], later: [...] }
 // qvec:  the query's embedding (normalized), or null if the model is not
 //        available (then the words alone decide).
 export function search(index, keywords, job, query, qvec, howMany = 3) {
@@ -252,14 +291,16 @@ export function search(index, keywords, job, query, qvec, howMany = 3) {
         if (out.length >= howMany) break;
     }
     const unknown = keywords.unknown(query);
+    const later = laterHits(index.later, query);
+    const elsewhere = unknown.length > 0 || later.length > 0;
     let weak;
     if (!out.length) {
         weak = true;
     } else if (qvec) {
         const best = out[0].meaning;
-        weak = best < WEAK[job].low || (unknown.length > 0 && best < WEAK[job].unknown);
+        weak = best < WEAK[job].low || (elsewhere && best < WEAK[job].unknown);
     } else {
-        weak = kwMax === 0 || unknown.length > 0;
+        weak = kwMax === 0 || elsewhere;
     }
-    return { results: out, weak, unknown };
+    return { results: out, weak, unknown, later: weak ? later : [] };
 }

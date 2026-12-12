@@ -18,19 +18,22 @@ Nothing typed is sent anywhere and there is no account, key or sign-in: the
 search runs in the reader's browser.
 
 **Status (December 2026): a prototype.** It is in the complete book only, and
-it searches Chapter 1. The student notes, the handouts and the projects do not
-have it.
+it searches Chapters 1 and 2. The student notes, the handouts and the projects
+do not have it.
 
 ## How it works
 
 At build time, `scripts/companion/build.py`
 
 1. cuts the built pages of the chosen chapters into *units*
-   (`extract.py`): every example (statement, and the start of its solution),
-   definition, theorem (statement), proof, remark, and runs of the section's
-   own paragraphs of up to about 120 words. Figures, interactive pages and
-   Sage cells are left out, and so are the answers and feedback of the
-   true/false problems.
+   (`extract.py`): every example (its statement), definition, theorem
+   (statement), proof, remark, and runs of the section's own paragraphs of up
+   to about 120 words. A definition of several terms in a list (Definition
+   1.33: pivots, basic variables, free variables) is also searched item by
+   item. Figures, interactive pages, Sage cells and checkpoints are left out,
+   and so are the answers and feedback of the true/false problems. It also
+   collects the defined terms and the chapter and section titles of the whole
+   book (see "Questions about other chapters" below).
 2. embeds every unit with a small sentence-embedding model,
    [bge-small-en-v1.5](https://huggingface.co/BAAI/bge-small-en-v1.5)
    (the 8-bit ONNX build `Xenova/bge-small-en-v1.5`, about 34 MB), using
@@ -39,7 +42,7 @@ At build time, `scripts/companion/build.py`
    revision and checked against their published hashes.
 3. writes `full/companion/`: the page (`index.html`, `companion.js`,
    `companion.css`, `core.js`), the index (`index.json`, about 180 KB for
-   Chapter 1), the model, and the ONNX runtime's WebAssembly (`vendor/`,
+   Chapters 1 and 2), the model, and the ONNX runtime's WebAssembly (`vendor/`,
    about 14 MB). About 50 MB in all. transformers.js itself (0.6 MB) is
    loaded from the jsdelivr CDN, as MathJax is, at the version pinned in
    `package-lock.json`: served from the site, its minified bundle trips
@@ -50,17 +53,29 @@ At build time, `scripts/companion/build.py`
    `launcher.js` draws the button and the panel.
 
 In the browser, the first search downloads the model and the runtime (about
-50 MB, once; the browser keeps them). The question is embedded by
-the same model, and the units are ranked by how close their meaning is,
-blended (for questions only) with the words they share (BM25). The same file,
+50 MB, once; the browser keeps them). The question is embedded by the same
+model, and the units are ranked by how close their meaning is, blended with
+the words they share (BM25; weight 0.1 for questions, 0.03 for problems). The same file,
 `site/core.js`, does the text handling and the ranking at build time and in
 the browser, so both sides treat text alike. If the model cannot start on a
 device, the companion falls back to matching words.
 
-When the best match is weak (a question about something the searched chapters
-do not cover, such as eigenvalues while only Chapter 1 is searched), the
-results are still shown, under the line "Nothing in Chapter 1 answers this
-closely".
+When the best match is weak, the results are still shown, under a line
+that says so.
+
+### Questions about other chapters
+
+A question about a later chapter ("How do I find the inverse of a matrix?")
+still finds something in Chapters 1 and 2, so the companion also checks the
+question against the terms of the chapters it does not search: the defined
+terms (`<dfn>`) and the chapter and section titles of the whole book. If the
+question uses one of them and the best match is not strong, the companion
+says where the topic is: *This looks like a question about a topic of Chapter
+4 ("inverse of a matrix"). The search covers Chapters 1 and 2 only for now.*
+A term is left out if a searched chapter defines it or uses it three times or
+more, or if it is too common a word to point anywhere (the list `GENERIC` in
+`site/core.js`). The list is rebuilt at every build, so it shrinks by itself
+as chapters are added.
 
 Opening a result unfolds the example or proof it points to and scrolls to it.
 If the panel would hide part of the text (on screens narrower than about
@@ -97,18 +112,24 @@ To see how well it finds things, run the sample questions and problems of
 node scripts/companion/check.js output/full/companion
 ```
 
-It prints, for each query, where the expected unit landed. On Chapter 1,
-with the published model (December 12, 2026): 18 of 20 questions and 17 of
-20 problems have an expected unit in the top three, and all 11 off-topic
-queries come out weak. Add queries for each new
-chapter; while a chapter is not searched, its questions belong with the
-off-topic ones.
+It prints, for each query, where the expected unit landed. On Chapters 1
+and 2, with the published model (December 12, 2026): 34 of 35 questions and
+31 of 35 problems have an expected unit in the top three (29 and 27 in first
+place), and all 10 off-topic queries come out weak, the ones about later
+chapters with the right chapter named. Add queries for each new chapter;
+while a chapter is not searched, its questions belong with the off-topic
+ones.
+
+Two choices were made on these queries when Chapter 2 was added: the start
+of an example's solution is no longer embedded with it (it helped on Chapter
+1 alone, and hurt on Chapters 1 and 2), and the search prefix of the bge
+model is put in front of problems as well as questions.
 
 ## Adding chapters, and opening it to students
 
-- **More chapters:** add them to `--chapters` in `scripts/build-site.sh`, and
-  change "Chapter 1 prototype" in `site/launcher.js`. Nothing else is tied to
-  Chapter 1.
+- **More chapters:** add them to `--chapters` in `scripts/build-site.sh`
+  (the panel's label, "Chapters 1 and 2", follows), and add their queries to
+  `check.js`. Nothing else is tied to particular chapters.
 - **The student notes:** run `build.py` on `output/web` as well (it takes
   `--site`). It reads only the pages that are built, so it follows the
   release list by itself. Two things to settle first: the first search costs

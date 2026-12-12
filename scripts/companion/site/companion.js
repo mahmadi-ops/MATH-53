@@ -34,6 +34,15 @@ let modelFailed = false;
 let modelPromise = null;
 let scopeText = "the notes";
 
+// [1, 2] -> "Chapters 1 and 2", [1, 2, 3] -> "Chapters 1–3", [6, 7, 10] -> "Chapters 6, 7 and 10"
+function chapterList(list) {
+    const n = list.map(Number).sort((a, b) => a - b);
+    if (n.length === 1) return `Chapter ${n[0]}`;
+    const run = n.every((c, i) => i === 0 || c === n[i - 1] + 1);
+    if (run && n.length > 2) return `Chapters ${n[0]}\u2013${n[n.length - 1]}`;
+    return `Chapters ${n.slice(0, -1).join(", ")} and ${n[n.length - 1]}`;
+}
+
 // ------------------------------------------------------------- the page
 
 function job() {
@@ -84,6 +93,7 @@ async function loadIndex() {
     if (!response.ok) throw new Error(`index.json: ${response.status}`);
     const data = await response.json();
     index = {
+        later: data.later || [],
         units: data.units,
         vectors: data.units.map((u) => fromBase64(u.v)),
         dtype: data.dtype || "q8",
@@ -91,8 +101,8 @@ async function loadIndex() {
     };
     keywords = new Keywords(data.units);
     const chapters = data.chapters || [];
-    scopeText = chapters.length === 1 ? `Chapter ${chapters[0]}` : `Chapters ${chapters.join(", ")}`;
-    $("scope").textContent = `Searches ${scopeText} of the notes${chapters.length ? " (a prototype: more chapters to come)" : ""}.`;
+    scopeText = chapters.length ? chapterList(chapters) : "the notes";
+    $("scope").textContent = `Searches ${scopeText} of the notes (a prototype: more chapters to come).`;
     $("macros").textContent = data.macros || "";
     return index;
 }
@@ -161,15 +171,24 @@ function titleOf(u) {
     return { kind: u.label || KIND_NAMES[u.kind], rest: u.title || "" };
 }
 
-function render(j, found, weak) {
+function weakMessage(j, later) {
+    if (later && later.length) {
+        const where = chapterList(later[0].chapters);
+        const those = /^Chapters/.test(scopeText) ? "those chapters" : "that chapter";
+        return (j === "ask" ? "This looks like a question about" : "This problem looks like it is about") +
+            ` a topic of ${where} (\u201c${later[0].term}\u201d). The search covers ${scopeText} only for now. ` +
+            (j === "ask" ? `The nearest parts of ${those}:` : `The nearest examples in ${those}:`);
+    }
+    return j === "ask"
+        ? `Nothing in ${scopeText} answers this closely. These are the nearest parts of the notes:`
+        : `No example in ${scopeText} is close to this problem. These are the nearest ones:`;
+}
+
+function render(j, found, weak, later) {
     list.textContent = "";
     heading.textContent = TEXT[j].heading;
     weakLine.hidden = !weak;
-    weakLine.textContent = weak
-        ? (j === "ask"
-            ? `Nothing in ${scopeText} answers this closely. These are the nearest parts of the notes:`
-            : `No example in ${scopeText} is close to this problem. These are the nearest ones:`)
-        : "";
+    weakLine.textContent = weak ? weakMessage(j, later) : "";
     found.forEach((u, n) => {
         const li = document.createElement("li");
         li.className = `result kind-${u.kind}`;
@@ -178,6 +197,7 @@ function render(j, found, weak) {
 
         const h = document.createElement("h3");
         h.id = `r${n}-title`;
+        h.className = "math";   // titles can hold math, as in "Vectors in \\(\\R^n\\)"
         const t = titleOf(u);
         const kind = document.createElement("span");
         kind.className = "kind";
@@ -189,7 +209,7 @@ function render(j, found, weak) {
         const w = where(u);
         if (w) {
             const p = document.createElement("p");
-            p.className = "where";
+            p.className = "where math";
             p.textContent = w;
             art.appendChild(p);
         }
@@ -253,6 +273,7 @@ async function typeset() {
         macrosDone = true;
     }
     await window.MathJax.typesetPromise([list]);
+    // The where-lines and titles are typeset too (class "math").
 }
 
 // ------------------------------------------------------------- search
@@ -276,12 +297,13 @@ async function run() {
         }
         say("Searching…");
         const qvec = await embed(j, q);
-        const { results: found, weak } = search(index, keywords, j, q, qvec, HOW_MANY);
+        const { results: found, weak, later } = search(index, keywords, j, q, qvec, HOW_MANY);
         const units = found.map((r) => r.unit);
-        render(j, units, weak);
+        const laterShown = later.slice(0, 1).map((e) => ({ term: e.term, chapters: e.chapters }));
+        render(j, units, weak, laterShown);
         const how = modelFailed ? " (matching words only: the search by meaning could not start on this device)" : "";
         say(`${units.length} ${units.length === 1 ? "result" : "results"}${weak ? ", none of them close" : ""}${how}.`);
-        saveState({ shown: { job: j, ids: units.map((u) => u.id), weak } });
+        saveState({ shown: { job: j, ids: units.map((u) => u.id), weak, later: laterShown } });
     } catch (error) {
         console.error(error);
         say("Something went wrong with the search. Reload the page and try again.");
@@ -346,7 +368,7 @@ window.addEventListener("message", (event) => {
     if (shown && shown.job === job() && Array.isArray(shown.ids)) {
         const byId = new Map(index.units.map((u) => [u.id, u]));
         const units = shown.ids.map((id) => byId.get(id)).filter(Boolean);
-        if (units.length) render(shown.job, units, shown.weak);
+        if (units.length) render(shown.job, units, shown.weak, shown.later);
     }
     // Start loading the model now, so that the first search is quick.
     loadModel().then(() => {

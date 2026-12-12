@@ -9,9 +9,10 @@
 // in the top 5) and the best match.  Off-topic queries should come out weak.
 //
 // The expected units are a teacher's judgment of what a student asking that
-// should be shown; more than one is often acceptable.  While only Chapter 1
-// is searched, questions about later chapters count as off-topic; move them
-// to ASK and SIMILAR (with their expected units) as chapters are added.  Exit status 1 if fewer than 80% of the queries find
+// should be shown; more than one is often acceptable.  Questions about
+// chapters that are not searched yet count as off-topic; move them to ASK
+// and SIMILAR (with their expected units) as chapters are added.  Chapters
+// 1 and 2 are searched (December 2026).  Exit status 1 if fewer than 80% of the queries find
 // an expected unit in their top 3, or if an off-topic query is not weak.
 
 import { readFileSync } from "node:fs";
@@ -40,6 +41,22 @@ const ASK = [
     ["what is the backward phase of row reduction", ["rem-forward-backward"]],
     ["when are two systems equivalent", ["def-equivalent-systems"]],
     ["what is a basic variable", ["def-pivot"]],
+    // Chapter 2
+    ["What is a linear combination?", ["def-linear-combination"]],
+    ["what is the span of a set of vectors", ["def-span"]],
+    ["What does it mean for vectors to be linearly independent?", ["def-linear-independence", "thm-independence-trivial-solution"]],
+    ["how do I check if a set of vectors is linearly independent", ["thm-independence-trivial-solution", "thm-independence-trivial-solution-3", "subsec-independence-as-combination-2", "def-linear-independence"]],
+    ["if there are more vectors than entries, are they dependent?", ["thm-too-many-vectors", "rem-too-many-vectors"]],
+    ["What is a homogeneous system?", ["def-homogeneous"]],
+    ["what is the trivial solution", ["rem-trivial-solution", "def-homogeneous"]],
+    ["How are the solutions of Ax = b related to the solutions of Ax = 0?", ["thm-particular-plus-homogeneous"]],
+    ["How do you multiply a matrix by a vector?", ["def-matrix-vector-product"]],
+    ["what is the vector form of a system of equations", ["def-vector-form", "rem-three-forms"]],
+    ["what are the basic solutions of a homogeneous system", ["def-basic-solutions"]],
+    ["what does the span of two vectors in R3 look like", ["subsec-seeing-a-span-2", "rem-span-normal", "def-span"]],
+    ["what is the geometric meaning of adding two vectors", ["subsec-geometry-of-addition-2"]],
+    ["Is vector addition commutative?", ["thm-vector-addition-properties"]],
+    ["Does a homogeneous system always have a solution?", ["sec-homogeneous-systems-2-1", "rem-trivial-solution", "def-homogeneous"]],
 ];
 
 const SIMILAR = [
@@ -63,6 +80,22 @@ const SIMILAR = [
     ["Fill in the missing entries so that the 3 by 3 square is magic", ["eg-magic-square-three"]],
     ["Weights hang from a mobile at different distances. Find the weights so that it balances.", ["eg-lever-mobile"]],
     ["Three planes in R^3 with no point in common: what can they look like?", ["eg-inconsistent-configurations"]],
+    // Chapter 2
+    ["Compute u + v and u - 2v for u = (-1, 2) and v = (-3, -1)", ["eg-vector-scalar"]],
+    ["Write a system of equations equivalent to the vector equation x1 [6, -1, 5] + x2 [-3, 4, 0] = [1, -7, -5]", ["eg-vector-form", "eg-matrix-form"]],
+    ["Write the system 3x1 + x2 - 5x3 = 9, x2 + 4x3 = 0 as a vector equation and as a matrix equation", ["eg-vector-form", "eg-matrix-form"]],
+    ["Determine if b = [2, -1, 6] is a linear combination of a1 = [1, -2, 0], a2 = [0, 1, 2], a3 = [5, -6, 8]", ["eg-express-as-combination", "eg-same-span-more-ways"]],
+    ["For what value of h is y = [4, 1, h] in the plane spanned by v1 = [1, 4, -2] and v2 = [-2, -3, 7]?", ["eg-span-parameter", "eg-same-span-more-ways"]],
+    ["Describe geometrically the span of the vectors [1, 0, 0] and [0, 1, 0]", ["eg-span-plane"]],
+    ["Determine if the system has a nontrivial solution: x1 - 3x2 + 7x3 = 0, -2x1 + x2 - 4x3 = 0, x1 + 2x2 + 9x3 = 0", ["eg-homogeneous-basic", "eg-homogeneous-parameter"]],
+    ["Write the solution set of the homogeneous system in parametric vector form", ["eg-basic-solutions", "eg-homogeneous-basic"]],
+    ["Describe the solution set of Ax = b in parametric vector form and compare it with the solution set of Ax = 0", ["eg-structure-comparison"]],
+    ["Determine if the vectors (1,2,3), (4,5,6), (7,8,9) are linearly independent", ["eg-independence-by-definition", "eg-one-check-enough"]],
+    ["Find the values of h for which the vectors [1, -1, 4], [3, -5, 7], [-1, 5, h] are linearly dependent", ["eg-span-parameter", "eg-homogeneous-parameter", "eg-independence-by-definition"]],
+    ["Show that if u, v, w are linearly independent, then u + v, v + w, u + w are linearly independent", ["eg-independence-sums"]],
+    ["For which right-hand sides b1, b2, b3 is the system consistent?", ["eg-compatible-right-hand-sides", "eg-parameters-abc"]],
+    ["Given u + v = p and u - v = q, find the vectors u and v", ["eg-recovering-two-vectors"]],
+    ["Does adding a third vector change the span of two vectors?", ["eg-span-adding-vector", "eg-span-parameter"]],
 ];
 
 const OFF_TOPIC = [
@@ -73,7 +106,6 @@ const OFF_TOPIC = [
     ["ask", "What is the derivative of sin x?"],
     ["ask", "Who wrote Hamlet?"],
     ["similar", "Find the eigenvalues of A = [2 1; 1 2]"],
-    ["similar", "Determine if the vectors (1,2,3), (4,5,6), (7,8,9) are linearly independent"],
     ["similar", "Find the inverse of the matrix [1 2; 3 4]"],
     ["similar", "Compute the integral of x^2 from 0 to 1"],
     ["similar", "Write me a poem about the ocean"],
@@ -86,7 +118,7 @@ if (!folder) {
 }
 const modelRoot = process.argv[3] || join(folder, "model");
 const data = JSON.parse(readFileSync(join(folder, "index.json"), "utf8"));
-const index = { units: data.units, vectors: data.units.map((u) => fromBase64(u.v)) };
+const index = { units: data.units, vectors: data.units.map((u) => fromBase64(u.v)), later: data.later };
 const keywords = new Keywords(data.units);
 
 env.allowRemoteModels = false;
@@ -129,8 +161,9 @@ for (const w of sweep) {
 console.log("\n== off-topic (should be weak)");
 for (const [job, q] of OFF_TOPIC) {
     const qvec = await embed(job, q);
-    const { results, weak } = search(index, keywords, job, q, qvec, 3);
-    console.log(`${weak ? "weak " : "NOT WEAK"}  ${results[0].meaning.toFixed(3)}  ${job.padEnd(7)}  ${q}`);
+    const { results, weak, later } = search(index, keywords, job, q, qvec, 3);
+    const where = later.length ? `  [${later[0].term}: chapter ${later[0].chapters.join(", ")}]` : "";
+    console.log(`${weak ? "weak " : "NOT WEAK"}  ${results[0].meaning.toFixed(3)}  ${job.padEnd(7)}  ${q}${where}`);
     if (!weak) failed = true;
 }
 process.exit(failed ? 1 : 0);

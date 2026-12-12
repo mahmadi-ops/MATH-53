@@ -18,6 +18,8 @@
     if (!script || window.top !== window) return;   // not inside the companion's own frame
     var base = new URL(".", script.src);
     var OPEN = "m53-companion-open";
+    // Filled in by build.py: the chapters the companion searches.
+    var SCOPE = "__SCOPE__";
     var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     /* ---------------------------------------------- showing a target */
@@ -107,7 +109,7 @@
     panel.setAttribute("aria-modal", "false");
     panel.setAttribute("aria-labelledby", "m53-companion-title");
     panel.innerHTML =
-        '<div id="m53-companion-bar"><h2 id="m53-companion-title">Search the notes <small>· Chapter 1 prototype</small></h2>' +
+        '<div id="m53-companion-bar"><h2 id="m53-companion-title">Search the notes <small>· ' + SCOPE + " (prototype)</small></h2>" +
         '<button type="button" id="m53-companion-close" aria-label="Close the search">&times;</button></div>';
     var frame = null;
 
