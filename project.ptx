@@ -14,6 +14,11 @@
 <!-- Every deployed target needs a deploy-dir: with one on `handouts` alone, the book   -->
 <!-- would be dropped from the site.  The site/ folder keeps the CLI from generating a  -->
 <!-- landing page of its own at the site root, which would list every deployed target.  -->
+<!-- Two PDF targets, neither deployed itself: scripts/build-site.sh builds them and    -->
+<!-- puts each PDF, whole and cut into sections, beside the web book it belongs to:     -->
+<!--   print-student  the student notes as a PDF, with the release list of `web`.       -->
+<!--   print          the complete book as a PDF, for full/.                            -->
+<!-- See scripts/HANDOUTS.md, "PDFs of the notes".                                      -->
 <project ptx-version="2">
   <targets>
     <target name="web" format="html" publication="student.ptx" deploy-dir=".">
@@ -29,5 +34,6 @@
       <stringparams html.css.extra="external/custom.css" html.js.extra="external/custom.js" />
     </target>
     <target name="print" format="pdf" />
+    <target name="print-student" format="pdf" publication="student.ptx" />
   </targets>
 </project>

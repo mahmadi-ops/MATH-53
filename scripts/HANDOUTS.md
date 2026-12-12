@@ -8,7 +8,9 @@ One source gives three outputs. The targets are in `project.ptx`.
 | `handouts` | One handout per section, given out before the lecture | `publication/handouts.ptx` | `handouts/` |
 | `full` | The complete book, for the instructor | `publication/publication.ptx` | `full/`, a folder that no page links to (see [The complete book](#the-complete-book)) |
 
-The existing `print` target is unchanged; it builds the complete book as a PDF.
+The `print` target builds the complete book as a PDF, and `print-student` the
+student notes, with the release list of `web`. Neither is deployed itself;
+see [PDFs of the notes](#pdfs-of-the-notes).
 
 ```sh
 pretext build web --no-generate        # the student notes
@@ -468,6 +470,49 @@ To move it, change `deploy-dir="full"` on the `full` target in `project.ptx`;
 the script reads the name from there. To stop publishing it, take the
 `deploy-dir` away: the folder leaves the site at the next push.
 
+## PDFs of the notes
+
+Both books can be downloaded as a PDF, whole or one section at a time, like
+the MATH 13 Winter 2027 notes (added December 2026). Every page of the student
+notes and of the complete book has a **Book PDF** button in the navigation bar,
+and the pages of a section have a **Section PDF** button before it. On a phone
+the buttons are icons, and the section button shows the section number.
+
+`scripts/build-site.sh` builds everything:
+
+1. `pretext build --deploys --no-generate`, as before;
+2. side by side, the two PDF targets of `project.ptx`: `print-student` (the
+   student notes, with the release list) and `print` (the complete book);
+3. for each, it copies the PDF beside its web book and runs
+   `scripts/split_section_pdfs.py`, which cuts it into one file per section
+   and writes `pdfs.json`, the list that `assets/custom.js` reads to show the
+   buttons:
+
+| Book | PDF | Sections |
+| --- | --- | --- |
+| Student notes (site root) | `math53-linear-algebra.pdf` | `section-pdfs/<section id>.pdf` |
+| Complete book (`full/`) | `full/math53-linear-algebra-full.pdf` | `full/section-pdfs/<section id>.pdf` |
+
+- **The student PDF follows the release list.** A withheld section is in
+  neither the web book nor its PDF, and its section file appears on the push
+  that releases it. The complete book's PDF always has every section.
+- **Sections run on from one another** in the PDF, so on a page two sections
+  share, each section's file blanks out the other's part: its text is removed
+  and the area painted white, keeping the running head and the page number.
+  The first section of a chapter keeps the chapter's heading and introduction.
+  Numbers and page numbers are those of the book.
+- **The PDF never blocks posting.** If a print build fails, or LaTeX reports
+  an error, the web book deploys without that PDF (its buttons do not appear)
+  and the log of the workflow says why. The usual cause is a figure without
+  its print file: `pretext build print --no-generate` stops at the first one
+  (see scripts/FIGURES.md, "Print versions").
+- **The QR codes** that the PDFs print for videos and interactives point at
+  the student notes, for both PDFs (`baseurl` in the publication files).
+- The handouts and the projects have no PDFs and no buttons.
+
+Locally, `scripts/build-site.sh` needs xelatex and the fonts of the
+devcontainer image, and takes about two minutes.
+
 ## Deploying
 
 Every deployed target has a `deploy-dir`: `.` for `web`, so the book stays at
@@ -478,7 +523,7 @@ without it the CLI generates a landing page of its own at the site root, and
 that page lists every deployed target, the complete book included.
 
 ```sh
-pretext build --deploys --no-generate
+scripts/build-site.sh                                            # pretext build --deploys --no-generate, then the PDFs
 python3 scripts/unlist-full-book.py                              # mark the complete book, check the links
 pretext deploy --stage-only                                      # then look at output/stage
 python3 scripts/unlist-full-book.py --check --site output/stage  # check what would be published

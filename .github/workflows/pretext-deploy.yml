@@ -59,10 +59,18 @@ jobs:
       - name: install local ptx files
         run: pretext --version
 
-      - name: build deploy targets
+      - name: build deploy targets and PDFs
         # Publish the reviewed SVGs and previews committed with their sources.
         # Figure regeneration is an authoring step (see scripts/FIGURES.md).
-        run: pretext build --deploys --no-generate
+        # The script runs `pretext build --deploys --no-generate`, then builds
+        # the PDF of the student notes and of the complete book and cuts each
+        # into sections for the navbar's PDF buttons (scripts/HANDOUTS.md,
+        # "PDFs of the notes").  A PDF that fails to build is skipped with a
+        # warning; the web books deploy regardless.
+        run: scripts/build-site.sh
+        env:
+          extra_mem_top: "50000000"
+          extra_mem_bot: "20000000"
 
       - name: keep the complete book unlisted
         # The `full` target is deployed under full/ for the instructor.  Mark its

@@ -522,3 +522,101 @@ html:root:not(.dark-mode) details.hiddenproof[open] > summary.knowl__link {
     background: #5e1224;
     color: #fdf6ee;
 }
+
+/* ------------------------------------------------------------------ *
+ * "Book PDF" and "Section PDF" buttons in the navigation bar          *
+ *                                                                      *
+ * custom.js inserts them just before the Prev/Up/Next group (see       *
+ * pdfs.json in scripts/build-site.sh).  Copied from the MATH 13 Winter *
+ * 2027 notes (Dec 2026).  Their neighbours are flat grey segments, so  *
+ * the book button is filled with the theme's accent and the section    *
+ * button is its outlined twin: one group, not confused with each       *
+ * other.  Colours come from the theme's variables, so both follow the  *
+ * reader's light or dark theme.  The rules start from #ptx-navbar, and *
+ * set `background`, not `background-color`, because the theme paints a *
+ * gradient over every navbar button with a stronger selector.          *
+ * ------------------------------------------------------------------ */
+#ptx-navbar .pdf-button {
+    background: var(--primary-color);
+    color: var(--primary-color-white-97);
+    border-color: var(--primary-color);
+    border-radius: 6px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    margin: 0 8px;              /* inset from the segmented bar: its own pill */
+    padding: 0 14px;
+    min-height: 26px;
+    box-shadow: 0 1px 3px rgb(0 0 0 / 30%);
+}
+#ptx-navbar .pdf-button:hover:not(.disabled) {
+    background: var(--primary-color-black-20);
+    border-color: var(--primary-color-black-20);
+    color: var(--primary-color-white-97);
+    box-shadow: 0 2px 6px rgb(0 0 0 / 38%);
+    transform: translateY(-1px);
+}
+#ptx-navbar .pdf-button:active {
+    transform: translateY(0);
+    box-shadow: 0 1px 2px rgb(0 0 0 / 30%);
+}
+/* A visible keyboard ring that is not the accent colour itself. */
+#ptx-navbar .pdf-button:focus-visible {
+    outline: 3px solid var(--primary-color-white-97);
+    outline-offset: -6px;
+}
+@media (prefers-reduced-motion: no-preference) {
+    #ptx-navbar .pdf-button {
+        transition: background-color 120ms ease, box-shadow 120ms ease,
+            transform 120ms ease;
+    }
+}
+/* Windows high-contrast mode drops background colours; keep a border. */
+@media (forced-colors: active) {
+    #ptx-navbar .pdf-button { border: 2px solid ButtonText; }
+}
+/* The icon is an inline SVG, not the Material Symbols font. */
+#ptx-navbar .pdf-button .icon {
+    display: flex;
+    align-items: center;
+    font-size: 0;
+}
+#ptx-navbar .pdf-button .icon svg { width: 18px; height: 18px; }
+
+#ptx-navbar .section-pdf-button {
+    background: var(--primary-color-white-97);
+    color: var(--primary-color);
+    border: 1px solid var(--primary-color);
+    margin-right: 0;
+}
+#ptx-navbar .section-pdf-button .short { display: none; }
+
+/* Below 800px the theme shows icons only and the bar is a fixed strip at
+ * the foot of the screen.  Follow suit, keep the fill, and give the section
+ * button its number so the two can be told apart. */
+@media screen and (max-width: 800px) {
+    #ptx-navbar .pdf-button .name { display: none; }
+    /* The theme's padding and gap would squeeze the icon and the number
+     * out of sight on a phone (360-430px), so the pair is made compact and
+     * kept whole; the theme's own buttons give up the room instead. */
+    #ptx-navbar .pdf-button {
+        margin: 0 3px;
+        padding: 0 7px;
+        gap: 4px;
+        flex-shrink: 0;
+        box-shadow: none;
+    }
+    #ptx-navbar .section-pdf-button { margin-right: 0; }
+    #ptx-navbar .section-pdf-button .short {
+        display: inline;
+        font-size: 0.85em;
+    }
+}
+/* On the narrowest phones the section button is its number alone, so that
+ * the Contents button keeps its room. */
+@media screen and (max-width: 400px) {
+    #ptx-navbar .section-pdf-button .icon { display: none; }
+}
+/* Navigation, not part of the book: not on the printed page. */
+@media print {
+    #ptx-navbar .pdf-button { display: none !important; }
+}
