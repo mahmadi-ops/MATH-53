@@ -4,6 +4,9 @@
 // supplies search, cards, typesetting, the engine (app.E) and the history.
 // See scripts/COMPANION.md.
 
+import { predictExploreExplain } from "./explore.js";
+import { matrixEditor } from "./editor.js";
+
 // An example of the notes, and the kind of practice problem like it.
 export const PRACTICE_FOR = {
     "eg-matrix-transformation": "matrix-of-T",
@@ -382,6 +385,7 @@ function practice(app, area, payload) {
                 inputs[inp.name] = () => (fs.querySelector("input:checked") || {}).value || "";
             } else {
                 const [f, input] = field(app, id, inp.label, null, inp.type === "matrix" ? "textarea" : "input", 2);
+                if (inp.type === "matrix") f.append(matrixEditor(app, input, { rows: inp.rows, cols: inp.cols, allowBar: false }));
                 box.append(f);
                 inputs[inp.name] = () => input.value;
             }
@@ -475,8 +479,11 @@ const visualize = {
         const [xBox, xInput] = field(app, "own-x", "An input vector (optional)", "As in <kbd>(1, 2)</kbd>.", "input");
         const exploreBtn = el("button", { type: "button", class: "primary" }, "Explore");
         const stage = el("div", { class: "own-stage", "aria-live": "polite" });
+        mBox.append(matrixEditor(app, mInput, { max: 3, allowBar: false }));
         own.append(mBox, xBox, el("div", { class: "actions" }, exploreBtn), stage);
-        body.append(form, results, own);
+        // Predict, explore, explain: the authored activities, if any.
+        const pee = predictExploreExplain(app, payload);
+        body.append(form, results, ...(pee ? [pee] : []), own);
 
         const fromBlock = payload.block ? matrixInText(E, payload.block.text) : null;
         if (fromBlock) mInput.value = E.plainMatrix(fromBlock);
@@ -687,38 +694,38 @@ const connect = {
 const CHECKS = {
     steps: {
         name: "A row reduction, step by step",
-        fields: [["steps", "Your matrices, from the one you started with to your last step", "One matrix per line group, separated by a blank line or <kbd>-&gt;</kbd>. Example: <kbd>[1 2 | 3; 2 1 | 0] -&gt; [1 2 | 3; 0 -3 | -6]</kbd>. Each step is checked for row equivalence with the one before (no arithmetic slip); the row operation of each step is named when it is a single one.", 5]],
+        fields: [["steps", "Your matrices, from the one you started with to your last step", "One matrix per line group, separated by a blank line or <kbd>-&gt;</kbd>. Example: <kbd>[1 2 | 3; 2 1 | 0] -&gt; [1 2 | 3; 0 -3 | -6]</kbd>. Each step is checked for row equivalence with the one before (no arithmetic slip); the row operation of each step is named when it is a single one.", 5, { steps: true, bar: true }]],
         run: (E, v) => E.checkSteps(v.steps),
     },
     rref: {
         name: "A reduced row-echelon form",
-        fields: [["a", "The matrix A", MATRIX_HELP, 2], ["r", "Your reduced row-echelon form of A", null, 2]],
+        fields: [["a", "The matrix A", MATRIX_HELP, 2, {}], ["r", "Your reduced row-echelon form of A", null, 2, { follow: "a" }]],
         run: (E, v) => E.checkRref(v.a, v.r),
     },
     solution: {
         name: "A solution of a system",
-        fields: [["aug", "The augmented matrix [A | b]", MATRIX_HELP, 2], ["p", "Your solution (or one particular solution)", "As in <kbd>(2, 3, 0)</kbd>. Leave it empty if you found that there is no solution.", 1], ["dirs", "Your direction vectors, if the solution has free variables (optional)", "One per line, as in <kbd>(-1, -1, 1)</kbd>, for \\(\\vec{x} = \\vec{p} + s\\vec{v}_1 + t\\vec{v}_2\\).", 2]],
+        fields: [["aug", "The augmented matrix [A | b]", MATRIX_HELP, 2, { bar: true }], ["p", "Your solution (or one particular solution)", "As in <kbd>(2, 3, 0)</kbd>. Leave it empty if you found that there is no solution.", 1], ["dirs", "Your direction vectors, if the solution has free variables (optional)", "One per line, as in <kbd>(-1, -1, 1)</kbd>, for \\(\\vec{x} = \\vec{p} + s\\vec{v}_1 + t\\vec{v}_2\\).", 2]],
         run: (E, v) => E.checkSolution(v.aug, v.p, v.dirs),
     },
     product: {
         name: "A matrix–vector product",
-        fields: [["a", "The matrix A", MATRIX_HELP, 2], ["x", "The vector x", "As in <kbd>(1, -1, 2)</kbd>.", 1], ["y", "Your answer for Ax", null, 1]],
+        fields: [["a", "The matrix A", MATRIX_HELP, 2, { allowBar: false }], ["x", "The vector x", "As in <kbd>(1, -1, 2)</kbd>.", 1], ["y", "Your answer for Ax", null, 1]],
         run: (E, v) => E.checkProduct(v.a, v.x, v.y),
     },
     matrix: {
         name: "The matrix of a linear transformation",
-        fields: [["t", "The formula of T", "As in <kbd>T(x, y) = (x + 2y, x - y)</kbd>; products like <kbd>xy</kbd> and powers like <kbd>x^2</kbd> are understood.", 1], ["m", "Your matrix (leave empty to see it)", MATRIX_HELP, 2]],
+        fields: [["t", "The formula of T", "As in <kbd>T(x, y) = (x + 2y, x - y)</kbd>; products like <kbd>xy</kbd> and powers like <kbd>x^2</kbd> are understood.", 1], ["m", "Your matrix (leave empty to see it)", MATRIX_HELP, 2, { allowBar: false }]],
         run: (E, v) => E.checkMatrixOfT(v.t, v.m),
     },
     oneonto: {
         name: "One-to-one and onto",
-        fields: [["a", "The matrix A of T(x) = Ax", MATRIX_HELP, 2]],
+        fields: [["a", "The matrix A of T(x) = Ax", MATRIX_HELP, 2, { allowBar: false }]],
         yesno: [["one", "Is T one-to-one, in your answer?"], ["onto", "Is T onto, in your answer?"]],
         run: (E, v) => E.checkOneToOneOnto(v.a, v.one ? v.one === "yes" : null, v.onto ? v.onto === "yes" : null),
     },
     eigen: {
         name: "An eigenvector",
-        fields: [["a", "The square matrix A", MATRIX_HELP, 2], ["v", "Your vector v", "As in <kbd>(1, 1)</kbd>.", 1], ["l", "Your eigenvalue λ", "A number, as in <kbd>3</kbd> or <kbd>1/2</kbd>.", 1]],
+        fields: [["a", "The square matrix A", MATRIX_HELP, 2, { allowBar: false }], ["v", "Your vector v", "As in <kbd>(1, 1)</kbd>.", 1], ["l", "Your eigenvalue λ", "A number, as in <kbd>3</kbd> or <kbd>1/2</kbd>.", 1]],
         run: (E, v) => E.checkEigen(v.a, v.v, v.l),
     },
     claim: {
@@ -764,9 +771,13 @@ const check = {
                 form.append(sentence, el("div", { class: "actions" }, go));
                 return;
             }
-            c.fields.forEach(([key, label, help, rows]) => {
+            // A fifth element: the matrix editor's options (a matrix field).
+            const inputs = {};
+            c.fields.forEach(([key, label, help, rows, editor]) => {
                 const [f, input] = field(app, `ck-${key}`, label, help, rows > 1 ? "textarea" : "input", rows);
+                if (editor) f.append(matrixEditor(app, input, Object.assign({}, editor, { follow: editor.follow ? inputs[editor.follow] : undefined })));
                 form.append(f);
+                inputs[key] = input;
                 values[key] = () => input.value;
             });
             (c.yesno || []).forEach(([key, label]) => {
@@ -880,6 +891,17 @@ const studyMode = {
             if (practiced.length) {
                 body.append(el("h3", { class: "results-heading" }, "Practice problems"),
                     el("ul", {}, ...practiced.map(([k, p]) => el("li", {}, `${app.E.PRACTICE_KINDS[k] || k}: ${p.right} right at the first attempt, ${p.wrong} missed${p.corrected ? ` (${p.corrected} corrected later)` : ""}`))));
+            }
+            const explored = (app.content.explore || []).filter((a) => s.explore[a.id]);
+            if (explored.length) {
+                body.append(el("h3", { class: "results-heading" }, "Predict, explore, explain"),
+                    el("p", { class: "help" }, "A prediction is a guess made before looking, so it is not counted as right or wrong; the follow-up questions count with the concept questions above."),
+                    el("ul", {}, ...explored.map((a) => {
+                        const e = s.explore[a.id];
+                        const go = el("button", { type: "button", class: "tiny", "aria-label": `Do the activity ${a.title.replace(/\\\(|\\\)/g, "")} again` }, "Again");
+                        go.addEventListener("click", () => app.setMode("visualize", { explore: a.id }));
+                        return el("li", { class: "math" }, `${a.title}: done ${e.tries === 1 ? "once" : `${e.tries} times`}; your prediction matched what you saw ${e.matched} of ${e.tries} ${e.tries === 1 ? "time" : "times"} `, go);
+                    })));
             }
             const hinted = Object.entries(s.hints).map(([id, level]) => [app.byId.get(id), level]).filter(([u]) => u);
             if (hinted.length) {

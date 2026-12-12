@@ -5,6 +5,7 @@
 // Exit status 1 if a test fails.  build.py runs it before building.
 
 import * as E from "./site/engine.js";
+import { compile, fmt } from "./site/explore.js";
 
 let failed = 0, passed = 0;
 function ok(cond, name) {
@@ -130,6 +131,23 @@ for (const kind of Object.keys(E.PRACTICE_KINDS)) {
 // description
 ok(/plane through the origin/.test(E.describeTransformation(M("[1 0; 1 1; 0 1]")).join(" ")), "describe range");
 ok(E.explorerParam(M("[1 0; 1 1; 0 1]")) === "1,0:1,1:0,1", "explorer parameter");
+
+// the matrix editor writes an empty entry as "?"
+try { E.parseMatrix("[1 ?; 0 1]"); ok(false, "empty entry"); } catch (error) { ok(error instanceof E.InputError && /still empty/.test(error.message), "empty entry is a format problem"); }
+try { E.parseSteps("[1 2; 3 4] ->\n[1 2; 0 ?]"); ok(false, "empty entry in a step"); } catch (error) { ok(error instanceof E.InputError && /^Step 1:/.test(error.message), "empty entry in a step names it as checkSteps does"); }
+try { E.parseSteps("[1 ?; 3 4] -> [1 2; 0 1]"); ok(false, "empty entry in the first matrix"); } catch (error) { ok(/^The matrix you started with:/.test(error.message), "the first matrix is not a step"); }
+
+// the formulas of Predict–Explore–Explain (explore.js; content.py accepts the same)
+const at = (text, env = {}) => compile(text)(env);
+ok(Math.abs(at("cos(t*deg)", { t: 60 }) - 0.5) < 1e-12, "formula: cos in degrees");
+ok(at("-2^2") === -4 && at("2^-1") === 0.5 && at("2**3") === 8, "formula: powers and signs as in Python");
+ok(at("(1 - m^2)/(1 + m^2)", { m: 1 }) === 0 && at("2*m/(1+m^2)", { m: 1 }) === 1, "formula: the reflection in y = x");
+ok(Math.abs(at("sqrt(abs(-4)) + tan(pi/4)") - 3) < 1e-12, "formula: functions and pi");
+throws(() => compile("1 +"), "formula: unfinished");
+throws(() => compile("sin(1"), "formula: missing parenthesis");
+throws(() => compile("2 $ 3"), "formula: unknown symbol");
+throws(() => at("k + 1", {}), "formula: a name that is not a slider");
+ok(fmt(-0.0004) === "0" && fmt(1.23456) === "1.235" && fmt(-2) === "\u22122", "number display");
 
 console.log(`engine: ${passed} passed, ${failed} failed`);
 process.exit(failed ? 1 : 0);

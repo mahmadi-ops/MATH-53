@@ -9,8 +9,9 @@ results of exact arithmetic.
 
 **Status (December 2026): a prototype.** It is in the complete book only. The
 search covers Chapters 1 to 3. The teaching content (hints, quiz,
-misconceptions, connections, prerequisites, applications) exists for
-Chapter 3 only, as a **draft for the author to review**
+misconceptions, connections, prerequisites, applications, Predict–Explore–
+Explain activities) exists for Chapter 3 only, as a **draft for the author
+to review**
 (`scripts/companion/content/ch3.toml`). The student notes, the handouts and
 the projects do not have the companion.
 
@@ -25,11 +26,63 @@ model below); the others work without it.
 | **Find a similar example** | The three examples of the notes most like the pasted problem. |
 | **Give me a hint** | Finds the closest worked example and gives its two hints, one at a time, with five minutes to think between them; then the worked example itself. Hints already given for a problem come back when the student returns to it. The five minutes are a nudge, kept in the browser: a student who clears the browser's storage starts again, so the delay is not enforced. Examples without authored hints get two hints built from the ideas they refer to. |
 | **Test my understanding** | *Concept questions* (multiple choice, with feedback on every choice and the parts of the notes to review after a wrong answer). The next question depends on the last answer: a right answer leads to its follow-up, a wrong one to an easier question on the same topic; questions on the section being read come first. *Practice problems*: made up at random (six kinds: matrix of \(T\), images, one-to-one and onto, linear or not, rotations/reflections/projections/shears, is \(\vec b\) in the range) and checked exactly, with the answer on request. An answer that cannot be read (say, a matrix with a missing entry) is reported as a format problem and not counted. The session score and the history count first attempts; a question or problem answered right after a wrong first attempt (without revealing the answer) is recorded separately as corrected. *Start again* resets the questions and the session score. |
-| **Help me visualize** | The figures of the notes that match (with their text descriptions, and the interactive ones playable in the panel), and an explorer of \(T(\vec x) = A\vec x\) for the student's own matrix (up to \(3 \times 3\)), with a description in words of its range, pivots, and whether it is one-to-one or onto. |
+| **Help me visualize** | The figures of the notes that match (with their text descriptions, and the interactive ones playable in the panel); **Predict, explore, explain** (below); and an explorer of \(T(\vec x) = A\vec x\) for the student's own matrix (up to \(3 \times 3\)), with a description in words of its range, pivots, and whether it is one-to-one or onto. |
 | **Connect the concepts** | For a definition, theorem or remark: the authored equivalences ("One-to-one, in five ways") and what it builds on, what uses it and which examples use it, from the cross-references of the notes. A small map shows the same, for sighted readers; the lists carry everything. |
 | **Check my work** | Exact checks, with fractions: a row reduction step by step (it checks that each matrix is row equivalent to the one before, so it finds the first arithmetic slip, and names the row operation of each step when it is a single elementary operation or several replacements using one unchanged row, as the book writes them; a step that combines operations is called correct but not elementary), a reduced row-echelon form, a solution of a system (particular solution and directions), a matrix–vector product, the matrix of a linear transformation from its formula (and whether the formula is linear at all), one-to-one and onto, an eigenvector, and a claim about every matrix of one size, refuted with a counterexample when it is false. |
 | **Review prerequisites** | For each section of the searched chapters: what it builds on, with why (authored), and the earlier parts it refers to (from its cross-references). |
-| **My study** | A study guide (the topics missed most often at the first attempt, what to read, a button to practise), results by topic (right at the first attempt, missed at the first attempt, corrected later), practice results, the problems hints were asked for, and saved results. Kept in the browser (`localStorage`) and cleared with one button. |
+| **My study** | A study guide (the topics missed most often at the first attempt, what to read, a button to practise), results by topic (right at the first attempt, missed at the first attempt, corrected later), practice results, the Predict–Explore–Explain activities done (with a button to do one again), the problems hints were asked for, and saved results. Kept in the browser (`localStorage`) and cleared with one button. |
+
+### Predict, explore, explain
+
+An activity in "Help me visualize" (the activities of the section being
+read come first) has three steps.
+
+1. **Predict.** A multiple-choice question about what will happen, for
+   instance *as \(k\) varies, what happens to the area of the image of the
+   unit square under the shear \(T(x, y) = (x + ky, y)\)?* The picture is
+   not shown until the prediction is locked in.
+2. **Explore.** Sliders change a family of \(2 \times 2\) matrices; the
+   picture shows the unit square, its image, the images of \(\vec e_1\)
+   and \(\vec e_2\), and the lines and vectors the activity adds (a mirror
+   line, a vector \(\vec x\) and its image). Beside it, the same in words:
+   the matrix, the columns, the area of the image, lengths, the angle between
+   the columns, whether the square is flattened (and so whether the
+   transformation is one-to-one and onto), and where \(\vec x\) goes. The
+   view is fixed for the whole range of the sliders, so the picture does not
+   rescale as they move. The next step opens once a slider has moved.
+3. **Explain.** Whether the prediction matched, with feedback written for
+   the choice made; a box for the student's own explanation (optional, kept
+   on the page only, never saved or sent); then the authored explanation,
+   where it is in the notes, and a follow-up question (*does preserving area
+   imply preserving lengths?*).
+
+A prediction is a guess made before looking, so it is not counted as right
+or wrong: My study lists how often each activity was done and how often the
+prediction matched. The follow-up question counts like a concept question,
+under the activity's topic. Chapter 3 has five activities: where the unit
+square goes under any \(2 \times 2\) matrix (3.1), when
+\(\begin{bmatrix} 1 & k \\ 1 & 1 \end{bmatrix}\) flattens the square (3.2), and
+what a shear, a rotation and a reflection keep (3.3).
+
+### Typing matrices: text or the matrix editor
+
+Every matrix field (practice answers, the checks, the explorer) takes plain
+text, as before: `[1 2 | 3; 0 1 | 4]`. Under each one, **Use the matrix
+editor** opens a grid instead, which is easier on a phone or a tablet: rows
+and columns from 1 to 6 (3 in the explorer), a box for an augmented matrix
+(a bar before the last column), fractions and decimals typed in a cell as in
+the text (`3/4`, `-0.5`), and arrow keys and Enter to move between cells.
+The grid writes the text into the field, which stays visible (read-only
+while the editor is open), so the student always sees what will be checked.
+An entry not yet filled in is written `?`, and the check then says that an
+entry is still empty, as a format problem, not a wrong answer; an entry that
+is not a number is marked in the grid. For a row reduction, **Copy the last
+matrix as the next step** adds a copy to edit, so only the rows that change
+are retyped, and steps can be removed. Practice problems open the grid at
+the size of the expected answer; a reduced row-echelon form takes the size
+of the matrix it reduces. A student who opens the editor gets it open on
+every matrix field from then on (remembered in the browser), until they
+choose **Type it instead**.
 
 In the book, selecting text shows four actions: **Explain this**, **Why is
 this true?**, **Show geometrically** and **Find a related theorem**. They
@@ -57,17 +110,23 @@ hints and feedback are announced through a status line; focus moves to the
 new content after an action the student takes, and not otherwise. Math is
 typeset by MathJax with its speech and braille output, as in the book.
 Every figure has a text description (PreFigure's own, or the image's alt
-text); the map of connections and the explorer have their content in text
-beside them. Colours meet WCAG AA in light and dark mode; the panel follows
+text); the map of connections, the explorer and the pictures of Predict,
+explore, explain have their content in text beside them. Their sliders are
+the browser's own (arrow keys move them, and they announce their value,
+"θ = 45 degrees"); a short summary of what changed is announced after a
+slider stops. Each cell of the matrix editor is named by its row and column
+("Step 1, row 2, column 3 (after the bar)"). Colours meet WCAG AA in light and dark mode; the panel follows
 the book's dark mode and the reader's reduced-motion setting. axe-core finds
-no violations in any mode (December 12, 2026).
+no violations in any mode, nor in the activities and the matrix editor at
+desktop and phone widths, in light and dark mode (December 12, 2026).
 
 ### What is not there, and why
 
 - **Handwritten input** and **voice input**: no recognizer of either runs on
   the device in every browser (Chrome's speech recognition sends audio to a
   server). Typing math in plain text (`[1 2; 3 4]`, `T(x, y) = (x + 2y, y)`)
-  is accepted everywhere instead.
+  is accepted everywhere instead, and matrices can also be entered in the
+  matrix editor's grid.
 - **Reading aloud** uses only voices that the browser marks as on-device
   (`localService`), so nothing leaves the computer; the option is hidden
   where there is none.
@@ -99,7 +158,8 @@ At build time, `scripts/companion/build.py`
    (`embed.js`). The model files are downloaded from Hugging Face at a fixed
    revision and checked against their published hashes.
 4. writes `full/companion/`: the page (`index.html`, `companion.js`,
-   `modes.js`, `engine.js`, `core.js`, `study.js`, `companion.css`), the
+   `modes.js`, `explore.js`, `editor.js`, `engine.js`, `core.js`,
+   `study.js`, `companion.css`), the
    index (`index.json`), the teaching content and the map of connections
    (`content.json`), the model, and the ONNX runtime's WebAssembly
    (`vendor/`). transformers.js itself is loaded from the jsdelivr CDN, as
@@ -125,9 +185,10 @@ that says so.
 `site/engine.js` is the exact arithmetic (fractions with `BigInt`): row
 reduction, products, solutions, the parser of formulas such as
 `T(x, y) = (x + 2y, 3x - y)`, the checks, the claims, and the practice
-problems. Text that cannot be read raises an `InputError`, which the page reports as a format problem rather than a wrong answer. `engine-test.js` tests it (71 tests, including each kind of
+problems. Text that cannot be read raises an `InputError`, which the page reports as a format problem rather than a wrong answer. `engine-test.js` tests it (83 tests, including each kind of
 practice problem with 60 random seeds: the stored answer passes its own
-check, and wrong answers fail).
+check, and wrong answers fail; and the formulas of the Predict–Explore–
+Explain activities, which `site/explore.js` evaluates).
 
 ### What a student downloads
 
@@ -188,11 +249,12 @@ renamed id never breaks the build.
 | `[[prerequisite]]` | For a `section`: `needs`, each with an `id` and `why`, or a `text` for knowledge outside the notes (trigonometry). |
 | `[[relation]]` | Statements that are `equivalent` or that `leads-to` one another, with the ids that state each part. |
 | `[[application]]` | A short real-world use (`title`, `body`, `refs`). Searched with the notes. |
+| `[[explore]]` | A Predict–Explore–Explain activity: `topic`, `section`, `title`, `setup`, the prediction (`predict`, `choices`, `answer`, `feedback` for each choice), the sliders (`params`: `name` (one letter), `label`, `min`, `max`, `step`, `start`, and `unit = "°"` for an angle in degrees), the `matrix` (its four entries, row by row, as formulas in the sliders: numbers, `+ - * / ^`, parentheses, `sin cos tan sqrt abs`, `pi`, and `deg` for \(\pi/180\), as in `cos(t*deg)`), what the explorer reports (`show`: `matrix`, `images`, `area`, `lengths`, `angle`, `shape`, `vectors`), optional `lines` (`through` a direction) and `vectors` (`at` a point) to draw, the letter of the transformation (`name`, default `T`), the `explore` instructions, the `explain`ation and its `refs`, and a `[explore.followup]` question as in the quiz. The build checks every formula at the ends of the sliders and leaves out an activity it cannot draw. |
 | `[styles]` | Ids whose kind of explanation differs from the default for their kind (proofs and theorems rigorous, figures geometric, remarks and paragraphs intuitive, definitions algebraic, examples algebraic). |
 
 The Chapter 3 file (9 topics, 60 hints for its 30 examples, 21 questions,
-11 misconceptions, 6 relations, 4 applications, prerequisites for its three
-sections) was written by Claude from the text of the chapter in December
+11 misconceptions, 6 relations, 4 applications, 5 Predict–Explore–Explain
+activities, prerequisites for its three sections) was written by Claude from the text of the chapter in December
 2026 and has not been checked: it is marked as a draft at its top.
 
 ## Building it
@@ -279,6 +341,8 @@ an answer are shown from a score of 0.62.
 | `scripts/companion/site/engine.js` | Exact arithmetic: checks, claims, practice problems |
 | `scripts/companion/site/index.html`, `companion.js`, `companion.css` | The companion page, the two searches, results and settings |
 | `scripts/companion/site/modes.js` | Hints, tests, visualize, connections, checks, prerequisites, study |
+| `scripts/companion/site/explore.js` | Predict, explore, explain: the formulas, the picture, the readouts and the three steps |
+| `scripts/companion/site/editor.js` | The matrix editor |
 | `scripts/companion/site/study.js` | The study history and settings, in the browser only |
 | `scripts/companion/site/launcher.js` | The button, panel, selection actions and distraction-free reading on the book's pages |
 | `scripts/companion/package.json`, `package-lock.json` | transformers.js 4.3.2, pinned (the build uses it in Node; the browser gets the same version from the CDN) |

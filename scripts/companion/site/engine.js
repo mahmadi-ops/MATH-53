@@ -43,6 +43,7 @@ export class Q {
     // "3", "-2/5", "0.25", "1e2" is not accepted (no exponents)
     static parse(s) {
         s = String(s).trim().replace(/−/g, "-");
+        if (s === "?") throw new InputError("An entry is still empty (the matrix editor shows it as ?).");
         let m = s.match(/^([+-]?\d+)\s*\/\s*([+-]?\d+)$/);
         if (m && BigInt(m[2]) === 0n) throw new InputError(`"${s}" divides by zero.`);
         if (m) return new Q(BigInt(m[1]), BigInt(m[2]));
@@ -132,7 +133,9 @@ export function parseSteps(text) {
         try {
             return parseMatrix(b);
         } catch (error) {
-            throw new InputError(`Step ${i + 1}: ${error.message}`);
+            // Numbered as checkSteps and the matrix editor number them: the
+            // matrix the student started with, then step 1, step 2, ...
+            throw new InputError(`${i === 0 ? "The matrix you started with" : `Step ${i}`}: ${error.message}`);
         }
     });
 }
@@ -772,7 +775,7 @@ export function makeProblem(kind, seed = Date.now()) {
         return {
             kind, seed,
             prompt: `Let \\(T : \\mathbb{R}^${n} \\to \\mathbb{R}^${m}\\) be the linear transformation \\[${formulaTex(A)}.\\] Find the matrix \\(A\\) of \\(T\\).`,
-            inputs: [{ name: "A", label: `Your matrix (${m} rows): rows separated by ; as in [1 2; 3 4]`, type: "matrix" }],
+            inputs: [{ name: "A", label: `Your matrix (${m} rows): rows separated by ; as in [1 2; 3 4]`, type: "matrix", rows: m, cols: n }],
             check: (ans) => (sameMatrix(A, ans.A) ? [true, "Correct."] : [false, `Not quite. The columns are \\(T(\\vec{e}_1), \\ldots, T(\\vec{e}_${n})\\): put one variable equal to 1 and the others equal to 0.`]),
             solution: [`\\(T(\\vec{e}_j)\\) is the \\(j\\)th column (Theorem 3.15): \\(A = ${texMatrix(A)}\\).`],
             answer: { A: plainMatrix(A) },
@@ -836,7 +839,7 @@ export function makeProblem(kind, seed = Date.now()) {
         return {
             kind, seed,
             prompt: `Is the transformation \\[${formula}\\] linear? If it is, give its matrix.`,
-            inputs: [{ name: "lin", label: "Linear?", type: "yesno" }, { name: "A", label: "Its matrix, if linear (leave empty if not)", type: "matrix", optional: true }],
+            inputs: [{ name: "lin", label: "Linear?", type: "yesno" }, { name: "A", label: "Its matrix, if linear (leave empty if not)", type: "matrix", optional: true, rows: 2, cols: 2 }],
             check: (ans) => {
                 if ((ans.lin === "yes") !== linear) return [false, linear ? "Not quite: every entry is a combination of x and y with constant coefficients, so T is a matrix transformation." : "Not quite: look for a constant term, a square or a product. Try T(0) or T(2x)."];
                 if (!linear) return [true, `Correct. ${twist === "constant" ? "T(0) ≠ 0" : "Doubling the input does not double the output"}, so T is not linear.`];
@@ -871,7 +874,7 @@ export function makeProblem(kind, seed = Date.now()) {
         return {
             kind, seed,
             prompt: `Let \\(T : \\mathbb{R}^2 \\to \\mathbb{R}^2\\) be ${name}. Find its matrix \\(A\\), and compute \\(T${texVector(x)}\\).`,
-            inputs: [{ name: "A", label: "Your matrix, as in [1 2; 3 4]", type: "matrix" }, { name: "y", label: "The image, as in (1, 2)", type: "vector" }],
+            inputs: [{ name: "A", label: "Your matrix, as in [1 2; 3 4]", type: "matrix", rows: 2, cols: 2 }, { name: "y", label: "The image, as in (1, 2)", type: "vector" }],
             check: (ans) => {
                 const okA = sameMatrix(A, ans.A), okY = vecEqual(parseVector(ans.y), y);
                 return [okA && okY, okA && okY ? "Correct." : `${okA ? "The matrix is right" : "The matrix is not right: find where e₁ and e₂ go, and use them as columns"}; ${okY ? "the image is right" : "the image is not right"}.`];

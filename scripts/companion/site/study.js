@@ -17,7 +17,7 @@ function write(key, value) {
     try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) { /* private mode */ }
 }
 
-const empty = () => ({ bookmarks: [], quiz: {}, answered: {}, hints: {}, practice: {} });
+const empty = () => ({ bookmarks: [], quiz: {}, answered: {}, hints: {}, practice: {}, explore: {} });
 
 export const study = {
     load() { return Object.assign(empty(), read(KEY, {})); },
@@ -71,6 +71,20 @@ export const study = {
         const s = this.load();
         const p = (s.practice[kind] = s.practice[kind] || { right: 0, wrong: 0, corrected: 0 });
         p.corrected = (p.corrected || 0) + 1;
+        this.save(s);
+    },
+
+    // A Predict–Explore–Explain activity: how often it was done, and how
+    // often the prediction matched what the picture showed.  Predictions
+    // are guesses made before looking, so they never count as mistakes
+    // (weakTopics does not read them); the follow-up question is recorded
+    // with recordQuiz.
+    recordExplore(id, matched) {
+        const s = this.load();
+        const e = (s.explore[id] = s.explore[id] || { tries: 0, matched: 0, last: 0 });
+        e.tries++;
+        if (matched) e.matched++;
+        e.last = Date.now();
         this.save(s);
     },
 
