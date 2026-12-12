@@ -510,8 +510,11 @@ the buttons are icons, and the section button shows the section number.
   the student notes, for both PDFs (`baseurl` in the publication files).
 - The handouts and the projects have no PDFs and no buttons.
 
-Locally, `scripts/build-site.sh` needs xelatex and the fonts of the
-devcontainer image, and takes about two minutes.
+The image the workflows build in lacks a few LaTeX packages and fonts that
+the PDFs need, so both workflows run `scripts/ci-latex-setup.sh` first; it
+says which and why. Locally, `scripts/build-site.sh` needs a full TeX Live
+(xelatex, TeX Gyre Pagella, Inconsolata, mathpazo) and takes about two
+minutes.
 
 ## Deploying
 

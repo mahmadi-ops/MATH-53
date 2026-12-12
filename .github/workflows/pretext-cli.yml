@@ -40,6 +40,9 @@ jobs:
             - name: install local ptx files
               run: pretext --version
 
+            - name: LaTeX packages and fonts for the PDFs
+              run: scripts/ci-latex-setup.sh
+
             - name: build deploy targets
               # Figures and browser previews are reviewed and committed by authors.
               run: |

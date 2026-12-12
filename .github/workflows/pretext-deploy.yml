@@ -59,6 +59,10 @@ jobs:
       - name: install local ptx files
         run: pretext --version
 
+      - name: LaTeX packages and fonts for the PDFs
+        # The image's TinyTeX lacks a few that the PDFs need (see the script).
+        run: scripts/ci-latex-setup.sh
+
       - name: build deploy targets and PDFs
         # Publish the reviewed SVGs and previews committed with their sources.
         # Figure regeneration is an authoring step (see scripts/FIGURES.md).
