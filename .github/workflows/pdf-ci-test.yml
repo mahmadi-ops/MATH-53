@@ -27,7 +27,7 @@ jobs:
           year="$(tlmgr --version | sed -n 's/.*version \([0-9]\{4\}\).*/\1/p' | head -1)"
           echo "TeX Live year: $year"
           tlmgr option repository "https://ftp.math.utah.edu/pub/tex/historic/systems/texlive/$year/tlnet-final"
-          tlmgr install footnotehyper tex-gyre 2>&1 | tail -2
+          tlmgr install footnotehyper tex-gyre palatino mathpazo fpl 2>&1 | tail -2
           which fc-cache fc-list; ls /etc/fonts/conf.d | head -3
           dir="$(kpsewhich -var-value TEXMFDIST)/fonts/opentype/public/tex-gyre"
           printf '<?xml version="1.0"?>\n<!DOCTYPE fontconfig SYSTEM "fonts.dtd">\n<fontconfig><dir>%s</dir></fontconfig>\n' "$dir" > /etc/fonts/conf.d/09-tinytex-fonts.conf
@@ -53,6 +53,8 @@ jobs:
               fi
               file="$(grep -o -m1 "File \`[^']*' not found" "output-$target.log" | sed "s/File \`\(.*\)' not found/\1/")"
               font="$(grep -o -m1 'The font "[^"]*"' "output-$target.log" | sed 's/The font "\(.*\)"/\1/')"
+              tfm="$(grep -o -m1 "I can't find file \`[^']*'" "output-$target.log" | sed "s/.*\`\(.*\)'/\1/")"
+              if [ -z "$file" ] && [ -z "$font" ] && [ -n "$tfm" ]; then file="$tfm.tfm"; fi
               pkg=""
               if [ -n "$file" ]; then
                 pkg="$(tlmgr search --global --file "/$file" 2>&1 | grep -E '^[A-Za-z0-9._-]+:$' | head -1 | tr -d ':')"
