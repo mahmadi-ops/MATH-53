@@ -14,8 +14,8 @@ things and nothing else:
 Each result is shown as it is in the notes (title, number, the statement
 with its mathematics typeset) with a link that opens it in place, unfolded.
 The companion never writes an answer: it only finds and shows the notes.
-Nothing is sent anywhere and there is no account, key or sign-in: the search
-runs in the reader's browser.
+Nothing typed is sent anywhere and there is no account, key or sign-in: the
+search runs in the reader's browser.
 
 **Status (December 2026): a prototype.** It is in the complete book only, and
 it searches Chapter 1. The student notes, the handouts and the projects do not
@@ -39,14 +39,18 @@ At build time, `scripts/companion/build.py`
    revision and checked against their published hashes.
 3. writes `full/companion/`: the page (`index.html`, `companion.js`,
    `companion.css`, `core.js`), the index (`index.json`, about 180 KB for
-   Chapter 1), the model, and the runtime (`vendor/`: transformers.js and the
-   ONNX runtime's WebAssembly, about 15 MB together). About 50 MB in all.
+   Chapter 1), the model, and the ONNX runtime's WebAssembly (`vendor/`,
+   about 14 MB). About 50 MB in all. transformers.js itself (0.6 MB) is
+   loaded from the jsdelivr CDN, as MathJax is, at the version pinned in
+   `package-lock.json`: served from the site, its minified bundle trips
+   GitHub's secret scanning (a false "Mistral AI API key"), which then
+   refuses the push to `gh-pages`.
 4. adds one line, `<script data-companion="search"
    src="companion/launcher.js" defer>`, to every page of `full/`.
    `launcher.js` draws the button and the panel.
 
-In the browser, the first search downloads the model and the runtime from the
-site (about 50 MB, once; the browser keeps them). The question is embedded by
+In the browser, the first search downloads the model and the runtime (about
+50 MB, once; the browser keeps them). The question is embedded by
 the same model, and the units are ranked by how close their meaning is,
 blended (for questions only) with the words they share (BM25). The same file,
 `site/core.js`, does the text handling and the ranking at build time and in
@@ -122,4 +126,4 @@ off-topic ones.
 | `scripts/companion/site/core.js` | Text handling and ranking, shared by build and browser |
 | `scripts/companion/site/index.html`, `companion.js`, `companion.css` | The companion page |
 | `scripts/companion/site/launcher.js` | The button and panel on the book's pages |
-| `scripts/companion/package.json`, `package-lock.json` | transformers.js 4.3.2, pinned |
+| `scripts/companion/package.json`, `package-lock.json` | transformers.js 4.3.2, pinned (the build uses it in Node; the browser gets the same version from the CDN) |

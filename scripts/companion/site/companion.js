@@ -83,7 +83,12 @@ async function loadIndex() {
     const response = await fetch("index.json");
     if (!response.ok) throw new Error(`index.json: ${response.status}`);
     const data = await response.json();
-    index = { units: data.units, vectors: data.units.map((u) => fromBase64(u.v)), dtype: data.dtype || "q8" };
+    index = {
+        units: data.units,
+        vectors: data.units.map((u) => fromBase64(u.v)),
+        dtype: data.dtype || "q8",
+        transformers: data.transformers,
+    };
     keywords = new Keywords(data.units);
     const chapters = data.chapters || [];
     scopeText = chapters.length === 1 ? `Chapter ${chapters[0]}` : `Chapters ${chapters.join(", ")}`;
@@ -99,7 +104,9 @@ function loadModel() {
     modelPromise = (async () => {
         if (typeof WebAssembly !== "object") throw new Error("no WebAssembly");
         const here = new URL(".", import.meta.url);
-        const { pipeline, env } = await import("./vendor/transformers.min.js");
+        // transformers.js from the CDN, at the version the index was built
+        // with; the model and the WebAssembly come from this site.
+        const { pipeline, env } = await import(index.transformers);
         env.allowRemoteModels = false;
         env.allowLocalModels = true;
         // A path, not a full URL: with a URL, transformers.js takes the

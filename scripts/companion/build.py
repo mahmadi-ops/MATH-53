@@ -23,8 +23,8 @@ scripts/unlist-full-book.py; scripts/build-site.sh does.  It
      their published hashes) unless --model-dir gives them,
   3. embeds every unit with that model (embed.js, Node),
   4. writes the companion into full/companion/: the page, the index, the
-     model, and the two files of the runtime (transformers.js and the ONNX
-     runtime's WebAssembly), and
+     model, and the ONNX runtime's WebAssembly (transformers.js itself comes
+     from the jsdelivr CDN, at the pinned version), and
   5. adds one <script> line to every page of full/ for the button.
 
 Step 5 runs last, so a failure leaves no button behind; the folder is removed
@@ -64,11 +64,20 @@ MODEL_FILES = {
 DTYPE_FILE = {"q8": "onnx/model_quantized.onnx", "fp32": "onnx/model.onnx"}
 
 SITE_FILES = ["index.html", "companion.js", "companion.css", "core.js", "launcher.js"]
+# The ONNX runtime's WebAssembly is served with the book.  transformers.js
+# itself is loaded from the jsdelivr CDN (as MathJax is), at the version in
+# package-lock.json: GitHub's secret scanning mistakes a string in its
+# minified bundle for an API key and refuses the push to gh-pages.
 RUNTIME = {
-    "transformers.min.js": "node_modules/@huggingface/transformers/dist/transformers.min.js",
     "ort-wasm-simd-threaded.mjs": "node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.mjs",
     "ort-wasm-simd-threaded.wasm": "node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.wasm",
 }
+CDN = "https://cdn.jsdelivr.net/npm/@huggingface/transformers@{version}/dist/transformers.min.js"
+
+
+def transformers_version():
+    package = HERE / "node_modules" / "@huggingface" / "transformers" / "package.json"
+    return json.loads(package.read_text(encoding="utf-8"))["version"]
 FOLDER = "companion"
 TAG = '<script data-companion="search" src="companion/launcher.js" defer></script>'
 
@@ -226,6 +235,7 @@ def main():
                 "macros": extract.macros(pages[0]),
                 "built": time.strftime("%Y-%m-%d %H:%M UTC", time.gmtime()),
                 "revision": REVISION,
+                "transformers": CDN.format(version=transformers_version()),
                 "units": units,
             }), encoding="utf-8")
             subprocess.run(["node", str(HERE / "embed.js"), str(units_path), str(out / "index.json"),
