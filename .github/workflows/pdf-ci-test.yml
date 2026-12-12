@@ -27,7 +27,12 @@ jobs:
           year="$(tlmgr --version | sed -n 's/.*version \([0-9]\{4\}\).*/\1/p' | head -1)"
           echo "TeX Live year: $year"
           tlmgr option repository "https://ftp.math.utah.edu/pub/tex/historic/systems/texlive/$year/tlnet-final"
-          echo "--- raw search:"; tlmgr search --global --file /footnotehyper.sty 2>&1 | tail -8; echo "---"
+          tlmgr install footnotehyper tex-gyre 2>&1 | tail -2
+          which fc-cache fc-list; ls /etc/fonts/conf.d | head -3
+          dir="$(kpsewhich -var-value TEXMFDIST)/fonts/opentype/public/tex-gyre"
+          printf '<?xml version="1.0"?>\n<!DOCTYPE fontconfig SYSTEM "fonts.dtd">\n<fontconfig><dir>%s</dir></fontconfig>\n' "$dir" > /etc/fonts/conf.d/09-tinytex-fonts.conf
+          cat /etc/fonts/conf.d/09-tinytex-fonts.conf
+          fc-cache -f > /dev/null; fc-list | grep -i pagella | head -2
           installed=()
           inst() {
             out="$(tlmgr install "$@" 2>&1)"; echo "$out" | tail -5
