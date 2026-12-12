@@ -121,6 +121,24 @@ ok(E.checkGramSchmidt("(1,1,0)\n(1,0,1)\n(0,1,1)", "(1,1,0)\n(1,-1,2)\n(-1,1,1)"
 ok(!E.checkGramSchmidt("(1,1,0)\n(1,0,1)", "(1,1,0)\n(0,0,1)").ok, "not orthogonal");
 ok(E.checkLeastSquares("[1 0; 0 1; 1 1]", "(1, 1, 0)", "(1/3, 1/3)").ok, "Example 10.108 least squares");
 ok(E.checkLeastSquares("[2 0; 0 1; 1 1]", "(1, 0, 2)", "(2/3, 2/3)").ok, "Example 10.109 least squares");
+// input problems are InputErrors, not mathematical verdicts
+const throwsInput = (f) => { try { f(); return false; } catch (error) { return error.name === "InputError"; } };
+ok(throwsInput(() => E.parseMatrix("[1 2; 3]")), "ragged matrix is an input error");
+ok(throwsInput(() => E.Q.parse("3/0")), "division by zero in input");
+ok(throwsInput(() => E.makeProblem("matrix-of-T", 5).check({ A: "[1 2; 3" })), "practice: unreadable answer is an input error");
+ok(throwsInput(() => E.checkSteps("[1 2; 3 4]")), "one matrix only");
+const invertible = [...Array(40).keys()].map((k) => E.makeProblem("inverse", k + 1)).find((p) => p.answer.inv === "yes");
+ok(throwsInput(() => invertible.check({ inv: "yes", B: "[1 2; 3" })), "new kinds: unreadable answer is an input error");
+ok(throwsInput(() => E.makeProblem("bases", 7).check({ rank: "two", col: "(1,2,3)", nul: "(1,0,0)" })), "new kinds: unreadable number is an input error");
+
+// naming the operation of a step
+const step = (a, b) => E.describeStep(M(a), M(b));
+ok(step("[0 2; 1 1; 2 4]", "[1 1; 0 2; 2 4]").kind === "interchange", "interchange named");
+ok(/-2r_1 \+ r_3/.test(step("[1 1; 0 2; 2 4]", "[1 1; 0 2; 0 2]").text), "replacement named as in Example 1.35");
+ok(step("[1 2; 0 4]", "[1 2; 0 1]").kind === "scaling", "scaling named");
+ok(step("[1 2 3; 2 1 0; 3 1 1]", "[1 2 3; 0 -3 -6; 0 -5 -8]").kind === "replacements", "two replacements with one pivot row");
+ok(step("[1 2; 3 4]", "[2 4; 0 -2]").kind === "combined", "not a single operation");
+ok(/Step 1: .*replacement/.test(E.checkSteps("[1 2 | 3; 2 1 | 0] -> [1 2 | 3; 0 -3 | -6]").lines.join(" ")), "checkSteps names the step");
 
 // practice problems: the stored answer passes, a wrong one fails
 for (const kind of Object.keys(E.PRACTICE_KINDS)) {

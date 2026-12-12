@@ -23,13 +23,13 @@ model below); the others work without it.
 | --- | --- |
 | **Ask a question** | The three parts of the notes that answer it best (definitions, theorems, remarks, proofs, paragraphs, and the authored misconceptions and applications), then up to two worked examples on the same idea. |
 | **Find a similar example** | The three examples of the notes most like the pasted problem. |
-| **Give me a hint** | Finds the closest worked example and gives its two hints, one at a time, with five minutes to think between them; then the worked example itself. Hints already given for a problem come back when the student returns to it. Examples without authored hints get two hints built from the ideas they refer to. |
-| **Test my understanding** | *Concept questions* (multiple choice, with feedback on every choice and the parts of the notes to review after a wrong answer). The next question depends on the last answer: a right answer leads to its follow-up, a wrong one to an easier question on the same topic; questions on the section being read come first. *Practice problems*: made up at random (six kinds: matrix of \(T\), images, one-to-one and onto, linear or not, rotations/reflections/projections/shears, is \(\vec b\) in the range) and checked exactly, with the answer on request. |
+| **Give me a hint** | Finds the closest worked example and gives its two hints, one at a time, with five minutes to think between them; then the worked example itself. Hints already given for a problem come back when the student returns to it. The five minutes are a nudge, kept in the browser: a student who clears the browser's storage starts again, so the delay is not enforced. Examples without authored hints get two hints built from the ideas they refer to. |
+| **Test my understanding** | *Concept questions* (multiple choice, with feedback on every choice and the parts of the notes to review after a wrong answer). The next question depends on the last answer: a right answer leads to its follow-up, a wrong one to an easier question on the same topic; questions on the section being read come first. *Practice problems*: made up at random (six kinds: matrix of \(T\), images, one-to-one and onto, linear or not, rotations/reflections/projections/shears, is \(\vec b\) in the range) and checked exactly, with the answer on request. An answer that cannot be read (say, a matrix with a missing entry) is reported as a format problem and not counted. The session score and the history count first attempts; a question or problem answered right after a wrong first attempt (without revealing the answer) is recorded separately as corrected. *Start again* resets the questions and the session score. |
 | **Help me visualize** | The figures of the notes that match (with their text descriptions, and the interactive ones playable in the panel), and an explorer of \(T(\vec x) = A\vec x\) for the student's own matrix (up to \(3 \times 3\)), with a description in words of its range, pivots, and whether it is one-to-one or onto. |
 | **Connect the concepts** | For a definition, theorem or remark: the authored equivalences ("One-to-one, in five ways") and what it builds on, what uses it and which examples use it, from the cross-references of the notes. A small map shows the same, for sighted readers; the lists carry everything. |
-| **Check my work** | Exact checks, with fractions: a row reduction step by step (finds the first wrong step), a reduced row-echelon form, a solution of a system (particular solution and directions), a matrix–vector product, the matrix of a linear transformation from its formula (and whether the formula is linear at all), one-to-one and onto, an eigenvector, and a claim about every matrix of one size, refuted with a counterexample when it is false. |
+| **Check my work** | Exact checks, with fractions: a row reduction step by step (it checks that each matrix is row equivalent to the one before, so it finds the first arithmetic slip, and names the row operation of each step when it is a single elementary operation or several replacements using one unchanged row, as the book writes them; a step that combines operations is called correct but not elementary), a reduced row-echelon form, a solution of a system (particular solution and directions), a matrix–vector product, the matrix of a linear transformation from its formula (and whether the formula is linear at all), one-to-one and onto, an eigenvector, and a claim about every matrix of one size, refuted with a counterexample when it is false. |
 | **Review prerequisites** | For each section of the searched chapters: what it builds on, with why (authored), and the earlier parts it refers to (from its cross-references). |
-| **My study** | A study guide (the topics with the most wrong answers, what to read, a button to practise), results by topic, practice results, the problems hints were asked for, and saved results. Kept in the browser (`localStorage`) and cleared with one button. |
+| **My study** | A study guide (the topics missed most often at the first attempt, what to read, a button to practise), results by topic (right at the first attempt, missed at the first attempt, corrected later), practice results, the problems hints were asked for, and saved results. Kept in the browser (`localStorage`) and cleared with one button. |
 
 In the book, selecting text shows four actions: **Explain this**, **Why is
 this true?**, **Show geometrically** and **Find a related theorem**. They
@@ -125,7 +125,7 @@ that says so.
 `site/engine.js` is the exact arithmetic (fractions with `BigInt`): row
 reduction, products, solutions, the parser of formulas such as
 `T(x, y) = (x + 2y, 3x - y)`, the checks, the claims, and the practice
-problems. `engine-test.js` tests it (61 tests, including each kind of
+problems. Text that cannot be read raises an `InputError`, which the page reports as a format problem rather than a wrong answer. `engine-test.js` tests it (71 tests, including each kind of
 practice problem with 60 random seeds: the stored answer passes its own
 check, and wrong answers fail).
 
@@ -218,8 +218,9 @@ cd output && python3 -m http.server 8000     # http://localhost:8000/full/
 ```
 
 The companion page also opens on its own, at `full/companion/index.html`.
-Adding `?wait=5` to its address shortens the five minutes between hints to
-five seconds, for trying the hints out.
+On a local copy (an address on `localhost` or `127.0.0.1`), adding
+`?wait=5` to its address shortens the five minutes between hints to five
+seconds, for trying the hints out; the published site ignores it.
 
 To test the arithmetic, and to see how well the search finds things:
 

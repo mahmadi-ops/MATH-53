@@ -409,13 +409,13 @@ followup = "q3-1to1-meaning"
 id = "q3-1to1-meaning"
 topic = "one-to-one"
 level = 2
-question = '''\(T : \R^2 \to \R^3\) is one-to-one. Which statement must be true?'''
+question = '''A linear transformation \(T : \R^2 \to \R^3\) is one-to-one. Which statement must be true?'''
 choices = ['''For every \(\vec{b} \in \R^3\), \(T(\vec{x}) = \vec{b}\) has exactly one solution.''', '''For every \(\vec{b} \in \R^3\), \(T(\vec{x}) = \vec{b}\) has at most one solution.''', '''\(T\) is onto.''', '''The columns of its matrix span \(\R^3\).''']
 answer = 1
 feedback = [
 '''Not quite. One-to-one rules out two solutions; it does not promise one. Vectors outside the range have none (Example 3.37).''',
 '''Right. No two inputs share an output, so each \(\vec{b}\) comes from at most one input.''',
-'''Not quite. A \(3 \times 2\) matrix has at most 2 pivots, so it cannot have one in each of its 3 rows (Remark 3.39).''',
+'''Not quite. The matrix of \(T\) is \(3 \times 2\), with at most 2 pivots, so it cannot have one in each of its 3 rows (Remark 3.39).''',
 '''Not quite. Two vectors cannot span \(\R^3\); this would say that \(T\) is onto.''',
 ]
 review = ["eg-not-surjective-geometric", "eg-injective-true-false", "def-injective"]
@@ -470,7 +470,7 @@ review = ["rem-tall-never-surjective", "def-surjective"]
 id = "q3-not-onto-witness"
 topic = "onto"
 level = 1
-question = '''Let \(T(a, b) = (a + b,\ 0)\). Which vector shows that \(T\) is not onto?'''
+question = '''Let \(T : \R^2 \to \R^2\), \(T(a, b) = (a + b,\ 0)\). Which vector shows that \(T\) is not onto?'''
 choices = ['''\(\begin{bmatrix} 1 \\ 0 \end{bmatrix}\)''', '''\(\begin{bmatrix} 0 \\ 1 \end{bmatrix}\)''', '''\(\begin{bmatrix} 0 \\ 0 \end{bmatrix}\)''', '''\(\begin{bmatrix} 2 \\ 0 \end{bmatrix}\)''']
 answer = 1
 feedback = [
@@ -594,13 +594,13 @@ review = ["eg-mirror-from-pair", "eg-projection-from-directions"]
 id = "q3-projection"
 topic = "projection-shear"
 level = 1
-question = '''Projection into the \(x\)-axis, \(T(x, y) = (x, 0)\), is'''
+question = '''Projection into the \(x\)-axis, as a transformation \(T : \R^2 \to \R^2\) with \(T(x, y) = (x, 0)\), is'''
 choices = ['''one-to-one but not onto''', '''onto but not one-to-one''', '''neither one-to-one nor onto''', '''both one-to-one and onto''']
 answer = 2
 feedback = [
 '''Not quite. \((1, 0)\) and \((1, 5)\) have the same image, so it is not one-to-one.''',
-'''Not quite. No output has a nonzero second entry, so it is not onto.''',
-'''Right. Its matrix \(\begin{bmatrix} 1 & 0 \\ 0 & 0 \end{bmatrix}\) has one pivot: none in the second column or the second row.''',
+'''Not quite. No output has a nonzero second entry, so it is not onto \(\R^2\).''',
+'''Right. Its matrix \(\begin{bmatrix} 1 & 0 \\ 0 & 0 \end{bmatrix}\) has one pivot: none in the second column or the second row. (Onto depends on the codomain: as a map onto the \(x\)-axis itself it would be onto; into \(\R^2\) it is not.)''',
 '''Not quite. Its matrix has only one pivot.''',
 ]
 review = ["eg-projection-x-axis", "rem-square-injective-iff-surjective"]
@@ -694,8 +694,8 @@ refs = ["subsec-injective-surjective-together-2", "eg-not-injective-geometric"]
 [[misconception]]
 id = "mc3-wide-injective"
 topic = "one-to-one"
-claim = '''A transformation from \(\R^3\) to \(\R^2\) is one-to-one when its matrix has two pivots.'''
-truth = '''Two pivots make it onto. Three columns and at most two pivots always leave a free variable, so a transformation from a bigger space to a smaller one is never one-to-one (Remark 3.30).'''
+claim = '''A linear transformation from \(\R^3\) to \(\R^2\) is one-to-one when its matrix has two pivots.'''
+truth = '''Two pivots make it onto. Three columns and at most two pivots always leave a free variable, so a linear transformation from \(\R^n\) to \(\R^m\) with \(n > m\) is never one-to-one (Remark 3.30).'''
 counterexample = '''\(A = \begin{bmatrix} 1 & 0 & 1 \\ 0 & 1 & 1 \end{bmatrix}\) has two pivots and sends \((-1, -1, 1)\) and \(\vec{0}\) to the same output (Example 3.28).'''
 refs = ["rem-wide-never-injective", "eg-not-injective-geometric"]
 

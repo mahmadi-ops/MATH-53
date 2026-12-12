@@ -36,10 +36,11 @@ export const study = {
         return i < 0;
     },
 
-    // One concept question answered.
+    // A concept question answered for the first time: `right` and `wrong`
+    // count first attempts only (what the student could do unaided).
     recordQuiz(question, right) {
         const s = this.load();
-        const t = (s.quiz[question.topic] = s.quiz[question.topic] || { right: 0, wrong: 0, last: 0, lastRight: true });
+        const t = (s.quiz[question.topic] = s.quiz[question.topic] || { right: 0, wrong: 0, corrected: 0, last: 0, lastRight: true });
         if (right) t.right++; else t.wrong++;
         t.last = Date.now();
         t.lastRight = right;
@@ -47,10 +48,29 @@ export const study = {
         this.save(s);
     },
 
+    // A question first answered wrongly, then answered right on a later
+    // attempt in the same sitting: recorded separately, as eventual mastery.
+    recordCorrection(question) {
+        const s = this.load();
+        const t = (s.quiz[question.topic] = s.quiz[question.topic] || { right: 0, wrong: 0, corrected: 0, last: 0, lastRight: true });
+        t.corrected = (t.corrected || 0) + 1;
+        t.last = Date.now();
+        s.answered[question.id] = 2;
+        this.save(s);
+    },
+
+    // A practice problem: the first attempt counts as right or wrong; a later
+    // right answer to the same problem counts as corrected.
     recordPractice(kind, right) {
         const s = this.load();
-        const p = (s.practice[kind] = s.practice[kind] || { right: 0, wrong: 0 });
+        const p = (s.practice[kind] = s.practice[kind] || { right: 0, wrong: 0, corrected: 0 });
         if (right) p.right++; else p.wrong++;
+        this.save(s);
+    },
+    recordPracticeCorrection(kind) {
+        const s = this.load();
+        const p = (s.practice[kind] = s.practice[kind] || { right: 0, wrong: 0, corrected: 0 });
+        p.corrected = (p.corrected || 0) + 1;
         this.save(s);
     },
 
@@ -60,13 +80,16 @@ export const study = {
         this.save(s);
     },
 
-    // Topics to work on next: answered wrong more than right, most recent first.
+    // Topics to work on next, judged on first attempts: missed at first at
+    // least as often as answered right, or missed at first last time.  A
+    // later correction counts half way.  Most in need first.
     weakTopics(topics) {
         const s = this.load();
+        const need = (st) => st.wrong - 0.5 * (st.corrected || 0) - st.right;
         return topics
-            .map((t) => ({ topic: t, stats: s.quiz[t.key] || { right: 0, wrong: 0, last: 0 } }))
-            .filter((x) => x.stats.wrong > 0 && (x.stats.wrong >= x.stats.right || x.stats.lastRight === false))
-            .sort((a, b) => (b.stats.wrong - b.stats.right) - (a.stats.wrong - a.stats.right) || b.stats.last - a.stats.last);
+            .map((t) => ({ topic: t, stats: Object.assign({ right: 0, wrong: 0, corrected: 0, last: 0 }, s.quiz[t.key]) }))
+            .filter((x) => x.stats.wrong > 0 && (need(x.stats) >= 0 || x.stats.lastRight === false))
+            .sort((a, b) => need(b.stats) - need(a.stats) || b.stats.last - a.stats.last);
     },
 };
 
