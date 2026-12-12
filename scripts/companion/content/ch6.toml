@@ -1,0 +1,367 @@
+# Teaching content of the learning companion for Chapter 6 (scripts/COMPANION.md).
+#
+# DRAFT for review: written by Claude in December 2026 from the text of
+# Chapter 6, not yet checked by the author of the notes.  Change anything.
+# Format: see ch1.toml.
+
+chapter = 6
+
+# ---------------------------------------------------------------- topics
+
+[[topic]]
+key = "cofactor"
+name = "Minors, cofactors and cofactor expansion"
+section = "sec-cofactor-expansion"
+units = ["def-minor-cofactor", "def-cofactor-expansion", "rem-choose-row-with-zeros", "thm-triangular-determinant"]
+
+[[topic]]
+key = "det-row-ops"
+name = "Determinants and row operations"
+section = "sec-determinants-row-operations"
+units = ["thm-row-ops-determinant", "eg-det-by-row-reduction", "thm-det-scalar-multiple"]
+
+[[topic]]
+key = "det-rules"
+name = "Determinants of products, inverses and transposes"
+section = "sec-determinants-inverses-products"
+units = ["thm-det-nonzero-iff-invertible", "thm-det-product", "cor-det-inverse", "thm-det-transpose"]
+
+[[topic]]
+key = "det-volume"
+name = "The determinant as area and volume"
+section = "sec-determinant-volume"
+units = ["thm-volume-det", "lem-image-parallelepiped", "lem-triple-product", "eg-volume-scaling"]
+
+# ----------------------------------------------------------------- hints
+
+[[hint]]
+example = "eg-minor-cofactor"
+hints = [
+'''\(\operatorname{minor}(A)_{21}\) is the determinant of what is left after deleting row 2 and column 1 (Definition 6.2).''',
+'''Compute that \(2 \times 2\) determinant, then multiply by the sign \((-1)^{2+1}\) to get \(C_{21}\).''',
+]
+
+[[hint]]
+example = "eg-cofactor-expansion"
+hints = [
+'''Along row 1: \(\det A = a_{11}C_{11} + a_{12}C_{12} + a_{13}C_{13}\) (Definition 6.4). The zero entry saves one minor.''',
+'''Along column 3 the signs are \(+, -, +\) going down. Both expansions must give the same number.''',
+]
+
+[[hint]]
+example = "eg-four-by-four-det"
+hints = [
+'''Choose the row or column with the most zeros (Remark 6.6).''',
+'''Row 4 has two zeros, so only two \(3 \times 3\) minors are needed; each of them again has a row with two zeros.''',
+]
+
+[[hint]]
+example = "eg-row-ops-on-determinant"
+hints = [
+'''Compute \(\det B_1\), \(\det B_2\), \(\det B_3\) by expanding along the row or column that holds the \(4\).''',
+'''Compare each with \(\det A = -4\): an interchange, a scaling by \(-3\), and a replacement.''',
+]
+
+[[hint]]
+example = "eg-det-by-row-reduction"
+hints = [
+'''Reduce \(A\) to triangular form, keeping track of how each operation changes the determinant (Theorem 6.11).''',
+'''Start with \(r_1 \leftrightarrow r_2\) (one sign change), then use replacements only. The determinant of the triangular matrix is the product of its diagonal (Theorem 6.9).''',
+]
+
+[[hint]]
+example = "eg-det-scalar-multiple"
+hints = [
+'''\(-3A\) multiplies every row of \(A\) by \(-3\), and there are three rows.''',
+'''Each row scaled by \(-3\) multiplies the determinant by \(-3\) (Theorem 6.11), so \(\det(-3A) = (-3)^3 \det A\) (Theorem 6.14).''',
+]
+
+[[hint]]
+example = "eg-noninvertible-product"
+hints = [
+'''Prove the contrapositive: if \(AB\) is invertible, then \(A\) is invertible.''',
+'''If \((AB)C = I\), regroup as \(A(BC) = I\) and use condition 8 of Theorem 4.68.''',
+]
+
+[[hint]]
+example = "eg-det-elementary-product"
+hints = [
+'''Left multiplication by \(E\) performs a row operation on \(M\) (Observation 4.60).''',
+'''Check the three kinds of \(E\) one by one: find \(\det E\) and compare \(\det(EM)\) with \(\det M\) using Theorem 6.11.''',
+]
+
+[[hint]]
+example = "eg-det-big-expression"
+hints = [
+'''Split the determinant of the product into a product of determinants (Theorem 6.19).''',
+'''The factor \(2\) contributes \(2^4\) (Theorem 6.14), inverses give reciprocals (Corollary 6.20), and transposes change nothing (Theorem 6.21).''',
+]
+
+[[hint]]
+example = "eg-polar-jacobian"
+hints = [
+'''The Jacobian matrix collects the four partial derivatives of \(x = r\cos\theta\), \(y = r\sin\theta\).''',
+'''Take the \(2 \times 2\) determinant and simplify with \(\cos^2\theta + \sin^2\theta = 1\). It measures how much a small rectangle in \((r, \theta)\) is stretched.''',
+]
+
+[[hint]]
+example = "eg-volume-scaling"
+hints = [
+'''The image of the unit cube is the parallelepiped spanned by the columns of \(A\) (Lemma 6.38).''',
+'''Compute \(\det A\) by expanding along the third row, and compare with the triple product of the three columns.''',
+]
+
+# ------------------------------------------------------------------ quiz
+
+[[quiz]]
+id = "q6-sign"
+topic = "cofactor"
+level = 1
+question = '''The cofactor \(C_{23}\) of a \(3 \times 3\) matrix equals'''
+choices = ['''\(\operatorname{minor}(A)_{23}\)''', '''\(-\operatorname{minor}(A)_{23}\)''', '''\(a_{23}\)''', '''\(-a_{23}\)''']
+answer = 1
+feedback = [
+'''Not quite: the sign of position \((2,3)\) is \((-1)^{5} = -1\).''',
+'''Right (Definition 6.2).''',
+'''Not quite: a cofactor is a signed minor, a determinant of a smaller matrix.''',
+'''Not quite: a cofactor is a signed minor, not a signed entry.''',
+]
+review = ["def-minor-cofactor"]
+followup = "q6-triangular"
+
+[[quiz]]
+id = "q6-triangular"
+topic = "cofactor"
+level = 1
+question = '''The determinant of \(\begin{bmatrix} 2 & 7 & -1 \\ 0 & 3 & 5 \\ 0 & 0 & -4 \end{bmatrix}\) is'''
+choices = ['''\(-24\)''', '''\(24\)''', '''\(1\)''', '''\(0\)''']
+answer = 0
+feedback = [
+'''Right: a triangular matrix has determinant equal to the product of its diagonal, \(2 \cdot 3 \cdot (-4)\) (Theorem 6.9).''',
+'''Not quite: watch the sign of \(-4\).''',
+'''Not quite: that adds the diagonal; the determinant multiplies it.''',
+'''Not quite: no diagonal entry is zero.''',
+]
+review = ["thm-triangular-determinant"]
+
+[[quiz]]
+id = "q6-row-swap"
+topic = "det-row-ops"
+level = 1
+question = '''\(B\) is obtained from \(A\) by interchanging two rows and then multiplying a row by \(5\). Then \(\det B\) equals'''
+choices = ['''\(5\det A\)''', '''\(-5\det A\)''', '''\(-\det A\)''', '''\(\det A\)''']
+answer = 1
+feedback = [
+'''Not quite: the interchange also flips the sign.''',
+'''Right: the interchange gives \(-1\), the scaling \(5\) (Theorem 6.11).''',
+'''Not quite: the scaling multiplies by \(5\).''',
+'''Not quite: both operations change the determinant.''',
+]
+review = ["thm-row-ops-determinant", "eg-row-ops-on-determinant"]
+followup = "q6-replacement"
+
+[[quiz]]
+id = "q6-replacement"
+topic = "det-row-ops"
+level = 1
+question = '''Adding \(7\) times row 1 to row 3 of a matrix changes its determinant by'''
+choices = ['''a factor \(7\)''', '''adding \(7\)''', '''nothing''', '''a factor \(-1\)''']
+answer = 2
+feedback = [
+'''Not quite: only scaling a row multiplies the determinant.''',
+'''Not quite: the determinant does not change.''',
+'''Right: replacements leave the determinant alone (Theorem 6.11).''',
+'''Not quite: only interchanges change the sign.''',
+]
+review = ["thm-row-ops-determinant"]
+
+[[quiz]]
+id = "q6-scalar"
+topic = "det-row-ops"
+level = 2
+question = '''\(A\) is \(4 \times 4\) with \(\det A = 3\). Then \(\det(2A)\) is'''
+choices = ['''\(6\)''', '''\(12\)''', '''\(48\)''', '''\(24\)''']
+answer = 2
+feedback = [
+'''Not quite: \(2A\) scales every one of the 4 rows by 2.''',
+'''Not quite: the factor is \(2^4\), not \(2 \cdot 2\).''',
+'''Right: \(2^4 \cdot 3 = 48\) (Theorem 6.14).''',
+'''Not quite: \(2^3 \cdot 3\) would be for a \(3 \times 3\) matrix.''',
+]
+review = ["thm-det-scalar-multiple", "eg-det-scalar-multiple"]
+
+[[quiz]]
+id = "q6-invertible"
+topic = "det-rules"
+level = 1
+question = '''A square matrix \(A\) is invertible exactly when'''
+choices = ['''\(\det A \neq 0\)''', '''\(\det A = 1\)''', '''\(\det A > 0\)''', '''every entry is nonzero''']
+answer = 0
+feedback = [
+'''Right (Theorem 6.16).''',
+'''Not quite: \(\begin{bmatrix} 2 & 0 \\ 0 & 1 \end{bmatrix}\) has determinant 2 and is invertible.''',
+'''Not quite: negative determinants are fine.''',
+'''Not quite: entries do not decide it.''',
+]
+review = ["thm-det-nonzero-iff-invertible"]
+followup = "q6-product"
+
+[[quiz]]
+id = "q6-product"
+topic = "det-rules"
+level = 1
+question = '''\(\det A = 2\) and \(\det B = -3\) for \(3 \times 3\) matrices. Then \(\det(A^T B^{-1})\) is'''
+choices = ['''\(-\tfrac{2}{3}\)''', '''\(-6\)''', '''\(\tfrac{2}{3}\)''', '''\(-\tfrac{3}{2}\)''']
+answer = 0
+feedback = [
+'''Right: \(\det A^T = \det A\) and \(\det B^{-1} = 1/\det B\) (Theorems 6.19, 6.21, Corollary 6.20).''',
+'''Not quite: \(B^{-1}\) contributes \(1/\det B\).''',
+'''Not quite: watch the sign of \(\det B\).''',
+'''Not quite: the roles of \(A\) and \(B\) are reversed.''',
+]
+review = ["thm-det-product", "cor-det-inverse", "thm-det-transpose"]
+
+[[quiz]]
+id = "q6-sum"
+topic = "det-rules"
+level = 2
+question = '''Which rule is false in general for \(n \times n\) matrices?'''
+choices = ['''\(\det(AB) = \det A \det B\)''', '''\(\det(A + B) = \det A + \det B\)''', '''\(\det(A^T) = \det A\)''', '''\(\det(A^{-1}) = 1/\det A\) when \(A\) is invertible''']
+answer = 1
+feedback = [
+'''Not quite: this is Theorem 6.19.''',
+'''Right: \(\det(I + I) = 2^n\), but \(\det I + \det I = 2\).''',
+'''Not quite: this is Theorem 6.21.''',
+'''Not quite: this is Corollary 6.20.''',
+]
+review = ["thm-det-product"]
+
+[[quiz]]
+id = "q6-volume"
+topic = "det-volume"
+level = 1
+question = '''A linear map \(T(\vec{x}) = A\vec{x}\) of \(\R^3\) has \(\det A = -2\). A solid of volume \(5\) is mapped to a solid of volume'''
+choices = ['''\(-10\)''', '''\(10\)''', '''\(5\)''', '''\(\tfrac{5}{2}\)''']
+answer = 1
+feedback = [
+'''Not quite: volume uses \(|\det A|\).''',
+'''Right: volumes are multiplied by \(|\det A| = 2\) (Lemma 6.38).''',
+'''Not quite: the map changes volumes by \(|\det A|\).''',
+'''Not quite: the factor multiplies, it does not divide.''',
+]
+review = ["lem-image-parallelepiped", "thm-volume-det"]
+
+# --------------------------------------------------------- misconceptions
+
+[[misconception]]
+id = "mc6-sum"
+topic = "det-rules"
+claim = '''\(\det(A + B) = \det A + \det B\).'''
+truth = '''The determinant is multiplicative, \(\det(AB) = \det A\det B\), but not additive.'''
+counterexample = '''\(A = B = I_2\): \(\det(2I_2) = 4\), but \(\det I_2 + \det I_2 = 2\).'''
+refs = ["thm-det-product"]
+
+[[misconception]]
+id = "mc6-scalar"
+topic = "det-row-ops"
+claim = '''\(\det(kA) = k\det A\).'''
+truth = '''\(kA\) scales every row by \(k\), so for an \(n \times n\) matrix \(\det(kA) = k^n\det A\).'''
+counterexample = '''\(\det(2I_3) = 8\), not \(2\).'''
+refs = ["thm-det-scalar-multiple", "eg-det-scalar-multiple"]
+
+[[misconception]]
+id = "mc6-replacement"
+topic = "det-row-ops"
+claim = '''Every row operation changes the determinant.'''
+truth = '''Adding a multiple of one row to another leaves it unchanged; only interchanges (sign) and scalings (factor) change it.'''
+counterexample = '''\(\begin{bmatrix} 1 & 2 \\ 3 & 4 \end{bmatrix}\) and \(\begin{bmatrix} 1 & 2 \\ 0 & -2 \end{bmatrix}\) (after \(-3r_1 + r_2\)) both have determinant \(-2\).'''
+refs = ["thm-row-ops-determinant", "eg-row-ops-on-determinant"]
+
+[[misconception]]
+id = "mc6-negative-volume"
+topic = "det-volume"
+claim = '''A negative determinant means negative volume.'''
+truth = '''Volume is \(|\det|\); the sign of the determinant records orientation (whether the map reverses it).'''
+counterexample = '''The reflection \(\begin{bmatrix} 1 & 0 \\ 0 & -1 \end{bmatrix}\) has determinant \(-1\) and keeps every area.'''
+refs = ["thm-volume-det", "rem-why-det"]
+
+[[misconception]]
+id = "mc6-expansion-row-one"
+topic = "cofactor"
+claim = '''Cofactor expansion must be done along the first row.'''
+truth = '''Any row or column gives the same value (Definition 6.4); choose the one with the most zeros.'''
+counterexample = '''Example 6.5 expands the same matrix along row 1 and along column 3 and gets \(-5\) both times.'''
+refs = ["def-cofactor-expansion", "rem-choose-row-with-zeros", "eg-cofactor-expansion"]
+
+# --------------------------------------------------------- prerequisites
+
+[[prerequisite]]
+section = "sec-cofactor-expansion"
+needs = [
+  { id = "def-matrix", why = '''Entries \(a_{ij}\) and their positions.''' },
+  { id = "thm-two-by-two-inverse", why = '''The \(2 \times 2\) determinant \(ad - bc\) appeared there.''' },
+]
+
+[[prerequisite]]
+section = "sec-determinants-row-operations"
+needs = [
+  { id = "def-elementary-operations", why = '''Each kind of row operation has its own effect on the determinant.''' },
+  { id = "alg-row-reduction", why = '''Reducing to triangular form is the fast way to compute a determinant.''' },
+]
+
+[[prerequisite]]
+section = "sec-determinants-inverses-products"
+needs = [
+  { id = "thm-invertible-matrix-theorem", why = '''\(\det A \neq 0\) joins its list of equivalent conditions.''' },
+  { id = "obs-left-multiplication", why = '''The product rule is proved through elementary matrices.''' },
+  { id = "def-transpose", why = '''\(\det A^T = \det A\).''' },
+]
+
+[[prerequisite]]
+section = "sec-determinant-volume"
+needs = [
+  { id = "def-matrix-transformation", why = '''A matrix transformation carries a cube to a parallelepiped.''' },
+  { text = '''From multivariable calculus: partial derivatives, and change of variables in double integrals.''' },
+]
+
+# ------------------------------------------------------------- relations
+
+[[relation]]
+kind = "equivalent"
+title = '''Invertibility and the determinant'''
+statement = '''For an \(n \times n\) matrix \(A\), these say the same thing:'''
+items = [
+  { id = "def-invertible", text = '''\(A\) is invertible;''' },
+  { id = "thm-det-nonzero-iff-invertible", text = '''\(\det A \neq 0\);''' },
+  { id = "thm-volume-det", text = '''\(T_A\) does not flatten the unit cube (its image has nonzero volume).''' },
+]
+
+[[relation]]
+kind = "leads-to"
+title = '''Computing a determinant fast'''
+statement = '''How the rules combine:'''
+items = [
+  { id = "thm-row-ops-determinant", text = '''track each row operation;''' },
+  { id = "thm-triangular-determinant", text = '''reach a triangular matrix, whose determinant is the product of the diagonal;''' },
+  { id = "eg-det-by-row-reduction", text = '''undo the recorded changes.''' },
+]
+
+# ---------------------------------------------------------- applications
+
+[[application]]
+id = "app6-jacobian"
+title = '''Changing variables in integrals'''
+text = '''When an integral is computed in polar, cylindrical or spherical coordinates, the extra factor (\(r\), or \(\rho^2\sin\phi\)) is the absolute value of a Jacobian determinant: the area or volume factor of the change of variables near each point (Remark 6.40).'''
+refs = ["eg-polar-jacobian", "rem-change-of-variables"]
+
+[[application]]
+id = "app6-orientation"
+title = '''Orientation in graphics and robotics'''
+text = '''The sign of a determinant tells whether a map keeps or reverses orientation. Graphics programs use it to tell the front of a triangle from its back, and robot controllers use a determinant near zero to detect configurations where the arm loses a direction of motion.'''
+refs = ["thm-volume-det", "rem-why-det"]
+
+# ---------------------------------------------------------------- styles
+
+[styles]
+geometric = ["eg-volume-scaling", "eg-polar-jacobian", "rem-why-det", "lem-image-parallelepiped"]
+rigorous = ["eg-noninvertible-product", "eg-det-elementary-product"]

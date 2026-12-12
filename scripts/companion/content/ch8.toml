@@ -1,0 +1,332 @@
+# Teaching content of the learning companion for Chapter 8 (scripts/COMPANION.md).
+#
+# DRAFT for review: written by Claude in December 2026 from the text of
+# Chapter 8, not yet checked by the author of the notes.  Change anything.
+# Format: see ch1.toml.
+
+chapter = 8
+
+# ---------------------------------------------------------------- topics
+
+[[topic]]
+key = "eigen-basics"
+name = "Eigenvalues and eigenvectors"
+section = "sec-eigenvalues"
+units = ["def-eigenvalue", "eg-eigenvector-check", "eg-eigenvector-reflection"]
+
+[[topic]]
+key = "characteristic"
+name = "The characteristic polynomial"
+section = "sec-eigenvalues"
+units = ["def-characteristic-polynomial", "eg-characteristic-polynomial", "eg-finding-eigenvectors"]
+
+[[topic]]
+key = "diagonalization"
+name = "Diagonalization and powers"
+section = "sec-diagonalization"
+units = ["def-diagonalizable", "thm-powers-of-diagonalizable", "thm-diagonalizable-iff", "thm-characterizing-diagonalizable"]
+
+[[topic]]
+key = "multiplicity"
+name = "Multiplicity and eigenspaces"
+section = "sec-diagonalization"
+units = ["def-multiplicity", "def-basic-eigenvector", "thm-eigenspace-bases", "eg-repeated-eigenvalue"]
+
+[[topic]]
+key = "similarity"
+name = "Similar matrices"
+section = "sec-diagonalization"
+units = ["def-similar", "thm-similar-same-eigenvalues", "eg-similar-shortcut", "thm-imt-eigenvalue"]
+
+# ----------------------------------------------------------------- hints
+
+[[hint]]
+example = "eg-power-motivation"
+hints = [
+'''Multiplying \(A\) by itself 1000 times is slow. If \(A = PDP^{-1}\) with \(D\) diagonal, the middle factors cancel in \(A^k\).''',
+'''Compute \(P^{-1}AP\) with the given \(P\) (Theorem 4.36 gives \(P^{-1}\)). Powers of a diagonal matrix are powers of its diagonal entries.''',
+]
+
+[[hint]]
+example = "eg-eigenvector-check"
+hints = [
+'''\(\vec{x}\) is an eigenvector when \(A\vec{x}\) is a multiple of \(\vec{x}\) (Definition 8.6).''',
+'''Compute \(A\vec{x}\) and compare it with \(\vec{x}\): which number multiplies \(\vec{x}\)?''',
+]
+
+[[hint]]
+example = "eg-eigenvector-reflection"
+hints = [
+'''Compute \(A\vec{e}_1\) and compare it with \(\vec{e}_1\).''',
+'''Geometrically: where does the reflection in the \(x\)-axis send a vector lying on the \(x\)-axis?''',
+]
+
+[[hint]]
+example = "eg-characteristic-polynomial"
+hints = [
+'''The eigenvalues are the roots of \(\det(\lambda I - A) = 0\) (Definition 8.11).''',
+'''Write \(\lambda I - A\), take its \(2 \times 2\) determinant, and factor the quadratic.''',
+]
+
+[[hint]]
+example = "eg-finding-eigenvectors"
+hints = [
+'''For each eigenvalue \(\lambda\), the eigenvectors are the nonzero solutions of \((\lambda I - A)\vec{x} = \vec{0}\).''',
+'''Row reduce \(\lambda I - A\) for \(\lambda = 2\) and for \(\lambda = -5\); each has one free variable.''',
+]
+
+[[hint]]
+example = "eg-repeated-eigenvalue"
+hints = [
+'''Expand \(\det(\lambda I - A)\) along the first column: it has two zeros.''',
+'''One eigenvalue is repeated. Row reduce \(\lambda I - A\) for it and count the free variables: how many basic eigenvectors do you get?''',
+]
+
+[[hint]]
+example = "eg-three-distinct-eigenvalues"
+hints = [
+'''Find the characteristic polynomial and factor it; look for a factor \((\lambda - 3)\) first.''',
+'''For each of the three eigenvalues, row reduce \(\lambda I - B\); each gives one basic eigenvector.''',
+]
+
+[[hint]]
+example = "eg-similar-matrices"
+hints = [
+'''You must check \(A = P^{-1}BP\) (Definition 8.24). Find \(P^{-1}\) first.''',
+'''This \(P\) swaps the two coordinates, so \(P^{-1} = P\). Multiply \(BP\) first, then \(P^{-1}(BP)\).''',
+]
+
+[[hint]]
+example = "eg-similar-shortcut"
+hints = [
+'''Similar matrices have the same eigenvalues (Theorem 8.26). Look for a simpler matrix similar to \(A\).''',
+'''A row operation done by \(E\) on the left, followed by the inverse column operation (\(E^{-1}\) on the right), gives \(EAE^{-1}\), similar to \(A\). Try \(2R_2 + R_3\), then \(-2C_3 + C_2\).''',
+]
+
+# ------------------------------------------------------------------ quiz
+
+[[quiz]]
+id = "q8-definition"
+topic = "eigen-basics"
+level = 1
+question = '''Which statement is part of the definition of an eigenvector \(\vec{x}\) of \(A\)?'''
+choices = ['''\(\vec{x} \neq \vec{0}\)''', '''\(\lambda \neq 0\)''', '''\(\vec{x}\) has length 1''', '''\(A\) is invertible''']
+answer = 0
+feedback = [
+'''Right: \(A\vec{0} = \lambda\vec{0}\) for every \(\lambda\), so \(\vec{0}\) is excluded (Definition 8.6).''',
+'''Not quite: \(0\) can be an eigenvalue (exactly when \(A\) is not invertible).''',
+'''Not quite: any nonzero multiple of an eigenvector is an eigenvector.''',
+'''Not quite: non-invertible matrices have eigenvectors too.''',
+]
+review = ["def-eigenvalue"]
+followup = "q8-check"
+
+[[quiz]]
+id = "q8-check"
+topic = "eigen-basics"
+level = 1
+question = '''For \(A = \begin{bmatrix} 4 & 1 \\ 2 & 3 \end{bmatrix}\), the vector \(\begin{bmatrix} 1 \\ 1 \end{bmatrix}\) is an eigenvector with eigenvalue'''
+choices = ['''\(5\)''', '''\(2\)''', '''\(1\)''', '''it is not an eigenvector''']
+answer = 0
+feedback = [
+'''Right: \(A(1, 1) = (5, 5) = 5(1, 1)\).''',
+'''Not quite: compute \(A(1, 1)\).''',
+'''Not quite: compute \(A(1, 1)\).''',
+'''Not quite: \(A(1, 1)\) is a multiple of \((1, 1)\).''',
+]
+review = ["eg-eigenvector-check", "def-eigenvalue"]
+
+[[quiz]]
+id = "q8-triangular"
+topic = "characteristic"
+level = 1
+question = '''The eigenvalues of \(\begin{bmatrix} 2 & 5 & 1 \\ 0 & -1 & 7 \\ 0 & 0 & 3 \end{bmatrix}\) are'''
+choices = ['''\(2, -1, 3\)''', '''\(2, 5, 1\)''', '''\(4\)''', '''they need a long computation''']
+answer = 0
+feedback = [
+'''Right: \(\lambda I - A\) is triangular, so its determinant is \((\lambda - 2)(\lambda + 1)(\lambda - 3)\) (Theorem 6.9).''',
+'''Not quite: those are the entries of the first row.''',
+'''Not quite: that is the sum of the diagonal.''',
+'''Not quite: for a triangular matrix the eigenvalues are on the diagonal.''',
+]
+review = ["def-characteristic-polynomial", "thm-triangular-determinant"]
+
+[[quiz]]
+id = "q8-zero"
+topic = "similarity"
+level = 1
+question = '''\(0\) is an eigenvalue of a square matrix \(A\) exactly when'''
+choices = ['''\(A\) is the zero matrix''', '''\(A\) is not invertible''', '''\(A\) has a zero entry''', '''\(A\) is diagonal''']
+answer = 1
+feedback = [
+'''Not quite: many nonzero matrices have eigenvalue \(0\).''',
+'''Right: \(A\vec{x} = 0\vec{x}\) has a nonzero solution exactly when \(A\) is not invertible (Theorem 8.28).''',
+'''Not quite: entries do not decide it.''',
+'''Not quite: diagonal matrices can be invertible.''',
+]
+review = ["thm-imt-eigenvalue"]
+
+[[quiz]]
+id = "q8-diag-condition"
+topic = "diagonalization"
+level = 1
+question = '''An \(n \times n\) matrix is diagonalizable exactly when it has'''
+choices = ['''\(n\) distinct eigenvalues''', '''\(n\) linearly independent eigenvectors''', '''no zero eigenvalue''', '''nonzero determinant''']
+answer = 1
+feedback = [
+'''Not quite: \(n\) distinct eigenvalues is enough but not necessary; \(I\) is diagonalizable with one eigenvalue.''',
+'''Right (Theorem 8.19).''',
+'''Not quite: \(\begin{bmatrix} 1 & 0 \\ 0 & 0 \end{bmatrix}\) has eigenvalue \(0\) and is diagonal.''',
+'''Not quite: invertibility and diagonalizability are unrelated.''',
+]
+review = ["thm-diagonalizable-iff", "rem-distinct-eigenvalues-diagonalizable"]
+followup = "q8-shear"
+
+[[quiz]]
+id = "q8-shear"
+topic = "multiplicity"
+level = 2
+question = '''Is \(\begin{bmatrix} 1 & 1 \\ 0 & 1 \end{bmatrix}\) diagonalizable?'''
+choices = ['''Yes: it is triangular''', '''Yes: its eigenvalues are real''', '''No: \(\lambda = 1\) has multiplicity 2 but only one basic eigenvector''', '''No: it is not invertible''']
+answer = 2
+feedback = [
+'''Not quite: triangular does not mean diagonalizable.''',
+'''Not quite: real eigenvalues are not enough.''',
+'''Right: \((I - A)\vec{x} = \vec{0}\) has one free variable (Theorem 8.22).''',
+'''Not quite: its determinant is \(1\).''',
+]
+review = ["thm-characterizing-diagonalizable", "def-multiplicity"]
+
+[[quiz]]
+id = "q8-powers"
+topic = "diagonalization"
+level = 1
+question = '''If \(A = PDP^{-1}\), then \(A^5\) equals'''
+choices = ['''\(P^5D^5P^{-5}\)''', '''\(PD^5P^{-1}\)''', '''\(D^5\)''', '''\(5PDP^{-1}\)''']
+answer = 1
+feedback = [
+'''Not quite: the inner factors \(P^{-1}P\) cancel, leaving one \(P\) and one \(P^{-1}\).''',
+'''Right (Theorem 8.3).''',
+'''Not quite: \(A^5\) is similar to \(D^5\), not equal to it.''',
+'''Not quite: that is \(5A\).''',
+]
+review = ["thm-powers-of-diagonalizable", "eg-power-motivation"]
+
+[[quiz]]
+id = "q8-similar"
+topic = "similarity"
+level = 2
+question = '''If \(A\) and \(B\) are similar, which must they share?'''
+choices = ['''Their eigenvectors''', '''Their eigenvalues''', '''Their entries on the diagonal''', '''Their columns''']
+answer = 1
+feedback = [
+'''Not quite: \(A = P^{-1}BP\) changes eigenvectors by \(P^{-1}\).''',
+'''Right (Theorem 8.26).''',
+'''Not quite: the diagonals can differ (Example 8.27).''',
+'''Not quite: similarity changes the matrix.''',
+]
+review = ["thm-similar-same-eigenvalues", "def-similar"]
+
+# --------------------------------------------------------- misconceptions
+
+[[misconception]]
+id = "mc8-row-reduce"
+topic = "characteristic"
+claim = '''Row reducing \(A\) does not change its eigenvalues.'''
+truth = '''Row operations change eigenvalues. Eigenvalues are kept by similarity, \(EAE^{-1}\), not by \(EA\).'''
+counterexample = '''\(\begin{bmatrix} 1 & 2 \\ 2 & 1 \end{bmatrix}\) has eigenvalues \(3, -1\); its reduced form \(I\) has eigenvalue \(1\) only.'''
+refs = ["thm-similar-same-eigenvalues", "eg-similar-shortcut"]
+
+[[misconception]]
+id = "mc8-distinct-needed"
+topic = "diagonalization"
+claim = '''A matrix with a repeated eigenvalue cannot be diagonalized.'''
+truth = '''It can, if the repeated eigenvalue has as many basic eigenvectors as its multiplicity (Theorem 8.22).'''
+counterexample = '''In Example 8.16, \(\lambda = 4\) has multiplicity 2 and two basic eigenvectors, and the matrix is diagonalizable.'''
+refs = ["eg-repeated-eigenvalue", "thm-characterizing-diagonalizable"]
+
+[[misconception]]
+id = "mc8-invertible-diag"
+topic = "diagonalization"
+claim = '''Invertible matrices are diagonalizable, and diagonalizable matrices are invertible.'''
+truth = '''The two properties are unrelated: invertibility is about the eigenvalue \(0\), diagonalizability about having enough eigenvectors.'''
+counterexample = '''\(\begin{bmatrix} 1 & 1 \\ 0 & 1 \end{bmatrix}\) is invertible but not diagonalizable; \(\begin{bmatrix} 1 & 0 \\ 0 & 0 \end{bmatrix}\) is diagonal but not invertible.'''
+refs = ["thm-diagonalizable-iff", "thm-imt-eigenvalue"]
+
+[[misconception]]
+id = "mc8-zero-eigenvector"
+topic = "eigen-basics"
+claim = '''The zero vector is an eigenvector for every eigenvalue.'''
+truth = '''Eigenvectors are nonzero by definition; otherwise every number would be an eigenvalue.'''
+counterexample = '''\(I\vec{0} = 7\vec{0}\), yet \(7\) is not an eigenvalue of \(I\).'''
+refs = ["def-eigenvalue"]
+
+[[misconception]]
+id = "mc8-diagonal-eigs"
+topic = "characteristic"
+claim = '''The eigenvalues of any matrix are its diagonal entries.'''
+truth = '''That holds for triangular matrices. In general, solve \(\det(\lambda I - A) = 0\).'''
+counterexample = '''\(\begin{bmatrix} 1 & 2 \\ 3 & -4 \end{bmatrix}\) has eigenvalues \(2\) and \(-5\) (Example 8.12), not \(1\) and \(-4\).'''
+refs = ["eg-characteristic-polynomial", "def-characteristic-polynomial"]
+
+# --------------------------------------------------------- prerequisites
+
+[[prerequisite]]
+section = "sec-eigenvalues"
+needs = [
+  { id = "def-null-space", why = '''Eigenvectors for \(\lambda\) are the nonzero vectors of \(\operatorname{Nul}(\lambda I - A)\).''' },
+  { id = "thm-det-nonzero-iff-invertible", why = '''\(\lambda I - A\) has a nonzero null vector exactly when its determinant is \(0\).''' },
+  { id = "def-cofactor-expansion", why = '''The characteristic polynomial is a determinant.''' },
+  { id = "thm-two-by-two-inverse", why = '''Diagonalizing \(2 \times 2\) matrices uses their inverses.''' },
+]
+
+[[prerequisite]]
+section = "sec-diagonalization"
+needs = [
+  { id = "def-basic-solutions", why = '''Basic eigenvectors are basic solutions of \((\lambda I - A)\vec{x} = \vec{0}\).''' },
+  { id = "def-linear-independence", why = '''Diagonalizable means \(n\) independent eigenvectors.''' },
+  { id = "def-basis", why = '''Eigenspaces have bases, and their sizes decide everything.''' },
+  { id = "obs-left-multiplication", why = '''Example 8.27 uses an elementary matrix and its inverse.''' },
+]
+
+# ------------------------------------------------------------- relations
+
+[[relation]]
+kind = "equivalent"
+title = '''What an eigenvalue is'''
+statement = '''For an \(n \times n\) matrix \(A\) and a number \(\lambda\), these say the same thing:'''
+items = [
+  { id = "def-eigenvalue", text = '''\(A\vec{x} = \lambda\vec{x}\) for some \(\vec{x} \neq \vec{0}\);''' },
+  { id = "def-null-space", text = '''\(\operatorname{Nul}(\lambda I - A) \neq \{\vec{0}\}\);''' },
+  { id = "def-characteristic-polynomial", text = '''\(\det(\lambda I - A) = 0\).''' },
+]
+
+[[relation]]
+kind = "equivalent"
+title = '''Diagonalizability'''
+statement = '''For an \(n \times n\) matrix \(A\) whose characteristic polynomial factors into real linear factors, these say the same thing:'''
+items = [
+  { id = "def-diagonalizable", text = '''\(A = PDP^{-1}\) with \(D\) diagonal;''' },
+  { id = "thm-diagonalizable-iff", text = '''\(A\) has \(n\) linearly independent eigenvectors;''' },
+  { id = "thm-characterizing-diagonalizable", text = '''each eigenvalue has as many basic eigenvectors as its multiplicity.''' },
+]
+
+# ---------------------------------------------------------- applications
+
+[[application]]
+id = "app8-long-run"
+title = '''Predicting the long run'''
+text = '''Populations, Markov chains and many other systems evolve by \(\vec{x}_{k+1} = A\vec{x}_k\). Writing the starting vector in an eigenvector basis turns \(A^k\vec{x}_0\) into a sum of terms \(c_i\lambda_i^k\vec{v}_i\); the largest \(|\lambda_i|\) decides what happens in the long run (Chapter 9).'''
+refs = ["thm-powers-of-diagonalizable", "eg-power-motivation"]
+
+[[application]]
+id = "app8-vibrations"
+title = '''Natural frequencies'''
+text = '''The ways a bridge, a molecule or a guitar string likes to vibrate are eigenvectors, and their frequencies come from eigenvalues (Section 9.5). Engineers compute them to keep machines away from resonance.'''
+refs = ["def-eigenvalue", "rem-oscillators-bigger-picture"]
+
+# ---------------------------------------------------------------- styles
+
+[styles]
+geometric = ["eg-eigenvector-reflection", "fig-eigenvector-geometry", "fig-eigenvector-direction"]
+rigorous = ["thm-distinct-eigenvalues-independent", "thm-eigenspace-bases"]

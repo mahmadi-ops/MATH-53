@@ -1,0 +1,481 @@
+# Teaching content of the learning companion for Chapter 7 (scripts/COMPANION.md).
+#
+# DRAFT for review: written by Claude in December 2026 from the text of
+# Chapter 7, not yet checked by the author of the notes.  Change anything.
+# Format: see ch1.toml.  Terminology: Ker for a transformation, Nul for a
+# matrix.
+
+chapter = 7
+
+# ---------------------------------------------------------------- topics
+
+[[topic]]
+key = "vector-spaces"
+name = "Vector spaces: polynomials, matrices and more"
+section = "sec-vector-spaces"
+units = ["def-vector-space", "eg-p2-vector-space", "eg-m22-vector-space", "rem-why-abstract"]
+
+[[topic]]
+key = "general-subspaces"
+name = "Subspaces and bases in a vector space"
+section = "sec-subspaces-of-vector-spaces"
+units = ["def-general-subspace", "thm-span-is-subspace", "eg-ml-subspace", "eg-basis-p2"]
+
+[[topic]]
+key = "isomorphisms"
+name = "Linear transformations and isomorphisms"
+section = "sec-isomorphisms"
+units = ["def-general-linear-transformation", "def-isomorphism", "eg-derivative-linear", "eg-rn-isomorphic-pn"]
+
+[[topic]]
+key = "coordinates"
+name = "Coordinates relative to a basis"
+section = "sec-coordinates"
+units = ["thm-coordinates-unique", "def-coordinate-vector", "eg-coordinates-two-bases", "cor-matrix-of-a-basis"]
+
+[[topic]]
+key = "change-of-basis"
+name = "Change of basis matrices"
+section = "sec-coordinates"
+units = ["def-change-of-basis", "thm-change-of-basis-formula", "alg-change-of-basis", "thm-change-of-basis-inverse"]
+
+[[topic]]
+key = "matrix-of-transformation"
+name = "The matrix of a linear transformation in other bases"
+section = "sec-matrix-of-transformation"
+units = ["eg-four-matrices", "eg-four-matrices-p2", "eg-trace-transformation"]
+
+[[topic]]
+key = "pictures"
+name = "Pictures as vectors: blends, distance and recognition"
+section = "sec-recognition"
+units = ["def-picture-distance", "def-nearest-reference", "thm-weight-picture", "def-picture-angle"]
+
+# ----------------------------------------------------------------- hints
+
+[[hint]]
+example = "eg-p2-vector-space"
+hints = [
+'''Check the axioms of Definition 7.1 for polynomials of degree at most 2; most follow from the rules of arithmetic, coefficient by coefficient.''',
+'''The two closure axioms are the ones to watch: is the sum of two such polynomials, or a multiple of one, again of degree at most 2? What is the zero vector?''',
+]
+
+[[hint]]
+example = "eg-m22-vector-space"
+hints = [
+'''The axioms are properties of matrix addition and scalar multiplication you have already proved.''',
+'''Closure: sums and multiples of \(2 \times 2\) matrices are \(2 \times 2\). The other axioms are Theorems 4.7 and 4.11.''',
+]
+
+[[hint]]
+example = "eg-ml-subspace"
+hints = [
+'''A subset is a subspace when it contains the zero matrix and is closed under addition and scalar multiples.''',
+'''Take two matrices of the set and check that their sum still has a zero in the upper right and entries adding up to \(0\). Do the same for a scalar multiple.''',
+]
+
+[[hint]]
+example = "eg-basis-p2"
+hints = [
+'''A basis spans and is independent. Every polynomial \(a_2x^2 + a_1x + a_0\) is visibly a combination of \(1, x, x^2\).''',
+'''For \(\{x - x^2, 3x\}\): its span is a subspace by Theorem 7.8. Check independence: can one polynomial be a multiple of the other?''',
+]
+
+[[hint]]
+example = "eg-derivative-linear"
+hints = [
+'''Linearity of \(D\) is the sum rule and the constant multiple rule for derivatives.''',
+'''Find \(D(1)\), \(D(x)\), \(D(x^2)\), then use linearity: \(D(3x^2 - 5x + 2) = 3D(x^2) - 5D(x) + 2D(1)\).''',
+]
+
+[[hint]]
+example = "eg-rn-isomorphic-pn"
+hints = [
+'''Match the entries of a vector with the coefficients of a polynomial.''',
+'''Send \((a_0, \ldots, a_{n-1})\) to \(a_0 + a_1x + \cdots + a_{n-1}x^{n-1}\), and check that this map is linear, one-to-one and onto.''',
+]
+
+[[hint]]
+example = "eg-p2-to-r2"
+hints = [
+'''Write \(P(x) = ax^2 + bx + c\) and compute \(P(0)\) and \(P'(1)\) in terms of \(a, b, c\).''',
+'''Use coordinates \((c, b, a)\) for \(P\) to read off a \(2 \times 3\) matrix. A \(2 \times 3\) matrix cannot be one-to-one (Remark 3.30).''',
+]
+
+[[hint]]
+example = "eg-coordinates-two-bases"
+hints = [
+'''Write \(\vec{x} = \vec{e}_1 + 2\vec{e}_2\) and substitute the expressions of \(\vec{e}_1, \vec{e}_2\) in terms of \(\vec{b}_1, \vec{b}_2\).''',
+'''Collect the coefficients of \(\vec{b}_1\) and \(\vec{b}_2\). Then solve the two relations for \(\vec{b}_1, \vec{b}_2\) to draw the new grid.''',
+]
+
+[[hint]]
+example = "eg-cartesian-polar"
+hints = [
+'''Cartesian coordinates are coordinates relative to the standard basis. Polar coordinates are a length and an angle.''',
+'''Ask whether polar coordinates add and scale like a coordinate vector: is the polar description of \(2\vec{v}\) twice that of \(\vec{v}\)? of \(\vec{u} + \vec{v}\)?''',
+]
+
+[[hint]]
+example = "eg-matrix-two-bases"
+hints = [
+'''Relative to the standard basis, the coordinates of a \(2 \times 2\) matrix are its four entries.''',
+'''For \(\mathcal{B}_2\), write \(M = c_1N_1 + c_2N_2 + c_3N_3 + c_4N_4\) and compare entries; start with the entry only one of the \(N_i\) touches.''',
+]
+
+[[hint]]
+example = "eg-change-of-basis"
+hints = [
+'''The columns of \(P_{\mathcal{B}_2 \leftarrow \mathcal{B}_1}\) are the \(\mathcal{B}_2\)-coordinates of the vectors of \(\mathcal{B}_1\) (Definition 7.24).''',
+'''Example 7.19 already writes \(\vec{e}_1\) and \(\vec{e}_2\) in terms of \(\vec{b}_1, \vec{b}_2\): read off the two columns, then multiply by \((1, 2)\).''',
+]
+
+[[hint]]
+example = "eg-change-of-basis-m22"
+hints = [
+'''Write each matrix of \(\mathcal{B}_1\) as a combination of \(N_1, N_2, N_3, N_4\).''',
+'''For example \(M_{12} = N_2 - N_1\). The coefficients of each such combination form one column of the change of basis matrix.''',
+]
+
+[[hint]]
+example = "eg-change-of-basis-three-ways"
+hints = [
+'''Coordinates relative to \(\mathcal{B}_1\): solve \(c_1\vec{u}_1 + c_2\vec{u}_2 = \vec{x}\). Do the same for \(\mathcal{B}_2\).''',
+'''For the change of basis matrix, either find the \(\mathcal{B}_2\)-coordinates of \(\vec{u}_1, \vec{u}_2\), or row reduce \(\left[\,\vec{v}_1\;\vec{v}_2 \mid \vec{u}_1\;\vec{u}_2\,\right]\) (Algorithm 7.31).''',
+]
+
+[[hint]]
+example = "eg-change-of-basis-p2-standard"
+hints = [
+'''Relative to \(\{1, x, x^2\}\), the coordinates of a polynomial are its coefficients.''',
+'''\(P_{\mathcal{E} \leftarrow \mathcal{B}_1}\) has the coefficient vectors of the three polynomials as columns; \(P_{\mathcal{B}_1 \leftarrow \mathcal{E}}\) is its inverse (Theorem 7.32).''',
+]
+
+[[hint]]
+example = "eg-change-of-basis-true-false"
+hints = [
+'''In Algorithm 7.31 the new basis goes to the left of the bar. Check (a) against that.''',
+'''Think of each matrix as converting coordinates: converting from \(\mathcal{B}_1\) to \(\mathcal{B}_2\) and then to \(\mathcal{B}_3\) is one conversion.''',
+]
+
+[[hint]]
+example = "eg-four-matrices"
+hints = [
+'''You need \(P_{\mathcal{B} \leftarrow \mathcal{B}'}\) (the vectors of \(\mathcal{B}'\) as columns) and its inverse.''',
+'''Each matrix of \(T\) is "convert the input, apply \(A_1\), convert the output": for example \(A_2 = P_{\mathcal{B}' \leftarrow \mathcal{B}}\,A_1\,P_{\mathcal{B} \leftarrow \mathcal{B}'}\).''',
+]
+
+[[hint]]
+example = "eg-four-matrices-p2"
+hints = [
+'''Replace polynomials by coordinate vectors; then the computation is the same as in Example 7.38.''',
+'''For \(A_1\), apply \(T\) to \(1, x, x^2\) and write the results in the basis \(\{1, x, x^2\}\): they are the columns.''',
+]
+
+[[hint]]
+example = "eg-p2-to-m22"
+hints = [
+'''The kernel is the set of polynomials with \(S(P) = 0_{2 \times 2}\): set the four entries equal to zero.''',
+'''For the range, write \(S(P)\) as \(a_2(\ldots) + a_1(\ldots) + a_0(\ldots)\): those three matrices span it. A map into a 4-dimensional space from a 3-dimensional one cannot be onto.''',
+]
+
+[[hint]]
+example = "eg-trace-transformation"
+hints = [
+'''Check linearity entry by entry: the trace of a sum, the trace of a multiple.''',
+'''The kernel is the set of matrices with \(a + d = 0\): three free entries. Then rank–nullity: \(\dim \mathbb{M}_{22} = 4\) is the sum of the dimensions of the kernel and the range.''',
+]
+
+[[hint]]
+example = "eg-p2-change-of-basis"
+hints = [
+'''Three independent vectors in the 3-dimensional space \(\mathbb{P}_2\) form a basis: check independence by comparing coefficients.''',
+'''It is easier to write the vectors of \(\mathcal{B}_2\) in \(\mathcal{B}_1\) (that is \(P_{\mathcal{B}_1 \leftarrow \mathcal{B}_2}\)) and invert it (Theorem 7.32).''',
+]
+
+# ------------------------------------------------------------------ quiz
+
+[[quiz]]
+id = "q7-vector-space"
+topic = "vector-spaces"
+level = 1
+question = '''Which of these is not a vector space with the usual operations?'''
+choices = ['''All polynomials of degree at most 3''', '''All \(2 \times 3\) matrices''', '''All polynomials of degree exactly 3''', '''All vectors in \(\R^5\)''']
+answer = 2
+feedback = [
+'''Not quite: sums and multiples of such polynomials keep degree at most 3.''',
+'''Not quite: \(\mathbb{M}_{23}\) is a vector space, like \(\mathbb{M}_{22}\) (Example 7.3).''',
+'''Right: \(x^3 + (-x^3) = 0\) has no degree 3, and the zero polynomial is missing.''',
+'''Not quite: \(\R^n\) is the model vector space.''',
+]
+review = ["def-vector-space", "eg-p2-vector-space"]
+followup = "q7-dim-p2"
+
+[[quiz]]
+id = "q7-dim-p2"
+topic = "general-subspaces"
+level = 1
+question = '''The dimension of \(\mathbb{P}_2\), the polynomials of degree at most 2, is'''
+choices = ['''2''', '''3''', '''infinite''', '''1''']
+answer = 1
+feedback = [
+'''Not quite: count the basis \(\{1, x, x^2\}\).''',
+'''Right (Example 7.9).''',
+'''Not quite: \(\mathbb{P}_2\) has a finite basis.''',
+'''Not quite: count the basis \(\{1, x, x^2\}\).''',
+]
+review = ["eg-basis-p2", "rem-subspace-reminders"]
+
+[[quiz]]
+id = "q7-isomorphism"
+topic = "isomorphisms"
+level = 1
+question = '''A linear map \(T : V \to W\) is an isomorphism when it is'''
+choices = ['''one-to-one''', '''onto''', '''one-to-one and onto''', '''any linear map between spaces of the same dimension''']
+answer = 2
+feedback = [
+'''Not quite: it must also be onto.''',
+'''Not quite: it must also be one-to-one.''',
+'''Right (Definition 7.13).''',
+'''Not quite: the zero map between spaces of the same dimension is not an isomorphism.''',
+]
+review = ["def-isomorphism"]
+followup = "q7-derivative"
+
+[[quiz]]
+id = "q7-derivative"
+topic = "isomorphisms"
+level = 2
+question = '''The derivative \(D : \mathbb{P}_2 \to \mathbb{P}_2\) is'''
+choices = ['''an isomorphism''', '''linear, but not one-to-one''', '''not linear''', '''one-to-one but not linear''']
+answer = 1
+feedback = [
+'''Not quite: \(D(1) = 0 = D(0)\), so it is not one-to-one.''',
+'''Right: it is linear (Example 7.12), and every constant is in its kernel.''',
+'''Not quite: the sum and constant multiple rules make it linear.''',
+'''Not quite: it is linear and not one-to-one.''',
+]
+review = ["eg-derivative-linear", "def-isomorphism"]
+
+[[quiz]]
+id = "q7-coordinates"
+topic = "coordinates"
+level = 1
+question = '''With \(\mathcal{B} = \{(1, 1), (1, -1)\}\), the coordinates of \(\vec{x} = (3, 1)\) are'''
+choices = ['''\((3, 1)\)''', '''\((2, 1)\)''', '''\((1, 2)\)''', '''\((4, 2)\)''']
+answer = 1
+feedback = [
+'''Not quite: those are its standard coordinates.''',
+'''Right: \(2(1, 1) + 1(1, -1) = (3, 1)\) (Definition 7.18).''',
+'''Not quite: \(1(1, 1) + 2(1, -1) = (3, -1)\).''',
+'''Not quite: check by computing the combination.''',
+]
+review = ["def-coordinate-vector", "cor-matrix-of-a-basis"]
+followup = "q7-p-columns"
+
+[[quiz]]
+id = "q7-p-columns"
+topic = "change-of-basis"
+level = 1
+question = '''The columns of \(P_{\mathcal{B}_2 \leftarrow \mathcal{B}_1}\) are'''
+choices = ['''the vectors of \(\mathcal{B}_2\)''', '''the \(\mathcal{B}_2\)-coordinates of the vectors of \(\mathcal{B}_1\)''', '''the \(\mathcal{B}_1\)-coordinates of the vectors of \(\mathcal{B}_2\)''', '''the vectors of \(\mathcal{B}_1\)''']
+answer = 1
+feedback = [
+'''Not quite: that is \(P_{\mathcal{E} \leftarrow \mathcal{B}_2}\) in \(\R^n\).''',
+'''Right (Definition 7.24).''',
+'''Not quite: that is \(P_{\mathcal{B}_1 \leftarrow \mathcal{B}_2}\), the inverse.''',
+'''Not quite: that is \(P_{\mathcal{E} \leftarrow \mathcal{B}_1}\) in \(\R^n\).''',
+]
+review = ["def-change-of-basis", "thm-change-of-basis-formula"]
+
+[[quiz]]
+id = "q7-algorithm"
+topic = "change-of-basis"
+level = 2
+question = '''To find \(P_{\mathcal{B}_2 \leftarrow \mathcal{B}_1}\) in \(\R^n\) by row reduction, reduce'''
+choices = ['''\(\left[\,\mathcal{B}_1 \mid \mathcal{B}_2\,\right]\)''', '''\(\left[\,\mathcal{B}_2 \mid \mathcal{B}_1\,\right]\)''', '''\(\left[\,\mathcal{B}_1 \mid I\,\right]\)''', '''\(\left[\,I \mid \mathcal{B}_2\,\right]\)''']
+answer = 1
+feedback = [
+'''Not quite: that gives \(P_{\mathcal{B}_1 \leftarrow \mathcal{B}_2}\).''',
+'''Right: the new basis goes on the left (Algorithm 7.31).''',
+'''Not quite: that gives \(P_{\mathcal{B}_1 \leftarrow \mathcal{E}}\).''',
+'''Not quite: \(I\) is already reduced; nothing would change.''',
+]
+review = ["alg-change-of-basis", "eg-change-of-basis-three-ways"]
+
+[[quiz]]
+id = "q7-inverse"
+topic = "change-of-basis"
+level = 1
+question = '''\(\left(P_{\mathcal{B}_2 \leftarrow \mathcal{B}_1}\right)^{-1}\) is'''
+choices = ['''\(P_{\mathcal{B}_1 \leftarrow \mathcal{B}_2}\)''', '''\(P_{\mathcal{B}_2 \leftarrow \mathcal{B}_1}^T\)''', '''\(P_{\mathcal{B}_2 \leftarrow \mathcal{B}_1}\)''', '''not always defined''']
+answer = 0
+feedback = [
+'''Right: converting back undoes converting there (Theorem 7.32).''',
+'''Not quite: the transpose is the inverse only for orthonormal bases (Chapter 10).''',
+'''Not quite: only if the two bases give the same coordinates.''',
+'''Not quite: change of basis matrices are always invertible.''',
+]
+review = ["thm-change-of-basis-inverse"]
+
+[[quiz]]
+id = "q7-trace-kernel"
+topic = "matrix-of-transformation"
+level = 2
+question = '''The trace \(\operatorname{tr} : \mathbb{M}_{22} \to \R\), \(\operatorname{tr}\begin{bmatrix} a & b \\ c & d \end{bmatrix} = a + d\), has a kernel of dimension'''
+choices = ['''1''', '''2''', '''3''', '''4''']
+answer = 2
+feedback = [
+'''Not quite: the range \(\R\) has dimension 1.''',
+'''Not quite: \(b\), \(c\) and \(a\) (with \(d = -a\)) are free.''',
+'''Right: rank–nullity gives \(4 - 1 = 3\) (Example 7.46).''',
+'''Not quite: \(\operatorname{tr}\) is not the zero map.''',
+]
+review = ["eg-trace-transformation", "thm-rank-nullity"]
+
+[[quiz]]
+id = "q7-picture-distance"
+topic = "pictures"
+level = 1
+question = '''Two \(2 \times 2\) pictures differ by \(X - Y = \begin{bmatrix} 3 & 0 \\ 0 & 4 \end{bmatrix}\). Their distance is'''
+choices = ['''\(7\)''', '''\(5\)''', '''\(25\)''', '''\(12\)''']
+answer = 1
+feedback = [
+'''Not quite: distances add squares, not entries.''',
+'''Right: \(\sqrt{9 + 16} = 5\) (Definition 7.66).''',
+'''Not quite: that is the squared distance.''',
+'''Not quite: the entries are not multiplied.''',
+]
+review = ["def-picture-distance"]
+
+# --------------------------------------------------------- misconceptions
+
+[[misconception]]
+id = "mc7-vectors-columns"
+topic = "vector-spaces"
+claim = '''Vectors are columns of numbers.'''
+truth = '''A vector is any element of a vector space: polynomials, matrices and pictures are vectors too. Coordinates turn them into columns once a basis is chosen.'''
+counterexample = '''\(3x^2 - 5x + 2\) is a vector of \(\mathbb{P}_2\); its coordinate vector relative to \(\{1, x, x^2\}\) is \((2, -5, 3)\).'''
+refs = ["def-vector-space", "def-coordinate-vector"]
+
+[[misconception]]
+id = "mc7-coordinates-fixed"
+topic = "coordinates"
+claim = '''A vector has only one coordinate vector.'''
+truth = '''Coordinates depend on the basis; the vector stays put while the grid changes.'''
+counterexample = '''In Example 7.19 the same \(\vec{x}\) has coordinates \((1, 2)\) and \((3/2, 2)\) in two bases.'''
+refs = ["eg-coordinates-two-bases", "fig-two-coordinate-grids"]
+
+[[misconception]]
+id = "mc7-direction"
+topic = "change-of-basis"
+claim = '''\(P_{\mathcal{B}_2 \leftarrow \mathcal{B}_1}\) has the vectors of \(\mathcal{B}_2\) in \(\mathcal{B}_1\)-coordinates as columns.'''
+truth = '''Its columns are the vectors of the old basis \(\mathcal{B}_1\) written in the new basis \(\mathcal{B}_2\). The other choice gives the inverse matrix.'''
+counterexample = '''In Example 7.26 the columns are \([\vec{e}_1]_{\mathcal{B}_2}\) and \([\vec{e}_2]_{\mathcal{B}_2}\).'''
+refs = ["def-change-of-basis", "thm-change-of-basis-inverse", "eg-change-of-basis"]
+
+[[misconception]]
+id = "mc7-polar"
+topic = "coordinates"
+claim = '''Polar coordinates are coordinates relative to a basis.'''
+truth = '''Coordinate vectors add and scale with their vectors. Polar coordinates do not: doubling a vector doubles \(r\) but leaves \(\theta\) alone.'''
+counterexample = '''\((1, 0)\) and \((0, 1)\) have polar coordinates \((1, 0)\) and \((1, \pi/2)\); their sum \((1, 1)\) has \((\sqrt{2}, \pi/4)\), not \((2, \pi/2)\).'''
+refs = ["eg-cartesian-polar"]
+
+[[misconception]]
+id = "mc7-same-dimension"
+topic = "isomorphisms"
+claim = '''A linear map between spaces of the same dimension is an isomorphism.'''
+truth = '''Equal dimensions make isomorphisms possible, not automatic: the map must still be one-to-one (and then it is onto).'''
+counterexample = '''The derivative \(D : \mathbb{P}_2 \to \mathbb{P}_2\) sends every constant to \(0\).'''
+refs = ["def-isomorphism", "eg-derivative-linear"]
+
+# --------------------------------------------------------- prerequisites
+
+[[prerequisite]]
+section = "sec-vector-spaces"
+needs = [
+  { id = "thm-vector-addition-properties", why = '''The axioms are the properties of vectors in \(\R^n\), taken as rules.''' },
+  { id = "thm-matrix-addition-properties", why = '''They show at once that matrices form a vector space.''' },
+]
+
+[[prerequisite]]
+section = "sec-subspaces-of-vector-spaces"
+needs = [
+  { id = "def-subspace", why = '''Subspaces of \(\R^n\) are the model.''' },
+  { id = "def-basis", why = '''Basis and dimension carry over word for word (Remark 7.10).''' },
+]
+
+[[prerequisite]]
+section = "sec-isomorphisms"
+needs = [
+  { id = "def-linear-transformation", why = '''The definition is the same, in any vector space.''' },
+  { id = "def-injective", why = '''An isomorphism is one-to-one…''' },
+  { id = "def-surjective", why = '''…and onto.''' },
+]
+
+[[prerequisite]]
+section = "sec-coordinates"
+needs = [
+  { id = "def-basis", why = '''Coordinates are taken relative to a basis.''' },
+  { id = "alg-matrix-inversion", why = '''Reversing a change of basis inverts a matrix.''' },
+  { id = "alg-row-reduction", why = '''Coordinates and change of basis matrices are found by row reduction.''' },
+]
+
+[[prerequisite]]
+section = "sec-matrix-of-transformation"
+needs = [
+  { id = "thm-linear-is-matrix-transformation", why = '''The columns of a matrix are the images of the basis vectors.''' },
+  { id = "def-change-of-basis", why = '''Changing bases multiplies by change of basis matrices.''' },
+  { id = "def-kernel", why = '''The examples find kernels and ranges.''' },
+]
+
+[[prerequisite]]
+section = "sec-recognition"
+needs = [
+  { id = "def-dot-product", why = '''The dot product and length of Section 6.4 are carried over to pictures.''' },
+  { id = "def-isomorphism", why = '''Pictures are matched with vectors of \(\R^{mn}\) by an isomorphism.''' },
+]
+
+# ------------------------------------------------------------- relations
+
+[[relation]]
+kind = "leads-to"
+title = '''From any vector space to \(\R^n\)'''
+statement = '''Why everything learned in \(\R^n\) works in other vector spaces:'''
+items = [
+  { id = "thm-coordinates-unique", text = '''a basis gives each vector unique coordinates;''' },
+  { id = "def-coordinate-vector", text = '''the coordinate mapping is linear, one-to-one and onto;''' },
+  { id = "def-isomorphism", text = '''so it is an isomorphism with \(\R^n\);''' },
+  { id = "eg-four-matrices-p2", text = '''and transformations become matrices.''' },
+]
+
+[[relation]]
+kind = "leads-to"
+title = '''Changing coordinates in \(\R^n\)'''
+statement = '''Three ways to the same matrix:'''
+items = [
+  { id = "def-change-of-basis", text = '''from the definition, one column at a time;''' },
+  { id = "thm-change-of-basis-via-standard", text = '''through the standard basis, \(P_{\mathcal{B}_2 \leftarrow \mathcal{B}_1} = (P_{\mathcal{E} \leftarrow \mathcal{B}_2})^{-1}P_{\mathcal{E} \leftarrow \mathcal{B}_1}\);''' },
+  { id = "alg-change-of-basis", text = '''by row reducing \(\left[\,\mathcal{B}_2 \mid \mathcal{B}_1\,\right]\).''' },
+]
+
+# ---------------------------------------------------------- applications
+
+[[application]]
+id = "app7-recognition"
+title = '''Telling pictures apart'''
+text = '''A photograph is a vector in a space of matrices. Measuring the distance between pictures, and comparing a new picture with reference ones, is the start of image recognition (Section 7.7); the decision rule turns out to be a single dot product with a weight picture, which is what an artificial neuron computes.'''
+refs = ["def-nearest-reference", "thm-weight-picture", "rem-recognition-neuron"]
+
+[[application]]
+id = "app7-signals"
+title = '''Signals in a new basis'''
+text = '''Sound and images are stored and compressed by changing basis: a JPEG image or an MP3 file records the coordinates of a signal in a basis of waves, in which most coordinates are tiny and can be dropped.'''
+refs = ["def-change-of-basis", "thm-coordinates-unique"]
+
+# ---------------------------------------------------------------- styles
+
+[styles]
+geometric = ["eg-coordinates-two-bases", "fig-two-coordinate-grids", "eg-cartesian-polar"]
+rigorous = ["eg-p2-vector-space", "eg-ml-subspace", "eg-rn-isomorphic-pn"]

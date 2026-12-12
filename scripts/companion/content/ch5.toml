@@ -1,0 +1,395 @@
+# Teaching content of the learning companion for Chapter 5 (scripts/COMPANION.md).
+#
+# DRAFT for review: written by Claude in December 2026 from the text of
+# Chapter 5, not yet checked by the author of the notes.  Change anything.
+# Format: see ch1.toml.  Terminology: Nul for a matrix, Ker for a
+# transformation (Observation 5.34).
+
+chapter = 5
+
+# ---------------------------------------------------------------- topics
+
+[[topic]]
+key = "subspace"
+name = "Subspaces of Rⁿ"
+section = "sec-subspaces"
+units = ["def-subspace", "eg-subspace-or-not", "eg-subspace-contains-zero", "thm-subspaces-are-spans"]
+
+[[topic]]
+key = "basis-dimension"
+name = "Basis and dimension"
+section = "sec-basis-dimension"
+units = ["def-basis", "thm-bases-same-size", "def-dimension", "eg-dimension"]
+
+[[topic]]
+key = "col-rank"
+name = "Column space and rank"
+section = "sec-column-null-space"
+units = ["def-column-space", "obs-rank-is-pivots", "eg-rank-column-space"]
+
+[[topic]]
+key = "nul-ker"
+name = "Null space and kernel"
+section = "sec-column-null-space"
+units = ["def-null-space", "def-kernel", "obs-kernel-is-null-space", "eg-null-space"]
+
+[[topic]]
+key = "rank-nullity"
+name = "Rank and nullity"
+section = "sec-column-null-space"
+units = ["thm-rank-nullity", "eg-rank-nullity", "thm-imt-continued"]
+
+# ----------------------------------------------------------------- hints
+
+[[hint]]
+example = "eg-subspace-or-not"
+hints = [
+'''A subspace contains every linear combination of its vectors (Definition 5.1); in particular it contains \(\vec{0}\).''',
+'''For each set, ask: does it contain the origin? If you take a vector in it and multiply by \(-1\), are you still in it?''',
+]
+
+[[hint]]
+example = "eg-subspace-contains-zero"
+hints = [
+'''A subspace is nonempty, so it has some vector \(\vec{u}\).''',
+'''Which scalar multiple of \(\vec{u}\) is the zero vector? It must be in the subspace.''',
+]
+
+[[hint]]
+example = "eg-not-subspace-affine"
+hints = [
+'''Every subspace contains \(\vec{0}\) (Example 5.5). Does this set?''',
+'''Set \((x - 1, x + 1) = (0, 0)\) and see whether some \(x\) works.''',
+]
+
+[[hint]]
+example = "eg-subspace-line"
+hints = [
+'''Show that \(\vec{0}\) is in the set and that combinations of its vectors stay in it.''',
+'''Take \(\vec{u} = t_1(1, 0, -1)\) and \(\vec{v} = t_2(1, 0, -1)\); write \(a\vec{u} + b\vec{v}\) as a single multiple of \((1, 0, -1)\).''',
+]
+
+[[hint]]
+example = "eg-subspaces-of-r3"
+hints = [
+'''Turn each condition into free variables: solve it like a homogeneous system.''',
+'''For \(x = y = z\), one free variable gives a line; for \(x - y = 0\), two free variables (\(y\) and \(z\)) give a plane. For \(H_3\), show three vectors are independent.''',
+]
+
+[[hint]]
+example = "eg-subspace-of-r3-parametrized"
+hints = [
+'''If the set is the span of some vectors, it is a subspace (Theorem 5.12).''',
+'''Split the general vector into \(a(\ldots) + b(\ldots)\): one vector collects the coefficients of \(a\), the other those of \(b\).''',
+]
+
+[[hint]]
+example = "eg-two-bases"
+hints = [
+'''A basis of the \(xy\)-plane needs two independent vectors with third entry \(0\) that span it.''',
+'''\(\{\vec{e}_1, \vec{e}_2\}\) is one. For another, try replacing one of them by a combination such as \(\vec{e}_1 + \vec{e}_2\), and check you can still reach every \((x, y, 0)\).''',
+]
+
+[[hint]]
+example = "eg-dimension"
+hints = [
+'''Dimension is the number of vectors in a basis (Definition 5.21): find a basis of each subspace.''',
+'''\(H_1\) is a line (Example 5.9). For \(H_2\), write \(\vec{u} \cdot \vec{v} = 0\) as one equation \(2x - y + z = 0\) and count the free variables.''',
+]
+
+[[hint]]
+example = "eg-rank-column-space"
+hints = [
+'''Row reduce \(A\): the number of pivots is the rank (Observation 5.28).''',
+'''The basis of \(\operatorname{Col} A\) is made of the pivot columns of the original \(A\), not of its reduced form.''',
+]
+
+[[hint]]
+example = "eg-null-space"
+hints = [
+'''\(\operatorname{Nul} A\) is the set of solutions of \(A\vec{x} = \vec{0}\) (Definition 5.29).''',
+'''Row reduce, set the free variable equal to \(t\), and write the solution as \(t\) times a vector.''',
+]
+
+[[hint]]
+example = "eg-null-space-and-kernel"
+hints = [
+'''\(\operatorname{Ker} T_A\) and \(\operatorname{Nul} A\) are the same set (Observation 5.34). Find it by solving \(A\vec{x} = \vec{0}\).''',
+'''For the last part, the inputs with the same output as \((1, 1)\) are \((1, 1)\) plus the kernel (Theorem 2.25).''',
+]
+
+[[hint]]
+example = "eg-rank-nullity"
+hints = [
+'''Use the reduced form from Example 5.31: count pivots for the rank, free variables for \(\dim \operatorname{Nul} A\).''',
+'''Check that the two numbers add up to \(n\), the number of columns (Theorem 5.37).''',
+]
+
+# ------------------------------------------------------------------ quiz
+
+[[quiz]]
+id = "q5-subspace"
+topic = "subspace"
+level = 1
+question = '''Which of these subsets of \(\R^2\) is a subspace?'''
+choices = ['''The line \(y = 2x + 1\)''', '''The line \(y = 2x\)''', '''The first quadrant \(x \geq 0, y \geq 0\)''', '''The two axes together''']
+answer = 1
+feedback = [
+'''Not quite: it misses the origin.''',
+'''Right: it is \(\operatorname{Span}\{(1, 2)\}\) (Theorem 5.12).''',
+'''Not quite: \(-1\) times a vector in it leaves it.''',
+'''Not quite: \((1, 0) + (0, 1) = (1, 1)\) is on neither axis.''',
+]
+review = ["def-subspace", "eg-subspace-or-not"]
+followup = "q5-zero"
+
+[[quiz]]
+id = "q5-zero"
+topic = "subspace"
+level = 1
+question = '''A set \(H\) in \(\R^n\) does not contain \(\vec{0}\). Then \(H\)'''
+choices = ['''is a subspace if it is closed under addition''', '''is not a subspace''', '''is a subspace if it is a line''', '''may or may not be a subspace''']
+answer = 1
+feedback = [
+'''Not quite: every subspace contains \(\vec{0}\).''',
+'''Right (Example 5.5).''',
+'''Not quite: a line that misses the origin is not a subspace.''',
+'''Not quite: missing \(\vec{0}\) settles it.''',
+]
+review = ["eg-subspace-contains-zero", "eg-not-subspace-affine"]
+
+[[quiz]]
+id = "q5-basis"
+topic = "basis-dimension"
+level = 1
+question = '''A basis of a subspace \(H\) is a set of vectors that'''
+choices = ['''spans \(H\)''', '''is linearly independent''', '''spans \(H\) and is linearly independent''', '''contains \(\vec{0}\)''']
+answer = 2
+feedback = [
+'''Not quite: spanning sets may have redundant vectors.''',
+'''Not quite: an independent set may be too small to span.''',
+'''Right (Definition 5.15).''',
+'''Not quite: a set containing \(\vec{0}\) is never independent.''',
+]
+review = ["def-basis"]
+followup = "q5-dim-plane"
+
+[[quiz]]
+id = "q5-dim-plane"
+topic = "basis-dimension"
+level = 1
+question = '''The dimension of a plane through the origin in \(\R^3\) is'''
+choices = ['''1''', '''2''', '''3''', '''It depends on the plane''']
+answer = 1
+feedback = [
+'''Not quite: one vector spans only a line.''',
+'''Right: any basis has two vectors (Theorem 5.20).''',
+'''Not quite: a plane does not fill \(\R^3\).''',
+'''Not quite: every plane through the origin has dimension 2.''',
+]
+review = ["def-dimension", "eg-dimension"]
+
+[[quiz]]
+id = "q5-col-basis"
+topic = "col-rank"
+level = 1
+question = '''To get a basis of \(\operatorname{Col} A\) from the reduced form \(R\) of \(A\), take'''
+choices = ['''the pivot columns of \(R\)''', '''the pivot columns of \(A\)''', '''the nonzero rows of \(R\)''', '''all the columns of \(A\)''']
+answer = 1
+feedback = [
+'''Not quite: row operations change the column space; the columns of \(R\) need not lie in \(\operatorname{Col} A\).''',
+'''Right (Observation 5.28).''',
+'''Not quite: those are rows, not vectors of \(\operatorname{Col} A\).''',
+'''Not quite: the non-pivot columns are redundant.''',
+]
+review = ["obs-rank-is-pivots", "eg-rank-column-space"]
+followup = "q5-rank"
+
+[[quiz]]
+id = "q5-rank"
+topic = "col-rank"
+level = 1
+question = '''A \(3 \times 5\) matrix has 2 pivots. Its rank is'''
+choices = ['''2''', '''3''', '''5''', '''7''']
+answer = 0
+feedback = [
+'''Right: rank is the number of pivots (Observation 5.28).''',
+'''Not quite: that is the number of rows.''',
+'''Not quite: that is the number of columns.''',
+'''Not quite: count pivots.''',
+]
+review = ["obs-rank-is-pivots", "def-column-space"]
+
+[[quiz]]
+id = "q5-nul-where"
+topic = "nul-ker"
+level = 1
+question = '''For a \(3 \times 5\) matrix \(A\), \(\operatorname{Nul} A\) is a subspace of'''
+choices = ['''\(\R^3\)''', '''\(\R^5\)''', '''\(\R^{15}\)''', '''\(\R^2\)''']
+answer = 1
+feedback = [
+'''Not quite: that is where \(\operatorname{Col} A\) lives.''',
+'''Right: its vectors \(\vec{x}\) are inputs of \(A\vec{x}\), with 5 entries (Observation 5.34).''',
+'''Not quite: count the entries of \(\vec{x}\) in \(A\vec{x}\).''',
+'''Not quite: count the entries of \(\vec{x}\).''',
+]
+review = ["def-null-space", "obs-kernel-is-null-space"]
+followup = "q5-rank-nullity"
+
+[[quiz]]
+id = "q5-rank-nullity"
+topic = "rank-nullity"
+level = 1
+question = '''A \(4 \times 7\) matrix has rank 3. The dimension of \(\operatorname{Nul} A\) is'''
+choices = ['''1''', '''3''', '''4''', '''7''']
+answer = 2
+feedback = [
+'''Not quite: rank + nullity = number of columns.''',
+'''Not quite: that is the rank.''',
+'''Right: \(3 + \dim \operatorname{Nul} A = 7\) (Theorem 5.37).''',
+'''Not quite: that is \(n\).''',
+]
+review = ["thm-rank-nullity", "eg-rank-nullity"]
+
+[[quiz]]
+id = "q5-imt"
+topic = "rank-nullity"
+level = 2
+question = '''An \(n \times n\) matrix \(A\) has \(\operatorname{Nul} A = \{\vec{0}\}\). Then'''
+choices = ['''\(\operatorname{rank} A = 0\)''', '''\(\operatorname{Col} A = \R^n\) and \(A\) is invertible''', '''\(A\) is the zero matrix''', '''\(A\) need not be invertible''']
+answer = 1
+feedback = [
+'''Not quite: rank \(= n - 0 = n\).''',
+'''Right (Theorem 5.41).''',
+'''Not quite: the zero matrix has null space all of \(\R^n\).''',
+'''Not quite: for square matrices it is equivalent to invertibility.''',
+]
+review = ["thm-imt-continued", "thm-rank-nullity"]
+
+[[quiz]]
+id = "q5-ker-nul"
+topic = "nul-ker"
+level = 2
+question = '''In these notes, which expression is correct?'''
+choices = ['''\(\operatorname{Ker} A\) for a matrix \(A\)''', '''\(\operatorname{Nul} T\) for a transformation \(T\)''', '''\(\operatorname{Ker} T_A = \operatorname{Nul} A\)''', '''\(\operatorname{Nul} A\) is a subspace of the codomain''']
+answer = 2
+feedback = [
+'''Not quite: the notes say null space for matrices and kernel for transformations.''',
+'''Not quite: \(\operatorname{Nul}\) is followed by a matrix.''',
+'''Right (Observation 5.34).''',
+'''Not quite: \(\operatorname{Nul} A\) lives in the domain \(\R^n\).''',
+]
+review = ["obs-kernel-is-null-space", "def-kernel"]
+
+# --------------------------------------------------------- misconceptions
+
+[[misconception]]
+id = "mc5-reduced-columns"
+topic = "col-rank"
+claim = '''The pivot columns of the reduced form \(R\) are a basis of \(\operatorname{Col} A\).'''
+truth = '''Row operations keep the relations among the columns but change the columns themselves. Use the pivot columns of the original \(A\).'''
+counterexample = '''\(A = \begin{bmatrix} 1 \\ 1 \end{bmatrix}\) has \(R = \begin{bmatrix} 1 \\ 0 \end{bmatrix}\), but \((1, 0)\) is not in \(\operatorname{Col} A = \operatorname{Span}\{(1, 1)\}\).'''
+refs = ["obs-rank-is-pivots", "eg-rank-column-space"]
+
+[[misconception]]
+id = "mc5-any-line"
+topic = "subspace"
+claim = '''Every line in \(\R^2\) is a subspace.'''
+truth = '''Only lines through the origin are subspaces.'''
+counterexample = '''The line \(y = x + 1\) does not contain \((0, 0)\), and \(-1\) times \((0, 1)\) leaves it (Figure 5.4).'''
+refs = ["eg-subspace-or-not", "fig-line-not-subspace"]
+
+[[misconception]]
+id = "mc5-dim-entries"
+topic = "basis-dimension"
+claim = '''A subspace of \(\R^3\) has dimension 3, because its vectors have 3 entries.'''
+truth = '''Dimension counts the vectors in a basis, not the entries of each vector.'''
+counterexample = '''The line \(x = y = z\) in \(\R^3\) has dimension 1 (Example 5.23).'''
+refs = ["def-dimension", "eg-dimension"]
+
+[[misconception]]
+id = "mc5-nul-codomain"
+topic = "nul-ker"
+claim = '''\(\operatorname{Nul} A\) and \(\operatorname{Col} A\) live in the same space.'''
+truth = '''For an \(m \times n\) matrix, \(\operatorname{Nul} A\) is in \(\R^n\) (inputs) and \(\operatorname{Col} A\) is in \(\R^m\) (outputs).'''
+counterexample = '''For the \(3 \times 2\) matrix of Example 5.35, \(\operatorname{Nul} A\) is a line in \(\R^2\) and \(\operatorname{Col} A\) a line in \(\R^3\).'''
+refs = ["obs-kernel-is-null-space", "eg-null-space-and-kernel"]
+
+[[misconception]]
+id = "mc5-basis-unique"
+topic = "basis-dimension"
+claim = '''A subspace has only one basis.'''
+truth = '''A subspace (other than \(\{\vec{0}\}\)) has many bases; what they share is their size, the dimension.'''
+counterexample = '''\(\{\vec{e}_1, \vec{e}_2\}\) and \(\{\vec{e}_1, \vec{e}_1 + \vec{e}_2\}\) are both bases of the \(xy\)-plane (Example 5.16).'''
+refs = ["eg-two-bases", "thm-bases-same-size"]
+
+# --------------------------------------------------------- prerequisites
+
+[[prerequisite]]
+section = "sec-subspaces"
+needs = [
+  { id = "def-span", why = '''Subspaces are exactly spans (Theorem 5.12).''' },
+  { id = "def-linear-combination", why = '''A subspace is closed under linear combinations.''' },
+  { id = "def-linear-independence", why = '''Corollary 5.13 spans a subspace by independent vectors.''' },
+]
+
+[[prerequisite]]
+section = "sec-basis-dimension"
+needs = [
+  { id = "def-span", why = '''A basis spans the subspace…''' },
+  { id = "def-linear-independence", why = '''…and is linearly independent.''' },
+  { id = "thm-independence-trivial-solution", why = '''Independence is tested by the trivial solution.''' },
+]
+
+[[prerequisite]]
+section = "sec-column-null-space"
+needs = [
+  { id = "def-pivot", why = '''The rank is the number of pivots.''' },
+  { id = "def-homogeneous", why = '''\(\operatorname{Nul} A\) is the solution set of \(A\vec{x} = \vec{0}\).''' },
+  { id = "def-basic-solutions", why = '''The basic solutions form a basis of \(\operatorname{Nul} A\).''' },
+  { id = "def-injective", why = '''A trivial kernel means one-to-one.''' },
+  { id = "thm-invertible-matrix-theorem", why = '''Section 5.3.4 adds new conditions to it.''' },
+]
+
+# ------------------------------------------------------------- relations
+
+[[relation]]
+kind = "equivalent"
+title = '''Subspaces and spans'''
+statement = '''For a nonempty set \(H\) of vectors in \(\R^n\), these say the same thing:'''
+items = [
+  { id = "def-subspace", text = '''\(H\) is closed under linear combinations;''' },
+  { id = "thm-subspaces-are-spans", text = '''\(H\) is the span of finitely many of its vectors;''' },
+  { id = "cor-subspaces-independent-spans", text = '''\(H\) is \(\{\vec{0}\}\) or the span of independent vectors.''' },
+]
+
+[[relation]]
+kind = "equivalent"
+title = '''The Invertible Matrix Theorem, continued'''
+statement = '''For an \(n \times n\) matrix \(A\), these say the same thing:'''
+items = [
+  { id = "def-invertible", text = '''\(A\) is invertible;''' },
+  { id = "def-column-space", text = '''\(\operatorname{Col} A = \R^n\);''' },
+  { id = "obs-rank-is-pivots", text = '''\(\operatorname{rank} A = n\);''' },
+  { id = "def-null-space", text = '''\(\operatorname{Nul} A = \{\vec{0}\}\).''' },
+]
+
+# ---------------------------------------------------------- applications
+
+[[application]]
+id = "app5-degrees-of-freedom"
+title = '''Degrees of freedom'''
+text = '''The dimension of a solution set counts how many independent choices remain: the free parameters of a design, the independent loops of a circuit, or the ways a structure can move without stretching. Rank–nullity says how many are left once the constraints (the pivots) are counted.'''
+refs = ["thm-rank-nullity", "def-dimension"]
+
+[[application]]
+id = "app5-compression"
+title = '''Low-rank data'''
+text = '''A large table of data often has a small rank: its columns are combinations of a few basic patterns. Storing a basis of the column space and the weights instead of the whole table is the idea behind many compression and recommendation methods.'''
+refs = ["def-column-space", "obs-rank-is-pivots"]
+
+# ---------------------------------------------------------------- styles
+
+[styles]
+geometric = ["eg-subspace-or-not", "eg-subspaces-of-r3", "eg-two-bases", "eg-null-space-and-kernel"]
+rigorous = ["eg-subspace-contains-zero", "thm-bases-same-size", "thm-spanning-vs-independent"]

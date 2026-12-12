@@ -1,0 +1,609 @@
+# Teaching content of the learning companion for Chapter 1 (scripts/COMPANION.md).
+#
+# DRAFT for review: written by Claude in December 2026 from the text of
+# Chapter 1, not yet checked by the author of the notes.  Change anything.
+#
+# Math is written as in the book, between \( \) (inline) or \[ \] (display),
+# with the book's macros (\R, \vec, ...).  Strings in ''' ''' are taken
+# literally, so a backslash needs no escaping.  Ids are the book's xml:ids;
+# the build checks that every id exists and leaves out an entry that names
+# one that does not.  Topic keys must differ from those of other chapters.
+
+chapter = 1
+
+# ---------------------------------------------------------------- topics
+
+[[topic]]
+key = "linear-systems"
+name = "Linear equations, systems and solutions"
+section = "sec-systems-of-linear-equations"
+units = ["def-linear-equation", "def-solution", "eg-linear-nonlinear", "eg-checking-solutions"]
+
+[[topic]]
+key = "solution-sets"
+name = "None, one or infinitely many solutions"
+section = "sec-systems-of-linear-equations"
+units = ["thm-zero-one-infinitely-many", "def-consistent", "eg-family-of-lines", "def-parameter"]
+
+[[topic]]
+key = "elementary-ops"
+name = "Elementary operations and equivalent systems"
+section = "sec-elementary-operations"
+units = ["def-elementary-operations", "rem-operations-reversible", "def-equivalent-systems", "eg-elementary-operations"]
+
+[[topic]]
+key = "echelon-forms"
+name = "Augmented matrices and echelon forms"
+section = "sec-augmented-matrix"
+units = ["def-augmented-matrix", "def-row-echelon", "def-reduced-row-echelon", "thm-rref-unique"]
+
+[[topic]]
+key = "basic-free"
+name = "Pivots, basic variables and free variables"
+section = "sec-augmented-matrix"
+units = ["def-pivot", "eg-identifying-pivots", "eg-echelon-parameters"]
+
+[[topic]]
+key = "row-reduction"
+name = "The row reduction algorithm"
+section = "sec-row-reduction"
+units = ["alg-row-reduction", "rem-forward-backward", "eg-unique-solution", "eg-infinitely-many-rr"]
+
+[[topic]]
+key = "existence-uniqueness"
+name = "Existence and uniqueness of solutions"
+section = "sec-row-reduction"
+units = ["rem-free-variables-count", "rem-inconsistency-test", "eg-no-solution-rr", "eg-parameters-abc"]
+
+[[topic]]
+key = "interpolation"
+name = "Polynomial interpolation and other applications"
+section = "sec-polynomial-interpolation"
+units = ["thm-interpolating-polynomial", "rem-interpolation-steps", "eg-interpolation-quadratic", "eg-heat-plate"]
+
+# ----------------------------------------------------------------- hints
+#
+# Two hints for each example: the first points to the idea, the second to
+# the first step.  Neither gives the answer.
+
+[[hint]]
+example = "eg-linear-nonlinear"
+hints = [
+'''A linear equation has each variable to the first power, multiplied only by a constant (Definition 1.1). Look at how the variables appear in each equation.''',
+'''Check each equation for a product of two variables, a power, or a variable in a denominator. A variable with coefficient zero, like \(y\) in \(x = 4\), is allowed.''',
+]
+
+[[hint]]
+example = "eg-system-vocabulary"
+hints = [
+'''The variables are the unknowns; the coefficients multiply them; the constants stand alone on the right-hand side.''',
+'''Go through the equations one at a time and read the coefficients in the order \(x_1, x_2, x_3\), keeping their signs.''',
+]
+
+[[hint]]
+example = "eg-standard-form"
+hints = [
+'''Standard form has every variable on the left, in the order \(x_1, x_2, x_3\), and the constant on the right.''',
+'''Expand any products, move the variables to the left and the numbers to the right, and write \(0x_2\) for a missing variable.''',
+]
+
+[[hint]]
+example = "eg-checking-solutions"
+hints = [
+'''A solution must satisfy every equation of the system (Definition 1.5).''',
+'''Substitute each candidate into both equations. One equation that fails is enough to reject a candidate.''',
+]
+
+[[hint]]
+example = "eg-inconsistent"
+hints = [
+'''Compare the left-hand sides of the two equations.''',
+'''For any values of the variables, \(x_1 + x_2 + x_3\) is one number. Can one number equal two different constants?''',
+]
+
+[[hint]]
+example = "eg-two-lines"
+hints = [
+'''Combine the equations so that one variable disappears.''',
+'''Adding the two equations eliminates \(x\). Solve for \(y\), then substitute back into either equation.''',
+]
+
+[[hint]]
+example = "eg-family-of-lines"
+hints = [
+'''Eliminate \(y\) first: subtracting the first equation from the second leaves an equation in \(x\) alone.''',
+'''You get \((a - 1)x = b - 1\). Split into cases: \(a \neq 1\), then \(a = 1\) with \(b = 1\), then \(a = 1\) with \(b \neq 1\). Do not divide by \(a - 1\) before you know it is nonzero.''',
+]
+
+[[hint]]
+example = "eg-parametric-solution"
+hints = [
+'''With three variables and two equations, expect one variable to be free. Eliminate \(x_1\) first.''',
+'''Adding the equations gives an equation in \(x_2\) and \(x_3\). Write \(x_3 = s\), solve for \(x_2\), then use the first equation to find \(x_1\) in terms of \(s\).''',
+]
+
+[[hint]]
+example = "eg-combining-solutions"
+hints = [
+'''Substitute the combination \(\alpha(-3, -1, 0) + \beta(6, 0, 1)\) into the left-hand sides and simplify.''',
+'''Each left-hand side becomes \((\alpha + \beta)\) times its constant term. When does that equal the right-hand side?''',
+]
+
+[[hint]]
+example = "eg-equivalent-systems"
+hints = [
+'''Two systems are equivalent when they have exactly the same solutions (Definition 1.20).''',
+'''Solve each system. The second can be read from the bottom up; the first needs one elimination.''',
+]
+
+[[hint]]
+example = "eg-elementary-operations"
+hints = [
+'''Bring an equation with an easy \(x_1\)-coefficient to the top, make that coefficient \(1\), then subtract a multiple of the top equation.''',
+'''Interchange the first two equations, multiply the new first equation by \(-1\), then add \(-3\) times it to the second. Each operation acts on the system produced by the one before.''',
+]
+
+[[hint]]
+example = "eg-shared-versus-equivalent"
+hints = [
+'''Sharing one solution is not the same as having the same solutions (Definition 1.20).''',
+'''For each statement, find the whole solution set of the systems involved, and remember that elementary operations never change it (Theorem 1.23).''',
+]
+
+[[hint]]
+example = "eg-augmented-matrix"
+hints = [
+'''Each row of the augmented matrix is one equation: its coefficients, a bar, then its constant (Definition 1.26).''',
+'''Read the coefficients of \(x_1, x_2, x_3\) in order, then the constant. The coefficient matrix is everything left of the bar.''',
+]
+
+[[hint]]
+example = "eg-row-operations"
+hints = [
+'''Each operation on equations in Example 1.24 is the same operation on the rows of the augmented matrix.''',
+'''Write \(r_1 \leftrightarrow r_2\), then \(-r_1\), then \(-3r_1 + r_2\), applying each to the matrix produced by the one before.''',
+]
+
+[[hint]]
+example = "eg-row-equivalence-test"
+hints = [
+'''Row equivalent matrices have the same reduced row-echelon form (Theorem 1.34).''',
+'''Move the row with a leading \(1\) to the top and clear below it. To go back, undo the operations in the reverse order. For \(C\), compare reduced forms.''',
+]
+
+[[hint]]
+example = "eg-identifying-pivots"
+hints = [
+'''The pivot positions are the leading entries of the rows of a row-echelon form (Definition 1.33).''',
+'''Find the first nonzero entry of each row. Their columns are the pivot columns; the other columns of the coefficient matrix give the free variables. Ignore the column after the bar.''',
+]
+
+[[hint]]
+example = "eg-echelon-parameters"
+hints = [
+'''Where is the leading entry of the second row? It depends on whether \(b\) is zero.''',
+'''Treat \(b \neq 0\) and \(b = 0\) separately. In each case find the pivot columns, then check whether the entries above each pivot are zero.''',
+]
+
+[[hint]]
+example = "eg-unique-solution"
+hints = [
+'''Rewrite each equation with the variables in the order \(x_1, x_2, x_3\) before forming the augmented matrix.''',
+'''Run the forward phase of Algorithm 1.38 to get a row-echelon form, then the backward phase. Three pivot columns mean no free variables.''',
+]
+
+[[hint]]
+example = "eg-no-solution-rr"
+hints = [
+'''Row reduce the augmented matrix and look for a row that says \(0 = d\) with \(d \neq 0\) (Remark 1.44).''',
+'''Start with \(r_1 \leftrightarrow r_3\) so that the first pivot is \(1\), then clear the first column.''',
+]
+
+[[hint]]
+example = "eg-inconsistent-configurations"
+hints = [
+'''Reduce each system only far enough to see a row \(\left[\,0\;0\;0 \mid d\,\right]\) with \(d \neq 0\).''',
+'''To describe the planes, compare the normal vectors (the coefficient rows): equal or proportional rows give parallel planes.''',
+]
+
+[[hint]]
+example = "eg-infinitely-many-rr"
+hints = [
+'''Put the variables in the same order in every equation first; then row reduce.''',
+'''A row of zeros appears. Fewer pivots than variables means a free variable: set it equal to \(s\) and solve for the basic variables (Theorem 1.52).''',
+]
+
+[[hint]]
+example = "eg-parameters-abc"
+hints = [
+'''Row reduce while treating \(a, b, c\) as constants, and never divide by an expression that might be zero.''',
+'''The last row becomes \(\left[\,0\;0\;a - 2 \mid \cdots\,\right]\). Split into \(a \neq 2\), then \(a = 2\) with the right-hand side zero or nonzero.''',
+]
+
+[[hint]]
+example = "eg-interpolation-quadratic"
+hints = [
+'''Write \(p(x) = r_0 + r_1x + r_2x^2\) with unknown coefficients (Remark 1.56).''',
+'''Each point \((x_i, y_i)\) gives the equation \(p(x_i) = y_i\), linear in \(r_0, r_1, r_2\). Solve the three equations, then evaluate \(p(2)\).''',
+]
+
+[[hint]]
+example = "eg-interpolation-cubic"
+hints = [
+'''Four points call for a polynomial of degree at most three, with four unknown coefficients.''',
+'''Substitute the four points. The point with \(x = 0\) gives \(r_0\) at once, which simplifies the rest of the row reduction.''',
+]
+
+[[hint]]
+example = "eg-interpolation-parameter"
+hints = [
+'''Row reduce the matrix of Example 1.58 with \(k\) in place of \(7\), treating \(k\) as a constant.''',
+'''The polynomial has degree at most two exactly when \(r_3 = 0\). For the fifth point, add a fifth equation and ask when the system stays consistent.''',
+]
+
+[[hint]]
+example = "eg-heat-plate"
+hints = [
+'''The averaging rule (Principle 1.60) gives one equation for each interior point.''',
+'''For each point, list its four neighbours: edge temperatures are known numbers, interior ones are unknowns. Multiply by 4 and collect the unknowns on the left.''',
+]
+
+[[hint]]
+example = "eg-lever-mobile"
+hints = [
+'''The law of the lever (Principle 1.63) gives one equation for each bar. The main bar carries the total weight hanging from each end.''',
+'''You get three homogeneous equations in four weights, so expect one free variable. The condition "total weight 14" fixes its value.''',
+]
+
+[[hint]]
+example = "eg-law-of-cosines"
+hints = [
+'''Treat \(\cos\alpha, \cos\beta, \cos\gamma\) as the unknowns; the sides \(a, b, c\) are constants.''',
+'''Multiply the equations by \(a\), \(b\) and \(c\) and introduce \(u = bc\cos\alpha\), \(v = ca\cos\beta\), \(w = ab\cos\gamma\). The new system has only 0s and 1s as coefficients.''',
+]
+
+[[hint]]
+example = "eg-magic-square-two"
+hints = [
+'''Write the six conditions (two rows, two columns, two diagonals) as linear equations in \(a, b, c, d\), with \(s\) as a constant.''',
+'''Subtract suitable equations to show \(b = c\) and \(c = d\), then use one more equation to find all four entries in terms of \(s\).''',
+]
+
+[[hint]]
+example = "eg-magic-square-three"
+hints = [
+'''The top row fixes the magic sum: \(4 + 9 + 2 = 15\). Name the six unknown entries.''',
+'''Write seven equations (two rows, three columns, two diagonals) in six unknowns. More equations than unknowns does not by itself mean no solution: row reduce and see.''',
+]
+
+# ------------------------------------------------------------------ quiz
+
+[[quiz]]
+id = "q1-linear-which"
+topic = "linear-systems"
+level = 1
+question = '''Which of these equations is linear in \(x\) and \(y\)?'''
+choices = ['''\(xy = 4\)''', '''\(3x - \sqrt{2}\,y = 7\)''', '''\(x^2 + y = 1\)''', '''\(\dfrac{1}{x} + y = 2\)''']
+answer = 1
+feedback = [
+'''Not quite: \(xy\) is a product of two unknowns.''',
+'''Right. Coefficients may be any real numbers, \(\sqrt{2}\) included; each variable appears to the first power (Definition 1.1).''',
+'''Not quite: \(x^2\) is a power of an unknown.''',
+'''Not quite: an unknown in a denominator is not allowed.''',
+]
+review = ["def-linear-equation", "eg-linear-nonlinear"]
+followup = "q1-solution"
+
+[[quiz]]
+id = "q1-solution"
+topic = "linear-systems"
+level = 1
+question = '''The point \((1, 2)\) satisfies the first equation of a system of two equations but not the second. Is it a solution of the system?'''
+choices = ['''Yes, it satisfies one of the equations''', '''No, a solution must satisfy every equation''', '''It depends on the second equation''', '''Only if the system is consistent''']
+answer = 1
+feedback = [
+'''Not quite: a solution of the system must satisfy all of its equations at once.''',
+'''Right (Definition 1.5).''',
+'''Not quite: we already know it fails the second equation, so it is not a solution.''',
+'''Not quite: even in a consistent system, a point that fails one equation is not a solution.''',
+]
+review = ["def-solution", "eg-checking-solutions"]
+
+[[quiz]]
+id = "q1-two-solutions"
+topic = "solution-sets"
+level = 1
+question = '''A system of linear equations has exactly two solutions. Is this possible?'''
+choices = ['''Yes, for example two lines that cross twice''', '''Yes, if there are more variables than equations''', '''No: it has none, exactly one, or infinitely many''', '''No: a system has at most one solution''']
+answer = 2
+feedback = [
+'''Not quite: two different lines cross at most once.''',
+'''Not quite: more variables than equations gives no solution or infinitely many, never exactly two.''',
+'''Right (Theorem 1.14). If \(\vec{p}\) and \(\vec{q}\) are solutions, so is every point on the line through them (Example 1.17).''',
+'''Not quite: systems can have infinitely many solutions, as in Example 1.16.''',
+]
+review = ["thm-zero-one-infinitely-many", "eg-combining-solutions"]
+followup = "q1-parallel"
+
+[[quiz]]
+id = "q1-parallel"
+topic = "solution-sets"
+level = 1
+question = '''Two equations in \(x\) and \(y\) describe two distinct parallel lines. The system is'''
+choices = ['''inconsistent''', '''consistent with one solution''', '''consistent with infinitely many solutions''', '''impossible to classify without solving''']
+answer = 0
+feedback = [
+'''Right: parallel distinct lines never meet, so no point lies on both (Figure 1.11).''',
+'''Not quite: one solution happens when the lines cross.''',
+'''Not quite: infinitely many solutions happen when the two equations describe the same line.''',
+'''Not quite: the picture already decides it.''',
+]
+review = ["fig-three-possibilities", "def-consistent"]
+
+[[quiz]]
+id = "q1-operation"
+topic = "elementary-ops"
+level = 1
+question = '''Which of these is not an elementary operation?'''
+choices = ['''Interchange two equations''', '''Multiply an equation by \(-5\)''', '''Multiply an equation by \(0\)''', '''Add \(3\) times one equation to another''']
+answer = 2
+feedback = [
+'''Not quite: interchange is one of the three operations.''',
+'''Not quite: scaling by any nonzero number is allowed.''',
+'''Right. Multiplying by \(0\) turns an equation into \(0 = 0\) and loses information; it cannot be undone, so it may change the solutions (Definition 1.22).''',
+'''Not quite: this is a replacement.''',
+]
+review = ["def-elementary-operations", "rem-operations-reversible"]
+
+[[quiz]]
+id = "q1-rref-which"
+topic = "echelon-forms"
+level = 1
+question = '''Which matrix is in reduced row-echelon form?'''
+choices = ['''\(\begin{bmatrix} 1 & 2 & 0 \\ 0 & 0 & 1 \end{bmatrix}\)''', '''\(\begin{bmatrix} 1 & 2 & 3 \\ 0 & 0 & 1 \end{bmatrix}\)''', '''\(\begin{bmatrix} 0 & 1 & 0 \\ 1 & 0 & 0 \end{bmatrix}\)''', '''\(\begin{bmatrix} 2 & 0 & 0 \\ 0 & 1 & 0 \end{bmatrix}\)''']
+answer = 0
+feedback = [
+'''Right: leading entries 1, moving right as we go down, each the only nonzero entry in its column (Definition 1.31).''',
+'''Not quite: the entry \(3\) sits above the leading \(1\) of the second row.''',
+'''Not quite: the leading entry of row 2 is to the left of that of row 1, so it is not even in row-echelon form.''',
+'''Not quite: the leading entry of row 1 is \(2\), not \(1\).''',
+]
+review = ["def-reduced-row-echelon", "def-row-echelon"]
+followup = "q1-free-count"
+
+[[quiz]]
+id = "q1-free-count"
+topic = "basic-free"
+level = 1
+question = '''The reduced form of the augmented matrix of a consistent system in 5 variables has 3 pivots. How many free variables are there?'''
+choices = ['''3''', '''2''', '''5''', '''It depends on the right-hand side''']
+answer = 1
+feedback = [
+'''Not quite: the 3 pivot columns give the basic variables.''',
+'''Right: each column of the coefficient matrix without a pivot gives a free variable, here \(5 - 3 = 2\).''',
+'''Not quite: count the columns without a pivot.''',
+'''Not quite: for a consistent system, the count depends only on the coefficient matrix.''',
+]
+review = ["def-pivot", "eg-identifying-pivots"]
+
+[[quiz]]
+id = "q1-rref-unique"
+topic = "echelon-forms"
+level = 2
+question = '''Two students row reduce the same matrix with different sequences of operations. What can you say about their results?'''
+choices = ['''Their row-echelon forms and their reduced forms both agree''', '''Their reduced row-echelon forms agree, though their row-echelon forms may differ''', '''Nothing: different operations give different results''', '''Their results agree only if they used the same first operation''']
+answer = 1
+feedback = [
+'''Not quite: row-echelon forms are not unique; the forward phase involves choices (Remark 1.39).''',
+'''Right (Theorem 1.34).''',
+'''Not quite: the reduced form is unique.''',
+'''Not quite: the reduced form does not depend on the operations at all.''',
+]
+review = ["thm-rref-unique", "rem-forward-backward"]
+
+[[quiz]]
+id = "q1-inconsistent-row"
+topic = "existence-uniqueness"
+level = 1
+question = '''A row-echelon form of an augmented matrix has the row \(\left[\,0\;0\;0 \mid 5\,\right]\). The system'''
+choices = ['''has infinitely many solutions''', '''has the solution \(x_3 = 5\)''', '''has no solution''', '''has a unique solution''']
+answer = 2
+feedback = [
+'''Not quite: this row says \(0 = 5\).''',
+'''Not quite: the coefficient of every variable in that row is \(0\).''',
+'''Right: the row reads \(0x_1 + 0x_2 + 0x_3 = 5\), which nothing satisfies (Remark 1.44).''',
+'''Not quite: no assignment of values satisfies \(0 = 5\).''',
+]
+review = ["rem-inconsistency-test", "eg-no-solution-rr"]
+followup = "q1-free-means"
+
+[[quiz]]
+id = "q1-free-means"
+topic = "existence-uniqueness"
+level = 2
+question = '''A system is consistent and its coefficient matrix has a column without a pivot. The system has'''
+choices = ['''no solution''', '''exactly one solution''', '''infinitely many solutions''', '''exactly as many solutions as free variables''']
+answer = 2
+feedback = [
+'''Not quite: it is consistent.''',
+'''Not quite: uniqueness needs a pivot in every column of the coefficient matrix.''',
+'''Right: the free variable can take any value (Theorem 1.52).''',
+'''Not quite: each free variable is a parameter taking infinitely many values.''',
+]
+review = ["rem-free-variables-count"]
+
+[[quiz]]
+id = "q1-more-unknowns"
+topic = "existence-uniqueness"
+level = 2
+question = '''A system has 3 equations and 5 unknowns. Which statement must be true?'''
+choices = ['''It has infinitely many solutions''', '''It is inconsistent''', '''If it is consistent, it has infinitely many solutions''', '''It has a unique solution''']
+answer = 2
+feedback = [
+'''Not quite: it may be inconsistent, for example if two equations contradict each other.''',
+'''Not quite: many such systems have solutions.''',
+'''Right: at most 3 pivots among 5 columns leaves at least 2 free variables (Theorem 1.52).''',
+'''Not quite: with at most 3 pivots, some variable is free.''',
+]
+review = ["rem-free-variables-count", "eg-infinitely-many-rr"]
+
+[[quiz]]
+id = "q1-interpolation"
+topic = "interpolation"
+level = 1
+question = '''How many data points with distinct \(x\)-values determine a unique polynomial of degree at most 3?'''
+choices = ['''3''', '''4''', '''5''', '''Any number''']
+answer = 1
+feedback = [
+'''Not quite: a cubic has 4 coefficients, so 3 equations leave one free.''',
+'''Right: 4 unknown coefficients and 4 equations, one per point (Theorem 1.57).''',
+'''Not quite: 5 points usually force a polynomial of degree 4.''',
+'''Not quite: the count must match the number of coefficients.''',
+]
+review = ["thm-interpolating-polynomial", "rem-interpolation-steps"]
+
+# --------------------------------------------------------- misconceptions
+
+[[misconception]]
+id = "mc1-more-equations"
+topic = "existence-uniqueness"
+claim = '''A system with more equations than unknowns has no solution.'''
+truth = '''Extra equations may repeat information already given. Only row reduction decides consistency.'''
+counterexample = '''\(x + y = 2\), \(x - y = 0\), \(2x = 2\): three equations, two unknowns, and the solution \(x = y = 1\). Example 1.69 has seven equations in six unknowns and solutions.'''
+refs = ["eg-magic-square-three", "rem-inconsistency-test"]
+
+[[misconception]]
+id = "mc1-more-unknowns"
+topic = "existence-uniqueness"
+claim = '''A system with more unknowns than equations always has infinitely many solutions.'''
+truth = '''It has infinitely many solutions if it is consistent, but it may be inconsistent.'''
+counterexample = '''\(x_1 + x_2 + x_3 = 0\), \(x_1 + x_2 + x_3 = -8\) has three unknowns, two equations, and no solution (Example 1.8).'''
+refs = ["eg-inconsistent", "rem-free-variables-count"]
+
+[[misconception]]
+id = "mc1-zero-row"
+topic = "existence-uniqueness"
+claim = '''A row of zeros in the reduced augmented matrix means the system has no solution.'''
+truth = '''A row \(\left[\,0 \cdots 0 \mid 0\,\right]\) says \(0 = 0\), which is always true. Only a row \(\left[\,0 \cdots 0 \mid d\,\right]\) with \(d \neq 0\) means no solution.'''
+counterexample = '''The system of Example 1.50 reduces to a matrix with a row of zeros and has infinitely many solutions.'''
+refs = ["eg-infinitely-many-rr", "rem-inconsistency-test"]
+
+[[misconception]]
+id = "mc1-ref-unique"
+topic = "echelon-forms"
+claim = '''Every matrix has exactly one row-echelon form.'''
+truth = '''Row-echelon forms depend on the choices made in the forward phase. The reduced row-echelon form is the one that is unique.'''
+counterexample = '''\(\begin{bmatrix} 1 & 1 \\ 0 & 2 \end{bmatrix}\) and \(\begin{bmatrix} 2 & 2 \\ 0 & 1 \end{bmatrix}\) are both row-echelon forms of the same matrix.'''
+refs = ["rem-forward-backward", "thm-rref-unique"]
+
+[[misconception]]
+id = "mc1-scale-zero"
+topic = "elementary-ops"
+claim = '''Multiplying an equation by any number gives an equivalent system.'''
+truth = '''The number must be nonzero. Multiplying by \(0\) replaces an equation by \(0 = 0\) and can add solutions.'''
+counterexample = '''\(x = 1\), \(y = 2\) has one solution. Multiplying the second equation by \(0\) gives \(x = 1\), \(0 = 0\), with infinitely many.'''
+refs = ["def-elementary-operations", "rem-operations-reversible"]
+
+[[misconception]]
+id = "mc1-augmented-pivot"
+topic = "basic-free"
+claim = '''A pivot in the last (augmented) column gives another basic variable.'''
+truth = '''The augmented column holds constants, not a variable. A pivot there means the system is inconsistent (Theorem 1.52).'''
+counterexample = '''\(\left[\,1\;3 \mid 2\,\right]\), \(\left[\,0\;0 \mid 1\,\right]\): the pivot in the last column says \(0 = 1\).'''
+refs = ["def-pivot", "rem-free-variables-count"]
+
+# --------------------------------------------------------- prerequisites
+
+[[prerequisite]]
+section = "sec-systems-of-linear-equations"
+needs = [
+  { text = '''From algebra: solving two equations in two unknowns by substitution or elimination.''' },
+  { text = '''From algebra: the graph of \(ax + by = c\) is a line; parallel lines have equal slopes.''' },
+]
+
+[[prerequisite]]
+section = "sec-elementary-operations"
+needs = [
+  { id = "def-solution", why = '''Elementary operations are judged by what they do to the solutions.''' },
+  { id = "eg-parametric-solution", why = '''The elimination done by hand there is what the elementary operations organize.''' },
+]
+
+[[prerequisite]]
+section = "sec-augmented-matrix"
+needs = [
+  { id = "def-elementary-operations", why = '''Row operations are the elementary operations, done on the rows of a matrix.''' },
+  { id = "def-equivalent-systems", why = '''Row equivalent augmented matrices describe equivalent systems.''' },
+]
+
+[[prerequisite]]
+section = "sec-row-reduction"
+needs = [
+  { id = "def-row-echelon", why = '''The forward phase aims at a row-echelon form.''' },
+  { id = "def-reduced-row-echelon", why = '''The backward phase ends in the reduced form.''' },
+  { id = "def-pivot", why = '''Pivots and free variables decide how many solutions there are.''' },
+]
+
+[[prerequisite]]
+section = "sec-polynomial-interpolation"
+needs = [
+  { id = "alg-row-reduction", why = '''The coefficients of the polynomial are found by row reduction.''' },
+  { id = "rem-free-variables-count", why = '''Explains why distinct \(x\)-values give exactly one polynomial.''' },
+  { text = '''From algebra: evaluating a polynomial \(p(x) = r_0 + r_1x + r_2x^2\) at a number.''' },
+]
+
+[[prerequisite]]
+section = "sec-further-applications"
+needs = [
+  { id = "alg-row-reduction", why = '''Every application here ends in a system solved by row reduction.''' },
+  { id = "def-parameter", why = '''Some of the systems (the mobile, the magic square) have free variables.''' },
+  { text = '''Trigonometry: the cosine in a right triangle, for the law of cosines.''' },
+]
+
+# ------------------------------------------------------------- relations
+
+[[relation]]
+kind = "equivalent"
+title = '''When a system is consistent'''
+statement = '''For a system of linear equations with augmented matrix \(\left[\,A \mid \vec{b}\,\right]\), these say the same thing:'''
+items = [
+  { id = "def-consistent", text = '''the system is consistent;''' },
+  { id = "rem-inconsistency-test", text = '''no row-echelon form has a row \(\left[\,0 \cdots 0 \mid d\,\right]\) with \(d \neq 0\);''' },
+  { id = "rem-free-variables-count", text = '''the augmented column is not a pivot column.''' },
+]
+
+[[relation]]
+kind = "leads-to"
+title = '''From equations to a unique answer'''
+statement = '''The chapter's main line of thought:'''
+items = [
+  { id = "def-elementary-operations", text = '''elementary operations do not change the solutions;''' },
+  { id = "alg-row-reduction", text = '''row reduction uses them to reach reduced row-echelon form;''' },
+  { id = "thm-rref-unique", text = '''that form is unique;''' },
+  { id = "rem-free-variables-count", text = '''its pivots decide whether there is no solution, one, or infinitely many.''' },
+]
+
+# ---------------------------------------------------------- applications
+
+[[application]]
+id = "app1-temperature"
+title = '''Temperatures, stresses and flows on a grid'''
+text = '''Engineers estimate the temperature inside a plate, the stress inside a beam, or the pressure in a network of pipes by placing a grid of points and writing one linear equation for each point, as in Example 1.62. With thousands of points the systems are large, but they are solved by the same row reduction.'''
+refs = ["eg-heat-plate", "prin-averaging-rule"]
+
+[[application]]
+id = "app1-interpolation"
+title = '''Filling in missing data with polynomials'''
+text = '''When a quantity is measured at a few times, an interpolating polynomial gives estimates in between, as in Section 1.5. Computer graphics and font design use pieces of such polynomials to draw smooth curves through chosen points.'''
+refs = ["thm-interpolating-polynomial", "eg-interpolation-quadratic"]
+
+[[application]]
+id = "app1-balance"
+title = '''Balancing: mobiles, chemical equations and networks'''
+text = '''Balancing a mobile (Example 1.65), a chemical equation, or the flow through a traffic network leads to a homogeneous system. Its free variables describe all the balanced arrangements, and a single extra condition, such as the total weight, picks one.'''
+refs = ["eg-lever-mobile", "rem-free-variables-count"]
+
+# ---------------------------------------------------------------- styles
+
+[styles]
+geometric = ["eg-two-lines", "eg-family-of-lines", "rem-geometric-interpretation", "eg-inconsistent-configurations"]
+intuitive = ["rem-central-problem", "rem-forward-backward"]

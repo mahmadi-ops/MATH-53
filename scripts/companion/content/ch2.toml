@@ -1,0 +1,461 @@
+# Teaching content of the learning companion for Chapter 2 (scripts/COMPANION.md).
+#
+# DRAFT for review: written by Claude in December 2026 from the text of
+# Chapter 2, not yet checked by the author of the notes.  Change anything.
+# Format: see ch1.toml.
+
+chapter = 2
+
+# ---------------------------------------------------------------- topics
+
+[[topic]]
+key = "vector-algebra"
+name = "Vectors in Rⁿ: addition and scalar multiples"
+section = "sec-vectors-in-rn"
+units = ["def-rn", "def-vector-addition", "def-vector-scalar-multiplication", "eg-vector-scalar"]
+
+[[topic]]
+key = "matrix-vector"
+name = "Vector form, matrix form and the product Ax"
+section = "sec-vector-form"
+units = ["def-vector-form", "def-matrix-vector-product", "eg-matrix-form", "rem-three-forms"]
+
+[[topic]]
+key = "homogeneous"
+name = "Homogeneous systems and basic solutions"
+section = "sec-homogeneous-systems"
+units = ["def-homogeneous", "rem-trivial-solution", "def-basic-solutions", "eg-basic-solutions"]
+
+[[topic]]
+key = "solution-structure"
+name = "Particular plus homogeneous"
+section = "sec-homogeneous-systems"
+units = ["thm-particular-plus-homogeneous", "eg-structure-comparison", "eg-compatible-right-hand-sides"]
+
+[[topic]]
+key = "span"
+name = "Linear combinations and span"
+section = "sec-span"
+units = ["def-linear-combination", "def-span", "eg-span-plane", "eg-span-adding-vector"]
+
+[[topic]]
+key = "independence"
+name = "Linear independence"
+section = "sec-linear-independence"
+units = ["def-linear-independence", "thm-independence-trivial-solution", "eg-independence-by-definition", "thm-too-many-vectors"]
+
+# ----------------------------------------------------------------- hints
+
+[[hint]]
+example = "eg-vector-scalar"
+hints = [
+'''Both operations work entry by entry (Definitions 2.4 and 2.6).''',
+'''Compute \(k\vec{v}\) first by multiplying each entry by \(-2\); then add it to \(\vec{u}\) entry by entry.''',
+]
+
+[[hint]]
+example = "eg-recovering-two-vectors"
+hints = [
+'''Treat the two vector equations like two equations in two unknowns: subtract one from the other.''',
+'''You get \((\lambda - 1)\vec{v} = \vec{q} - \vec{p}\). Separate the cases \(\lambda \neq 1\) and \(\lambda = 1\) before dividing.''',
+]
+
+[[hint]]
+example = "eg-vector-form"
+hints = [
+'''In vector form, each variable multiplies the column of its coefficients (Definition 2.11).''',
+'''Read down the column of \(x_1\) in all three equations to get the first vector; then do the same for \(x_2\) and \(x_3\). Use \(0\) where a variable is missing.''',
+]
+
+[[hint]]
+example = "eg-matrix-form"
+hints = [
+'''The columns of \(A\) are the vectors of the vector form (Definition 2.13).''',
+'''Put the three vectors of Example 2.12 side by side as columns; \(\vec{X}\) lists the unknowns and \(\vec{b}\) the constants.''',
+]
+
+[[hint]]
+example = "eg-reordering-unknowns"
+hints = [
+'''Each column of the coefficient matrix belongs to one unknown, and travels with it.''',
+'''With the unknowns in the order \(x_3, x_1, x_2\), the columns must be in the order \(\vec{A}_3, \vec{A}_1, \vec{A}_2\). Interchanging rows instead interchanges equations, so \(\vec{b}\) must change too.''',
+]
+
+[[hint]]
+example = "eg-homogeneous-basic"
+hints = [
+'''Row reduce the augmented matrix; its last column stays zero throughout.''',
+'''Two rows become identical, so one row of zeros appears. With two pivots among four columns, two variables are free: call them parameters.''',
+]
+
+[[hint]]
+example = "eg-basic-solutions"
+hints = [
+'''Write the general solution of Example 2.19 as a vector and collect the terms of each parameter (Definition 2.21).''',
+'''Each basic solution has one free variable equal to \(1\) and the other free variable equal to \(0\).''',
+]
+
+[[hint]]
+example = "eg-two-parameters-enough"
+hints = [
+'''Write \(\vec{w}_2\) in terms of \(\vec{w}_1\). How many independent choices do \(s\) and \(t\) really give?''',
+'''Since \(\vec{w}_2 = 2\vec{w}_1\), every combination is a multiple of \(\vec{w}_1\). Look at its third and fourth entries and compare with \(\vec{v}_1\).''',
+]
+
+[[hint]]
+example = "eg-homogeneous-parameter"
+hints = [
+'''Row reduce treating \(a\) as a constant, then split into cases.''',
+'''After one operation the matrix is triangular with diagonal \(1, a, a\). Ask what happens when \(a \neq 0\) and when \(a = 0\).''',
+]
+
+[[hint]]
+example = "eg-structure-comparison"
+hints = [
+'''Solve the homogeneous system first; then find one solution of the second system.''',
+'''By Theorem 2.25, every solution of the second system is your particular solution plus a solution of the homogeneous one.''',
+]
+
+[[hint]]
+example = "eg-compatible-right-hand-sides"
+hints = [
+'''Row reduce \(\left[\,A \mid \vec{b}\,\right]\) with \(a, b, c\) left as letters.''',
+'''A row of zeros in the coefficient part appears; its right-hand side must be zero for the system to be consistent. That gives one condition on \(a, b, c\).''',
+]
+
+[[hint]]
+example = "eg-span-plane"
+hints = [
+'''A combination \(a_1\vec{u} + a_2\vec{v}\) always has first entry \(0\).''',
+'''To show the span is the whole \(yz\)-plane, show that every vector \((0, y, z)\) is a combination: solve for \(x_1, x_2\).''',
+]
+
+[[hint]]
+example = "eg-span-adding-vector"
+hints = [
+'''The span grows only if the new vector is not already in it.''',
+'''Consider two cases: \(\vec{w}\) in the \(yz\)-plane, and \(\vec{w}\) with nonzero first entry.''',
+]
+
+[[hint]]
+example = "eg-same-span-more-ways"
+hints = [
+'''Compare entries in \(\alpha\vec{u} + \beta\vec{v} = \vec{b}\): you get a small system.''',
+'''With three vectors, solve again: in Case (I) a free variable appears, because \(\vec{w}\) is a combination of \(\vec{u}\) and \(\vec{v}\).''',
+]
+
+[[hint]]
+example = "eg-span-parameter"
+hints = [
+'''The vectors span \(\R^3\) exactly when \(\left[\,A \mid \vec{b}\,\right]\) is consistent for every \(\vec{b}\): every row of \(A\) must have a pivot.''',
+'''Row reduce \(A = \left[\,\vec{v}_1\;\vec{v}_2\;\vec{v}_3\,\right]\) with \(h\) as a letter. Find the value of \(h\) that kills the last pivot.''',
+]
+
+[[hint]]
+example = "eg-independence-by-definition"
+hints = [
+'''By Definition 2.42 you must check that no vector is a combination of the other two.''',
+'''One check is quick: \(\vec{w}\) has a nonzero first entry, but \(\vec{u}\) and \(\vec{v}\) do not. The other checks need a small system each, or use Theorem 2.44 once.''',
+]
+
+[[hint]]
+example = "eg-one-check-enough"
+hints = [
+'''Look for three vectors where \(\vec{w}\) is off the span of \(\vec{u}, \vec{v}\), but \(\vec{u}\) and \(\vec{v}\) are themselves parallel.''',
+'''For the criterion, start from \(a\vec{u} + b\vec{v} + c\vec{w} = \vec{0}\) and consider \(c \neq 0\) and \(c = 0\) separately.''',
+]
+
+[[hint]]
+example = "eg-express-as-combination"
+hints = [
+'''\(B\) is a combination of the columns of \(A\) exactly when \(A\vec{x} = B\) is consistent (Remark 2.16).''',
+'''Row reduce \(\left[\,A \mid B\,\right]\). With four columns and three rows, expect a free variable, so there are many combinations.''',
+]
+
+[[hint]]
+example = "eg-independence-sums"
+hints = [
+'''Start from \(a(\vec{u} + \vec{v}) + b(\vec{v} + \vec{w}) + c(\vec{w} + \vec{u}) = \vec{0}\) and regroup by \(\vec{u}, \vec{v}, \vec{w}\).''',
+'''If \(\vec{u}, \vec{v}, \vec{w}\) are independent, each regrouped coefficient is zero: solve \(a + c = 0\), \(a + b = 0\), \(b + c = 0\). For the converse, write \(\vec{u}, \vec{v}, \vec{w}\) in terms of the sums.''',
+]
+
+# ------------------------------------------------------------------ quiz
+
+[[quiz]]
+id = "q2-ax-columns"
+topic = "matrix-vector"
+level = 1
+question = '''For \(A = \begin{bmatrix} 1 & 2 \\ 3 & 4 \end{bmatrix}\), the product \(A\begin{bmatrix} 2 \\ -1 \end{bmatrix}\) equals'''
+choices = ['''\(2\begin{bmatrix} 1 \\ 3 \end{bmatrix} - \begin{bmatrix} 2 \\ 4 \end{bmatrix}\)''', '''\(2\begin{bmatrix} 1 \\ 2 \end{bmatrix} - \begin{bmatrix} 3 \\ 4 \end{bmatrix}\)''', '''\(\begin{bmatrix} 2 \\ -4 \end{bmatrix}\)''', '''\(\begin{bmatrix} 2 & -2 \\ 6 & -4 \end{bmatrix}\)''']
+answer = 0
+feedback = [
+'''Right: \(A\vec{x}\) is the combination of the columns of \(A\) with the entries of \(\vec{x}\) as weights (Definition 2.13).''',
+'''Not quite: those are the rows of \(A\), not its columns.''',
+'''Not quite: that multiplies the entries of \(\vec{x}\) by the diagonal only.''',
+'''Not quite: \(A\vec{x}\) is a vector with one entry per row of \(A\).''',
+]
+review = ["def-matrix-vector-product", "eg-matrix-form"]
+followup = "q2-consistent-span"
+
+[[quiz]]
+id = "q2-consistent-span"
+topic = "matrix-vector"
+level = 1
+question = '''\(A\vec{x} = \vec{b}\) is consistent exactly when'''
+choices = ['''\(\vec{b}\) is a linear combination of the columns of \(A\)''', '''\(\vec{b}\) is a linear combination of the rows of \(A\)''', '''\(A\) is square''', '''\(\vec{b} \neq \vec{0}\)''']
+answer = 0
+feedback = [
+'''Right (Remark 2.16).''',
+'''Not quite: \(A\vec{x}\) combines the columns of \(A\).''',
+'''Not quite: non-square systems are often consistent.''',
+'''Not quite: \(\vec{b} = \vec{0}\) always gives a consistent system.''',
+]
+review = ["rem-three-forms", "def-span"]
+
+[[quiz]]
+id = "q2-trivial"
+topic = "homogeneous"
+level = 1
+question = '''Which statement about a homogeneous system \(A\vec{x} = \vec{0}\) is always true?'''
+choices = ['''It has a nontrivial solution''', '''It is consistent''', '''It has a unique solution''', '''It has a free variable''']
+answer = 1
+feedback = [
+'''Not quite: some homogeneous systems have only the trivial solution.''',
+'''Right: \(\vec{x} = \vec{0}\) is always a solution (Remark 2.18).''',
+'''Not quite: when there is a free variable, it has infinitely many.''',
+'''Not quite: if every column has a pivot, there is none.''',
+]
+review = ["rem-trivial-solution", "def-homogeneous"]
+followup = "q2-basic-count"
+
+[[quiz]]
+id = "q2-basic-count"
+topic = "homogeneous"
+level = 1
+question = '''A homogeneous system in 6 unknowns reduces to a matrix with 4 pivots. How many basic solutions does it have?'''
+choices = ['''4''', '''2''', '''6''', '''0''']
+answer = 1
+feedback = [
+'''Not quite: pivots give basic variables, not basic solutions.''',
+'''Right: one basic solution for each free variable, \(6 - 4 = 2\) (Definition 2.21).''',
+'''Not quite: count the columns without a pivot.''',
+'''Not quite: there are free variables, so there are basic solutions.''',
+]
+review = ["def-basic-solutions", "eg-basic-solutions"]
+
+[[quiz]]
+id = "q2-structure"
+topic = "solution-structure"
+level = 2
+question = '''\(\vec{p}\) solves \(A\vec{x} = \vec{b}\), and the solutions of \(A\vec{x} = \vec{0}\) are the multiples of \(\vec{v}\). The solutions of \(A\vec{x} = \vec{b}\) are'''
+choices = ['''the multiples of \(\vec{p}\)''', '''\(\vec{p} + t\vec{v}\) for all real \(t\)''', '''\(t\vec{p} + \vec{v}\) for all real \(t\)''', '''only \(\vec{p}\)''']
+answer = 1
+feedback = [
+'''Not quite: a multiple \(2\vec{p}\) gives \(A(2\vec{p}) = 2\vec{b}\), not \(\vec{b}\).''',
+'''Right: a line through \(\vec{p}\) parallel to \(\vec{v}\) (Theorem 2.25).''',
+'''Not quite: \(A(t\vec{p} + \vec{v}) = t\vec{b}\), which is \(\vec{b}\) only for \(t = 1\).''',
+'''Not quite: adding any homogeneous solution to \(\vec{p}\) gives another solution.''',
+]
+review = ["thm-particular-plus-homogeneous", "fig-translated-solutions"]
+
+[[quiz]]
+id = "q2-span-line"
+topic = "span"
+level = 1
+question = '''In \(\R^3\), the span of two nonzero vectors that are multiples of each other is'''
+choices = ['''a plane through the origin''', '''a line through the origin''', '''all of \(\R^3\)''', '''just the two vectors''']
+answer = 1
+feedback = [
+'''Not quite: a plane needs two vectors pointing in different directions.''',
+'''Right: every combination is a multiple of either vector.''',
+'''Not quite: two vectors can never span \(\R^3\).''',
+'''Not quite: a span contains every linear combination, infinitely many vectors.''',
+]
+review = ["def-span", "rem-collapse"]
+followup = "q2-span-r3"
+
+[[quiz]]
+id = "q2-span-r3"
+topic = "span"
+level = 2
+question = '''Vectors \(\vec{v}_1, \vec{v}_2, \vec{v}_3\) in \(\R^3\) are the columns of \(A\). They span \(\R^3\) exactly when'''
+choices = ['''\(A\) has a pivot in every row''', '''no vector is zero''', '''\(A\vec{x} = \vec{0}\) has a nontrivial solution''', '''the vectors are all different''']
+answer = 0
+feedback = [
+'''Right: then \(A\vec{x} = \vec{b}\) is consistent for every \(\vec{b}\) (Example 2.40).''',
+'''Not quite: three nonzero vectors can lie in one plane.''',
+'''Not quite: that makes the columns dependent, which for three vectors in \(\R^3\) prevents spanning.''',
+'''Not quite: different vectors can still lie in one plane (Figure 2.41).''',
+]
+review = ["eg-span-parameter", "rem-free-variables-count"]
+
+[[quiz]]
+id = "q2-independent-test"
+topic = "independence"
+level = 1
+question = '''The columns of \(A\) are linearly independent exactly when'''
+choices = ['''\(A\vec{x} = \vec{0}\) has only the trivial solution''', '''\(A\vec{x} = \vec{b}\) is consistent for every \(\vec{b}\)''', '''\(A\) has no zero entries''', '''\(A\) has more columns than rows''']
+answer = 0
+feedback = [
+'''Right (Theorem 2.44).''',
+'''Not quite: that is the condition for the columns to span.''',
+'''Not quite: \(\begin{bmatrix} 1 & 2 \\ 2 & 4 \end{bmatrix}\) has no zero entries and dependent columns.''',
+'''Not quite: more columns than rows forces dependence (Theorem 2.47).''',
+]
+review = ["thm-independence-trivial-solution", "rem-trivial-solution"]
+followup = "q2-too-many"
+
+[[quiz]]
+id = "q2-too-many"
+topic = "independence"
+level = 1
+question = '''Four vectors in \(\R^3\) are'''
+choices = ['''always linearly independent''', '''always linearly dependent''', '''independent unless one is zero''', '''independent if no two are parallel''']
+answer = 1
+feedback = [
+'''Not quite: four vectors in \(\R^3\) can never be independent.''',
+'''Right: at most 3 pivots in 4 columns leaves a free variable (Theorem 2.47).''',
+'''Not quite: even with no zero vector, four vectors in \(\R^3\) are dependent.''',
+'''Not quite: one vector can be a combination of two others without being parallel to either.''',
+]
+review = ["thm-too-many-vectors", "rem-too-many-vectors"]
+
+[[quiz]]
+id = "q2-pairwise"
+topic = "independence"
+level = 2
+question = '''No two of the vectors \(\vec{u}, \vec{v}, \vec{w}\) are multiples of each other. The set \(\{\vec{u}, \vec{v}, \vec{w}\}\) is'''
+choices = ['''linearly independent''', '''linearly dependent''', '''possibly either; more checking is needed''', '''a basis of \(\R^3\)''']
+answer = 2
+feedback = [
+'''Not quite: \(\vec{w} = \vec{u} + \vec{v}\) gives no parallel pair, yet a dependent set.''',
+'''Not quite: \(\vec{e}_1, \vec{e}_2, \vec{e}_3\) have no parallel pair and are independent.''',
+'''Right: pairwise checks are not enough (Example 2.45). Use Theorem 2.44.''',
+'''Not quite: we do not even know the vectors are in \(\R^3\) or independent.''',
+]
+review = ["eg-one-check-enough", "thm-independence-trivial-solution"]
+
+# --------------------------------------------------------- misconceptions
+
+[[misconception]]
+id = "mc2-pairwise"
+topic = "independence"
+claim = '''If no two vectors in a set are multiples of each other, the set is linearly independent.'''
+truth = '''For three or more vectors, one may be a combination of several others without being parallel to any of them.'''
+counterexample = '''\((1, 0, 1)\), \((0, 1, 1)\), \((1, 1, 2)\): no two are parallel, but the third is the sum of the first two (Figure 2.51).'''
+refs = ["eg-one-check-enough", "fig-dep-three-plane"]
+
+[[misconception]]
+id = "mc2-rows-columns"
+topic = "matrix-vector"
+claim = '''\(A\vec{x}\) is a combination of the rows of \(A\).'''
+truth = '''\(A\vec{x}\) is a combination of the columns of \(A\), with the entries of \(\vec{x}\) as weights. (Each entry of \(A\vec{x}\) is a row of \(A\) times \(\vec{x}\).)'''
+counterexample = '''For \(A = \begin{bmatrix} 1 & 2 \\ 3 & 4 \end{bmatrix}\), \(A\vec{e}_1 = (1, 3)\), the first column, not the first row.'''
+refs = ["def-matrix-vector-product"]
+
+[[misconception]]
+id = "mc2-span-count"
+topic = "span"
+claim = '''Three vectors in \(\R^3\) always span \(\R^3\).'''
+truth = '''They span \(\R^3\) only if the matrix they form has a pivot in every row; three vectors can lie in one plane.'''
+counterexample = '''\((1, 2, -1)\), \((2, 1, 1)\), \((1, 5, -4)\) lie in one plane (Example 2.40 with \(h = 5\)).'''
+refs = ["eg-span-parameter", "fig-span-three-coplanar"]
+
+[[misconception]]
+id = "mc2-zero-in-set"
+topic = "independence"
+claim = '''A set containing the zero vector can still be linearly independent.'''
+truth = '''Any set containing \(\vec{0}\) is dependent: \(1 \cdot \vec{0} = \vec{0}\) is a nontrivial combination.'''
+counterexample = '''\(\{(1, 0), (0, 0)\}\): the weights \(0, 1\) give \(\vec{0}\) and are not both zero.'''
+refs = ["thm-independence-trivial-solution", "def-linear-independence"]
+
+[[misconception]]
+id = "mc2-solution-set-subspace"
+topic = "solution-structure"
+claim = '''The solutions of \(A\vec{x} = \vec{b}\) always pass through the origin.'''
+truth = '''Only the solutions of the homogeneous equation do. For \(\vec{b} \neq \vec{0}\), the solution set is the homogeneous one shifted by a particular solution.'''
+counterexample = '''In Example 2.26, the solutions of the second system form a line that misses the origin (Figure 2.27).'''
+refs = ["thm-particular-plus-homogeneous", "eg-structure-comparison"]
+
+# --------------------------------------------------------- prerequisites
+
+[[prerequisite]]
+section = "sec-vectors-in-rn"
+needs = [
+  { text = '''From geometry: points in the plane and in space as coordinates \((a, b)\) and \((a, b, c)\).''' },
+  { id = "def-augmented-matrix", why = '''A column vector is a matrix with one column, like the constant matrix of a system.''' },
+]
+
+[[prerequisite]]
+section = "sec-vector-form"
+needs = [
+  { id = "def-vector-scalar-multiplication", why = '''Vector form multiplies each column by its variable.''' },
+  { id = "def-vector-addition", why = '''and adds the results.''' },
+  { id = "def-augmented-matrix", why = '''The matrix \(A\) of \(A\vec{x} = \vec{b}\) is the coefficient matrix.''' },
+]
+
+[[prerequisite]]
+section = "sec-homogeneous-systems"
+needs = [
+  { id = "alg-row-reduction", why = '''Homogeneous systems are solved by row reduction.''' },
+  { id = "def-pivot", why = '''Free variables become the parameters of the basic solutions.''' },
+  { id = "rem-free-variables-count", why = '''Decides when nontrivial solutions exist.''' },
+]
+
+[[prerequisite]]
+section = "sec-span"
+needs = [
+  { id = "def-linear-combination", why = '''A span is the set of all linear combinations.''' },
+  { id = "rem-three-forms", why = '''Deciding whether \(\vec{b}\) is in a span means deciding whether a system is consistent.''' },
+  { id = "rem-inconsistency-test", why = '''How to see inconsistency in the reduced augmented matrix.''' },
+]
+
+[[prerequisite]]
+section = "sec-linear-independence"
+needs = [
+  { id = "def-span", why = '''Independence is defined through spans.''' },
+  { id = "rem-trivial-solution", why = '''Independence means the homogeneous system has only the trivial solution.''' },
+  { id = "rem-free-variables-count", why = '''A free variable gives a nontrivial solution, hence dependence.''' },
+]
+
+# ------------------------------------------------------------- relations
+
+[[relation]]
+kind = "equivalent"
+title = '''Linear independence, three ways'''
+statement = '''For vectors \(\vec{v}_1, \ldots, \vec{v}_k\), the columns of a matrix \(A\), these say the same thing:'''
+items = [
+  { id = "def-linear-independence", text = '''no vector is in the span of the others;''' },
+  { id = "thm-independence-trivial-solution", text = '''\(A\vec{x} = \vec{0}\) has only the trivial solution;''' },
+  { id = "def-pivot", text = '''\(A\) has a pivot in every column.''' },
+]
+
+[[relation]]
+kind = "equivalent"
+title = '''Consistency, three ways'''
+statement = '''For a matrix \(A\) and a vector \(\vec{b}\), these say the same thing:'''
+items = [
+  { id = "rem-three-forms", text = '''\(A\vec{x} = \vec{b}\) is consistent;''' },
+  { id = "def-span", text = '''\(\vec{b}\) is in the span of the columns of \(A\);''' },
+  { id = "rem-inconsistency-test", text = '''the reduced form of \(\left[\,A \mid \vec{b}\,\right]\) has no row \(\left[\,0 \cdots 0 \mid d\,\right]\) with \(d \neq 0\).''' },
+]
+
+# ---------------------------------------------------------- applications
+
+[[application]]
+id = "app2-mixing"
+title = '''Mixing ingredients'''
+text = '''A recipe, an alloy or a paint colour is a vector of amounts. Asking whether a target mixture can be made from given stock mixtures is asking whether a vector lies in a span, and the weights tell how much of each stock to use. Dependent stocks mean there are many recipes for the same target.'''
+refs = ["def-span", "eg-same-span-more-ways"]
+
+[[application]]
+id = "app2-redundancy"
+title = '''Redundant measurements and sensors'''
+text = '''If one sensor's readings are always a combination of the others', it adds no information: its column is dependent. Linear independence is the test engineers and statisticians use to detect such redundancy before they collect or fit data.'''
+refs = ["def-linear-independence", "rem-collapse"]
+
+# ---------------------------------------------------------------- styles
+
+[styles]
+geometric = ["fig-parallelogram-law", "eg-span-plane", "eg-span-adding-vector", "rem-span-normal", "rem-collapse", "eg-structure-comparison"]
+rigorous = ["eg-one-check-enough", "eg-independence-sums", "eg-recovering-two-vectors"]

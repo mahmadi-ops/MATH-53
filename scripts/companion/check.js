@@ -12,7 +12,8 @@
 // should be shown; more than one is often acceptable.  Questions about
 // chapters that are not searched yet count as off-topic; move them to ASK
 // and SIMILAR (with their expected units) as chapters are added.  Chapters
-// 1 to 3 are searched (December 2026).  Exit status 1 if fewer than 80% of the queries find
+// 1 to 10 (the whole book) are searched
+// (December 2026).  Exit status 1 if fewer than 80% of the queries find
 // an expected unit in their top 3, or if an off-topic query is not weak.
 
 import { readFileSync } from "node:fs";
@@ -71,6 +72,40 @@ const ASK = [
     ["how do you test if T is injective using the homogeneous equation", ["thm-injective-iff-trivial"]],
     ["what is a shear", ["eg-vertical-shear", "eg-horizontal-shear", "fig-shear-interactive"]],
     ["what is the codomain and range of a transformation", ["def-transformation", "rem-what-is-a-function"]],
+    // Chapters 4 to 10
+    ["how do I find the inverse of a matrix", ["alg-matrix-inversion", "thm-two-by-two-inverse", "thm-matrix-inverses-equivalences"]],
+    ["is matrix multiplication commutative", ["def-commute", "mc4-commute", "rem-images-noncommutative", "thm-matrix-product-properties"]],
+    ["what is a symmetric matrix", ["def-symmetric"]],
+    ["what is the transpose of a product of two matrices", ["thm-transpose-properties", "rem-transpose-reverses-order"]],
+    ["what does the invertible matrix theorem say", ["thm-invertible-matrix-theorem", "thm-imt-continued"]],
+    ["what is an elementary matrix", ["def-elementary-matrix", "obs-left-multiplication"]],
+    ["what is a subspace", ["def-subspace", "def-general-subspace"]],
+    ["what is a basis", ["def-basis"]],
+    ["what is the rank of a matrix", ["def-column-space", "obs-rank-is-pivots"]],
+    ["what is the null space of a matrix", ["def-null-space"]],
+    ["what does the rank nullity theorem say", ["thm-rank-nullity"]],
+    ["what is the difference between the kernel and the null space", ["obs-kernel-is-null-space", "def-kernel"]],
+    ["How do I compute the determinant of a 3x3 matrix?", ["def-cofactor-expansion", "rem-choose-row-with-zeros", "def-minor-cofactor"]],
+    ["what happens to the determinant when I swap two rows", ["thm-row-ops-determinant"]],
+    ["what is the determinant of a product", ["thm-det-product"]],
+    ["what does the determinant mean geometrically", ["thm-volume-det", "lem-image-parallelepiped", "mc6-negative-volume"]],
+    ["what is a vector space", ["def-vector-space"]],
+    ["what is an isomorphism", ["def-isomorphism", "rem-isomorphic-same"]],
+    ["what is a change of basis matrix", ["def-change-of-basis", "thm-change-of-basis-formula"]],
+    ["what are the coordinates of a vector relative to a basis", ["def-coordinate-vector", "thm-coordinates-unique"]],
+    ["what is an eigenvector", ["def-eigenvalue"]],
+    ["what is the characteristic polynomial", ["def-characteristic-polynomial"]],
+    ["when is a matrix diagonalizable", ["thm-diagonalizable-iff", "thm-characterizing-diagonalizable", "rem-distinct-eigenvalues-diagonalizable"]],
+    ["what are similar matrices", ["def-similar", "thm-similar-same-eigenvalues"]],
+    ["what is a Markov chain", ["def-markov-chain"]],
+    ["what is a steady state vector", ["rem-steady-state-questions", "thm-finding-steady-state", "thm-unique-steady-state"]],
+    ["what is a regular matrix", ["def-regular-matrix"]],
+    ["what is the dot product", ["def-dot-product-rn", "def-dot-product"]],
+    ["what is an orthogonal complement", ["def-orthogonal-complement"]],
+    ["what is the Gram-Schmidt process", ["alg-gram-schmidt", "thm-gram-schmidt"]],
+    ["what are the normal equations", ["def-normal-equations"]],
+    ["what is an orthogonal matrix", ["def-orthogonal-matrix", "rem-orthogonal-matrix-name"]],
+    ["what is the Cauchy-Schwarz inequality", ["thm-cauchy-schwarz"]],
 ];
 
 const SIMILAR = [
@@ -123,19 +158,38 @@ const SIMILAR = [
     ["Find the matrix of the projection onto the x-axis", ["eg-projection-x-axis", "eg-projection-from-directions"]],
     ["What is the matrix of a horizontal shear by a factor of 2?", ["eg-horizontal-shear", "eg-vertical-shear"]],
     ["Find the matrix of the reflection in the line y = 2x", ["eg-reflection-y-mx", "eg-mirror-from-pair"]],
+    // Chapters 4 to 10
+    ["Find the inverse of the matrix [1 2; 3 4]", ["eg-inversion-algorithm-2x2", "eg-ab-equals-i", "eg-no-inverse"]],
+    ["Compute AB where A = [1 2 0; -1 3 1] and B = [2 1; 0 1; 1 -1]", ["eg-product-by-columns", "eg-ab-exists-ba-does-not", "eg-single-entry"]],
+    ["Find the transpose of [1 2 3; 4 5 6]", ["eg-transpose"]],
+    ["Write A = [1 2; 3 7] as a product of elementary matrices", ["eg-product-of-elementary"]],
+    ["Find a basis for the column space and the null space of A = [1 2 3; 2 4 6]", ["eg-rank-column-space", "eg-null-space", "eg-null-space-and-kernel"]],
+    ["Is the set of vectors (x, y, z) with x + y + z = 1 a subspace of R3?", ["eg-not-subspace-affine", "eg-subspace-or-not"]],
+    ["Find the dimension of the plane x - 2y + z = 0 in R3", ["eg-dimension", "eg-subspaces-of-r3"]],
+    ["Compute the determinant of [1 2 3; 0 1 4; 5 6 0]", ["eg-cofactor-expansion", "eg-det-by-row-reduction", "eg-minor-cofactor"]],
+    ["A is 3 by 3 with det A = 3. Find det(2A^-1)", ["eg-det-scalar-multiple", "eg-det-big-expression"]],
+    ["Find the coordinates of x = (5, 1) relative to the basis (1, 1), (1, -1)", ["eg-change-of-basis-three-ways", "eg-coordinates-two-bases"]],
+    ["Find the matrix of the derivative on polynomials of degree at most 2 in the basis 1, x, x^2", ["eg-derivative-linear", "eg-four-matrices-p2"]],
+    ["Find the eigenvalues of A = [2 1; 1 2]", ["eg-characteristic-polynomial", "eg-finding-eigenvectors"]],
+    ["Diagonalize A = [4 1; 2 3]", ["eg-power-motivation", "eg-finding-eigenvectors", "eg-characteristic-polynomial"]],
+    ["Is (1, 2) an eigenvector of [3 1; 2 2]?", ["eg-eigenvector-check"]],
+    ["Find the steady state of the Markov chain with transition matrix [0.8 0.3; 0.2 0.7]", ["eg-steady-state-alice", "eg-truck-rental"]],
+    ["Show that the matrix [0 1; 1 0] is not regular", ["eg-not-regular", "eg-regular"]],
+    ["Find the projection of b = (1, 2, 3) onto the line spanned by (1, 1, 1)", ["eg-projecting-onto-line-r3", "eg-projecting-onto-plane"]],
+    ["Apply Gram-Schmidt to the vectors (1, 1, 0) and (1, 0, 1)", ["eg-gram-schmidt-r3", "eg-gram-schmidt-3d-picture", "eg-gram-schmidt-r4"]],
+    ["Find the least squares line through the points (0, 1), (1, 3), (2, 4)", ["eg-least-squares-line-four-points"]],
+    ["Find the angle between (1, 0, 1) and (0, 1, 1)", ["eg-angle-r4", "eg-computing-r4"]],
+    ["Find a basis for the orthogonal complement of the span of (1, 2, 1) in R3", ["eg-complement-plane-r3", "eg-lines-planes-r3", "eg-complement-r4"]],
 ];
 
 const OFF_TOPIC = [
-    ["ask", "How do I compute the determinant of a 3x3 matrix?"],
-    ["ask", "what is an eigenvector"],
-    ["ask", "how do I find the inverse of a matrix"],
-    ["ask", "what is the dot product"],
     ["ask", "What is the derivative of sin x?"],
     ["ask", "Who wrote Hamlet?"],
-    ["similar", "Find the eigenvalues of A = [2 1; 1 2]"],
-    ["similar", "Find the inverse of the matrix [1 2; 3 4]"],
+    ["ask", "What is the capital of France?"],
+    ["ask", "How do I bake bread?"],
     ["similar", "Compute the integral of x^2 from 0 to 1"],
     ["similar", "Write me a poem about the ocean"],
+    ["similar", "Prove that there are infinitely many prime numbers"],
 ];
 
 const folder = process.argv[2];

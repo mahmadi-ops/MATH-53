@@ -65,6 +65,9 @@ def load(chapters, units, warn):
         topic_keys = set()
         for t in data.get("topic", []):
             t = dict(t)
+            if any(x["key"] == t["key"] for x in content["topics"]):
+                warn(f"{name} topic {t['key']!r}: the key is used by another chapter; left out")
+                continue
             t["units"] = [r for r in t.get("units", []) if known(r, f"{name} topic {t['key']}")]
             t["chapter"] = int(chapter)
             content["topics"].append(t)

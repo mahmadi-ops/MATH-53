@@ -198,7 +198,7 @@ def remove(site):
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--site", help="the build of the complete book (default: the `full` target's output folder)")
-    parser.add_argument("--chapters", nargs="+", default=["1", "2", "3"], help="chapter numbers to search (default: 1 2 3)")
+    parser.add_argument("--chapters", nargs="+", default=[str(c) for c in range(1, 11)], help="chapter numbers to search (default: 1 to 10)")
     parser.add_argument("--model-dir", help="take the model files from this folder instead of downloading them")
     parser.add_argument("--dtype", default=DTYPE, choices=sorted(DTYPE_FILE), help="model precision (default: q8)")
     parser.add_argument("--remove", action="store_true", help="take the companion out of the build and stop")

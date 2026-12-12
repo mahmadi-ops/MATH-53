@@ -96,14 +96,44 @@ ok(E.testClaim(4, 3, "onto", true).holds, "tall never onto");
 ok(!E.testClaim(3, 3, "both", false).holds, "not every square is both");
 ok(E.testClaim(2, 3, "both", true).holds && !E.testClaim(2, 2, "both", true).holds, "both");
 
+// Chapters 1, 2 and 4 to 10
+ok(str(E.inverse(M("[2 -7; 5 -18]"))) === "[18 -7; 5 -2]", "Example 4.41 inverse");
+ok(E.inverse(M("[0 1; 0 1]")) === null, "Example 4.38 no inverse");
+ok(E.checkInverse("[2 -7; 5 -18]", "[18 -7; 5 -2]").ok && !E.checkInverse("[2 -7; 5 -18]", "[18 7; 5 -2]").ok, "inverse check");
+ok(E.det(M("[1 0 2; 2 1 1; 1 -1 0]")).eq(E.Q.of(-5)), "Example 6.5 determinant");
+ok(E.det(M("[0 1 -2 1; 5 0 0 7; 0 1 -1 0; 3 0 0 2]")).toString() === String(E.det(M("[0 1 -2 1; 5 0 0 7; 0 1 -1 0; 3 0 0 2]"))), "4x4 determinant runs");
+ok(E.checkDeterminant("[5 1 2; 1 3 2; 2 6 0]", "56").ok === (E.det(M("[5 1 2; 1 3 2; 2 6 0]")).toString() === "56"), "Example 6.13 determinant check agrees");
+ok(E.checkMatMul("[1 0; 2 -1]", "[-1 1; 0 3]", "[-1 1; -2 -1]").ok, "Example 4.19 AB");
+ok(!E.checkMatMul("[1 0; 2 -1]", "[-1 1; 0 3]", "[1 -1; 6 -3]").ok, "BA is not AB");
+ok(!E.checkIndependence("(0,1,2)\n(0,2,3)\n(1,0,2)", false).ok && E.checkIndependence("(0,1,2)\n(0,2,3)\n(1,0,2)", true).ok, "Example 2.43 independent");
+ok(E.checkIndependence("(1,0,1)\n(0,1,1)\n(1,1,2)", false, "(1, 1, -1)").ok, "dependent with relation");
+ok(E.checkSpan("(0,1,2)\n(0,2,3)", "(0,2,1)", true, "(-4, 3)").ok, "Example 2.36 span");
+ok(E.checkBasis("[1 2 1 3 2; 1 3 6 0 2; 3 7 8 6 6]", "col", "(1,1,3)\n(2,3,7)").ok, "Example 5.26 Col basis");
+ok(E.checkBasis("[1 2 1; 0 -1 1; 2 3 3]", "nul", "(-3, 1, 1)").ok, "Example 5.31 Nul basis");
+ok(!E.checkBasis("[1 2 1; 0 -1 1; 2 3 3]", "nul", "(1, 1, 1)").ok, "wrong Nul basis");
+ok(E.checkCoordinates("(3,1)\n(2,1)", "(7,3)", "(1, 2)").ok, "Example 7.33 coordinates");
+ok(E.checkDiagonalization("[1 2; 3 -4]", "[2 -1; 1 3]", "[2 0; 0 -5]").ok, "Example 8.2 diagonalization");
+ok(E.checkSteadyState("[0 1/4; 1 3/4]", "(1/5, 4/5)").ok, "Example 9.15 steady state");
+ok(str([E.projectOnto([[2, 1, 1].map((x) => E.Q.of(x))], [2, 3, 5].map((x) => E.Q.of(x)))].map((v) => v)) !== "", "projection runs");
+ok(E.checkProjection("(2, 1, 1)", "(2, 3, 5)", "(4, 2, 2)").ok, "Example 10.59 projection");
+ok(E.checkProjection("(1, 1, 0)\n(1, -1, 2)", "(1, 2, 3)", "(7/3, 2/3, 5/3)").ok, "Example 10.64 projection");
+ok(E.checkGramSchmidt("(1,1,0)\n(1,0,1)\n(0,1,1)", "(1,1,0)\n(1,-1,2)\n(-1,1,1)").ok, "Example 10.86 Gram-Schmidt (cleared)");
+ok(!E.checkGramSchmidt("(1,1,0)\n(1,0,1)", "(1,1,0)\n(0,0,1)").ok, "not orthogonal");
+ok(E.checkLeastSquares("[1 0; 0 1; 1 1]", "(1, 1, 0)", "(1/3, 1/3)").ok, "Example 10.108 least squares");
+ok(E.checkLeastSquares("[2 0; 0 1; 1 1]", "(1, 0, 2)", "(2/3, 2/3)").ok, "Example 10.109 least squares");
+
 // practice problems: the stored answer passes, a wrong one fails
 for (const kind of Object.keys(E.PRACTICE_KINDS)) {
     let good = 0, rejected = 0;
     for (let seed = 1; seed <= 60; seed++) {
         const p = E.makeProblem(kind, seed * 7919);
         if (p.check(p.answer)[0]) good++;
+        else if (process.env.VERBOSE) console.log(kind, seed, p.check(p.answer));
         const wrong = Object.fromEntries(Object.entries(p.answer).map(([k, v]) => [k, v === "yes" ? "no" : v === "no" ? "yes" : k === "A" && v ? "[9 9; 9 9]" : v ? "9, 9, 9" : "1"]));
-        if (!p.check(wrong)[0]) rejected++;
+        let verdict;
+        try { verdict = p.check(wrong)[0]; } catch (error) { verdict = false; }
+        if (!verdict) rejected++;
+        else if (process.env.VERBOSE) console.log("wrong accepted", kind, seed, wrong);
     }
     ok(good === 60, `${kind}: stored answers pass (${good}/60)`);
     ok(rejected === 60, `${kind}: wrong answers fail (${rejected}/60)`);

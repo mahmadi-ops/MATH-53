@@ -6,6 +6,18 @@
 
 // An example of the notes, and the kind of practice problem like it.
 export const PRACTICE_FOR = {
+    // Chapter 1
+    "eg-row-operations": "rref", "eg-row-equivalence-test": "rref", "eg-identifying-pivots": "rref",
+    "eg-parametric-solution": "solve", "eg-augmented-matrix": "solve", "eg-unique-solution": "solve",
+    "eg-no-solution-rr": "solve", "eg-inconsistent-configurations": "solve", "eg-infinitely-many-rr": "solve",
+    "eg-interpolation-quadratic": "solve", "eg-interpolation-cubic": "solve", "eg-heat-plate": "solve",
+    // Chapter 2
+    "eg-vector-form": "span", "eg-span-plane": "span", "eg-span-adding-vector": "span", "eg-same-span-more-ways": "span",
+    "eg-span-parameter": "span", "eg-express-as-combination": "span",
+    "eg-independence-by-definition": "independence", "eg-one-check-enough": "independence",
+    "eg-homogeneous-basic": "solve", "eg-basic-solutions": "solve", "eg-structure-comparison": "solve",
+    "eg-compatible-right-hand-sides": "solve",
+    // Chapter 3
     "eg-matrix-transformation": "matrix-of-T",
     "eg-matrix-of-linear-transformation": "matrix-of-T",
     "eg-transformation-from-values": "matrix-of-T",
@@ -33,9 +45,40 @@ export const PRACTICE_FOR = {
     "eg-projection-x-axis": "special",
     "eg-vertical-shear": "special",
     "eg-horizontal-shear": "special",
+    // Chapter 4
+    "eg-product-by-columns": "product", "eg-single-entry": "product", "eg-ab-exists-ba-does-not": "product", "eg-ab-not-ba": "product",
+    "eg-no-inverse": "inverse", "eg-inversion-algorithm-2x2": "inverse", "eg-ab-equals-i": "inverse",
+    "eg-inversion-algorithm-3x3": "inverse", "eg-solve-with-inverse": "inverse", "eg-product-of-elementary": "inverse",
+    "eg-not-invertible-by-columns": "inverse",
+    // Chapter 5
+    "eg-rank-column-space": "bases", "eg-null-space": "bases", "eg-null-space-and-kernel": "bases", "eg-rank-nullity": "bases",
+    // Chapter 6
+    "eg-minor-cofactor": "determinant", "eg-cofactor-expansion": "determinant", "eg-four-by-four-det": "determinant",
+    "eg-row-ops-on-determinant": "determinant", "eg-det-by-row-reduction": "determinant", "eg-volume-scaling": "determinant",
+    "eg-det-scalar-multiple": "det-rules", "eg-det-big-expression": "det-rules",
+    // Chapter 7
+    "eg-coordinates-two-bases": "coordinates", "eg-change-of-basis": "change-of-basis", "eg-change-of-basis-three-ways": "change-of-basis",
+    // Chapter 8
+    "eg-eigenvector-check": "eigenvalues", "eg-characteristic-polynomial": "eigenvalues", "eg-repeated-eigenvalue": "eigenvalues",
+    "eg-three-distinct-eigenvalues": "eigenvalues", "eg-finding-eigenvectors": "diagonalize", "eg-power-motivation": "diagonalize",
+    // Chapter 9
+    "eg-alice-lunch": "steady-state", "eg-regular": "steady-state", "eg-steady-state-alice": "steady-state", "eg-truck-rental": "steady-state",
+    // Chapter 10
+    "eg-projecting-onto-line-r3": "projection", "eg-projecting-onto-plane": "projection", "eg-distance-point-plane": "projection",
+    "eg-gram-schmidt-3d-picture": "gram-schmidt", "eg-gram-schmidt-r3": "gram-schmidt", "eg-gram-schmidt-r4": "gram-schmidt",
+    "eg-least-squares-normal-equations": "least-squares", "eg-least-squares-second": "least-squares",
+    "eg-least-squares-line-four-points": "least-squares",
 };
 
 const HINT_WAIT = 300;   // seconds between the two hints
+
+// The chapter of the section being read (from its number, "3.2 ..."), or 0.
+function currentChapter(app) {
+    const u = app.index.units.find((x) => x.sec === app.ctx.sec);
+    const m = u && /^(\d+)\./.exec(u.section || "");
+    return m ? Number(m[1]) : 0;
+}
+const plainTitle = (t) => String(t || "").replace(/\\\(\\R\^n\\\)/g, "R\u207f").replace(/\\\(\\R\^2\\\)/g, "R\u00b2").replace(/\\\(\\R\^3\\\)/g, "R\u00b3").replace(/\\\(|\\\)/g, "").replace(/\\mathbb\{(\w)\}/g, "$1").replace(/\\(\w+)/g, "$1");
 const HINTS = "m53-companion-hints";
 
 const pad = (n) => String(n).padStart(2, "0");
@@ -240,10 +283,14 @@ function concept(app, area, payload) {
         area.append(el("p", {}, "There are no questions yet for the chapters searched."));
         return;
     }
-    const sel = el("select", { id: "quiz-topic" }, el("option", { value: "" }, "All topics"),
-        ...topics.map((t) => el("option", { value: t.key }, t.name)));
+    const chapters = [...new Set(topics.map((t) => t.chapter))].sort((a, b) => a - b);
+    const sel = el("select", { id: "quiz-topic" }, el("option", { value: "" }, "All topics, every chapter"),
+        ...chapters.map((c) => el("optgroup", { label: `Chapter ${c}` },
+            el("option", { value: `ch:${c}` }, `All of Chapter ${c}`),
+            ...topics.filter((t) => t.chapter === c).map((t) => el("option", { value: t.key }, t.name)))));
     const here = topics.filter((t) => t.section === app.ctx.sec).map((t) => t.key);
-    sel.value = payload.topic || "";
+    const chapterNow = currentChapter(app);
+    sel.value = payload.topic || (chapters.includes(chapterNow) ? `ch:${chapterNow}` : "");
     area.append(el("div", { class: "field" }, el("label", { for: "quiz-topic", class: "field-label" }, "Topic"), sel));
     if (!payload.topic && here.length) area.append(el("p", { class: "help" }, "Questions on the section you are reading come first."));
     const qbox = el("div", { class: "question-box" });
@@ -257,7 +304,11 @@ function concept(app, area, payload) {
     const save = () => writeJSON(QUIZ_STATE, state, sessionStorage);
 
     const choose = () => {
-        const keys = sel.value ? [sel.value] : (here.length && !state.total ? here : topics.map((t) => t.key));
+        const v = sel.value;
+        const inScope = v.startsWith("ch:") ? topics.filter((t) => t.chapter === Number(v.slice(3))).map((t) => t.key)
+            : v ? [v] : topics.map((t) => t.key);
+        const local = here.filter((k) => inScope.includes(k));
+        const keys = local.length && !state.total && !payload.topic ? local : inScope;
         const pool = app.content.quiz.filter((q) => keys.includes(q.topic));
         const fresh = pool.filter((q) => !state.asked.includes(q.id));
         if (!fresh.length) return null;
@@ -342,8 +393,12 @@ function concept(app, area, payload) {
 
 function practice(app, area, payload) {
     const { el, E } = app;
-    const sel = el("select", { id: "practice-kind" }, ...Object.entries(E.PRACTICE_KINDS).map(([k, v]) => el("option", { value: k }, v)));
-    sel.value = payload.practice || "matrix-of-T";
+    const byChapter = {};
+    for (const [k, name] of Object.entries(E.PRACTICE_KINDS)) (byChapter[E.PRACTICE_CHAPTER[k]] ||= []).push([k, name]);
+    const sel = el("select", { id: "practice-kind" }, ...Object.keys(byChapter).sort((a, b) => a - b).map((c) =>
+        el("optgroup", { label: `Chapter ${c}` }, ...byChapter[c].map(([k, name]) => el("option", { value: k }, name)))));
+    const chapterNow = currentChapter(app);
+    sel.value = payload.practice || (byChapter[chapterNow] ? byChapter[chapterNow][0][0] : "rref");
     const fresh = el("button", { type: "button", class: "primary" }, "New problem");
     area.append(el("div", { class: "field" }, el("label", { for: "practice-kind", class: "field-label" }, "Kind of problem"), sel),
         el("p", { class: "help" }, "Problems are made up at random and checked exactly by the companion's own arithmetic."),
@@ -366,7 +421,7 @@ function practice(app, area, payload) {
                 box.append(fs);
                 inputs[inp.name] = () => (fs.querySelector("input:checked") || {}).value || "";
             } else {
-                const [f, input] = field(app, id, inp.label, null, inp.type === "matrix" ? "textarea" : "input", 2);
+                const [f, input] = field(app, id, inp.label, null, inp.type === "matrix" || inp.type === "vectors" ? "textarea" : "input", inp.type === "vectors" ? 3 : 2);
                 box.append(f);
                 inputs[inp.name] = () => input.value;
             }
@@ -523,8 +578,8 @@ const connect = {
         }
         const sel = el("select", { id: "connect-pick" });
         for (const [section, units] of bySection) {
-            const g = el("optgroup", { label: section.replace(/\\\(\\R\^n\\\)/g, "Rⁿ").replace(/\\\(|\\\)/g, "") });
-            for (const u of units) g.append(el("option", { value: u.id }, `${u.label} ${u.title}`.replace(/\\\(\\R\^n\\\)/g, "Rⁿ").replace(/\\\(|\\\)/g, "")));
+            const g = el("optgroup", { label: plainTitle(section) });
+            for (const u of units) g.append(el("option", { value: u.id }, plainTitle(`${u.label} ${u.title}`)));
             sel.append(g);
         }
         const [qBox, qInput] = field(app, "connect-q", "Or type a concept", "For example: <em>one-to-one</em>, <em>span</em>, <em>matrix of a linear transformation</em>.", "input");
@@ -650,55 +705,129 @@ const connect = {
 //                              check my work
 // ======================================================================
 
+const VECTORS = "One vector per line, as in <kbd>(1, 2, 3)</kbd>.";
 const CHECKS = {
     steps: {
-        name: "A row reduction, step by step",
+        chapter: 1, name: "A row reduction, step by step",
         fields: [["steps", "Your matrices, from the one you started with to your last step", "One matrix per line group, separated by a blank line or <kbd>-&gt;</kbd>. Example: <kbd>[1 2 | 3; 2 1 | 0] -&gt; [1 2 | 3; 0 -3 | -6]</kbd>", 5]],
         run: (E, v) => E.checkSteps(v.steps),
     },
     rref: {
-        name: "A reduced row-echelon form",
+        chapter: 1, name: "A reduced row-echelon form",
         fields: [["a", "The matrix A", MATRIX_HELP, 2], ["r", "Your reduced row-echelon form of A", null, 2]],
         run: (E, v) => E.checkRref(v.a, v.r),
     },
     solution: {
-        name: "A solution of a system",
+        chapter: 1, name: "A solution of a system",
         fields: [["aug", "The augmented matrix [A | b]", MATRIX_HELP, 2], ["p", "Your solution (or one particular solution)", "As in <kbd>(2, 3, 0)</kbd>. Leave it empty if you found that there is no solution.", 1], ["dirs", "Your direction vectors, if the solution has free variables (optional)", "One per line, as in <kbd>(-1, -1, 1)</kbd>, for \\(\\vec{x} = \\vec{p} + s\\vec{v}_1 + t\\vec{v}_2\\).", 2]],
         run: (E, v) => E.checkSolution(v.aug, v.p, v.dirs),
     },
+    span: {
+        chapter: 2, name: "A vector as a linear combination (span)",
+        fields: [["vs", "The vectors", VECTORS, 3], ["b", "The vector b", "As in <kbd>(0, 2, 1)</kbd>.", 1], ["w", "Your weights, if b is in the span (optional)", "As in <kbd>(-4, 3)</kbd>, one weight for each vector.", 1]],
+        yesno: [["in", "Is b in the span, in your answer?"]],
+        run: (E, v) => E.checkSpan(v.vs, v.b, v.in ? v.in === "yes" : null, v.w),
+    },
+    independence: {
+        chapter: 2, name: "Linear independence",
+        fields: [["vs", "The vectors", VECTORS, 3], ["w", "Weights of a nontrivial relation, if dependent (optional)", "As in <kbd>(1, 1, -1)</kbd>: \\(c_1\\vec{v}_1 + \\cdots = \\vec{0}\\).", 1]],
+        yesno: [["ind", "Are they linearly independent, in your answer?"]],
+        run: (E, v) => E.checkIndependence(v.vs, v.ind ? v.ind === "yes" : null, v.w),
+    },
     product: {
-        name: "A matrix–vector product",
+        chapter: 2, name: "A matrix\u2013vector product",
         fields: [["a", "The matrix A", MATRIX_HELP, 2], ["x", "The vector x", "As in <kbd>(1, -1, 2)</kbd>.", 1], ["y", "Your answer for Ax", null, 1]],
         run: (E, v) => E.checkProduct(v.a, v.x, v.y),
     },
     matrix: {
-        name: "The matrix of a linear transformation",
+        chapter: 3, name: "The matrix of a linear transformation",
         fields: [["t", "The formula of T", "As in <kbd>T(x, y) = (x + 2y, x - y)</kbd>; products like <kbd>xy</kbd> and powers like <kbd>x^2</kbd> are understood.", 1], ["m", "Your matrix (leave empty to see it)", MATRIX_HELP, 2]],
         run: (E, v) => E.checkMatrixOfT(v.t, v.m),
     },
     oneonto: {
-        name: "One-to-one and onto",
+        chapter: 3, name: "One-to-one and onto",
         fields: [["a", "The matrix A of T(x) = Ax", MATRIX_HELP, 2]],
         yesno: [["one", "Is T one-to-one, in your answer?"], ["onto", "Is T onto, in your answer?"]],
         run: (E, v) => E.checkOneToOneOnto(v.a, v.one ? v.one === "yes" : null, v.onto ? v.onto === "yes" : null),
     },
-    eigen: {
-        name: "An eigenvector",
-        fields: [["a", "The square matrix A", MATRIX_HELP, 2], ["v", "Your vector v", "As in <kbd>(1, 1)</kbd>.", 1], ["l", "Your eigenvalue λ", "A number, as in <kbd>3</kbd> or <kbd>1/2</kbd>.", 1]],
-        run: (E, v) => E.checkEigen(v.a, v.v, v.l),
-    },
     claim: {
-        name: "A claim about every matrix of one size (find a counterexample)",
+        chapter: 3, name: "A claim about every matrix of one size (find a counterexample)",
         special: true,
     },
+    matmul: {
+        chapter: 4, name: "A product of two matrices",
+        fields: [["a", "The matrix A", MATRIX_HELP, 2], ["b", "The matrix B", null, 2], ["c", "Your AB (leave empty to see it)", null, 2]],
+        run: (E, v) => E.checkMatMul(v.a, v.b, v.c),
+    },
+    inverse: {
+        chapter: 4, name: "An inverse",
+        fields: [["a", "The square matrix A", MATRIX_HELP, 2], ["b", "Your inverse (leave empty if you found A is not invertible)", null, 2]],
+        run: (E, v) => E.checkInverse(v.a, v.b),
+    },
+    colbasis: {
+        chapter: 5, name: "A basis of Col A",
+        fields: [["a", "The matrix A", MATRIX_HELP, 2], ["vs", "Your basis of Col A", VECTORS, 3]],
+        run: (E, v) => E.checkBasis(v.a, "col", v.vs),
+    },
+    nulbasis: {
+        chapter: 5, name: "A basis of Nul A",
+        fields: [["a", "The matrix A", MATRIX_HELP, 2], ["vs", "Your basis of Nul A", VECTORS, 3]],
+        run: (E, v) => E.checkBasis(v.a, "nul", v.vs),
+    },
+    determinant: {
+        chapter: 6, name: "A determinant",
+        fields: [["a", "The square matrix A", MATRIX_HELP, 2], ["d", "Your det A (leave empty to see it)", "A number, as in <kbd>-5</kbd> or <kbd>3/2</kbd>.", 1]],
+        run: (E, v) => E.checkDeterminant(v.a, v.d),
+    },
+    coordinates: {
+        chapter: 7, name: "Coordinates relative to a basis of R\u207f",
+        fields: [["bs", "The basis vectors b\u2081, b\u2082, \u2026", VECTORS, 3], ["x", "The vector x", "As in <kbd>(7, 3)</kbd>.", 1], ["c", "Your coordinates [x]_B (leave empty to see them)", "As in <kbd>(1, 2)</kbd>.", 1]],
+        run: (E, v) => E.checkCoordinates(v.bs, v.x, v.c),
+    },
+    eigen: {
+        chapter: 8, name: "An eigenvector",
+        fields: [["a", "The square matrix A", MATRIX_HELP, 2], ["v", "Your vector v", "As in <kbd>(1, 1)</kbd>.", 1], ["l", "Your eigenvalue \u03bb", "A number, as in <kbd>3</kbd> or <kbd>1/2</kbd>.", 1]],
+        run: (E, v) => E.checkEigen(v.a, v.v, v.l),
+    },
+    diagonal: {
+        chapter: 8, name: "A diagonalization A = PDP\u207b\u00b9",
+        fields: [["a", "The square matrix A", MATRIX_HELP, 2], ["p", "Your P (eigenvectors as columns)", null, 2], ["d", "Your D (eigenvalues on the diagonal)", null, 2]],
+        run: (E, v) => E.checkDiagonalization(v.a, v.p, v.d),
+    },
+    steady: {
+        chapter: 9, name: "A steady state of a Markov chain",
+        fields: [["t", "The transition matrix T", MATRIX_HELP, 2], ["s", "Your steady state vector", "As in <kbd>(1/5, 4/5)</kbd>.", 1]],
+        run: (E, v) => E.checkSteadyState(v.t, v.s),
+    },
+    projection: {
+        chapter: 10, name: "An orthogonal projection",
+        fields: [["ws", "Vectors spanning W", VECTORS, 3], ["b", "The vector b", "As in <kbd>(1, 2, 3)</kbd>.", 1], ["p", "Your projection of b onto W (leave empty to see it)", null, 1]],
+        run: (E, v) => E.checkProjection(v.ws, v.b, v.p),
+    },
+    gramschmidt: {
+        chapter: 10, name: "A Gram\u2013Schmidt computation",
+        fields: [["vs", "The original vectors v\u2081, v\u2082, \u2026", VECTORS, 3], ["ws", "Your orthogonal vectors w\u2081, w\u2082, \u2026", VECTORS, 3]],
+        run: (E, v) => E.checkGramSchmidt(v.vs, v.ws),
+    },
+    leastsquares: {
+        chapter: 10, name: "A least-squares solution",
+        fields: [["a", "The matrix A", MATRIX_HELP, 2], ["b", "The vector b", "As in <kbd>(1, 1, 0)</kbd>.", 1], ["x", "Your least-squares solution (leave empty to see it)", null, 1]],
+        run: (E, v) => E.checkLeastSquares(v.a, v.b, v.x),
+    },
 };
+
+// The kinds of check that suit a chapter, first one of them.
+const FIRST_CHECK = { 1: "steps", 2: "span", 3: "matrix", 4: "inverse", 5: "colbasis", 6: "determinant", 7: "coordinates", 8: "eigen", 9: "steady", 10: "projection" };
 
 const check = {
     title: "Check my work",
     render(body, app, payload) {
         const { el, E } = app;
-        const sel = el("select", { id: "check-kind" }, ...Object.entries(CHECKS).map(([k, c]) => el("option", { value: k }, c.name)));
-        sel.value = payload.kind || app.loadState().check_kind || "steps";
+        const chapters = [...new Set(Object.values(CHECKS).map((c) => c.chapter))];
+        const sel = el("select", { id: "check-kind" }, ...chapters.map((ch) => el("optgroup", { label: `Chapter ${ch}` },
+            ...Object.entries(CHECKS).filter(([, c]) => c.chapter === ch).map(([k, c]) => el("option", { value: k }, c.name)))));
+        const saved = app.loadState().check_kind, here = currentChapter(app);
+        sel.value = payload.kind || (CHECKS[saved] && (CHECKS[saved].chapter === here || !FIRST_CHECK[here]) ? saved : FIRST_CHECK[here] || "steps");
         const form = el("div", { class: "check-form" });
         const result = el("div", { class: "check-result", "aria-live": "polite" });
         body.append(el("div", { class: "field" }, el("label", { for: "check-kind", class: "field-label" }, "What would you like to check?"), sel),
@@ -770,7 +899,10 @@ const prereq = {
         const auto = app.content.prerequisites_auto || {};
         const sections = [];
         for (const u of app.index.units) if (u.sec && !sections.some((s) => s.sec === u.sec)) sections.push({ sec: u.sec, name: u.section });
-        const sel = el("select", { id: "pre-sec" }, ...sections.map((s) => el("option", { value: s.sec }, s.name.replace(/\\\(\\R\^n\\\)/g, "Rⁿ").replace(/\\\(\\R\^2\\\)/g, "R²").replace(/\\\(|\\\)/g, ""))));
+        const chapterOf = (name) => Number((/^(\d+)\./.exec(name) || [0, 0])[1]);
+        const groups = [...new Set(sections.map((x) => chapterOf(x.name)))];
+        const sel = el("select", { id: "pre-sec" }, ...groups.map((c) => el("optgroup", { label: `Chapter ${c}` },
+            ...sections.filter((x) => chapterOf(x.name) === c).map((x) => el("option", { value: x.sec }, plainTitle(x.name))))));
         sel.value = payload.sec || (sections.some((s) => s.sec === app.ctx.sec) ? app.ctx.sec : (Object.keys(authored)[0] || sections[0].sec));
         const view = el("div", { class: "prereq-view" });
         body.append(el("div", { class: "field" }, el("label", { for: "pre-sec", class: "field-label" }, "The section you want to be ready for"), sel), view);

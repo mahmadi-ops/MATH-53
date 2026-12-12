@@ -1,0 +1,562 @@
+# Teaching content of the learning companion for Chapter 4 (scripts/COMPANION.md).
+#
+# DRAFT for review: written by Claude in December 2026 from the text of
+# Chapter 4, not yet checked by the author of the notes.  Change anything.
+# Format: see ch1.toml.
+
+chapter = 4
+
+# ---------------------------------------------------------------- topics
+
+[[topic]]
+key = "matrix-arithmetic"
+name = "Matrix addition and scalar multiples"
+section = "sec-matrix-operations"
+units = ["def-matrix", "def-matrix-addition", "def-scalar-multiplication", "thm-scalar-multiplication-properties"]
+
+[[topic]]
+key = "matrix-product"
+name = "The product of two matrices"
+section = "sec-matrix-multiplication"
+units = ["def-matrix-product", "rem-product-size", "thm-ij-entry-of-product", "eg-ab-not-ba"]
+
+[[topic]]
+key = "transpose"
+name = "The transpose and symmetric matrices"
+section = "sec-transpose"
+units = ["def-transpose", "thm-transpose-properties", "def-symmetric", "rem-is-ab-symmetric"]
+
+[[topic]]
+key = "inverse"
+name = "Inverses and the inversion algorithm"
+section = "sec-inverse"
+units = ["def-inverse", "thm-two-by-two-inverse", "alg-matrix-inversion", "thm-inverses-transposes-products"]
+
+[[topic]]
+key = "elementary-matrices"
+name = "Elementary matrices"
+section = "sec-elementary-matrices"
+units = ["def-elementary-matrix", "obs-left-multiplication", "obs-inverse-elementary", "eg-product-of-elementary"]
+
+[[topic]]
+key = "imt"
+name = "The Invertible Matrix Theorem"
+section = "sec-invertible-matrix-theorem"
+units = ["thm-invertible-matrix-theorem", "rem-imt-one-sided", "eg-not-invertible-by-columns"]
+
+# ----------------------------------------------------------------- hints
+
+[[hint]]
+example = "eg-matrix-entries"
+hints = [
+'''The size is (rows) × (columns); \(a_{ij}\) is in row \(i\) and column \(j\) (Definition 4.1).''',
+'''The main diagonal runs from the upper-left corner down: \(a_{11}, a_{22}, a_{33}\).''',
+]
+
+[[hint]]
+example = "eg-zero-identity"
+hints = [
+'''The zero matrix has every entry \(0\); the identity is square, with \(1\)s on the diagonal (Definition 4.2).''',
+'''\(0_{2 \times 2}\) has 2 rows and 2 columns; \(I_4\) has 4 rows and 4 columns.''',
+]
+
+[[hint]]
+example = "eg-matrix-addition"
+hints = [
+'''Matrices of the same size are added entry by entry (Definition 4.5).''',
+'''Add the \((1,1)\) entries, then the \((1,2)\) entries, and so on.''',
+]
+
+[[hint]]
+example = "eg-scalar-multiplication"
+hints = [
+'''\(kA\) multiplies every entry of \(A\) by \(k\) (Definition 4.9).''',
+'''Double each of the four entries.''',
+]
+
+[[hint]]
+example = "eg-combining-scalars"
+hints = [
+'''Look for a common matrix: all three are multiples of the same \(M\).''',
+'''Write the third matrix as \(-3M\), then combine the scalars \(3 - 1 - (-3)\) using Theorem 4.11.''',
+]
+
+[[hint]]
+example = "eg-product-by-columns"
+hints = [
+'''Check the sizes first: \(2 \times 3\) times \(3 \times 3\) gives a \(2 \times 3\) product (Remark 4.14).''',
+'''Column \(j\) of \(AB\) is \(A\) times column \(j\) of \(B\) (Definition 4.13). Compute the three products \(A\vec{B}_j\) one at a time.''',
+]
+
+[[hint]]
+example = "eg-single-entry"
+hints = [
+'''The \((2,3)\) entry uses only row 2 of \(A\) and column 3 of \(B\) (Theorem 4.16).''',
+'''Multiply matching entries of that row and that column, and add the three products.''',
+]
+
+[[hint]]
+example = "eg-ab-exists-ba-does-not"
+hints = [
+'''\(AB\) is defined only when the columns of \(A\) match the rows of \(B\) (Remark 4.14).''',
+'''Compare \(3 \times 2\) with \(2 \times 4\) in both orders. For the product that exists, compute it column by column.''',
+]
+
+[[hint]]
+example = "eg-ab-not-ba"
+hints = [
+'''Both products are defined, since both matrices are \(2 \times 2\). Compute each one.''',
+'''Use the row-times-column rule for each of the four entries, in both orders, and compare.''',
+]
+
+[[hint]]
+example = "eg-sum-commutes"
+hints = [
+'''You must show \(C(A + B) = (A + B)C\), using \(AC = CA\) and \(BC = CB\).''',
+'''Expand \(C(A + B)\) with the distributive law (Theorem 4.20), swap each product, then factor again.''',
+]
+
+[[hint]]
+example = "eg-transpose"
+hints = [
+'''The rows of \(A^T\) are the columns of \(A\) (Definition 4.23).''',
+'''\(A\) is \(3 \times 2\), so \(A^T\) is \(2 \times 3\): write the first column of \(A\) as the first row of \(A^T\).''',
+]
+
+[[hint]]
+example = "eg-symmetric-combination"
+hints = [
+'''A matrix \(S\) is symmetric when \(S^T = S\) (Definition 4.27). Compute \((A^T + 2B)^T\).''',
+'''Use the rules of Theorem 4.25 for sums, scalar multiples and double transposes, then \(A^T = A\) and \(B^T = B\).''',
+]
+
+[[hint]]
+example = "eg-solve-for-a"
+hints = [
+'''Undo the outer transpose first: transpose both sides (Theorem 4.25, property 1).''',
+'''Then subtract \(3\) times the known matrix from both sides to isolate \(A\).''',
+]
+
+[[hint]]
+example = "eg-no-inverse"
+hints = [
+'''Suppose an inverse \(\begin{bmatrix} a & b \\ c & d \end{bmatrix}\) existed and compute \(AA^{-1}\).''',
+'''Both rows of the product are equal. Can that be \(I_2\)? Compare with \(ad - bc\) in Theorem 4.36.''',
+]
+
+[[hint]]
+example = "eg-inversion-algorithm-2x2"
+hints = [
+'''Row reduce \(\left[\,A \mid I_2\,\right]\) (Algorithm 4.40); whatever you do to \(A\), do to \(I\) too.''',
+'''A good first step is \(-2R_1 + R_2\), which makes a small leading entry. When the left half is \(I\), the right half is \(A^{-1}\). Check with Theorem 4.36.''',
+]
+
+[[hint]]
+example = "eg-ab-equals-i"
+hints = [
+'''Run Algorithm 4.40 on \(\left[\,A \mid I_2\,\right]\); it takes two operations.''',
+'''Then multiply \(A\) by each column of your answer: you should get \(\vec{e}_1\) and \(\vec{e}_2\).''',
+]
+
+[[hint]]
+example = "eg-inversion-algorithm-3x3"
+hints = [
+'''Augment with \(I_3\) and row reduce; start by moving a row with leading \(1\) to the top.''',
+'''Clear the first column, then the second, then work upward. If the left half becomes \(I_3\), the right half is the inverse.''',
+]
+
+[[hint]]
+example = "eg-solve-with-inverse"
+hints = [
+'''Write the system as \(A\vec{x} = \vec{b}\). The matrix \(A\) is the one of Example 4.41.''',
+'''Multiply both sides on the left by \(A^{-1}\): \(\vec{x} = A^{-1}\vec{b}\).''',
+]
+
+[[hint]]
+example = "eg-inverse-transformation"
+hints = [
+'''To compute \(S(T(\vec{x}))\), substitute the entries of \(T(\vec{x})\) for \(x\) and \(y\) in the formula of \(S\).''',
+'''For the matrices, read the coefficients of each formula: their columns are the images of \(\vec{e}_1\) and \(\vec{e}_2\). Then multiply them in both orders.''',
+]
+
+[[hint]]
+example = "eg-elementary-matrices"
+hints = [
+'''Each matrix differs from \(I_4\) by one row operation (Definition 4.56). Find the rows that changed.''',
+'''Two rows swapped means an interchange; one row scaled means a scaling; an extra entry off the diagonal means a replacement.''',
+]
+
+[[hint]]
+example = "eg-left-multiplication"
+hints = [
+'''Multiply each elementary matrix by \(A\) and compare the result with \(A\).''',
+'''Look at which rows of \(A\) changed: it is the same operation that made the elementary matrix from \(I\) (Observation 4.60).''',
+]
+
+[[hint]]
+example = "eg-inverse-of-elementary"
+hints = [
+'''Which row operation made \(G\) from \(I_4\)? Its inverse is the operation that undoes it (Observation 4.62).''',
+'''\(G\) came from \(-3R_1 + R_3\). Undo it by \(+3R_1 + R_3\), applied to \(I_4\).''',
+]
+
+[[hint]]
+example = "eg-product-of-elementary"
+hints = [
+'''Run the inversion algorithm on \(A\) and record the elementary matrix of each step.''',
+'''If \(E_k \cdots E_1 A = I\), then \(A^{-1} = E_k \cdots E_1\) and \(A = E_1^{-1} \cdots E_k^{-1}\) (Theorem 4.47). Each inverse is easy by Observation 4.62.''',
+]
+
+[[hint]]
+example = "eg-rotation-three-shears"
+hints = [
+'''Follow Example 4.63, using only replacements: no scaling and no interchange.''',
+'''To make the leading entry \(1\), add \(t\) times row 2 to row 1, with \(t\) chosen so that \(\cos\theta + t\sin\theta = 1\). Each replacement matrix is a shear.''',
+]
+
+[[hint]]
+example = "eg-imt-one-to-one-onto"
+hints = [
+'''For a square matrix, Theorem 4.68 lists one-to-one and onto among the equivalent conditions.''',
+'''For (b), the matrix need not be square: think of a \(2 \times 3\) matrix (Remark 3.30).''',
+]
+
+[[hint]]
+example = "eg-not-invertible-by-columns"
+hints = [
+'''Look for a relation among the columns before row reducing: one column may be a combination of others.''',
+'''Try \(\vec{u}_1 - \vec{u}_2\). If the columns are dependent, condition 5 of Theorem 4.68 fails.''',
+]
+
+[[hint]]
+example = "eg-true-false"
+hints = [
+'''For (a): what does every linear transformation do to \(\vec{0}\) (Theorem 3.12)?''',
+'''For (b): elementary matrices are invertible, and so is a product of invertible matrices (Theorem 4.47).''',
+]
+
+[[hint]]
+example = "eg-inverse-from-polynomial"
+hints = [
+'''Move \(3I\) to the other side and factor \(P\) out of the remaining terms.''',
+'''You get \(P \cdot (\text{something}) = I\). By condition 8 of Theorem 4.68, that something is \(P^{-1}\).''',
+]
+
+# ------------------------------------------------------------------ quiz
+
+[[quiz]]
+id = "q4-size"
+topic = "matrix-product"
+level = 1
+question = '''\(A\) is \(2 \times 3\) and \(B\) is \(3 \times 4\). Then \(AB\) is'''
+choices = ['''\(2 \times 4\)''', '''\(3 \times 3\)''', '''\(4 \times 2\)''', '''not defined''']
+answer = 0
+feedback = [
+'''Right: the inner sizes match (3 and 3) and the outer ones give the size (Remark 4.14).''',
+'''Not quite: \(3\) is the matching inner size; it disappears.''',
+'''Not quite: that would be the size of \(BA\) if it existed, but it does not.''',
+'''Not quite: 3 columns of \(A\) match 3 rows of \(B\).''',
+]
+review = ["rem-product-size", "def-matrix-product"]
+followup = "q4-commute"
+
+[[quiz]]
+id = "q4-commute"
+topic = "matrix-product"
+level = 1
+question = '''For two \(2 \times 2\) matrices \(A\) and \(B\),'''
+choices = ['''\(AB = BA\) always''', '''\(AB = BA\) never''', '''\(AB\) and \(BA\) may differ''', '''\(AB = BA\) when both are nonzero''']
+answer = 2
+feedback = [
+'''Not quite: Example 4.19 gives \(AB \neq BA\).''',
+'''Not quite: \(A\) and \(I\) always commute, for instance.''',
+'''Right: matrix multiplication is not commutative (Example 4.19).''',
+'''Not quite: nonzero matrices often fail to commute.''',
+]
+review = ["eg-ab-not-ba", "def-commute"]
+
+[[quiz]]
+id = "q4-entry"
+topic = "matrix-product"
+level = 2
+question = '''The \((2,1)\)-entry of \(AB\) is'''
+choices = ['''row 2 of \(A\) times column 1 of \(B\)''', '''row 1 of \(A\) times column 2 of \(B\)''', '''column 2 of \(A\) times row 1 of \(B\)''', '''\(a_{21}b_{21}\)''']
+answer = 0
+feedback = [
+'''Right (Theorem 4.16).''',
+'''Not quite: the first index is the row, so row 2 of \(A\).''',
+'''Not quite: entries of a product pair rows of \(A\) with columns of \(B\).''',
+'''Not quite: an entry of a product is a sum of products, not a single product.''',
+]
+review = ["thm-ij-entry-of-product"]
+
+[[quiz]]
+id = "q4-transpose-product"
+topic = "transpose"
+level = 1
+question = '''\((AB)^T\) equals'''
+choices = ['''\(A^TB^T\)''', '''\(B^TA^T\)''', '''\(AB\)''', '''\(BA\)''']
+answer = 1
+feedback = [
+'''Not quite: often \(A^TB^T\) is not even defined. The order reverses.''',
+'''Right (Theorem 4.25, property 4; Remark 4.26).''',
+'''Not quite: \(AB\) need not be symmetric.''',
+'''Not quite: transposes are missing.''',
+]
+review = ["thm-transpose-properties", "rem-transpose-reverses-order"]
+
+[[quiz]]
+id = "q4-inverse-2x2"
+topic = "inverse"
+level = 1
+question = '''The inverse of \(\begin{bmatrix} 2 & 1 \\ 5 & 3 \end{bmatrix}\) is'''
+choices = ['''\(\begin{bmatrix} 3 & -1 \\ -5 & 2 \end{bmatrix}\)''', '''\(\begin{bmatrix} 3 & 1 \\ 5 & 2 \end{bmatrix}\)''', '''\(\begin{bmatrix} 1/2 & 1 \\ 1/5 & 1/3 \end{bmatrix}\)''', '''It has no inverse''']
+answer = 0
+feedback = [
+'''Right: \(ad - bc = 1\), so \(A^{-1} = \begin{bmatrix} d & -b \\ -c & a \end{bmatrix}\) (Theorem 4.36).''',
+'''Not quite: the off-diagonal entries change sign, and the diagonal entries swap.''',
+'''Not quite: the inverse is not taken entry by entry.''',
+'''Not quite: \(ad - bc = 6 - 5 = 1 \neq 0\).''',
+]
+review = ["thm-two-by-two-inverse", "rem-hw5"]
+followup = "q4-inverse-product"
+
+[[quiz]]
+id = "q4-inverse-product"
+topic = "inverse"
+level = 2
+question = '''If \(A\) and \(B\) are invertible, then \((AB)^{-1}\) equals'''
+choices = ['''\(A^{-1}B^{-1}\)''', '''\(B^{-1}A^{-1}\)''', '''\(BA\)''', '''it may not exist''']
+answer = 1
+feedback = [
+'''Not quite: \((AB)(A^{-1}B^{-1})\) need not be \(I\), because \(B\) and \(A^{-1}\) are in the wrong order.''',
+'''Right: \((AB)(B^{-1}A^{-1}) = A(BB^{-1})A^{-1} = I\) (Theorem 4.47).''',
+'''Not quite: \(BA\) is a product, not an inverse.''',
+'''Not quite: the product of invertible matrices is invertible.''',
+]
+review = ["thm-inverses-transposes-products", "rem-prove-2-and-3"]
+
+[[quiz]]
+id = "q4-algorithm"
+topic = "inverse"
+level = 1
+question = '''Row reducing \(\left[\,A \mid I\,\right]\) for a \(3 \times 3\) matrix \(A\) gives a left half with a row of zeros. Then'''
+choices = ['''the right half is \(A^{-1}\)''', '''\(A\) is not invertible''', '''\(A^{-1}\) has a row of zeros''', '''you must start again with different operations''']
+answer = 1
+feedback = [
+'''Not quite: the right half is \(A^{-1}\) only when the left half is \(I\).''',
+'''Right: the reduced form of \(A\) is not \(I\) (Theorem 4.43).''',
+'''Not quite: there is no \(A^{-1}\).''',
+'''Not quite: the reduced form is unique (Theorem 1.34); other operations give the same result.''',
+]
+review = ["alg-matrix-inversion", "thm-matrix-inverses-equivalences"]
+
+[[quiz]]
+id = "q4-elementary"
+topic = "elementary-matrices"
+level = 1
+question = '''\(E\) is obtained from \(I_3\) by \(2R_1 + R_3\). For any \(3 \times n\) matrix \(A\), \(EA\) is'''
+choices = ['''\(A\) with \(2\) times row 1 added to row 3''', '''\(A\) with \(2\) times column 1 added to column 3''', '''\(A\) with row 3 doubled''', '''\(2A\)''']
+answer = 0
+feedback = [
+'''Right: left multiplication by \(E\) performs the operation that made \(E\) (Observation 4.60).''',
+'''Not quite: multiplying on the left acts on rows.''',
+'''Not quite: that would be the scaling \(2R_3\).''',
+'''Not quite: only one row changes.''',
+]
+review = ["obs-left-multiplication", "eg-left-multiplication"]
+followup = "q4-elementary-inverse"
+
+[[quiz]]
+id = "q4-elementary-inverse"
+topic = "elementary-matrices"
+level = 1
+question = '''The inverse of the elementary matrix for \(2R_1 + R_3\) is the elementary matrix for'''
+choices = ['''\(2R_1 + R_3\)''', '''\(-2R_1 + R_3\)''', '''\(\tfrac{1}{2}R_1 + R_3\)''', '''\(R_1 \leftrightarrow R_3\)''']
+answer = 1
+feedback = [
+'''Not quite: doing it twice adds \(4R_1\) to \(R_3\).''',
+'''Right: subtracting what was added undoes it (Observation 4.62).''',
+'''Not quite: the inverse subtracts the same multiple.''',
+'''Not quite: an interchange is a different operation.''',
+]
+review = ["obs-inverse-elementary", "eg-inverse-of-elementary"]
+
+[[quiz]]
+id = "q4-imt"
+topic = "imt"
+level = 1
+question = '''For a \(4 \times 4\) matrix \(A\), which condition does not guarantee that \(A\) is invertible?'''
+choices = ['''\(A\) has 4 pivot positions''', '''The columns of \(A\) are linearly independent''', '''\(A\) has no zero entries''', '''\(A\vec{x} = \vec{0}\) has only the trivial solution''']
+answer = 2
+feedback = [
+'''Not quite: this is condition 4 of Theorem 4.68.''',
+'''Not quite: this is condition 5.''',
+'''Right: the \(4 \times 4\) matrix with every entry \(1\) has no zero entries, but its columns are equal, so it is not invertible.''',
+'''Not quite: this is condition 2.''',
+]
+review = ["thm-invertible-matrix-theorem"]
+followup = "q4-one-sided"
+
+[[quiz]]
+id = "q4-one-sided"
+topic = "imt"
+level = 2
+question = '''\(A\) and \(C\) are \(n \times n\) and \(AC = I\). Then'''
+choices = ['''\(CA\) may differ from \(I\)''', '''\(C = A^{-1}\), so \(CA = I\) too''', '''\(A = I\)''', '''\(A\) is invertible only if \(C\) is symmetric''']
+answer = 1
+feedback = [
+'''Not quite: for square matrices a one-sided inverse is two-sided (Remark 4.69).''',
+'''Right (Theorem 4.68, condition 8).''',
+'''Not quite: many matrices have inverses other than \(I\).''',
+'''Not quite: symmetry plays no role here.''',
+]
+review = ["rem-imt-one-sided", "thm-invertible-matrix-theorem"]
+
+# --------------------------------------------------------- misconceptions
+
+[[misconception]]
+id = "mc4-commute"
+topic = "matrix-product"
+claim = '''\(AB = BA\) for square matrices of the same size.'''
+truth = '''Matrix multiplication is not commutative; \(AB\) and \(BA\) usually differ, and one may exist without the other.'''
+counterexample = '''Example 4.19: \(A = \begin{bmatrix} 1 & 0 \\ 2 & -1 \end{bmatrix}\), \(B = \begin{bmatrix} -1 & 1 \\ 0 & 3 \end{bmatrix}\) give \(AB \neq BA\).'''
+refs = ["eg-ab-not-ba", "rem-images-noncommutative"]
+
+[[misconception]]
+id = "mc4-cancel"
+topic = "matrix-product"
+claim = '''If \(AB = AC\) and \(A \neq 0\), then \(B = C\).'''
+truth = '''Cancellation needs \(A\) to be invertible: then multiply both sides on the left by \(A^{-1}\).'''
+counterexample = '''\(A = \begin{bmatrix} 1 & 0 \\ 0 & 0 \end{bmatrix}\), \(B = \begin{bmatrix} 0 & 0 \\ 0 & 1 \end{bmatrix}\), \(C = 0\): \(AB = AC = 0\) but \(B \neq C\).'''
+refs = ["def-inverse", "thm-invertible-matrix-theorem"]
+
+[[misconception]]
+id = "mc4-inverse-order"
+topic = "inverse"
+claim = '''\((AB)^{-1} = A^{-1}B^{-1}\).'''
+truth = '''The order reverses: \((AB)^{-1} = B^{-1}A^{-1}\), just as \((AB)^T = B^TA^T\).'''
+counterexample = '''\(A = \begin{bmatrix} 1 & 1 \\ 0 & 1 \end{bmatrix}\), \(B = \begin{bmatrix} 1 & 0 \\ 1 & 1 \end{bmatrix}\): \((AB)^{-1} = \begin{bmatrix} 1 & -1 \\ -1 & 2 \end{bmatrix}\), while \(A^{-1}B^{-1} = \begin{bmatrix} 2 & -1 \\ -1 & 1 \end{bmatrix}\).'''
+refs = ["thm-inverses-transposes-products", "rem-prove-2-and-3"]
+
+[[misconception]]
+id = "mc4-entrywise-inverse"
+topic = "inverse"
+claim = '''The inverse of a matrix is found by inverting each entry.'''
+truth = '''\(A^{-1}\) is the matrix with \(AA^{-1} = I\); it is found by Algorithm 4.40 or, for \(2 \times 2\), Theorem 4.36.'''
+counterexample = '''For \(\begin{bmatrix} 2 & 1 \\ 5 & 3 \end{bmatrix}\) the inverse is \(\begin{bmatrix} 3 & -1 \\ -5 & 2 \end{bmatrix}\), not \(\begin{bmatrix} 1/2 & 1 \\ 1/5 & 1/3 \end{bmatrix}\).'''
+refs = ["thm-two-by-two-inverse", "alg-matrix-inversion"]
+
+[[misconception]]
+id = "mc4-nonsquare-inverse"
+topic = "inverse"
+claim = '''A \(2 \times 3\) matrix can have an inverse.'''
+truth = '''Only square matrices have inverses: \(AB\) and \(BA\) must both be defined and equal to an identity of the same size (Remark 4.32).'''
+counterexample = '''For a \(2 \times 3\) matrix \(A\), a \(3 \times 2\) matrix \(B\) can give \(AB = I_2\), but then \(BA\) is \(3 \times 3\) with rank at most 2, so it is not \(I_3\).'''
+refs = ["rem-inverse-size", "def-inverse"]
+
+[[misconception]]
+id = "mc4-symmetric-product"
+topic = "transpose"
+claim = '''The product of two symmetric matrices is symmetric.'''
+truth = '''\((AB)^T = BA\), so \(AB\) is symmetric exactly when \(A\) and \(B\) commute (Remark 4.29).'''
+counterexample = '''\(\begin{bmatrix} 1 & 0 \\ 0 & 2 \end{bmatrix}\begin{bmatrix} 0 & 1 \\ 1 & 0 \end{bmatrix} = \begin{bmatrix} 0 & 1 \\ 2 & 0 \end{bmatrix}\), which is not symmetric.'''
+refs = ["rem-is-ab-symmetric", "def-symmetric"]
+
+# --------------------------------------------------------- prerequisites
+
+[[prerequisite]]
+section = "sec-matrix-operations"
+needs = [
+  { id = "def-vector-addition", why = '''Matrices are added entry by entry, like vectors.''' },
+  { id = "thm-vector-addition-properties", why = '''The properties of matrix addition are those of vector addition.''' },
+]
+
+[[prerequisite]]
+section = "sec-matrix-multiplication"
+needs = [
+  { id = "def-matrix-vector-product", why = '''Each column of \(AB\) is a matrix–vector product \(A\vec{B}_j\).''' },
+  { id = "def-linear-combination", why = '''So each column of \(AB\) is a combination of the columns of \(A\).''' },
+]
+
+[[prerequisite]]
+section = "sec-transpose"
+needs = [
+  { id = "def-matrix-product", why = '''The transpose of a product reverses the order of the factors.''' },
+]
+
+[[prerequisite]]
+section = "sec-inverse"
+needs = [
+  { id = "def-matrix-product", why = '''An inverse is defined by \(AB = BA = I\).''' },
+  { id = "alg-row-reduction", why = '''The inversion algorithm is row reduction of \(\left[\,A \mid I\,\right]\).''' },
+  { id = "def-reduced-row-echelon", why = '''\(A\) is invertible when its reduced form is \(I\).''' },
+  { id = "thm-linear-transformation-properties", why = '''Section 4.4.6 inverts transformations as well as matrices.''' },
+]
+
+[[prerequisite]]
+section = "sec-elementary-matrices"
+needs = [
+  { id = "def-elementary-operations", why = '''Each elementary matrix records one row operation.''' },
+  { id = "alg-matrix-inversion", why = '''Factoring into elementary matrices follows the inversion algorithm.''' },
+]
+
+[[prerequisite]]
+section = "sec-invertible-matrix-theorem"
+needs = [
+  { id = "thm-independence-trivial-solution", why = '''Independent columns and the trivial solution are two of the equivalent conditions.''' },
+  { id = "def-span", why = '''So is "the columns span \(\R^n\)".''' },
+  { id = "thm-injective-iff-trivial", why = '''One-to-one and onto transformations appear as conditions too.''' },
+  { id = "def-surjective", why = '''…and onto ones.''' },
+]
+
+# ------------------------------------------------------------- relations
+
+[[relation]]
+kind = "equivalent"
+title = '''The Invertible Matrix Theorem, in short'''
+statement = '''For an \(n \times n\) matrix \(A\), these say the same thing:'''
+items = [
+  { id = "def-invertible", text = '''\(A\) is invertible;''' },
+  { id = "thm-matrix-inverses-equivalences", text = '''the reduced row-echelon form of \(A\) is \(I\);''' },
+  { id = "thm-independence-trivial-solution", text = '''\(A\vec{x} = \vec{0}\) has only the trivial solution;''' },
+  { id = "def-span", text = '''the columns of \(A\) span \(\R^n\);''' },
+  { id = "eg-product-of-elementary", text = '''\(A\) is a product of elementary matrices;''' },
+  { id = "rem-imt-one-sided", text = '''\(A\) has a one-sided inverse.''' },
+]
+
+[[relation]]
+kind = "leads-to"
+title = '''Composition is multiplication'''
+statement = '''Why matrix multiplication is defined the way it is:'''
+items = [
+  { id = "def-matrix-vector-product", text = '''\(A\vec{x}\) is a combination of the columns of \(A\);''' },
+  { id = "def-matrix-product", text = '''\(AB\) multiplies \(A\) by each column of \(B\);''' },
+  { id = "thm-inverse-of-matrix-transformation", text = '''so \(T_A \circ T_B = T_{AB}\): applying \(B\) then \(A\) is multiplying by \(AB\).''' },
+]
+
+# ---------------------------------------------------------- applications
+
+[[application]]
+id = "app4-images"
+title = '''Pictures as matrices'''
+text = '''A grayscale picture is a matrix of brightness values. Brightening is a scalar multiple, a negative is a subtraction, flipping is multiplication by a reversal matrix, and reflecting across the diagonal is the transpose (Section 4.7). Scrambling the rows with a permutation matrix and unscrambling with its inverse shows what invertibility means.'''
+refs = ["rem-images-noncommutative", "rem-images-encryption"]
+
+[[application]]
+id = "app4-graphics-pipeline"
+title = '''Combining moves in computer graphics'''
+text = '''A game engine applies a sequence of rotations, scalings and shears to every point of a scene. Multiplying the matrices once (in the right order) and applying the single product is much faster than applying each move separately: this is Theorem 4.54 at work.'''
+refs = ["thm-inverse-of-matrix-transformation", "eg-rotation-three-shears"]
+
+[[application]]
+id = "app4-codes"
+title = '''Encoding and decoding'''
+text = '''Multiplying blocks of a message by an invertible matrix scrambles it; multiplying by the inverse recovers it. A non-invertible matrix would lose information that no matrix can restore (Remark 4.84).'''
+refs = ["rem-images-encryption", "def-invertible"]
+
+# ---------------------------------------------------------------- styles
+
+[styles]
+geometric = ["eg-rotation-three-shears", "eg-inverse-transformation", "rem-images-noncommutative"]
+rigorous = ["eg-sum-commutes", "eg-symmetric-combination", "eg-inverse-from-polynomial", "thm-inverse-unique"]

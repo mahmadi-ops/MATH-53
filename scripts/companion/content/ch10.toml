@@ -1,0 +1,658 @@
+# Teaching content of the learning companion for Chapter 10 (scripts/COMPANION.md).
+#
+# DRAFT for review: written by Claude in December 2026 from the text of
+# Sections 10.1 to 10.5, not yet checked by the author of the notes.
+# Change anything.  Format: see ch1.toml.  Section 10.6 is left out.
+
+chapter = 10
+
+# ---------------------------------------------------------------- topics
+
+[[topic]]
+key = "dot-length"
+name = "Dot product, length, distance and angle"
+section = "sec-dot-product-rn"
+units = ["def-dot-product-rn", "thm-dot-product-rules", "def-angle-rn", "eg-computing-r4"]
+
+[[topic]]
+key = "orthogonality"
+name = "Orthogonal vectors, Pythagoras and Cauchy–Schwarz"
+section = "sec-dot-product-rn"
+units = ["def-orthogonal-vectors", "thm-pythagorean-rn", "thm-cauchy-schwarz", "thm-transpose-computes-dots"]
+
+[[topic]]
+key = "complements"
+name = "Orthogonal complements"
+section = "sec-orthogonal-complements"
+units = ["def-orthogonal-complement", "thm-complement-properties", "thm-col-perp-nul-transpose", "thm-dim-complement"]
+
+[[topic]]
+key = "orthogonal-bases"
+name = "Orthogonal and orthonormal bases"
+section = "sec-orthogonal-bases-projections"
+units = ["def-orthogonal-orthonormal-sets", "thm-orthogonal-sets-independent", "thm-orthonormal-columns", "def-orthogonal-matrix"]
+
+[[topic]]
+key = "projections"
+name = "Orthogonal projections"
+section = "sec-orthogonal-bases-projections"
+units = ["thm-orthogonal-projection", "def-orthogonal-projection", "thm-projection-matrix", "thm-orthogonal-decomposition"]
+
+[[topic]]
+key = "gram-schmidt"
+name = "Gram–Schmidt and QR"
+section = "sec-gram-schmidt"
+units = ["alg-gram-schmidt", "thm-gram-schmidt", "thm-qr-factorization", "eg-gram-schmidt-r3"]
+
+[[topic]]
+key = "least-squares"
+name = "Least squares"
+section = "sec-least-squares"
+units = ["def-least-squares-solution", "def-normal-equations", "thm-least-squares-independent", "eg-least-squares-line-four-points"]
+
+# ----------------------------------------------------------------- hints
+
+[[hint]]
+example = "eg-norm-of-sum"
+hints = [
+'''\(\| \vec{u} \pm \vec{v} \|^2\) is the dot product of \(\vec{u} \pm \vec{v}\) with itself (Definition 10.3).''',
+'''Expand it with linearity in each slot, like \((a + b)^2\), and use symmetry to combine \(\vec{u} \cdot \vec{v}\) and \(\vec{v} \cdot \vec{u}\).''',
+]
+
+[[hint]]
+example = "eg-norm-of-multiple"
+hints = [
+'''Work with the square of the length, which is a dot product.''',
+'''\((c\vec{u}) \cdot (c\vec{u}) = c^2(\vec{u} \cdot \vec{u})\). Take square roots, remembering \(\sqrt{c^2} = |c|\).''',
+]
+
+[[hint]]
+example = "eg-computing-r4"
+hints = [
+'''Multiply matching entries and add for the dot product; for a length, dot a vector with itself and take the square root.''',
+'''The distance is the length of \(\vec{u} - \vec{v}\); the unit vector is \(\vec{u}\) divided by \(\| \vec{u} \|\).''',
+]
+
+[[hint]]
+example = "eg-angle-r4"
+hints = [
+'''Use \(\cos\theta = \dfrac{\vec{u} \cdot \vec{v}}{\| \vec{u} \| \, \| \vec{v} \|}\) (Definition 10.14).''',
+'''Compute the dot product and the two lengths, simplify the fraction, and recognize the cosine of a familiar angle.''',
+]
+
+[[hint]]
+example = "eg-row-times-column"
+hints = [
+'''\(\vec{u}^T\) is a \(1 \times 4\) matrix and \(\vec{v}\) is \(4 \times 1\): what size is the product?''',
+'''Its single entry is row times column, which is exactly the dot product of Example 10.8.''',
+]
+
+[[hint]]
+example = "eg-transpose-dot-products"
+hints = [
+'''Compute \(A^T\vec{y}\) as a matrix–vector product.''',
+'''Each row of \(A^T\) is a column of \(A\), so each entry of \(A^T\vec{y}\) is a dot product with \(\vec{y}\) (Theorem 10.18).''',
+]
+
+[[hint]]
+example = "eg-lines-planes-r3"
+hints = [
+'''By Theorem 10.22 (b), it is enough to be orthogonal to the spanning vector \(\vec{n}\).''',
+'''\(\vec{n} \cdot \vec{y} = 0\) is one equation in three unknowns: a plane through the origin with normal \(\vec{n}\). Which vectors are perpendicular to that whole plane?''',
+]
+
+[[hint]]
+example = "eg-checking-identity"
+hints = [
+'''Compute the left side in \(\R^3\): first \(A\vec{x}\), then its dot product with \(\vec{y}\).''',
+'''Compute the right side in \(\R^2\): first \(A^T\vec{y}\), then its dot product with \(\vec{x}\). The two numbers should agree.''',
+]
+
+[[hint]]
+example = "eg-complement-plane-r3"
+hints = [
+'''Put the two spanning vectors as the rows of a matrix (that matrix is \(A^T\)) and find its null space (Remark 10.31).''',
+'''Row reduce \(A^T\): one free variable gives a line, the normal line of the plane.''',
+]
+
+[[hint]]
+example = "eg-complement-r4"
+hints = [
+'''Write the spanning vectors as rows and solve the homogeneous system.''',
+'''The matrix is already reduced, with two free variables: \(W^\perp\) has dimension 2. Set the free variables to \(s\) and \(t\).''',
+]
+
+[[hint]]
+example = "eg-companion-true-false"
+hints = [
+'''Apply Theorem 10.30 to \(A^T\) in place of \(A\).''',
+'''\(A\vec{x} = \vec{0}\) says each row of \(A\) dotted with \(\vec{x}\) is \(0\) (Theorem 10.18 applied to \(A^T\)).''',
+]
+
+[[hint]]
+example = "eg-rank-proof-3x3"
+hints = [
+'''Row reduce \(A\); the nonzero rows of \(R\) and the rank \(r\) come first.''',
+'''Then follow the proof: the rows of \(A\) and the nonzero rows of \(R\) span the same space, and the nonzero rows of \(R\) are independent.''',
+]
+
+[[hint]]
+example = "eg-dimension-count-r5"
+hints = [
+'''Theorem 10.39 needs \(\dim W\), which may be less than the number of spanning vectors.''',
+'''Row reduce the matrix with \(\vec{v}_1, \vec{v}_2, \vec{v}_3\) as rows: notice \(\vec{v}_3 = \vec{v}_1 + \vec{v}_2\). Then \(\dim W^\perp = 5 - \dim W\).''',
+]
+
+[[hint]]
+example = "eg-counting-dimensions"
+hints = [
+'''Row reduce \(A\) to find its rank. \(\operatorname{Col} A\) is in \(\R^3\) and \(\operatorname{Nul} A\) is in \(\R^4\).''',
+'''Use Theorem 10.39 in each space: \(\dim W + \dim W^\perp\) equals the size of the space.''',
+]
+
+[[hint]]
+example = "eg-three-sets-r2"
+hints = [
+'''Orthogonal: dot products of different vectors are \(0\). Orthonormal: orthogonal and every vector has length \(1\) (Definition 10.45).''',
+'''Compute one dot product and two lengths for each set.''',
+]
+
+[[hint]]
+example = "eg-coordinates-without-row-reduction"
+hints = [
+'''For an orthogonal basis, \(c_i = \dfrac{\vec{b} \cdot \vec{w}_i}{\vec{w}_i \cdot \vec{w}_i}\) (Theorem 10.48).''',
+'''Compute the three dot products \(\vec{w}_i \cdot \vec{w}_i\) and the three \(\vec{b} \cdot \vec{w}_i\).''',
+]
+
+[[hint]]
+example = "eg-rotation-orthonormal-columns"
+hints = [
+'''Check that each column has length \(1\) and that the two columns are orthogonal.''',
+'''Then compute \(Q\vec{x}\), \(Q\vec{y}\), their dot product and lengths, and compare with those of \(\vec{x}\) and \(\vec{y}\) (Theorem 10.50).''',
+]
+
+[[hint]]
+example = "eg-qtq-not-qqt"
+hints = [
+'''Two orthonormal columns in \(\R^3\) can be two standard basis vectors.''',
+'''Try \(Q\) with columns \(\vec{e}_1, \vec{e}_2\) and compute \(Q^TQ\) (2 × 2) and \(QQ^T\) (3 × 3).''',
+]
+
+[[hint]]
+example = "eg-projecting-onto-line-r3"
+hints = [
+'''\(\vec{b}_{\parallel} = c\vec{w}\) with \(c = \dfrac{\vec{b} \cdot \vec{w}}{\vec{w} \cdot \vec{w}}\).''',
+'''Compute the two dot products, then \(\vec{b}_{\perp} = \vec{b} - \vec{b}_{\parallel}\), and check \(\vec{b}_{\perp} \cdot \vec{w} = 0\).''',
+]
+
+[[hint]]
+example = "eg-projecting-onto-plane"
+hints = [
+'''With an orthogonal basis of the plane, add the projections onto each basis vector (Theorem 10.62).''',
+'''Compute \(\vec{b} \cdot \vec{w}_i\) and \(\vec{w}_i \cdot \vec{w}_i\) for \(i = 1, 2\); then \(\vec{b}_{\perp} = \vec{b} - \vec{b}_{\parallel}\).''',
+]
+
+[[hint]]
+example = "eg-projection-matrix-plane"
+hints = [
+'''Theorem 10.66 needs an orthonormal basis: divide each \(\vec{w}_i\) by its length.''',
+'''Put the unit vectors as the columns of \(Q\) and compute \(P = QQ^T\). Then \(P\vec{b}\) should match Example 10.64.''',
+]
+
+[[hint]]
+example = "eg-projection-complement-true-false"
+hints = [
+'''From \(\vec{b} = \vec{b}_{\parallel} + \vec{b}_{\perp}\), write \(\vec{b}_{\perp}\) in terms of \(P\) and \(\vec{b}\).''',
+'''Ask what \(I - P\) does to vectors of \(W\) and to vectors of \(W^\perp\).''',
+]
+
+[[hint]]
+example = "eg-distance-point-plane"
+hints = [
+'''The distance from \(\vec{b}\) to \(W\) is the length of \(\vec{b}_{\perp}\) (Theorem 10.69).''',
+'''Use \(\vec{b}_{\perp}\) from Example 10.64, then check \(\| \vec{b} \|^2 = \| \vec{b}_{\parallel} \|^2 + \| \vec{b}_{\perp} \|^2\).''',
+]
+
+[[hint]]
+example = "eg-orthogonal-matrix-3x3"
+hints = [
+'''Check that each column has length \(1\) and that the three pairs of columns are orthogonal.''',
+'''Then \(Q^{-1} = Q^T\) (Theorem 10.75). For the determinant, note that \(\det Q = \pm 1\) and compute it to see which.''',
+]
+
+[[hint]]
+example = "eg-orthogonal-matrices-2x2"
+hints = [
+'''The first column is a unit vector in \(\R^2\): write it as \((\cos\theta, \sin\theta)\).''',
+'''The second column is a unit vector orthogonal to the first: there are exactly two choices. One gives rotations, the other reflections.''',
+]
+
+[[hint]]
+example = "eg-gram-schmidt-3d-picture"
+hints = [
+'''Keep \(\vec{w}_1 = \vec{v}_1\). Then subtract from \(\vec{v}_2\) its projection onto \(\vec{w}_1\).''',
+'''For \(\vec{w}_3\), subtract from \(\vec{v}_3\) its projections onto \(\vec{w}_1\) and \(\vec{w}_2\) (Algorithm 10.79). Picture each step as dropping a perpendicular.''',
+]
+
+[[hint]]
+example = "eg-gram-schmidt-r3"
+hints = [
+'''Start with \(\vec{w}_1 = \vec{v}_1\) and compute \(\vec{v}_2 \cdot \vec{w}_1\) and \(\vec{w}_1 \cdot \vec{w}_1\).''',
+'''For \(\vec{w}_3\), subtract two projections. You may replace a \(\vec{w}_k\) by a multiple to clear fractions (Remark 10.87).''',
+]
+
+[[hint]]
+example = "eg-gram-schmidt-r4"
+hints = [
+'''Same algorithm in \(\R^4\): \(\vec{w}_1 = \vec{v}_1\), then subtract projections.''',
+'''Check your answer: the three \(\vec{w}_k\) should be pairwise orthogonal.''',
+]
+
+[[hint]]
+example = "eg-completing-orthonormal-basis"
+hints = [
+'''The missing vectors lie in \(W^\perp\), the plane orthogonal to \(\vec{u}_1\).''',
+'''Find a basis of that plane from \(y_1 + 2y_2 + 2y_3 = 0\), make it orthogonal with one Gram–Schmidt step, and normalize.''',
+]
+
+[[hint]]
+example = "eg-qr-3x2"
+hints = [
+'''Apply Gram–Schmidt to the columns of \(A\) and normalize: those unit vectors are the columns of \(Q\).''',
+'''Then \(R = Q^TA\) (Theorem 10.91): its entries are dot products of the columns of \(Q\) with those of \(A\).''',
+]
+
+[[hint]]
+example = "eg-qr-3x3"
+hints = [
+'''The orthonormal vectors were found in Example 10.86: they form \(Q\).''',
+'''Compute \(R = Q^TA\); it comes out upper triangular.''',
+]
+
+[[hint]]
+example = "eg-qr-unit-cube"
+hints = [
+'''The columns of \(A\) are the edges of the transformed cube at the origin. Apply Gram–Schmidt to them.''',
+'''\(R\) shears and stretches the cube along the axes; \(Q\) then rotates (or reflects) the result without changing its shape.''',
+]
+
+[[hint]]
+example = "eg-least-squares-calculus"
+hints = [
+'''Draw the three lines; no point is on all three.''',
+'''Write the sum of the squared errors \(f(x_1, x_2)\), set both partial derivatives to zero, and solve.''',
+]
+
+[[hint]]
+example = "eg-least-squares-normal-equations"
+hints = [
+'''Compute \(A^TA\) and \(A^T\vec{b}\) (Definition 10.105).''',
+'''Solve \(A^TA\vec{x} = A^T\vec{b}\) and compare with the critical point found by calculus.''',
+]
+
+[[hint]]
+example = "eg-least-squares-second"
+hints = [
+'''Form the normal equations \(A^TA\vec{x} = A^T\vec{b}\).''',
+'''Here \(A^TA\) is \(2 \times 2\); row reduce or use Theorem 4.36.''',
+]
+
+[[hint]]
+example = "eg-least-squares-dependent-columns"
+hints = [
+'''The columns are dependent (\(\vec{a}_3 = \vec{a}_1 + \vec{a}_2\)), so Theorem 10.106 does not apply; the normal equations still do.''',
+'''Row reduce \(\left[\,A^TA \mid A^T\vec{b}\,\right]\): a free variable gives a line of least-squares solutions, all with the same \(A\vec{x}_*\).''',
+]
+
+[[hint]]
+example = "eg-least-squares-two-routes"
+hints = [
+'''By \(QR\): solve \(R\vec{x} = Q^T\vec{b}\) by back substitution, using \(Q\) and \(R\) from Example 10.92.''',
+'''By the normal equations: compute \(A^TA\) and \(A^T\vec{b}\), solve, and compare.''',
+]
+
+[[hint]]
+example = "eg-least-squares-orthonormal-true-false"
+hints = [
+'''If the columns of \(A\) are orthonormal, \(A^TA = I\).''',
+'''Then the normal equations simplify a lot. For orthogonal (not orthonormal) columns, \(A^TA\) is diagonal.''',
+]
+
+[[hint]]
+example = "eg-least-squares-line-four-points"
+hints = [
+'''Each data point \((t_i, y_i)\) gives an equation \(c_0 + c_1t_i = y_i\): four equations, two unknowns.''',
+'''The normal equations involve \(m\), \(\sum t_i\), \(\sum t_i^2\), \(\sum y_i\) and \(\sum t_iy_i\). Compute these sums and solve the \(2 \times 2\) system.''',
+]
+
+[[hint]]
+example = "eg-least-squares-parabola"
+hints = [
+'''The design matrix has columns \(1, t_i, t_i^2\), one row per data point.''',
+'''Compute \(A^TA\) and \(A^T\vec{y}\); the symmetry of the data makes some entries zero.''',
+]
+
+[[hint]]
+example = "eg-least-squares-periodic"
+hints = [
+'''The design matrix has columns \(1\), \(\cos(\pi t_i/6)\), \(\sin(\pi t_i/6)\) for the twelve months.''',
+'''The three columns turn out to be orthogonal, so \(A^TA\) is diagonal and each coefficient is a single dot product divided by a length squared.''',
+]
+
+# ------------------------------------------------------------------ quiz
+
+[[quiz]]
+id = "q10-dot"
+topic = "dot-length"
+level = 1
+question = '''For \(\vec{u} = (1, 2, -2)\), the length \(\| \vec{u} \|\) is'''
+choices = ['''\(3\)''', '''\(1\)''', '''\(9\)''', '''\(5\)''']
+answer = 0
+feedback = [
+'''Right: \(\sqrt{1 + 4 + 4} = 3\) (Definition 10.3).''',
+'''Not quite: squares are added, so signs do not cancel.''',
+'''Not quite: that is \(\| \vec{u} \|^2\).''',
+'''Not quite: add the squares of all three entries.''',
+]
+review = ["def-dot-product-rn", "eg-computing-r4"]
+followup = "q10-orthogonal"
+
+[[quiz]]
+id = "q10-orthogonal"
+topic = "orthogonality"
+level = 1
+question = '''Which vector is orthogonal to \((2, -1, 3)\)?'''
+choices = ['''\((1, 2, 0)\)''', '''\((2, -1, 3)\)''', '''\((1, 1, 1)\)''', '''\((-2, 1, 3)\)''']
+answer = 0
+feedback = [
+'''Right: \(2 - 2 + 0 = 0\) (Definition 10.12).''',
+'''Not quite: a nonzero vector is never orthogonal to itself.''',
+'''Not quite: \(2 - 1 + 3 = 4\).''',
+'''Not quite: \(-4 - 1 + 9 = 4\).''',
+]
+review = ["def-orthogonal-vectors", "thm-orthogonal-to-span"]
+
+[[quiz]]
+id = "q10-cauchy"
+topic = "orthogonality"
+level = 2
+question = '''Can two vectors have \(\| \vec{u} \| = 2\), \(\| \vec{v} \| = 3\) and \(\vec{u} \cdot \vec{v} = 7\)?'''
+choices = ['''Yes''', '''No: \(|\vec{u} \cdot \vec{v}| \le 6\)''', '''Only in \(\R^n\) with \(n \ge 3\)''', '''Only if they are orthogonal''']
+answer = 1
+feedback = [
+'''Not quite: Cauchy–Schwarz forbids it.''',
+'''Right (Theorem 10.13).''',
+'''Not quite: the inequality holds in every dimension.''',
+'''Not quite: orthogonal vectors have dot product \(0\).''',
+]
+review = ["thm-cauchy-schwarz"]
+
+[[quiz]]
+id = "q10-complement-dim"
+topic = "complements"
+level = 1
+question = '''\(W\) is a plane through the origin in \(\R^5\) (dimension 2). \(\dim W^\perp\) is'''
+choices = ['''\(1\)''', '''\(2\)''', '''\(3\)''', '''\(5\)''']
+answer = 2
+feedback = [
+'''Not quite: \(\dim W + \dim W^\perp = 5\).''',
+'''Not quite: \(\dim W + \dim W^\perp = 5\).''',
+'''Right (Theorem 10.39).''',
+'''Not quite: \(W\) and \(W^\perp\) share only \(\vec{0}\).''',
+]
+review = ["thm-dim-complement"]
+followup = "q10-col-perp"
+
+[[quiz]]
+id = "q10-col-perp"
+topic = "complements"
+level = 2
+question = '''\((\operatorname{Col} A)^\perp\) equals'''
+choices = ['''\(\operatorname{Nul} A\)''', '''\(\operatorname{Nul} A^T\)''', '''\(\operatorname{Col} A^T\)''', '''\(\{\vec{0}\}\)''']
+answer = 1
+feedback = [
+'''Not quite: \(\operatorname{Nul} A\) lives in \(\R^n\), while \(\operatorname{Col} A\) is in \(\R^m\).''',
+'''Right: \(\vec{y} \perp\) every column exactly when \(A^T\vec{y} = \vec{0}\) (Theorem 10.30).''',
+'''Not quite: \(\operatorname{Col} A^T\) is the complement of \(\operatorname{Nul} A\) (Corollary 10.42).''',
+'''Not quite: only when the columns span \(\R^m\).''',
+]
+review = ["thm-col-perp-nul-transpose", "cor-nul-perp"]
+
+[[quiz]]
+id = "q10-coordinates"
+topic = "orthogonal-bases"
+level = 1
+question = '''\(\{\vec{w}_1, \vec{w}_2\}\) is an orthogonal basis of \(W\) and \(\vec{b} \in W\). The coefficient of \(\vec{w}_1\) in \(\vec{b}\) is'''
+choices = ['''\(\vec{b} \cdot \vec{w}_1\)''', '''\(\dfrac{\vec{b} \cdot \vec{w}_1}{\vec{w}_1 \cdot \vec{w}_1}\)''', '''\(\dfrac{\vec{w}_1 \cdot \vec{w}_1}{\vec{b} \cdot \vec{w}_1}\)''', '''found only by row reduction''']
+answer = 1
+feedback = [
+'''Not quite: that is correct only when \(\vec{w}_1\) has length \(1\).''',
+'''Right (Theorem 10.48).''',
+'''Not quite: the fraction is upside down.''',
+'''Not quite: orthogonality makes row reduction unnecessary.''',
+]
+review = ["thm-orthogonal-sets-independent", "eg-coordinates-without-row-reduction"]
+
+[[quiz]]
+id = "q10-orthogonal-matrix"
+topic = "orthogonal-bases"
+level = 1
+question = '''For a square matrix \(Q\) with orthonormal columns, \(Q^{-1}\) is'''
+choices = ['''\(Q\)''', '''\(Q^T\)''', '''\(-Q\)''', '''not always defined''']
+answer = 1
+feedback = [
+'''Not quite: only for special \(Q\), such as reflections.''',
+'''Right (Theorem 10.75).''',
+'''Not quite: \(Q(-Q) = -Q^2\), which is not \(I\) in general.''',
+'''Not quite: \(Q^TQ = I\) makes \(Q\) invertible.''',
+]
+review = ["thm-orthogonal-matrix-properties", "def-orthogonal-matrix"]
+
+[[quiz]]
+id = "q10-projection-line"
+topic = "projections"
+level = 1
+question = '''The projection of \(\vec{b} = (3, 4)\) onto the line spanned by \(\vec{w} = (1, 0)\) is'''
+choices = ['''\((3, 0)\)''', '''\((0, 4)\)''', '''\((3, 4)\)''', '''\(3\)''']
+answer = 0
+feedback = [
+'''Right: \(\frac{\vec{b} \cdot \vec{w}}{\vec{w} \cdot \vec{w}}\vec{w} = 3\vec{w}\).''',
+'''Not quite: that is \(\vec{b}_{\perp}\).''',
+'''Not quite: \(\vec{b}\) is not on the line.''',
+'''Not quite: the projection is a vector, \(3\vec{w}\).''',
+]
+review = ["thm-orthogonal-projection", "eg-projecting-onto-line-r3"]
+followup = "q10-decomposition"
+
+[[quiz]]
+id = "q10-decomposition"
+topic = "projections"
+level = 2
+question = '''In \(\vec{b} = \vec{b}_{\parallel} + \vec{b}_{\perp}\), which statement is true?'''
+choices = ['''\(\vec{b}_{\parallel}\) is the closest vector of \(W\) to \(\vec{b}\)''', '''\(\vec{b}_{\perp} \in W\)''', '''\(\| \vec{b} \| = \| \vec{b}_{\parallel} \| + \| \vec{b}_{\perp} \|\)''', '''the decomposition depends on the basis of \(W\)''']
+answer = 0
+feedback = [
+'''Right: the distance from \(\vec{b}\) to \(W\) is \(\| \vec{b}_{\perp} \|\) (Theorem 10.69).''',
+'''Not quite: \(\vec{b}_{\perp}\) is in \(W^\perp\).''',
+'''Not quite: the squares add (Pythagoras), not the lengths.''',
+'''Not quite: the decomposition is unique.''',
+]
+review = ["thm-orthogonal-decomposition", "eg-distance-point-plane"]
+
+[[quiz]]
+id = "q10-gram-schmidt"
+topic = "gram-schmidt"
+level = 1
+question = '''Gram–Schmidt applied to \(\vec{v}_1 = (1, 1)\), \(\vec{v}_2 = (1, 0)\) gives \(\vec{w}_2 =\)'''
+choices = ['''\((1/2, -1/2)\)''', '''\((1, 0)\)''', '''\((0, 1)\)''', '''\((1, -1)/\sqrt{2}\) only''']
+answer = 0
+feedback = [
+'''Right: \(\vec{v}_2 - \frac{1}{2}\vec{v}_1\). Any nonzero multiple, such as \((1, -1)\), works as well (Remark 10.87).''',
+'''Not quite: \(\vec{v}_2\) is not orthogonal to \(\vec{w}_1 = (1, 1)\).''',
+'''Not quite: \((0, 1)\) is not orthogonal to \((1, 1)\).''',
+'''Not quite: normalizing is optional; Gram–Schmidt itself gives \((1/2, -1/2)\).''',
+]
+review = ["alg-gram-schmidt", "rem-clearing-fractions"]
+
+[[quiz]]
+id = "q10-normal"
+topic = "least-squares"
+level = 1
+question = '''The least-squares solutions of \(A\vec{x} = \vec{b}\) are the solutions of'''
+choices = ['''\(A\vec{x} = \vec{b}\)''', '''\(A^TA\vec{x} = A^T\vec{b}\)''', '''\(AA^T\vec{x} = \vec{b}\)''', '''\(A^T\vec{x} = \vec{b}\)''']
+answer = 1
+feedback = [
+'''Not quite: that system may have no solution at all.''',
+'''Right: the normal equations (Definition 10.105).''',
+'''Not quite: \(AA^T\) has the wrong size for \(\vec{x}\) in general.''',
+'''Not quite: \(A^T\vec{x}\) is not even defined unless \(A\) is square.''',
+]
+review = ["def-normal-equations", "thm-least-squares-independent"]
+followup = "q10-residual"
+
+[[quiz]]
+id = "q10-residual"
+topic = "least-squares"
+level = 2
+question = '''At a least-squares solution, the residual \(\vec{b} - A\vec{x}_*\) is'''
+choices = ['''zero''', '''orthogonal to every column of \(A\)''', '''parallel to \(\vec{b}\)''', '''in \(\operatorname{Col} A\)''']
+answer = 1
+feedback = [
+'''Not quite: it is zero only if the system is consistent.''',
+'''Right: it is \(\vec{b}_{\perp}\), in \((\operatorname{Col} A)^\perp = \operatorname{Nul} A^T\) (Remark 10.110).''',
+'''Not quite: nothing makes it parallel to \(\vec{b}\).''',
+'''Not quite: \(A\vec{x}_*\) is in \(\operatorname{Col} A\); the residual is orthogonal to it.''',
+]
+review = ["rem-closest-point-projection", "thm-col-perp-nul-transpose"]
+
+# --------------------------------------------------------- misconceptions
+
+[[misconception]]
+id = "mc10-orthogonal-matrix"
+topic = "orthogonal-bases"
+claim = '''An orthogonal matrix is one whose columns are orthogonal.'''
+truth = '''The columns must be orthonormal: orthogonal and of length 1 (Remark 10.74).'''
+counterexample = '''\(\begin{bmatrix} 1 & 1 \\ 1 & -1 \end{bmatrix}\) has orthogonal columns, but \(Q^TQ = 2I \neq I\).'''
+refs = ["def-orthogonal-matrix", "rem-orthogonal-matrix-name"]
+
+[[misconception]]
+id = "mc10-qqt"
+topic = "orthogonal-bases"
+claim = '''If \(Q^TQ = I\), then \(QQ^T = I\).'''
+truth = '''That holds for square \(Q\). For a tall \(Q\), \(QQ^T\) is the projection onto \(\operatorname{Col} Q\).'''
+counterexample = '''\(Q = \begin{bmatrix} 1 & 0 \\ 0 & 1 \\ 0 & 0 \end{bmatrix}\): \(Q^TQ = I_2\), but \(QQ^T\) has a zero in the corner (Example 10.56).'''
+refs = ["eg-qtq-not-qqt", "thm-projection-matrix"]
+
+[[misconception]]
+id = "mc10-formula-any-basis"
+topic = "projections"
+claim = '''The projection formula \(\sum \frac{\vec{b} \cdot \vec{w}_i}{\vec{w}_i \cdot \vec{w}_i}\vec{w}_i\) works with any basis of \(W\).'''
+truth = '''It needs an orthogonal basis. With another basis, run Gram–Schmidt first or solve the normal equations.'''
+counterexample = '''\(W = \R^2\) with basis \((1, 0), (1, 1)\) and \(\vec{b} = (0, 1)\): the formula gives \((0, 0) + \frac{1}{2}(1, 1) = (1/2, 1/2)\), but \(\vec{b}\) is in \(W\), so its projection is \((0, 1)\).'''
+refs = ["thm-orthogonal-projection", "alg-gram-schmidt"]
+
+[[misconception]]
+id = "mc10-least-squares-exact"
+topic = "least-squares"
+claim = '''A least-squares solution solves \(A\vec{x} = \vec{b}\).'''
+truth = '''It solves \(A\vec{x} = \vec{b}_{\parallel}\), the closest consistent system; \(A\vec{x}_* = \vec{b}\) only when the original system is consistent.'''
+counterexample = '''In Example 10.108, \(A\vec{x}_* = (1/3, 1/3, 2/3) \neq \vec{b} = (1, 1, 0)\).'''
+refs = ["def-least-squares-solution", "rem-closest-point-projection"]
+
+[[misconception]]
+id = "mc10-angle-dot"
+topic = "dot-length"
+claim = '''A negative dot product means a calculation mistake.'''
+truth = '''The dot product is negative when the angle between the vectors is more than \(90^\circ\).'''
+counterexample = '''\((1, 0) \cdot (-1, 1) = -1\): the angle is \(135^\circ\).'''
+refs = ["def-angle-rn", "def-dot-product-rn"]
+
+# --------------------------------------------------------- prerequisites
+
+[[prerequisite]]
+section = "sec-dot-product-rn"
+needs = [
+  { id = "def-dot-product", why = '''The dot product, length and angle of Section 6.4 in \(\R^3\), now in \(\R^n\).''' },
+  { id = "def-transpose", why = '''\(\vec{u} \cdot \vec{v} = \vec{u}^T\vec{v}\).''' },
+  { id = "def-span", why = '''Orthogonal to a spanning set means orthogonal to the whole span.''' },
+]
+
+[[prerequisite]]
+section = "sec-orthogonal-complements"
+needs = [
+  { id = "def-subspace", why = '''An orthogonal complement is a subspace.''' },
+  { id = "def-null-space", why = '''\(W^\perp\) is found as a null space.''' },
+  { id = "thm-rank-nullity", why = '''It gives \(\dim W + \dim W^\perp = m\).''' },
+]
+
+[[prerequisite]]
+section = "sec-orthogonal-bases-projections"
+needs = [
+  { id = "def-basis", why = '''Orthogonal bases are bases with a special property.''' },
+  { id = "def-coordinate-vector", why = '''Coordinates in an orthogonal basis are dot products.''' },
+  { id = "eg-projection-x-axis", why = '''The projections of Section 3.3 are the simplest examples (Remark 10.68).''' },
+]
+
+[[prerequisite]]
+section = "sec-gram-schmidt"
+needs = [
+  { id = "thm-orthogonal-projection", why = '''Each step subtracts a projection.''' },
+  { id = "thm-triangular-determinant", why = '''\(R\) in \(A = QR\) is triangular.''' },
+]
+
+[[prerequisite]]
+section = "sec-least-squares"
+needs = [
+  { id = "rem-inconsistency-test", why = '''Least squares is for inconsistent systems.''' },
+  { id = "thm-col-perp-nul-transpose", why = '''The normal equations come from \((\operatorname{Col} A)^\perp = \operatorname{Nul} A^T\).''' },
+  { id = "thm-orthogonal-decomposition", why = '''\(A\vec{x}_*\) is the projection of \(\vec{b}\) onto \(\operatorname{Col} A\).''' },
+  { text = '''From calculus: critical points of a function of two variables (Example 10.102).''' },
+]
+
+# ------------------------------------------------------------- relations
+
+[[relation]]
+kind = "equivalent"
+title = '''Pythagoras in \(\R^n\)'''
+statement = '''For vectors \(\vec{u}, \vec{v}\) in \(\R^n\), these say the same thing:'''
+items = [
+  { id = "def-orthogonal-vectors", text = '''\(\vec{u} \cdot \vec{v} = 0\);''' },
+  { id = "thm-pythagorean-rn", text = '''\(\| \vec{u} + \vec{v} \|^2 = \| \vec{u} \|^2 + \| \vec{v} \|^2\).''' },
+]
+
+[[relation]]
+kind = "leads-to"
+title = '''From the dot product to least squares'''
+statement = '''The chapter's main line of thought:'''
+items = [
+  { id = "def-dot-product-rn", text = '''the dot product gives lengths and right angles;''' },
+  { id = "thm-col-perp-nul-transpose", text = '''\((\operatorname{Col} A)^\perp = \operatorname{Nul} A^T\);''' },
+  { id = "thm-orthogonal-decomposition", text = '''every \(\vec{b}\) splits into a part in \(W\) and a part orthogonal to it;''' },
+  { id = "thm-least-squares-independent", text = '''the closest solution of an inconsistent system solves the normal equations.''' },
+]
+
+# ---------------------------------------------------------- applications
+
+[[application]]
+id = "app10-fitting"
+title = '''Fitting models to data'''
+text = '''Every trend line in a spreadsheet, every calibration curve in a lab, and the trend of \(\mathrm{CO_2}\) at Mauna Loa in Section 10.5 is a least-squares solution. The same normal equations fit parabolas, periodic models and models with many variables.'''
+refs = ["eg-least-squares-line-four-points", "eg-least-squares-periodic", "def-normal-equations"]
+
+[[application]]
+id = "app10-numerics"
+title = '''Stable computation'''
+text = '''Orthogonal matrices never stretch vectors, so they do not magnify rounding errors. That is why software solves least-squares problems and finds eigenvalues with \(QR\) factorizations rather than row reduction (Remark 10.94).'''
+refs = ["thm-qr-factorization", "rem-why-qr"]
+
+[[application]]
+id = "app10-similarity"
+title = '''Measuring similarity'''
+text = '''The cosine of the angle between two vectors is used to compare documents, songs and images: search engines and recommendation systems treat items as vectors and rank them by \(\cos\theta\).'''
+refs = ["def-angle-rn", "def-picture-angle"]
+
+# ---------------------------------------------------------------- styles
+
+[styles]
+geometric = ["eg-lines-planes-r3", "eg-projecting-onto-line-r3", "eg-projecting-onto-plane", "eg-gram-schmidt-3d-picture", "eg-qr-unit-cube", "eg-distance-point-plane", "eg-least-squares-calculus"]
+rigorous = ["eg-norm-of-sum", "eg-norm-of-multiple", "eg-rank-proof-3x3", "thm-cauchy-schwarz"]
