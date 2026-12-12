@@ -590,6 +590,22 @@ html:root:not(.dark-mode) details.hiddenproof[open] > summary.knowl__link {
 }
 #ptx-navbar .section-pdf-button .short { display: none; }
 
+/* In light mode, the book's deep wine #5E011C (the colour of definitions
+ * and theorems) instead of the theme's blue: the three variables the rules
+ * above use are set on the buttons alone.  #4B0016 is the wine 20% darker,
+ * for hover; #f9f3f4 is the pale wine of the definition bodies.  Dark mode
+ * keeps the theme's colours, as elsewhere in the book. */
+html:root:not(.dark-mode) #ptx-navbar .pdf-button {
+    --primary-color: #5E011C;
+    --primary-color-black-20: #4B0016;
+    --primary-color-white-97: #f9f3f4;
+}
+/* The keyboard ring of the outlined button in its own colour: the pale
+ * ring used on the filled button would vanish on its pale background. */
+#ptx-navbar .section-pdf-button:focus-visible {
+    outline-color: var(--primary-color);
+}
+
 /* Below 800px the theme shows icons only and the bar is a fixed strip at
  * the foot of the screen.  Follow suit, keep the fill, and give the section
  * button its number so the two can be told apart. */

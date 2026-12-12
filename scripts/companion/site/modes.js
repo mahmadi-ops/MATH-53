@@ -4,6 +4,10 @@
 // supplies search, cards, typesetting, the engine (app.E) and the history.
 // See scripts/COMPANION.md.
 
+import { predictExploreExplain } from "./explore.js";
+import { matrixEditor } from "./editor.js";
+import { masteryMap, evidenceText, ago, STATES } from "./mastery.js";
+
 // An example of the notes, and the kind of practice problem like it.
 export const PRACTICE_FOR = {
     // Chapter 1
@@ -437,6 +441,7 @@ function practice(app, area, payload) {
                 inputs[inp.name] = () => (fs.querySelector("input:checked") || {}).value || "";
             } else {
                 const [f, input] = field(app, id, inp.label, null, inp.type === "matrix" || inp.type === "vectors" ? "textarea" : "input", inp.type === "vectors" ? 3 : 2);
+                if (inp.type === "matrix") f.append(matrixEditor(app, input, { rows: inp.rows, cols: inp.cols, allowBar: !!inp.bar, bar: !!inp.bar }));
                 box.append(f);
                 inputs[inp.name] = () => input.value;
             }
@@ -465,11 +470,11 @@ function practice(app, area, payload) {
                 return;
             }
             if (first) {
-                app.study.recordPractice(p.kind, verdict[0]);
+                app.study.recordPractice(p.kind, verdict[0], p.family);
                 first = false;
                 missed = !verdict[0];
             } else if (verdict[0] && missed && !corrected && !shown) {
-                app.study.recordPracticeCorrection(p.kind);
+                app.study.recordPracticeCorrection(p.kind, p.family);
                 corrected = true;
             }
             feedback.textContent = "";
@@ -530,8 +535,11 @@ const visualize = {
         const [xBox, xInput] = field(app, "own-x", "An input vector (optional)", "As in <kbd>(1, 2)</kbd>.", "input");
         const exploreBtn = el("button", { type: "button", class: "primary" }, "Explore");
         const stage = el("div", { class: "own-stage", "aria-live": "polite" });
+        mBox.append(matrixEditor(app, mInput, { max: 3, allowBar: false }));
         own.append(mBox, xBox, el("div", { class: "actions" }, exploreBtn), stage);
-        body.append(form, results, own);
+        // Predict, explore, explain: the authored activities, if any.
+        const pee = predictExploreExplain(app, payload);
+        body.append(form, results, ...(pee ? [pee] : []), own);
 
         const fromBlock = payload.block ? matrixInText(E, payload.block.text) : null;
         if (fromBlock) mInput.value = E.plainMatrix(fromBlock);
@@ -743,17 +751,17 @@ const VECTORS = "One vector per line, as in <kbd>(1, 2, 3)</kbd>.";
 const CHECKS = {
     steps: {
         chapter: 1, name: "A row reduction, step by step",
-        fields: [["steps", "Your matrices, from the one you started with to your last step", "One matrix per line group, separated by a blank line or <kbd>-&gt;</kbd>. Example: <kbd>[1 2 | 3; 2 1 | 0] -&gt; [1 2 | 3; 0 -3 | -6]</kbd>. Each step is checked for row equivalence with the one before (no arithmetic slip); the row operation of each step is named when it is a single one.", 5]],
+        fields: [["steps", "Your matrices, from the one you started with to your last step", "One matrix per line group, separated by a blank line or <kbd>-&gt;</kbd>. Example: <kbd>[1 2 | 3; 2 1 | 0] -&gt; [1 2 | 3; 0 -3 | -6]</kbd>. Each step is checked for row equivalence with the one before (no arithmetic slip); the row operation of each step is named when it is a single one.", 5, { steps: true, bar: true }]],
         run: (E, v) => E.checkSteps(v.steps),
     },
     rref: {
         chapter: 1, name: "A reduced row-echelon form",
-        fields: [["a", "The matrix A", MATRIX_HELP, 2], ["r", "Your reduced row-echelon form of A", null, 2]],
+        fields: [["a", "The matrix A", MATRIX_HELP, 2, {}], ["r", "Your reduced row-echelon form of A", null, 2, { follow: "a" }]],
         run: (E, v) => E.checkRref(v.a, v.r),
     },
     solution: {
         chapter: 1, name: "A solution of a system",
-        fields: [["aug", "The augmented matrix [A | b]", MATRIX_HELP, 2], ["p", "Your solution (or one particular solution)", "As in <kbd>(2, 3, 0)</kbd>. Leave it empty if you found that there is no solution.", 1], ["dirs", "Your direction vectors, if the solution has free variables (optional)", "One per line, as in <kbd>(-1, -1, 1)</kbd>, for \\(\\vec{x} = \\vec{p} + s\\vec{v}_1 + t\\vec{v}_2\\).", 2]],
+        fields: [["aug", "The augmented matrix [A | b]", MATRIX_HELP, 2, { bar: true }], ["p", "Your solution (or one particular solution)", "As in <kbd>(2, 3, 0)</kbd>. Leave it empty if you found that there is no solution.", 1], ["dirs", "Your direction vectors, if the solution has free variables (optional)", "One per line, as in <kbd>(-1, -1, 1)</kbd>, for \\(\\vec{x} = \\vec{p} + s\\vec{v}_1 + t\\vec{v}_2\\).", 2]],
         run: (E, v) => E.checkSolution(v.aug, v.p, v.dirs),
     },
     span: {
@@ -770,17 +778,17 @@ const CHECKS = {
     },
     product: {
         chapter: 2, name: "A matrix\u2013vector product",
-        fields: [["a", "The matrix A", MATRIX_HELP, 2], ["x", "The vector x", "As in <kbd>(1, -1, 2)</kbd>.", 1], ["y", "Your answer for Ax", null, 1]],
+        fields: [["a", "The matrix A", MATRIX_HELP, 2, { allowBar: false }], ["x", "The vector x", "As in <kbd>(1, -1, 2)</kbd>.", 1], ["y", "Your answer for Ax", null, 1]],
         run: (E, v) => E.checkProduct(v.a, v.x, v.y),
     },
     matrix: {
         chapter: 3, name: "The matrix of a linear transformation",
-        fields: [["t", "The formula of T", "As in <kbd>T(x, y) = (x + 2y, x - y)</kbd>; products like <kbd>xy</kbd> and powers like <kbd>x^2</kbd> are understood.", 1], ["m", "Your matrix (leave empty to see it)", MATRIX_HELP, 2]],
+        fields: [["t", "The formula of T", "As in <kbd>T(x, y) = (x + 2y, x - y)</kbd>; products like <kbd>xy</kbd> and powers like <kbd>x^2</kbd> are understood.", 1], ["m", "Your matrix (leave empty to see it)", MATRIX_HELP, 2, { allowBar: false }]],
         run: (E, v) => E.checkMatrixOfT(v.t, v.m),
     },
     oneonto: {
         chapter: 3, name: "One-to-one and onto",
-        fields: [["a", "The matrix A of T(x) = Ax", MATRIX_HELP, 2]],
+        fields: [["a", "The matrix A of T(x) = Ax", MATRIX_HELP, 2, { allowBar: false }]],
         yesno: [["one", "Is T one-to-one, in your answer?"], ["onto", "Is T onto, in your answer?"]],
         run: (E, v) => E.checkOneToOneOnto(v.a, v.one ? v.one === "yes" : null, v.onto ? v.onto === "yes" : null),
     },
@@ -790,27 +798,27 @@ const CHECKS = {
     },
     matmul: {
         chapter: 4, name: "A product of two matrices",
-        fields: [["a", "The matrix A", MATRIX_HELP, 2], ["b", "The matrix B", null, 2], ["c", "Your AB (leave empty to see it)", null, 2]],
+        fields: [["a", "The matrix A", MATRIX_HELP, 2, { allowBar: false }], ["b", "The matrix B", null, 2, { allowBar: false }], ["c", "Your AB (leave empty to see it)", null, 2, { allowBar: false }]],
         run: (E, v) => E.checkMatMul(v.a, v.b, v.c),
     },
     inverse: {
         chapter: 4, name: "An inverse",
-        fields: [["a", "The square matrix A", MATRIX_HELP, 2], ["b", "Your inverse (leave empty if you found A is not invertible)", null, 2]],
+        fields: [["a", "The square matrix A", MATRIX_HELP, 2, { allowBar: false }], ["b", "Your inverse (leave empty if you found A is not invertible)", null, 2, { allowBar: false, follow: "a" }]],
         run: (E, v) => E.checkInverse(v.a, v.b),
     },
     colbasis: {
         chapter: 5, name: "A basis of Col A",
-        fields: [["a", "The matrix A", MATRIX_HELP, 2], ["vs", "Your basis of Col A", VECTORS, 3]],
+        fields: [["a", "The matrix A", MATRIX_HELP, 2, { allowBar: false }], ["vs", "Your basis of Col A", VECTORS, 3]],
         run: (E, v) => E.checkBasis(v.a, "col", v.vs),
     },
     nulbasis: {
         chapter: 5, name: "A basis of Nul A",
-        fields: [["a", "The matrix A", MATRIX_HELP, 2], ["vs", "Your basis of Nul A", VECTORS, 3]],
+        fields: [["a", "The matrix A", MATRIX_HELP, 2, { allowBar: false }], ["vs", "Your basis of Nul A", VECTORS, 3]],
         run: (E, v) => E.checkBasis(v.a, "nul", v.vs),
     },
     determinant: {
         chapter: 6, name: "A determinant",
-        fields: [["a", "The square matrix A", MATRIX_HELP, 2], ["d", "Your det A (leave empty to see it)", "A number, as in <kbd>-5</kbd> or <kbd>3/2</kbd>.", 1]],
+        fields: [["a", "The square matrix A", MATRIX_HELP, 2, { allowBar: false }], ["d", "Your det A (leave empty to see it)", "A number, as in <kbd>-5</kbd> or <kbd>3/2</kbd>.", 1]],
         run: (E, v) => E.checkDeterminant(v.a, v.d),
     },
     coordinates: {
@@ -820,17 +828,17 @@ const CHECKS = {
     },
     eigen: {
         chapter: 8, name: "An eigenvector",
-        fields: [["a", "The square matrix A", MATRIX_HELP, 2], ["v", "Your vector v", "As in <kbd>(1, 1)</kbd>.", 1], ["l", "Your eigenvalue \u03bb", "A number, as in <kbd>3</kbd> or <kbd>1/2</kbd>.", 1]],
+        fields: [["a", "The square matrix A", MATRIX_HELP, 2, { allowBar: false }], ["v", "Your vector v", "As in <kbd>(1, 1)</kbd>.", 1], ["l", "Your eigenvalue \u03bb", "A number, as in <kbd>3</kbd> or <kbd>1/2</kbd>.", 1]],
         run: (E, v) => E.checkEigen(v.a, v.v, v.l),
     },
     diagonal: {
         chapter: 8, name: "A diagonalization A = PDP\u207b\u00b9",
-        fields: [["a", "The square matrix A", MATRIX_HELP, 2], ["p", "Your P (eigenvectors as columns)", null, 2], ["d", "Your D (eigenvalues on the diagonal)", null, 2]],
+        fields: [["a", "The square matrix A", MATRIX_HELP, 2, { allowBar: false }], ["p", "Your P (eigenvectors as columns)", null, 2, { allowBar: false, follow: "a" }], ["d", "Your D (eigenvalues on the diagonal)", null, 2, { allowBar: false, follow: "a" }]],
         run: (E, v) => E.checkDiagonalization(v.a, v.p, v.d),
     },
     steady: {
         chapter: 9, name: "A steady state of a Markov chain",
-        fields: [["t", "The transition matrix T", MATRIX_HELP, 2], ["s", "Your steady state vector", "As in <kbd>(1/5, 4/5)</kbd>.", 1]],
+        fields: [["t", "The transition matrix T", MATRIX_HELP, 2, { allowBar: false }], ["s", "Your steady state vector", "As in <kbd>(1/5, 4/5)</kbd>.", 1]],
         run: (E, v) => E.checkSteadyState(v.t, v.s),
     },
     projection: {
@@ -845,7 +853,7 @@ const CHECKS = {
     },
     leastsquares: {
         chapter: 10, name: "A least-squares solution",
-        fields: [["a", "The matrix A", MATRIX_HELP, 2], ["b", "The vector b", "As in <kbd>(1, 1, 0)</kbd>.", 1], ["x", "Your least-squares solution (leave empty to see it)", null, 1]],
+        fields: [["a", "The matrix A", MATRIX_HELP, 2, { allowBar: false }], ["b", "The vector b", "As in <kbd>(1, 1, 0)</kbd>.", 1], ["x", "Your least-squares solution (leave empty to see it)", null, 1]],
         run: (E, v) => E.checkLeastSquares(v.a, v.b, v.x),
     },
 };
@@ -893,9 +901,13 @@ const check = {
                 form.append(sentence, el("div", { class: "actions" }, go));
                 return;
             }
-            c.fields.forEach(([key, label, help, rows]) => {
+            // A fifth element: the matrix editor's options (a matrix field).
+            const inputs = {};
+            c.fields.forEach(([key, label, help, rows, editor]) => {
                 const [f, input] = field(app, `ck-${key}`, label, help, rows > 1 ? "textarea" : "input", rows);
+                if (editor) f.append(matrixEditor(app, input, Object.assign({}, editor, { follow: editor.follow ? inputs[editor.follow] : undefined })));
                 form.append(f);
+                inputs[key] = input;
                 values[key] = () => input.value;
             });
             (c.yesno || []).forEach(([key, label]) => {
@@ -976,6 +988,83 @@ const prereq = {
 //                                my study
 // ======================================================================
 
+const SEGMENTS = { new: 0, review: 1, developing: 2, demonstrated: 3 };
+const ACTION = { new: "Start", review: "Review", developing: "Continue", demonstrated: "Check again" };
+const plainText = (t) => String(t || "").replace(/\\\(\\R\^n\\\)/g, "Rⁿ").replace(/\\\(\\R\^2\\\)/g, "R²").replace(/\\\(|\\\)/g, "");
+
+// The mastery map (mastery.js): each topic's state, as a meter of three
+// segments and in words, grouped by section, with a suggested next step.
+function masteryView(app, s) {
+    const { el } = app;
+    const map = masteryMap(s, app.content, { section: app.ctx.sec });
+    const view = el("section", { class: "mastery", "aria-labelledby": "mastery-title" }, el("h3", { id: "mastery-title", class: "results-heading" }, "Mastery map"));
+    if (!map.rows.length) {
+        view.append(el("p", {}, "There are no topics yet for the chapters searched."));
+        return view;
+    }
+    view.append(el("p", { class: "help" }, "An estimate from your answers in this browser, not a grade. First attempts count most, harder questions a little more, an answer put right later counts as progress, and recent answers count more than old ones. Predictions do not count."));
+    view.append(el("ul", { class: "mastery-counts", "aria-label": "Topics by state" },
+        ...["demonstrated", "developing", "review", "new"].map((k) => el("li", { class: `state-${k}` }, el("span", { class: "swatch", "aria-hidden": "true" }), `${STATES[k]}: ${map.counts[k]}`))));
+    if (map.next) view.append(nextStep(app, s, map.next));
+
+    const sectionName = new Map();
+    for (const u of app.index.units) if (u.sec && !sectionName.has(u.sec)) sectionName.set(u.sec, u.section);
+    const groups = new Map();
+    for (const r of map.rows) {
+        if (!groups.has(r.topic.section)) groups.set(r.topic.section, []);
+        groups.get(r.topic.section).push(r);
+    }
+    for (const [sec, rows] of groups) {
+        const list = el("ul", { class: "mastery-list" });
+        for (const r of rows) {
+            const t = r.topic;
+            const meter = el("span", { class: "meter", "aria-hidden": "true" }, ...[0, 1, 2].map((i) => el("span", { class: i < SEGMENTS[r.state] ? "seg on" : "seg" })));
+            const go = el("button", { type: "button", class: "tiny", "aria-label": `${ACTION[r.state]}: concept questions on ${t.name}` }, ACTION[r.state]);
+            go.addEventListener("click", () => app.setMode("quiz", { topic: t.key }));
+            const li = el("li", { class: `topic-row state-${r.state}` },
+                el("div", { class: "topic-head" }, el("span", { class: "topic-name" }, t.name), meter),
+                el("p", { class: "topic-state" }, el("strong", {}, STATES[r.state]), r.notes && r.notes.length ? ` (${r.notes.join("; ")})` : ""),
+                el("p", { class: "evidence" }, evidenceText(r)),
+                el("div", { class: "actions" }, go));
+            list.append(li);
+        }
+        view.append(el("h4", { class: "mastery-section math" }, sectionName.get(sec) || sec), list);
+    }
+    return view;
+}
+
+function nextStep(app, s, next) {
+    const { el } = app;
+    const r = next.row, t = r.topic;
+    const unit = (t.units || []).map((id) => app.byId.get(id)).find(Boolean);
+    const read = unit ? app.noteLink(unit, (({ kind, rest }) => `${kind}${rest ? " " + rest : ""}`)(app.titleOf(unit)), { class: "math" }) : null;
+    const practice = (t.practice || [])[0];
+    const activity = (app.content.explore || []).find((a) => a.topic === t.key && !(s.explore || {})[a.id]);
+    const box = el("div", { class: `next-step state-${r.state}` }, el("h4", {}, "Suggested next step"));
+    const p = el("p", { class: "math" });
+    if (next.kind === "review") p.append(`Review `, el("strong", {}, t.name), read ? ": read " : ".", read || "", read ? ", then answer two concept questions on it." : " Then answer two concept questions on it.");
+    else if (next.kind === "strengthen") p.append(`Strengthen `, el("strong", {}, t.name), `: answer ${r.facts.harderRight ? "two more concept questions" : "a harder concept question"} on it${practice ? ", or try a practice problem" : ""}.`);
+    else if (next.kind === "start") p.append(`Start `, el("strong", {}, t.name), t.section === app.ctx.sec ? ", in the section you are reading" : "", read ? ": read " : ".", read || "", read ? ", then try a concept question." : "");
+    else p.append(`Every topic here is demonstrated. `, el("strong", {}, t.name), ` was answered longest ago (${ago(r.facts.last)}): check that it has stayed.`);
+    box.append(p);
+    const actions = el("div", { class: "actions" });
+    const q = el("button", { type: "button", class: "small" }, next.kind === "check" ? "Questions on it" : "Concept questions on it");
+    q.addEventListener("click", () => app.setMode("quiz", { topic: t.key }));
+    actions.append(q);
+    if (practice && next.kind !== "review") {
+        const b = el("button", { type: "button", class: "small" }, "A practice problem");
+        b.addEventListener("click", () => app.setMode("quiz", { practice: practice.split("/")[0] }));
+        actions.append(b);
+    }
+    if (activity) {
+        const b = el("button", { type: "button", class: "small" }, `Predict, explore, explain: ${plainText(activity.title)}`);
+        b.addEventListener("click", () => app.setMode("visualize", { explore: activity.id }));
+        actions.append(b);
+    }
+    box.append(actions);
+    return box;
+}
+
 const studyMode = {
     title: "My study",
     render(body, app) {
@@ -986,32 +1075,34 @@ const studyMode = {
             const topics = app.content.topics;
             body.append(el("p", { class: "help" }, "Kept only in this browser, on this device. Nothing is sent anywhere, and you can clear it at any time."));
 
-            const weak = study.weakTopics(topics);
-            const rec = el("section", { "aria-labelledby": "rec-title" }, el("h3", { id: "rec-title", class: "results-heading" }, "Study guide: what to review next"));
-            if (weak.length) {
-                const ul = el("ul", { class: "study-list" });
-                for (const w of weak.slice(0, 4)) {
-                    const go = el("button", { type: "button", class: "small" }, "Practice this topic");
-                    go.addEventListener("click", () => app.setMode("quiz", { topic: w.topic.key }));
-                    ul.append(el("li", {}, el("p", {}, el("strong", {}, w.topic.name), ` — missed at the first attempt ${w.stats.wrong}, right at the first attempt ${w.stats.right}${w.stats.corrected ? `, corrected later ${w.stats.corrected}` : ""}`), app.refLinks(w.topic.units.slice(0, 2)), go));
-                }
-                rec.append(ul);
-            } else {
-                rec.append(el("p", {}, Object.keys(s.quiz).length ? "No topic needs extra work at the moment. Try a level 2 question in Test my understanding." : "Answer a few questions in Test my understanding, and this guide will suggest what to review."));
-            }
-            body.append(rec);
+            body.append(masteryView(app, s));
 
+            // The answers behind the map, for a student who wants the numbers.
             const tried = topics.filter((t) => s.quiz[t.key]);
-            if (tried.length) {
-                const table = el("table", { class: "progress-table" }, el("caption", {}, "Concept questions by topic"),
-                    el("thead", {}, el("tr", {}, el("th", { scope: "col" }, "Topic"), el("th", { scope: "col" }, "Right at first"), el("th", { scope: "col" }, "Missed at first"), el("th", { scope: "col" }, "Corrected later"))),
-                    el("tbody", {}, ...tried.map((t) => el("tr", {}, el("th", { scope: "row" }, t.name), el("td", {}, String(s.quiz[t.key].right)), el("td", {}, String(s.quiz[t.key].wrong)), el("td", {}, String(s.quiz[t.key].corrected || 0))))));
-                body.append(table);
-            }
             const practiced = Object.entries(s.practice);
-            if (practiced.length) {
-                body.append(el("h3", { class: "results-heading" }, "Practice problems"),
-                    el("ul", {}, ...practiced.map(([k, p]) => el("li", {}, `${app.E.PRACTICE_KINDS[k] || k}: ${p.right} right at the first attempt, ${p.wrong} missed${p.corrected ? ` (${p.corrected} corrected later)` : ""}`))));
+            if (tried.length || practiced.length) {
+                const behind = el("details", { class: "behind" }, el("summary", {}, "The answers behind the map"));
+                if (tried.length) {
+                    behind.append(el("table", { class: "progress-table" }, el("caption", {}, "Concept questions by topic"),
+                        el("thead", {}, el("tr", {}, el("th", { scope: "col" }, "Topic"), el("th", { scope: "col" }, "Right at first"), el("th", { scope: "col" }, "Missed at first"), el("th", { scope: "col" }, "Corrected later"))),
+                        el("tbody", {}, ...tried.map((t) => el("tr", {}, el("th", { scope: "row" }, t.name), el("td", {}, String(s.quiz[t.key].right)), el("td", {}, String(s.quiz[t.key].wrong)), el("td", {}, String(s.quiz[t.key].corrected || 0)))))));
+                }
+                if (practiced.length) {
+                    behind.append(el("h4", {}, "Practice problems"),
+                        el("ul", {}, ...practiced.map(([k, p]) => el("li", {}, `${app.E.PRACTICE_KINDS[k] || k}: ${p.right} right at the first attempt, ${p.wrong} missed${p.corrected ? ` (${p.corrected} corrected later)` : ""}`))));
+                }
+                body.append(behind);
+            }
+            const explored = (app.content.explore || []).filter((a) => s.explore[a.id]);
+            if (explored.length) {
+                body.append(el("h3", { class: "results-heading" }, "Predict, explore, explain"),
+                    el("p", { class: "help" }, "A prediction is a guess made before looking, so it is not counted as right or wrong; the follow-up questions count in the mastery map."),
+                    el("ul", {}, ...explored.map((a) => {
+                        const e = s.explore[a.id];
+                        const go = el("button", { type: "button", class: "tiny", "aria-label": `Do the activity ${a.title.replace(/\\\(|\\\)/g, "")} again` }, "Again");
+                        go.addEventListener("click", () => app.setMode("visualize", { explore: a.id }));
+                        return el("li", { class: "math" }, `${a.title}: done ${e.tries === 1 ? "once" : `${e.tries} times`}; your prediction matched what you saw ${e.matched} of ${e.tries} ${e.tries === 1 ? "time" : "times"} `, go);
+                    })));
             }
             const hinted = Object.entries(s.hints).map(([id, level]) => [app.byId.get(id), level]).filter(([u]) => u);
             if (hinted.length) {

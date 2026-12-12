@@ -12,12 +12,90 @@ An entry that names an id the book does not have is left out, with a
 warning, so that a renamed id in the book never breaks the build.
 """
 
+import ast
+import math
 import re
 import tomllib
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 FOLDER = HERE / "content"
+
+# Predict–Explore–Explain: what the explorer can report, and the functions
+# its formulas may use (the same as `compile` in site/explore.js).
+EXPLORE_SHOWS = {"matrix", "images", "area", "lengths", "angle", "shape", "vectors"}
+EXPLORE_FUNCTIONS = {"sin": math.sin, "cos": math.cos, "tan": math.tan, "sqrt": math.sqrt, "abs": abs}
+EXPLORE_CONSTANTS = {"pi": math.pi, "deg": math.pi / 180}
+
+
+def _formula(text, names):
+    """A function of the parameters, or a ValueError if `text` uses anything
+    the browser's evaluator does not have."""
+    tree = ast.parse(str(text).replace("^", "**"), mode="eval")
+    allowed = set(names) | set(EXPLORE_CONSTANTS)
+
+    def check(node):
+        if isinstance(node, ast.Expression):
+            return check(node.body)
+        if isinstance(node, ast.Constant) and isinstance(node.value, (int, float)) and not isinstance(node.value, bool):
+            return
+        if isinstance(node, ast.Name) and node.id in allowed:
+            return
+        if isinstance(node, ast.UnaryOp) and isinstance(node.op, (ast.UAdd, ast.USub)):
+            return check(node.operand)
+        if isinstance(node, ast.BinOp) and isinstance(node.op, (ast.Add, ast.Sub, ast.Mult, ast.Div, ast.Pow)):
+            check(node.left)
+            check(node.right)
+            return
+        if (isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id in EXPLORE_FUNCTIONS
+                and len(node.args) == 1 and not node.keywords):
+            return check(node.args[0])
+        raise ValueError(f"{text!r} uses {ast.dump(node)[:40]}…, which the explorer does not understand")
+
+    check(tree)
+    code = compile(tree, "<formula>", "eval")
+    return lambda env: float(eval(code, {"__builtins__": {}}, {**EXPLORE_FUNCTIONS, **EXPLORE_CONSTANTS, **env}))
+
+
+def _explore_problem(e, ids, topic_keys):
+    """What is wrong with a Predict–Explore–Explain activity, or None."""
+    for key in ("id", "topic", "section", "title", "setup", "predict", "explore", "explain", "matrix", "params"):
+        if key not in e:
+            return f"no {key}"
+    if e["topic"] not in topic_keys:
+        return f"topic {e['topic']!r} is not a topic of the chapter"
+    for q, what in ((e, "prediction"), (e.get("followup"), "follow-up")):
+        if q is None:
+            return "no follow-up question"
+        if not (len(q.get("choices", [])) >= 2 and len(q.get("feedback", [])) == len(q["choices"])
+                and 0 <= q.get("answer", -1) < len(q["choices"])):
+            return f"the {what}'s choices, feedback and answer do not fit"
+    if len(e["matrix"]) != 4:
+        return "the matrix needs four entries, row by row"
+    unknown = set(e.get("show", [])) - EXPLORE_SHOWS
+    if unknown:
+        return f"show has {sorted(unknown)}"
+    names = []
+    for p in e["params"]:
+        if not {"name", "label", "min", "max", "step", "start"} <= set(p):
+            return f"parameter {p.get('name')!r} needs name, label, min, max, step and start"
+        if not (p["min"] < p["max"] and p["step"] > 0 and p["min"] <= p["start"] <= p["max"]):
+            return f"parameter {p['name']!r}: min, max, step or start do not fit"
+        if not re.fullmatch(r"[a-z]", p["name"]) or p["name"] in names:
+            return f"parameter {p['name']!r}: a name is one lower-case letter, used once"
+        names.append(p["name"])
+    formulas = list(e["matrix"])
+    formulas += [x for line in e.get("lines", []) for x in line["through"]]
+    formulas += [x for v in e.get("vectors", []) for x in v["at"]]
+    try:
+        functions = [_formula(f, names) for f in formulas]
+        for corner in ("min", "start", "max"):
+            env = {p["name"]: p[corner] for p in e["params"]}
+            if not all(math.isfinite(f(env)) for f in functions):
+                return f"a formula is not a number at the {corner} of the sliders"
+    except (SyntaxError, ValueError, ZeroDivisionError, TypeError) as error:
+        return f"formula: {error}"
+    return None
 
 STYLE_BY_KIND = {
     "proof": "rigorous",
@@ -46,8 +124,10 @@ def load(chapters, units, warn):
         by_id.setdefault(u["id"], u)
 
     content = {"topics": [], "hints": {}, "quiz": [], "prerequisites": {}, "relations": [],
-               "misconceptions": [], "applications": [], "styles": {}, "graph": {}}
+               "misconceptions": [], "applications": [], "explore": [], "styles": {}, "graph": {}}
     extra = []
+
+    sections_known = {u.get("sec") for u in units}
 
     def known(ref, where):
         if ref in ids:
@@ -118,6 +198,20 @@ def load(chapters, units, warn):
                 "section": first["section"] if first else "", "where": "",
                 "html": "", "text": a["text"], "refs": a["refs"], "body": a["text"],
             })
+
+        for e in data.get("explore", []):
+            problem = _explore_problem(e, ids, topic_keys)
+            if not problem and e["section"] not in sections_known:
+                problem = f"no section {e['section']!r} in the searched chapters"
+            if problem:
+                warn(f"{name} explore {e.get('id')}: {problem}; left out")
+                continue
+            e = dict(e)
+            e["refs"] = [r for r in e.get("refs", []) if known(r, f"{name} explore {e['id']}")]
+            e["followup"] = dict(e["followup"])
+            e["followup"]["review"] = [r for r in e["followup"].get("review", []) if known(r, f"{name} explore {e['id']}")]
+            e["chapter"] = int(chapter)
+            content["explore"].append(e)
 
         for p in data.get("prerequisite", []):
             needs = []

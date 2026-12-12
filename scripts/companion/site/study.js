@@ -17,7 +17,16 @@ function write(key, value) {
     try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) { /* private mode */ }
 }
 
-const empty = () => ({ bookmarks: [], quiz: {}, answered: {}, hints: {}, practice: {} });
+const empty = () => ({ bookmarks: [], quiz: {}, answered: {}, hints: {}, practice: {}, explore: {}, log: [] });
+
+// Every answer, with its time, for the mastery map (mastery.js), which
+// weighs recent answers more.  The oldest entries go beyond this many.
+const LOG_SIZE = 600;
+function logIt(s, entry) {
+    s.log = s.log || [];
+    s.log.push(Object.assign(entry, { t: Date.now() }));
+    if (s.log.length > LOG_SIZE) s.log.splice(0, s.log.length - LOG_SIZE);
+}
 
 export const study = {
     load() { return Object.assign(empty(), read(KEY, {})); },
@@ -45,6 +54,7 @@ export const study = {
         t.last = Date.now();
         t.lastRight = right;
         s.answered[question.id] = right ? 1 : 0;
+        logIt(s, { q: question.id, topic: question.topic, lv: question.level || 1, r: right ? 1 : 0 });
         this.save(s);
     },
 
@@ -56,21 +66,40 @@ export const study = {
         t.corrected = (t.corrected || 0) + 1;
         t.last = Date.now();
         s.answered[question.id] = 2;
+        logIt(s, { q: question.id, topic: question.topic, c: 1 });
         this.save(s);
     },
 
     // A practice problem: the first attempt counts as right or wrong; a later
     // right answer to the same problem counts as corrected.
-    recordPractice(kind, right) {
+    // `family` narrows a kind for the mastery map (a rotation among the
+    // special transformations).
+    recordPractice(kind, right, family) {
         const s = this.load();
         const p = (s.practice[kind] = s.practice[kind] || { right: 0, wrong: 0, corrected: 0 });
         if (right) p.right++; else p.wrong++;
+        logIt(s, { p: kind, f: family || "", r: right ? 1 : 0 });
         this.save(s);
     },
-    recordPracticeCorrection(kind) {
+    recordPracticeCorrection(kind, family) {
         const s = this.load();
         const p = (s.practice[kind] = s.practice[kind] || { right: 0, wrong: 0, corrected: 0 });
         p.corrected = (p.corrected || 0) + 1;
+        logIt(s, { p: kind, f: family || "", c: 1 });
+        this.save(s);
+    },
+
+    // A Predict–Explore–Explain activity: how often it was done, and how
+    // often the prediction matched what the picture showed.  Predictions
+    // are guesses made before looking, so they never count as mistakes
+    // (the mastery map does not count them); the follow-up question is recorded
+    // with recordQuiz.
+    recordExplore(id, matched) {
+        const s = this.load();
+        const e = (s.explore[id] = s.explore[id] || { tries: 0, matched: 0, last: 0 });
+        e.tries++;
+        if (matched) e.matched++;
+        e.last = Date.now();
         this.save(s);
     },
 
@@ -78,18 +107,6 @@ export const study = {
         const s = this.load();
         s.hints[exampleId] = Math.max(s.hints[exampleId] || 0, level);
         this.save(s);
-    },
-
-    // Topics to work on next, judged on first attempts: missed at first at
-    // least as often as answered right, or missed at first last time.  A
-    // later correction counts half way.  Most in need first.
-    weakTopics(topics) {
-        const s = this.load();
-        const need = (st) => st.wrong - 0.5 * (st.corrected || 0) - st.right;
-        return topics
-            .map((t) => ({ topic: t, stats: Object.assign({ right: 0, wrong: 0, corrected: 0, last: 0 }, s.quiz[t.key]) }))
-            .filter((x) => x.stats.wrong > 0 && (need(x.stats) >= 0 || x.stats.lastRight === false))
-            .sort((a, b) => need(b.stats) - need(a.stats) || b.stats.last - a.stats.last);
     },
 };
 

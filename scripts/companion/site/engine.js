@@ -43,6 +43,7 @@ export class Q {
     // "3", "-2/5", "0.25", "1e2" is not accepted (no exponents)
     static parse(s) {
         s = String(s).trim().replace(/−/g, "-");
+        if (s === "?") throw new InputError("An entry is still empty (the matrix editor shows it as ?).");
         let m = s.match(/^([+-]?\d+)\s*\/\s*([+-]?\d+)$/);
         if (m && BigInt(m[2]) === 0n) throw new InputError(`"${s}" divides by zero.`);
         if (m) return new Q(BigInt(m[1]), BigInt(m[2]));
@@ -132,7 +133,9 @@ export function parseSteps(text) {
         try {
             return parseMatrix(b);
         } catch (error) {
-            throw new InputError(`Step ${i + 1}: ${error.message}`);
+            // Numbered as checkSteps and the matrix editor number them: the
+            // matrix the student started with, then step 1, step 2, ...
+            throw new InputError(`${i === 0 ? "The matrix you started with" : `Step ${i}`}: ${error.message}`);
         }
     });
 }
@@ -798,7 +801,7 @@ export function makeProblem(kind, seed = Date.now()) {
         return {
             kind, seed,
             prompt: `Let \\(T : \\mathbb{R}^${n} \\to \\mathbb{R}^${m}\\) be the linear transformation \\[${formulaTex(A)}.\\] Find the matrix \\(A\\) of \\(T\\).`,
-            inputs: [{ name: "A", label: `Your matrix (${m} rows): rows separated by ; as in [1 2; 3 4]`, type: "matrix" }],
+            inputs: [{ name: "A", label: `Your matrix (${m} rows): rows separated by ; as in [1 2; 3 4]`, type: "matrix", rows: m, cols: n }],
             check: (ans) => (sameMatrix(A, ans.A) ? [true, "Correct."] : [false, `Not quite. The columns are \\(T(\\vec{e}_1), \\ldots, T(\\vec{e}_${n})\\): put one variable equal to 1 and the others equal to 0.`]),
             solution: [`\\(T(\\vec{e}_j)\\) is the \\(j\\)th column (Theorem 3.15): \\(A = ${texMatrix(A)}\\).`],
             answer: { A: plainMatrix(A) },
@@ -862,7 +865,7 @@ export function makeProblem(kind, seed = Date.now()) {
         return {
             kind, seed,
             prompt: `Is the transformation \\[${formula}\\] linear? If it is, give its matrix.`,
-            inputs: [{ name: "lin", label: "Linear?", type: "yesno" }, { name: "A", label: "Its matrix, if linear (leave empty if not)", type: "matrix", optional: true }],
+            inputs: [{ name: "lin", label: "Linear?", type: "yesno" }, { name: "A", label: "Its matrix, if linear (leave empty if not)", type: "matrix", optional: true, rows: 2, cols: 2 }],
             check: (ans) => {
                 if ((ans.lin === "yes") !== linear) return [false, linear ? "Not quite: every entry is a combination of x and y with constant coefficients, so T is a matrix transformation." : "Not quite: look for a constant term, a square or a product. Try T(0) or T(2x)."];
                 if (!linear) return [true, `Correct. ${twist === "constant" ? "T(0) ≠ 0" : "Doubling the input does not double the output"}, so T is not linear.`];
@@ -891,20 +894,21 @@ export function makeProblem(kind, seed = Date.now()) {
             hshear: [`the horizontal shear with \\(T(\\vec{e}_1) = \\vec{e}_1\\), \\(T(\\vec{e}_2) = \\begin{bmatrix} ${k} \\\\ 1 \\end{bmatrix}\\)`, [[1, k], [0, 1]], "eg-horizontal-shear"],
         };
         const [name, ints, related] = table[which];
+        const family = which.startsWith("rot") ? "rotation" : which.startsWith("ref") ? "reflection" : which.startsWith("proj") ? "projection" : "shear";
         const A = fromInts(ints);
         const x = [Q.of(randInt(r, -3, 3) || 1), Q.of(randInt(r, -3, 3) || 2)];
         const y = mulVec(A, x);
         return {
             kind, seed,
             prompt: `Let \\(T : \\mathbb{R}^2 \\to \\mathbb{R}^2\\) be ${name}. Find its matrix \\(A\\), and compute \\(T${texVector(x)}\\).`,
-            inputs: [{ name: "A", label: "Your matrix, as in [1 2; 3 4]", type: "matrix" }, { name: "y", label: "The image, as in (1, 2)", type: "vector" }],
+            inputs: [{ name: "A", label: "Your matrix, as in [1 2; 3 4]", type: "matrix", rows: 2, cols: 2 }, { name: "y", label: "The image, as in (1, 2)", type: "vector" }],
             check: (ans) => {
                 const okA = sameMatrix(A, ans.A), okY = vecEqual(parseVector(ans.y), y);
                 return [okA && okY, okA && okY ? "Correct." : `${okA ? "The matrix is right" : "The matrix is not right: find where e₁ and e₂ go, and use them as columns"}; ${okY ? "the image is right" : "the image is not right"}.`];
             },
             solution: [`The columns are \\(T(\\vec{e}_1)\\) and \\(T(\\vec{e}_2)\\): \\(A = ${texMatrix(A)}\\), and \\(T${texVector(x)} = ${texVector(y)}\\).`],
             answer: { A: plainMatrix(A), y: y.join(", ") },
-            related,
+            related, family,
         };
     }
     if (kind === "in-range") {
@@ -1282,7 +1286,7 @@ const MORE = {
         const R = rref(A).R;
         return {
             prompt: `Row reduce \\(A = ${texMatrix(A)}\\) to reduced row-echelon form.`,
-            inputs: [{ name: "R", label: `Your reduced row-echelon form (${m} rows)`, type: "matrix" }],
+            inputs: [{ name: "R", label: `Your reduced row-echelon form (${m} rows)`, type: "matrix", rows: m, cols: n }],
             check: safe((ans) => {
                 const M = parseMatrix(ans.R);
                 if (equal(M, R)) return [true, "Correct."];
@@ -1392,7 +1396,7 @@ const MORE = {
         const C = mulMat(A, B);
         return {
             prompt: `Compute \\(AB\\) for \\(A = ${texMatrix(A)}\\) and \\(B = ${texMatrix(B)}\\).`,
-            inputs: [{ name: "C", label: `Your product (${m} × ${q})`, type: "matrix" }],
+            inputs: [{ name: "C", label: `Your product (${m} × ${q})`, type: "matrix", rows: m, cols: q }],
             check: safe((ans) => { const res = checkMatMul(plainMatrix(A), plainMatrix(B), ans.C); return [res.ok, res.ok ? "Correct." : res.lines.join(" ")]; }),
             solution: [`\\(AB = ${texMatrix(C)}\\): column \\(j\\) of \\(AB\\) is \\(A\\) times column \\(j\\) of \\(B\\) (Definition 4.13).`],
             answer: { C: plainMatrix(C) },
@@ -1406,7 +1410,7 @@ const MORE = {
         const inv = inverse(A);
         return {
             prompt: `Is \\(A = ${texMatrix(A)}\\) invertible? If it is, find \\(A^{-1}\\).`,
-            inputs: [{ name: "inv", label: "Invertible?", type: "yesno" }, { name: "B", label: "A⁻¹, if invertible", type: "matrix", optional: true }],
+            inputs: [{ name: "inv", label: "Invertible?", type: "yesno" }, { name: "B", label: "A⁻¹, if invertible", type: "matrix", optional: true, rows: n, cols: n }],
             check: safe((ans) => {
                 if ((ans.inv === "yes") !== !!inv) return [false, inv ? "Not quite: A row reduces to I." : "Not quite: row reducing A leaves a row of zeros, so A is not invertible (Theorem 4.43)."];
                 if (!inv) return [true, "Correct: A is not invertible."];
@@ -1503,7 +1507,7 @@ const MORE = {
         const u = [0, 1].map((j) => B1.map((row) => row[j])), v = [0, 1].map((j) => B2.map((row) => row[j]));
         return {
             prompt: `In \\(\\mathbb{R}^2\\) let \\(\\mathcal{B}_1 = \\{\\vec{u}_1, \\vec{u}_2\\}\\) and \\(\\mathcal{B}_2 = \\{\\vec{v}_1, \\vec{v}_2\\}\\) with ${texVecs(u, "u")}, ${texVecs(v, "v")}. Find \\(P_{\\mathcal{B}_2 \\leftarrow \\mathcal{B}_1}\\).`,
-            inputs: [{ name: "P", label: "Your 2 × 2 matrix", type: "matrix" }],
+            inputs: [{ name: "P", label: "Your 2 × 2 matrix", type: "matrix", rows: 2, cols: 2 }],
             check: safe((ans) => {
                 const M = parseMatrix(ans.P);
                 if (equal(M, P)) return [true, "Correct."];
@@ -1541,7 +1545,7 @@ const MORE = {
         const A = mulMat(mulMat(P, D), inverse(P));
         return {
             prompt: `Diagonalize \\(A = ${texMatrix(A)}\\): find an invertible \\(P\\) and a diagonal \\(D\\) with \\(A = PDP^{-1}\\).`,
-            inputs: [{ name: "P", label: "P (its columns are eigenvectors)", type: "matrix" }, { name: "D", label: "D (the matching eigenvalues on the diagonal)", type: "matrix" }],
+            inputs: [{ name: "P", label: "P (its columns are eigenvectors)", type: "matrix", rows: 2, cols: 2 }, { name: "D", label: "D (the matching eigenvalues on the diagonal)", type: "matrix", rows: 2, cols: 2 }],
             check: safe((ans) => { const res = checkDiagonalization(plainMatrix(A), ans.P, ans.D); return [res.ok, res.ok ? "Correct." : res.lines.join(" ")]; }),
             solution: [`The eigenvalues are ${l1} and ${l2}, with eigenvectors \\(${texVector(P.map((row) => row[0]))}\\) and \\(${texVector(P.map((row) => row[1]))}\\): \\(P = ${texMatrix(P)}\\), \\(D = ${texMatrix(D)}\\). Any nonzero multiples of the eigenvectors, in either order (with \\(D\\) in the same order), work too.`],
             answer: { P: plainMatrix(P), D: plainMatrix(D) },
