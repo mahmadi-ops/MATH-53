@@ -216,6 +216,23 @@ ok(fmt(-0.0004) === "0" && fmt(1.23456) === "1.235" && fmt(-2) === "\u22122", "n
     ok(m.next.kind === "review" && m.next.row.topic.key === "b" && m.counts.review === 1 && m.counts.new === 1, "mastery: a topic to review comes first");
     const m2 = masteryMap({ log: [], answered: {}, quiz: {}, practice: {} }, content, { now, section: "s2" });
     ok(m2.next.kind === "start" && m2.next.row.topic.key === "c", "mastery: start in the section being read");
+    // the whole book: the chapter being read comes first
+    const book = {
+        topics: [{ key: "p", section: "s1", chapter: 1 }, { key: "r", section: "s1", chapter: 1 }, { key: "x", section: "s7", chapter: 7 }, { key: "y", section: "s8", chapter: 7 }],
+        quiz: [{ id: "p1", topic: "p", level: 1 }, { id: "r1", topic: "r", level: 1 }, { id: "x1", topic: "x", level: 1 }, { id: "y1", topic: "y", level: 1 }], explore: [],
+    };
+    const mm = (log, opts) => masteryMap({ log, answered: {}, quiz: {}, practice: {} }, book, Object.assign({ now }, opts)).next;
+    const n1 = mm([q("p1", "p", 1, 0, 0), q("x1", "x", 1, 0, 1)], { chapter: 7, section: "s7" });
+    ok(n1.kind === "review" && n1.row.topic.key === "x", "mastery: a topic to review in the chapter being read comes first");
+    const n2 = mm([q("p1", "p", 1, 0, 0)], { chapter: 7, section: "s8" });
+    ok(n2.kind === "review" && n2.row.topic.key === "p", "mastery: then one in another chapter");
+    const n3 = mm([q("r1", "r", 1, 1, 0)], { chapter: 7, section: "s8" });
+    ok(n3.kind === "start" && n3.row.topic.key === "y", "mastery: then the section being read, before strengthening elsewhere");
+    const n4 = mm([q("r1", "r", 1, 1, 0), q("y1", "y", 1, 1, 0)], { chapter: 7, section: "s8" });
+    ok(n4.kind === "strengthen" && n4.row.topic.key === "y", "mastery: then a topic of this chapter to strengthen");
+    const strong = [q("y1", "y", 1, 1, 0), q("y1", "y", 1, 1, 0), q("y1", "y", 1, 1, 0)];
+    const n5 = mm([q("r1", "r", 1, 1, 0), ...strong], { chapter: 7, section: "s8" });
+    ok(n5.kind === "start" && n5.row.topic.key === "x", "mastery: then a topic of this chapter not started, before other chapters");
 }
 
 console.log(`engine: ${passed} passed, ${failed} failed`);

@@ -37,18 +37,21 @@ key = "projections"
 name = "Orthogonal projections"
 section = "sec-orthogonal-bases-projections"
 units = ["thm-orthogonal-projection", "def-orthogonal-projection", "thm-projection-matrix", "thm-orthogonal-decomposition"]
+practice = ["projection"]
 
 [[topic]]
 key = "gram-schmidt"
 name = "Gram–Schmidt and QR"
 section = "sec-gram-schmidt"
 units = ["alg-gram-schmidt", "thm-gram-schmidt", "thm-qr-factorization", "eg-gram-schmidt-r3"]
+practice = ["gram-schmidt"]
 
 [[topic]]
 key = "least-squares"
 name = "Least squares"
 section = "sec-least-squares"
 units = ["def-least-squares-solution", "def-normal-equations", "thm-least-squares-independent", "eg-least-squares-line-four-points"]
+practice = ["least-squares"]
 
 # ----------------------------------------------------------------- hints
 
@@ -656,3 +659,56 @@ refs = ["def-angle-rn", "def-picture-angle"]
 [styles]
 geometric = ["eg-lines-planes-r3", "eg-projecting-onto-line-r3", "eg-projecting-onto-plane", "eg-gram-schmidt-3d-picture", "eg-qr-unit-cube", "eg-distance-point-plane", "eg-least-squares-calculus"]
 rigorous = ["eg-norm-of-sum", "eg-norm-of-multiple", "eg-rank-proof-3x3", "thm-cauchy-schwarz"]
+
+# ------------------------------------------------- predict, explore, explain
+# (See content/ch3.toml for the fields.)
+
+[[explore]]
+id = "pe10-projection"
+topic = "projections"
+section = "sec-orthogonal-bases-projections"
+title = '''The closest point on a line'''
+setup = '''\(W\) is the line through the origin at the angle \(\theta\), and \(\vec{b}\) is a vector of length 1.5 at the angle \(\alpha\). The picture shows \(\vec{b}_{\parallel} = \operatorname{proj}_W \vec{b}\), the orthogonal projection of \(\vec{b}\) onto \(W\).'''
+predict = '''What angle does \(\vec{b} - \vec{b}_{\parallel}\) make with the line \(W\)?'''
+choices = [
+'''It depends on \(\vec{b}\)''',
+'''Always \(90^\circ\)''',
+'''Always \(45^\circ\)''',
+'''Always \(0^\circ\): it lies along \(W\)''',
+]
+answer = 1
+feedback = [
+'''Turn \(\vec{b}\) with \(\alpha\) and watch the angle in the readout: it does not change.''',
+'''Right: \(\vec{b} - \vec{b}_{\parallel} = \vec{b}_{\perp}\) is orthogonal to \(W\), whatever \(\vec{b}\) is.''',
+'''Watch the readout as you turn \(\vec{b}\): the angle is \(90^\circ\) every time.''',
+'''If \(\vec{b} - \vec{b}_{\parallel}\) lay along \(W\), then \(\vec{b}\) itself would be on \(W\). The difference points straight away from the line.''',
+]
+picture = "plain"
+params = [
+  { name = "t", label = "θ (the line W)", min = 0, max = 175, step = 5, start = 20, unit = "°" },
+  { name = "a", label = "α (the vector b)", min = 0, max = 355, step = 5, start = 70, unit = "°" },
+]
+matrix = ["cos(t*deg)^2", "cos(t*deg)*sin(t*deg)", "cos(t*deg)*sin(t*deg)", "sin(t*deg)^2"]
+lines = [{ through = ["cos(t*deg)", "sin(t*deg)"], label = "W" }]
+vectors = [{ at = ["1.5*cos(a*deg)", "1.5*sin(a*deg)"], label = "b", image = "b∥" }]
+show = ["outputs", "residual"]
+explore = '''Turn \(\vec{b}\) with \(\alpha\), and the line with \(\theta\). Watch \(\vec{b}_{\parallel}\), the dashed segment from \(\vec{b}_{\parallel}\) to \(\vec{b}\), and the readouts.'''
+explain = '''With \(\vec{u} = \begin{bmatrix} \cos\theta \\ \sin\theta \end{bmatrix}\), a unit vector along \(W\), the projection is \(\vec{b}_{\parallel} = (\vec{b} \cdot \vec{u})\vec{u}\), and \(\vec{b}_{\perp} = \vec{b} - \vec{b}_{\parallel}\) satisfies \(\vec{b}_{\perp} \cdot \vec{u} = \vec{b} \cdot \vec{u} - (\vec{b} \cdot \vec{u})(\vec{u} \cdot \vec{u}) = 0\): it is orthogonal to \(W\). For any other point \(\vec{w}\) of \(W\), the Pythagorean theorem gives \(\|\vec{b} - \vec{w}\|^2 = \|\vec{b}_{\perp}\|^2 + \|\vec{b}_{\parallel} - \vec{w}\|^2\), so \(\vec{b}_{\parallel}\) is the point of \(W\) closest to \(\vec{b}\). Its matrix is \(\vec{u}\vec{u}^T\).'''
+refs = ["def-orthogonal-projection", "thm-orthogonal-decomposition", "thm-projection-matrix"]
+
+[explore.followup]
+question = '''What is \(\operatorname{proj}_W \vec{b}\) when \(\vec{b}\) is orthogonal to \(W\)?'''
+choices = [
+'''\(\vec{b}\)''',
+'''\(\vec{0}\)''',
+'''\(-\vec{b}\)''',
+'''The unit vector along \(W\)''',
+]
+answer = 1
+feedback = [
+'''Not quite: that happens when \(\vec{b}\) is on \(W\).''',
+'''Right: \(\vec{b} \cdot \vec{u} = 0\), so \(\vec{b}_{\parallel} = 0\,\vec{u} = \vec{0}\), and \(\vec{b} = \vec{b}_{\perp}\).''',
+'''Not quite: for \(\vec{b}\) orthogonal to \(W\), \(-\vec{b}\) is the reflection of \(\vec{b}\) in \(W\), not its projection.''',
+'''Not quite: the projection is \((\vec{b} \cdot \vec{u})\vec{u}\), and \(\vec{b} \cdot \vec{u} = 0\) here.''',
+]
+review = ["def-orthogonal-projection", "thm-orthogonal-decomposition"]

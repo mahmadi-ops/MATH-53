@@ -19,6 +19,7 @@ key = "matrix-vector"
 name = "Vector form, matrix form and the product Ax"
 section = "sec-vector-form"
 units = ["def-vector-form", "def-matrix-vector-product", "eg-matrix-form", "rem-three-forms"]
+practice = ["image"]
 
 [[topic]]
 key = "homogeneous"
@@ -37,12 +38,14 @@ key = "span"
 name = "Linear combinations and span"
 section = "sec-span"
 units = ["def-linear-combination", "def-span", "eg-span-plane", "eg-span-adding-vector"]
+practice = ["span"]
 
 [[topic]]
 key = "independence"
 name = "Linear independence"
 section = "sec-linear-independence"
 units = ["def-linear-independence", "thm-independence-trivial-solution", "eg-independence-by-definition", "thm-too-many-vectors"]
+practice = ["independence"]
 
 # ----------------------------------------------------------------- hints
 
@@ -459,3 +462,56 @@ refs = ["def-linear-independence", "rem-collapse"]
 [styles]
 geometric = ["fig-parallelogram-law", "eg-span-plane", "eg-span-adding-vector", "rem-span-normal", "rem-collapse", "eg-structure-comparison"]
 rigorous = ["eg-one-check-enough", "eg-independence-sums", "eg-recovering-two-vectors"]
+
+# ------------------------------------------------- predict, explore, explain
+# (See content/ch3.toml for the fields.)
+
+[[explore]]
+id = "pe2-combination"
+topic = "span"
+section = "sec-span"
+title = '''Can a combination of u and v reach b?'''
+setup = '''Let \(\vec{u} = \begin{bmatrix} 1 \\ 1 \end{bmatrix}\), \(\vec{v} = \begin{bmatrix} 1 \\ -1 \end{bmatrix}\) and \(\vec{b} = \begin{bmatrix} 4 \\ 1 \end{bmatrix}\). The sliders choose the weights \(s\) and \(t\) of the linear combination \(s\vec{u} + t\vec{v}\).'''
+predict = '''Is \(\vec{b}\) a linear combination \(s\vec{u} + t\vec{v}\)?'''
+choices = [
+'''No: \(\vec{b}\) is on neither the line through \(\vec{u}\) nor the line through \(\vec{v}\)''',
+'''Yes, for exactly one pair of weights \(s, t\)''',
+'''Yes, for infinitely many pairs of weights''',
+'''Yes, but only with whole-number weights''',
+]
+answer = 1
+feedback = [
+'''A combination can leave both lines: \(s\vec{u}\) goes along one line, \(t\vec{v}\) along the other, and their sum can be anywhere in the plane. Here \(\frac{5}{2}\vec{u} + \frac{3}{2}\vec{v} = \vec{b}\).''',
+'''Right: \(s = \frac{5}{2}\) and \(t = \frac{3}{2}\), and no other pair.''',
+'''Only one pair works: \(s + t = 4\) and \(s - t = 1\) force \(s = \frac{5}{2}\) and \(t = \frac{3}{2}\). The weights are unique because \(\vec{u}\) and \(\vec{v}\) do not lie on one line.''',
+'''The weights that work are \(s = \frac{5}{2}\) and \(t = \frac{3}{2}\): fractions are allowed, and needed here.''',
+]
+params = [
+  { name = "s", label = "s", min = -3, max = 4, step = 0.5, start = 1 },
+  { name = "t", label = "t", min = -3, max = 3, step = 0.5, start = 1 },
+]
+matrix = ["1", "1", "1", "-1"]
+columns = ["u", "v"]
+grid = true
+view = [-2.5, 6, -3, 3.5]
+vectors = [{ at = ["s", "t"], label = "(s, t)", image = "su + tv", hide_input = true }]
+points = [{ at = ["4", "1"], label = "b" }]
+show = ["images", "target"]
+explore = '''Move \(s\) and \(t\) until \(s\vec{u} + t\vec{v}\) lands on \(\vec{b}\). The grid shows the combinations with whole-number weights.'''
+explain = '''Asking whether \(\vec{b}\) is a combination of \(\vec{u}\) and \(\vec{v}\) is asking whether the system \(s + t = 4\), \(s - t = 1\) has a solution. Adding and subtracting the two equations gives \(s = \frac{5}{2}\) and \(t = \frac{3}{2}\), the only solution. Since \(\vec{u}\) and \(\vec{v}\) do not lie on one line, every vector of \(\R^2\) is a combination of them in exactly one way: \(\vec{u}\) and \(\vec{v}\) span \(\R^2\).'''
+refs = ["def-linear-combination", "def-span", "eg-span-plane"]
+
+[explore.followup]
+question = '''Replace \(\vec{v}\) by \(\vec{w} = \begin{bmatrix} 2 \\ 2 \end{bmatrix} = 2\vec{u}\). Which vectors are linear combinations \(s\vec{u} + t\vec{w}\)?'''
+choices = [
+'''Every vector of \(\R^2\)''',
+'''Only the multiples of \(\vec{u}\): the line through \(\vec{u}\)''',
+'''Only \(\vec{u}\) and \(\vec{w}\)''',
+]
+answer = 1
+feedback = [
+'''Not quite. \(s\vec{u} + t\vec{w} = (s + 2t)\vec{u}\) is always a multiple of \(\vec{u}\); \(\vec{b} = \begin{bmatrix} 4 \\ 1 \end{bmatrix}\), for instance, is not one.''',
+'''Right. \(s\vec{u} + t\vec{w} = (s + 2t)\vec{u}\): the span is the line through \(\vec{u}\), and \(\vec{b}\) can no longer be reached.''',
+'''Not quite. The weights can be any numbers, so \(s\vec{u} + t\vec{w} = (s + 2t)\vec{u}\) is any multiple of \(\vec{u}\): a whole line.''',
+]
+review = ["def-span", "eg-span-adding-vector"]

@@ -23,7 +23,8 @@ FOLDER = HERE / "content"
 
 # Predict–Explore–Explain: what the explorer can report, and the functions
 # its formulas may use (the same as `compile` in site/explore.js).
-EXPLORE_SHOWS = {"matrix", "images", "area", "lengths", "angle", "shape", "vectors"}
+EXPLORE_SHOWS = {"matrix", "images", "area", "lengths", "angle", "shape", "vectors",
+                 "solutions", "target", "det", "residual", "orbit", "outputs"}
 EXPLORE_FUNCTIONS = {"sin": math.sin, "cos": math.cos, "tan": math.tan, "sqrt": math.sqrt, "abs": abs}
 EXPLORE_CONSTANTS = {"pi": math.pi, "deg": math.pi / 180}
 
@@ -75,6 +76,27 @@ def _explore_problem(e, ids, topic_keys):
     unknown = set(e.get("show", [])) - EXPLORE_SHOWS
     if unknown:
         return f"show has {sorted(unknown)}"
+    picture = e.get("picture", "square")
+    if picture not in ("square", "rows", "plain"):
+        return f"picture {picture!r} is not square, rows or plain"
+    if picture == "rows" and (len(e.get("rhs", [])) != 2 or "view" not in e):
+        return "a row picture needs rhs (two formulas) and a view"
+    if "view" in e:
+        v = e["view"]
+        if not (len(v) == 4 and all(isinstance(x, (int, float)) for x in v) and v[0] < v[1] and v[2] < v[3]):
+            return "view is [xmin, xmax, ymin, ymax]"
+    if "columns" in e and not (len(e["columns"]) == 2 and all(isinstance(c, str) and c for c in e["columns"])):
+        return "columns are two names"
+    for line in e.get("lines", []):
+        if line.get("color", "mustard") not in ("mustard", "olive", "wine"):
+            return "a line's color is mustard, olive or wine"
+    for vec in e.get("vectors", []):
+        if not (isinstance(vec.get("steps", 0), int) and 0 <= vec.get("steps", 0) <= 40):
+            return "a vector's steps is a whole number from 0 to 40"
+    if "target" in e.get("show", []) and not (e.get("vectors") and e.get("points")):
+        return "show target needs a vector and a point"
+    if "residual" in e.get("show", []) and not (e.get("vectors") and e.get("lines")):
+        return "show residual needs a vector and a line"
     names = []
     for p in e["params"]:
         if not {"name", "label", "min", "max", "step", "start"} <= set(p):
@@ -87,6 +109,8 @@ def _explore_problem(e, ids, topic_keys):
     formulas = list(e["matrix"])
     formulas += [x for line in e.get("lines", []) for x in line["through"]]
     formulas += [x for v in e.get("vectors", []) for x in v["at"]]
+    formulas += list(e.get("rhs", []))
+    formulas += [x for pt in e.get("points", []) for x in pt["at"]]
     try:
         functions = [_formula(f, names) for f in formulas]
         for corner in ("min", "start", "max"):

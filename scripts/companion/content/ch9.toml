@@ -25,6 +25,7 @@ key = "steady-state"
 name = "Steady states"
 section = "sec-markov-chains"
 units = ["thm-unique-steady-state", "thm-finding-steady-state", "eg-steady-state-alice"]
+practice = ["steady-state"]
 
 [[topic]]
 key = "long-run"
@@ -412,3 +413,57 @@ refs = ["eg-pagerank-q7", "eg-pagerank-q6"]
 geometric = ["eg-coupled-oscillators-release"]
 rigorous = ["eg-stochastic-preserves-sum", "eg-stochastic-eigenvalue-bound", "eg-two-by-two-steady-state-proof"]
 intuitive = ["eg-alice-lunch", "eg-pagerank-q1"]
+
+# ------------------------------------------------- predict, explore, explain
+# (See content/ch3.toml for the fields.)
+
+[[explore]]
+id = "pe9-markov"
+topic = "steady-state"
+section = "sec-markov-chains"
+title = '''Where does a Markov chain settle?'''
+setup = '''A system has two states. At each step it moves from state 1 to state 2 with probability \(p\), and from state 2 to state 1 with probability \(q\), so the transition matrix is \(T = \begin{bmatrix} 1 - p & q \\ p & 1 - q \end{bmatrix}\) and \(\vec{S}_{k+1} = T\vec{S}_k\). The picture shows \(\vec{S}_0, \vec{S}_1, \ldots, \vec{S}_{12}\), starting from \(\vec{S}_0 = \begin{bmatrix} s \\ 1 - s \end{bmatrix}\).'''
+predict = '''Start with the system surely in state 1 (\(s = 1\)), or surely in state 2 (\(s = 0\)). In the long run, \(\vec{S}_k\)'''
+choices = [
+'''depends on where it started''',
+'''approaches the same steady state from either start''',
+'''keeps jumping between the two states''',
+'''approaches \(\vec{0}\)''',
+]
+answer = 1
+feedback = [
+'''Move \(s\) and keep \(p\) and \(q\) fixed: the path starts in a different place, but ends at the same point.''',
+'''Right. For \(0 < p, q < 1\) every entry of \(T\) is positive, so \(T\) is regular, and every start approaches the same steady state \(\frac{1}{p + q}\begin{bmatrix} q \\ p \end{bmatrix}\).''',
+'''The probabilities settle: each step brings \(\vec{S}_k\) closer to the steady state, and the jumps get smaller.''',
+'''Each \(\vec{S}_k\) is a probability vector: its entries add up to 1, so it can never approach \(\vec{0}\).''',
+]
+picture = "plain"
+view = [-0.15, 1.2, -0.15, 1.2]
+params = [
+  { name = "p", label = "p (from state 1 to 2)", min = 0.1, max = 0.9, step = 0.1, start = 0.3 },
+  { name = "q", label = "q (from state 2 to 1)", min = 0.1, max = 0.9, step = 0.1, start = 0.2 },
+  { name = "s", label = "s (the start)", min = 0, max = 1, step = 0.1, start = 1 },
+]
+matrix = ["1-p", "q", "p", "1-q"]
+name = "T"
+vectors = [{ at = ["s", "1-s"], label = "S", steps = 12 }]
+points = [{ at = ["q/(p+q)", "p/(p+q)"], label = "steady state" }]
+show = ["matrix", "orbit"]
+explore = '''Move \(s\) between 0 and 1 and watch where the path ends. Then change \(p\) and \(q\): where is the steady state now?'''
+explain = '''The steady state is the probability vector \(\vec{S} = \begin{bmatrix} a \\ b \end{bmatrix}\) with \(T\vec{S} = \vec{S}\). Its first entry gives \((1 - p)a + qb = a\), that is \(qb = pa\), and with \(a + b = 1\) this is \(\vec{S} = \frac{1}{p + q}\begin{bmatrix} q \\ p \end{bmatrix}\). Since every entry of \(T\) is positive here, \(T\) is regular, and the steady state is unique; from any start, \(\vec{S}_k\) approaches it. Each step multiplies the distance to it by \(|1 - p - q|\), which is less than 1.'''
+refs = ["thm-unique-steady-state", "thm-finding-steady-state", "def-regular-matrix"]
+
+[explore.followup]
+question = '''Take \(p = q = 1\): the system always switches state. Starting from \(\vec{S}_0 = \begin{bmatrix} 1 \\ 0 \end{bmatrix}\), what does \(\vec{S}_k\) do?'''
+choices = [
+'''It approaches \(\begin{bmatrix} 1/2 \\ 1/2 \end{bmatrix}\)''',
+'''It alternates between \(\begin{bmatrix} 1 \\ 0 \end{bmatrix}\) and \(\begin{bmatrix} 0 \\ 1 \end{bmatrix}\) forever''',
+'''It stays at \(\begin{bmatrix} 1 \\ 0 \end{bmatrix}\)''',
+]
+answer = 1
+feedback = [
+'''Not quite. \(\begin{bmatrix} 1/2 \\ 1/2 \end{bmatrix}\) is a steady state of \(T = \begin{bmatrix} 0 & 1 \\ 1 & 0 \end{bmatrix}\), but from \(\begin{bmatrix} 1 \\ 0 \end{bmatrix}\) the chain never gets there: it switches back and forth.''',
+'''Right. \(T = \begin{bmatrix} 0 & 1 \\ 1 & 0 \end{bmatrix}\) is not regular (every power is \(T\) or \(I\), both with zero entries), and the chain never settles.''',
+'''Not quite. With \(p = 1\) the system always leaves state 1: \(\vec{S}_1 = \begin{bmatrix} 0 \\ 1 \end{bmatrix}\).''',
+]
+review = ["def-regular-matrix", "eg-not-regular"]

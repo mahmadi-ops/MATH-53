@@ -19,12 +19,14 @@ key = "characteristic"
 name = "The characteristic polynomial"
 section = "sec-eigenvalues"
 units = ["def-characteristic-polynomial", "eg-characteristic-polynomial", "eg-finding-eigenvectors"]
+practice = ["eigenvalues"]
 
 [[topic]]
 key = "diagonalization"
 name = "Diagonalization and powers"
 section = "sec-diagonalization"
 units = ["def-diagonalizable", "thm-powers-of-diagonalizable", "thm-diagonalizable-iff", "thm-characterizing-diagonalizable"]
+practice = ["diagonalize"]
 
 [[topic]]
 key = "multiplicity"
@@ -330,3 +332,55 @@ refs = ["def-eigenvalue", "rem-oscillators-bigger-picture"]
 [styles]
 geometric = ["eg-eigenvector-reflection", "fig-eigenvector-geometry", "fig-eigenvector-direction"]
 rigorous = ["thm-distinct-eigenvalues-independent", "thm-eigenspace-bases"]
+
+# ------------------------------------------------- predict, explore, explain
+# (See content/ch3.toml for the fields.)
+
+[[explore]]
+id = "pe8-eigen-directions"
+topic = "eigen-basics"
+section = "sec-eigenvalues"
+name = "A"
+title = '''Which directions does A only stretch?'''
+setup = '''Let \(A = \begin{bmatrix} 2 & 1 \\ 1 & 2 \end{bmatrix}\). The picture shows a vector \(\vec{x}\) of length 1 at the angle \(\alpha\) and its image \(A\vec{x}\). An eigenvector is a nonzero \(\vec{x}\) with \(A\vec{x} = \lambda\vec{x}\): \(A\) keeps it on its own line through the origin.'''
+predict = '''How many lines through the origin does \(A\) send into themselves, so that \(A\vec{x}\) is a multiple of \(\vec{x}\)?'''
+choices = [
+'''None''',
+'''Exactly one''',
+'''Exactly two''',
+'''Every line''',
+]
+answer = 2
+feedback = [
+'''Turn \(\alpha\) to \(45^\circ\): \(A\vec{x} = 3\vec{x}\). There are such lines.''',
+'''There is a second one: at \(\alpha = 135^\circ\), \(A\vec{x} = \vec{x}\).''',
+'''Right: the line \(y = x\) (with \(\lambda = 3\)) and the line \(y = -x\) (with \(\lambda = 1\)).''',
+'''At \(\alpha = 0\), \(A\vec{x} = \begin{bmatrix} 2 \\ 1 \end{bmatrix}\), which is not a multiple of \(\vec{x} = \begin{bmatrix} 1 \\ 0 \end{bmatrix}\). Most directions are turned.''',
+]
+picture = "plain"
+params = [
+  { name = "a", label = "α (the vector x)", min = 0, max = 355, step = 5, start = 20, unit = "°" },
+]
+matrix = ["2", "1", "1", "2"]
+vectors = [{ at = ["cos(a*deg)", "sin(a*deg)"], label = "x", image = "Ax" }]
+show = ["matrix", "vectors"]
+explore = '''Turn \(\vec{x}\) all the way round with \(\alpha\). Stop whenever \(A\vec{x}\) points along \(\vec{x}\), or straight against it, and read \(\lambda\).'''
+explain = '''\(A\vec{x}\) is a multiple of \(\vec{x}\) exactly when \(\vec{x}\) is an eigenvector. Here \(A\begin{bmatrix} 1 \\ 1 \end{bmatrix} = \begin{bmatrix} 3 \\ 3 \end{bmatrix}\) and \(A\begin{bmatrix} 1 \\ -1 \end{bmatrix} = \begin{bmatrix} 1 \\ -1 \end{bmatrix}\): the eigenvalues are 3 and 1, on the lines \(y = x\) and \(y = -x\). The characteristic polynomial \(\det(A - \lambda I) = (2 - \lambda)^2 - 1 = (\lambda - 3)(\lambda - 1)\) has no other roots, so there are no other such lines. Every other vector is turned toward the line \(y = x\), the direction \(A\) stretches most.'''
+refs = ["def-eigenvalue", "eg-eigenvector-check", "def-characteristic-polynomial"]
+
+[explore.followup]
+question = '''For the rotation through \(90^\circ\), \(R = \begin{bmatrix} 0 & -1 \\ 1 & 0 \end{bmatrix}\), how many lines through the origin are sent into themselves?'''
+choices = [
+'''None''',
+'''Exactly one''',
+'''Exactly two''',
+'''Every line''',
+]
+answer = 0
+feedback = [
+'''Right. \(R\vec{x}\) is always at right angles to \(\vec{x}\), never a multiple of it: \(R\) has no real eigenvalues, since its characteristic polynomial \(\lambda^2 + 1\) has no real roots.''',
+'''Not quite. A quarter turn moves every nonzero vector off its own line.''',
+'''Not quite. \(\lambda^2 + 1 = 0\) has no real roots, so \(R\) has no real eigenvalues.''',
+'''Not quite: that is the half turn, \(-I\), which sends every vector to its negative.''',
+]
+review = ["def-eigenvalue", "def-characteristic-polynomial"]

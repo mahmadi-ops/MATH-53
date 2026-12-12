@@ -143,22 +143,37 @@ export function evidenceText(r, now = Date.now()) {
 }
 
 // The map: every topic with its state, and the suggested next step.
-//   { topics: [{ topic, state, net, facts, notes }], counts, next }
-// next: { kind: "review" | "strengthen" | "start" | "check", topic }
+//   { rows: [{ topic, state, net, facts, notes }], counts, next }
+// next: { kind: "review" | "strengthen" | "start" | "check", row }
+// opts.section and opts.chapter: where the student is reading.  The next
+// step looks there first: a topic to review in this chapter, then in
+// another; a topic of the section being read not yet started; a topic to
+// strengthen in this chapter; a topic of this chapter not yet started; a
+// topic to strengthen elsewhere; a topic not started elsewhere; and when
+// everything is demonstrated, the topic answered longest ago.
 export function masteryMap(s, content, opts = {}) {
     const now = opts.now || Date.now();
     const byTopic = answersByTopic(s, content);
     const rows = content.topics.map((t) => Object.assign({ topic: t }, topicState(t, byTopic.get(t.key) || [], content, now)));
     const counts = { new: 0, review: 0, developing: 0, demonstrated: 0 };
     for (const r of rows) counts[r.state]++;
-    const by = (state) => rows.filter((r) => r.state === state);
+    const here = (r) => opts.chapter && r.topic.chapter === opts.chapter;
+    const by = (state, where = () => true) => rows.filter((r) => r.state === state && where(r));
+    const needy = (list) => list.sort((a, b) => a.net - b.net || b.facts.last - a.facts.last)[0];
+    const order = [
+        ["review", () => needy(by("review", here))],
+        ["review", () => needy(by("review"))],
+        ["start", () => by("new", (r) => opts.section && r.topic.section === opts.section)[0]],
+        ["strengthen", () => needy(by("developing", here))],
+        ["start", () => by("new", here)[0]],
+        ["strengthen", () => needy(by("developing"))],
+        ["start", () => by("new")[0]],
+        ["check", () => rows.slice().sort((a, b) => a.facts.last - b.facts.last)[0]],
+    ];
     let next = null;
-    const review = by("review").sort((a, b) => a.net - b.net || b.facts.last - a.facts.last);
-    const developing = by("developing").sort((a, b) => a.net - b.net);
-    const fresh = by("new");
-    if (review.length) next = { kind: "review", row: review[0] };
-    else if (developing.length) next = { kind: "strengthen", row: developing[0] };
-    else if (fresh.length) next = { kind: "start", row: fresh.find((r) => r.topic.section === opts.section) || fresh[0] };
-    else if (rows.length) next = { kind: "check", row: rows.slice().sort((a, b) => a.facts.last - b.facts.last)[0] };
+    for (const [kind, find] of order) {
+        const row = find();
+        if (row) { next = { kind, row }; break; }
+    }
     return { rows, counts, next };
 }

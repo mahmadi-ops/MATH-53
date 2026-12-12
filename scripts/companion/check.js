@@ -183,6 +183,10 @@ const SIMILAR = [
 ];
 
 const OFF_TOPIC = [
+    // A known miss with the whole book searched (December 12, 2026): its best
+    // match scores 0.66, above the "weak" line of 0.58, because Chapter 7
+    // treats differentiation as a linear transformation; the lowest-scoring
+    // real question scores 0.67, too close to move the line safely.
     ["ask", "What is the derivative of sin x?"],
     ["ask", "Who wrote Hamlet?"],
     ["ask", "What is the capital of France?"],

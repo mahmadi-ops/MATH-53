@@ -24,6 +24,7 @@ key = "solution-sets"
 name = "None, one or infinitely many solutions"
 section = "sec-systems-of-linear-equations"
 units = ["thm-zero-one-infinitely-many", "def-consistent", "eg-family-of-lines", "def-parameter"]
+practice = ["solve"]
 
 [[topic]]
 key = "elementary-ops"
@@ -36,6 +37,7 @@ key = "echelon-forms"
 name = "Augmented matrices and echelon forms"
 section = "sec-augmented-matrix"
 units = ["def-augmented-matrix", "def-row-echelon", "def-reduced-row-echelon", "thm-rref-unique"]
+practice = ["rref"]
 
 [[topic]]
 key = "basic-free"
@@ -48,12 +50,14 @@ key = "row-reduction"
 name = "The row reduction algorithm"
 section = "sec-row-reduction"
 units = ["alg-row-reduction", "rem-forward-backward", "eg-unique-solution", "eg-infinitely-many-rr"]
+practice = ["rref"]
 
 [[topic]]
 key = "existence-uniqueness"
 name = "Existence and uniqueness of solutions"
 section = "sec-row-reduction"
 units = ["rem-free-variables-count", "rem-inconsistency-test", "eg-no-solution-rr", "eg-parameters-abc"]
+practice = ["solve"]
 
 [[topic]]
 key = "interpolation"
@@ -607,3 +611,54 @@ refs = ["eg-lever-mobile", "rem-free-variables-count"]
 [styles]
 geometric = ["eg-two-lines", "eg-family-of-lines", "rem-geometric-interpretation", "eg-inconsistent-configurations"]
 intuitive = ["rem-central-problem", "rem-forward-backward"]
+
+# ------------------------------------------------- predict, explore, explain
+# (See content/ch3.toml for the fields.)
+
+[[explore]]
+id = "pe1-how-many"
+topic = "solution-sets"
+section = "sec-systems-of-linear-equations"
+title = '''How many solutions can a system have?'''
+setup = '''Two equations in two unknowns: \[x + 2y = 3, \qquad 2x + ky = c,\] where \(k\) and \(c\) are numbers. Each equation is a line in the plane, and a solution is a point on both lines.'''
+predict = '''As \(k\) and \(c\) vary, how many solutions can this system have?'''
+choices = [
+'''Always exactly one''',
+'''None or exactly one''',
+'''Exactly one or infinitely many''',
+'''None, exactly one, or infinitely many, but never exactly two''',
+]
+answer = 3
+feedback = [
+'''Try \(k = 4\): the second line is then parallel to the first, and the two lines meet either nowhere or everywhere.''',
+'''Try \(k = 4\) and \(c = 6\): the second equation is then twice the first, the two lines are the same line, and every point on it is a solution.''',
+'''Try \(k = 4\) and \(c = 2\): the two lines are parallel and never meet, so there is no solution.''',
+'''Right. Two lines cross once, are parallel, or are the same line.''',
+]
+picture = "rows"
+view = [-5, 7, -4, 5]
+params = [
+  { name = "k", label = "k", min = 0, max = 8, step = 0.5, start = 1 },
+  { name = "c", label = "c", min = 0, max = 10, step = 1, start = 2 },
+]
+matrix = ["1", "2", "2", "k"]
+rhs = ["3", "c"]
+show = ["solutions"]
+explore = '''Move \(k\) to 4 and watch the lines; then, with \(k = 4\), move \(c\) to 6.'''
+explain = '''Each equation describes a line, and the solutions are the points on both lines. Two lines in the plane cross in exactly one point, or are parallel and never meet, or are the same line. Here the lines are parallel exactly when \(k = 4\), since \(2x + 4y = c\) is \(2(x + 2y) = c\). Then they are the same line when \(c = 6\) (infinitely many solutions), and have no point in common otherwise. For every other \(k\) there is exactly one solution. The notes show that the same holds for every system of linear equations: no solution, exactly one, or infinitely many.'''
+refs = ["thm-zero-one-infinitely-many", "eg-family-of-lines", "def-consistent"]
+
+[explore.followup]
+question = '''Can a system of linear equations, with any number of equations and unknowns, have exactly two solutions?'''
+choices = [
+'''Yes: with three or more unknowns, two solutions are possible''',
+'''No: if two different points solve every equation, so does every point on the line through them''',
+'''Yes, when some equations repeat others''',
+]
+answer = 1
+feedback = [
+'''Not quite. If \((x_1, \ldots, x_n)\) and \((y_1, \ldots, y_n)\) are two solutions, then so is \(((1-t)x_1 + ty_1, \ldots, (1-t)x_n + ty_n)\) for every number \(t\), because each equation is linear. That is infinitely many.''',
+'''Right. Each equation is linear, so with two solutions every point \((1-t)\cdot(\text{first}) + t\cdot(\text{second})\) on the line through them is a solution: infinitely many.''',
+'''Not quite. Repeated equations can give infinitely many solutions, never exactly two: from two solutions, every point on the line through them is a solution too.''',
+]
+review = ["thm-zero-one-infinitely-many", "eg-family-of-lines"]

@@ -8,12 +8,12 @@ shows the notes, the hints and questions written for the notes, and the
 results of exact arithmetic.
 
 **Status (December 2026): a prototype.** It is in the complete book only. The
-search covers Chapters 1 to 3. The teaching content (hints, quiz,
-misconceptions, connections, prerequisites, applications, Predict–Explore–
-Explain activities) exists for Chapter 3 only, as a **draft for the author
-to review**
-(`scripts/companion/content/ch3.toml`). The student notes, the handouts and
-the projects do not have the companion.
+search covers Chapters 1 to 10, the whole book. The teaching content (hints,
+quiz, misconceptions, connections, prerequisites, applications, Predict–
+Explore–Explain activities) exists for every chapter, as a **draft for the
+author to review** (`scripts/companion/content/ch1.toml` to `ch10.toml`;
+Chapter 3 was written first, and corrected after a review). The student
+notes, the handouts and the projects do not have the companion.
 
 ## What it does
 
@@ -25,11 +25,11 @@ model below); the others work without it.
 | **Ask a question** | The three parts of the notes that answer it best (definitions, theorems, remarks, proofs, paragraphs, and the authored misconceptions and applications), then up to two worked examples on the same idea. |
 | **Find a similar example** | The three examples of the notes most like the pasted problem. |
 | **Give me a hint** | Finds the closest worked example and gives its two hints, one at a time, with five minutes to think between them; then the worked example itself. Hints already given for a problem come back when the student returns to it. The five minutes are a nudge, kept in the browser: a student who clears the browser's storage starts again, so the delay is not enforced. Examples without authored hints get two hints built from the ideas they refer to. |
-| **Test my understanding** | *Concept questions* (multiple choice, with feedback on every choice and the parts of the notes to review after a wrong answer). The next question depends on the last answer: a right answer leads to its follow-up, a wrong one to an easier question on the same topic; questions on the section being read come first. *Practice problems*: made up at random (six kinds: matrix of \(T\), images, one-to-one and onto, linear or not, rotations/reflections/projections/shears, is \(\vec b\) in the range) and checked exactly, with the answer on request. An answer that cannot be read (say, a matrix with a missing entry) is reported as a format problem and not counted. The session score and the history count first attempts; a question or problem answered right after a wrong first attempt (without revealing the answer) is recorded separately as corrected. *Start again* resets the questions and the session score. |
+| **Test my understanding** | *Concept questions* (multiple choice, with feedback on every choice and the parts of the notes to review after a wrong answer). The topics are grouped by chapter, with "All of Chapter N" for each, and the chapter being read is chosen at first. The next question depends on the last answer: a right answer leads to its follow-up, a wrong one to an easier question on the same topic; questions on the section being read come first. *Practice problems*: made up at random, 23 kinds grouped by chapter (row reduction, solving systems, span, independence; the matrix of \(T\), images, one-to-one and onto, linear or not, rotations/reflections/projections/shears, the range; products, inverses; rank and bases of Col A and Nul A; determinants and their rules; coordinates and change of basis; eigenvalues and diagonalization; steady states; projections, Gram–Schmidt, least squares), and checked exactly, with the answer on request. An answer that cannot be read (say, a matrix with a missing entry) is reported as a format problem and not counted. The session score and the history count first attempts; a question or problem answered right after a wrong first attempt (without revealing the answer) is recorded separately as corrected. *Start again* resets the questions and the session score. |
 | **Help me visualize** | The figures of the notes that match (with their text descriptions, and the interactive ones playable in the panel); **Predict, explore, explain** (below); and an explorer of \(T(\vec x) = A\vec x\) for the student's own matrix (up to \(3 \times 3\)), with a description in words of its range, pivots, and whether it is one-to-one or onto. |
 | **Connect the concepts** | For a definition, theorem or remark: the authored equivalences ("One-to-one, in five ways") and what it builds on, what uses it and which examples use it, from the cross-references of the notes. A small map shows the same, for sighted readers; the lists carry everything. |
-| **Check my work** | Exact checks, with fractions: a row reduction step by step (it checks that each matrix is row equivalent to the one before, so it finds the first arithmetic slip, and names the row operation of each step when it is a single elementary operation or several replacements using one unchanged row, as the book writes them; a step that combines operations is called correct but not elementary), a reduced row-echelon form, a solution of a system (particular solution and directions), a matrix–vector product, the matrix of a linear transformation from its formula (and whether the formula is linear at all), one-to-one and onto, an eigenvector, and a claim about every matrix of one size, refuted with a counterexample when it is false. |
-| **Review prerequisites** | For each section of the searched chapters: what it builds on, with why (authored), and the earlier parts it refers to (from its cross-references). |
+| **Check my work** | Exact checks, with fractions, grouped by chapter (the chapter being read chosen at first): a row reduction step by step (it checks that each matrix is row equivalent to the one before, so it finds the first arithmetic slip, and names the row operation of each step when it is a single elementary operation or several replacements using one unchanged row, as the book writes them; a step that combines operations is called correct but not elementary), a reduced row-echelon form, a solution of a system (particular solution and directions), a matrix–vector product, the matrix of a linear transformation from its formula (and whether the formula is linear at all), one-to-one and onto, a claim about every matrix of one size (refuted with a counterexample when it is false), a vector in a span, linear independence, a product of two matrices, an inverse, bases of Col A and Nul A, a determinant, coordinates relative to a basis, an eigenvector, a diagonalization, a steady state of a Markov chain, an orthogonal projection, a Gram–Schmidt computation, and a least-squares solution. |
+| **Review prerequisites** | For each section of the book, grouped by chapter: what it builds on, with why (authored), and the earlier parts it refers to (from its cross-references). |
 | **My study** | The **mastery map** (below): every topic as not started, review next, developing or demonstrated, with the evidence in words and a suggested next step; the answers behind it (right at the first attempt, missed at the first attempt, corrected later; practice results), folded away; the Predict–Explore–Explain activities done (with a button to do one again); the problems hints were asked for; and saved results. Kept in the browser (`localStorage`) and cleared with one button. |
 
 ### Predict, explore, explain
@@ -41,15 +41,23 @@ read come first) has three steps.
    instance *as \(k\) varies, what happens to the area of the image of the
    unit square under the shear \(T(x, y) = (x + ky, y)\)?* The picture is
    not shown until the prediction is locked in.
-2. **Explore.** Sliders change a family of \(2 \times 2\) matrices; the
-   picture shows the unit square, its image, the images of \(\vec e_1\)
-   and \(\vec e_2\), and the lines and vectors the activity adds (a mirror
-   line, a vector \(\vec x\) and its image). Beside it, the same in words:
-   the matrix, the columns, the area of the image, lengths, the angle between
-   the columns, whether the square is flattened (and so whether the
-   transformation is one-to-one and onto), and where \(\vec x\) goes. The
-   view is fixed for the whole range of the sliders, so the picture does not
-   rescale as they move. The next step opens once a slider has moved.
+2. **Explore.** Sliders change a family of \(2 \times 2\) matrices. The
+   picture is one of three kinds: the unit square, its image and the
+   columns (with, if the activity asks, the image of the whole grid, which
+   is the coordinate grid of the columns); the row picture of a system, one
+   line per equation and the solution; or a plain plane. On it, the lines,
+   points and vectors the activity adds (a mirror line, Col A and Nul A, a
+   target \(\vec b\), a vector \(\vec x\) and its image, the steps
+   \(\vec S_0, \vec S_1, \ldots\) of a Markov chain). Beside it, the same
+   in words: the matrix, the columns, the area or the determinant (with the
+   orientation), lengths, the angle between the columns, whether the square
+   is flattened (and so whether the transformation is one-to-one and onto),
+   the solutions of the system, where \(\vec x\) goes (and whether it is a
+   multiple \(\lambda\vec x\)), how far a combination is from its target,
+   \(\vec b - \vec b_\parallel\) and its angle to the line, the first steps
+   of a Markov chain and its steady state. The view is fixed for the whole
+   range of the sliders, so the picture does not rescale as they move. The
+   next step opens once a slider has moved.
 3. **Explain.** Whether the prediction matched, with feedback written for
    the choice made; a box for the student's own explanation (optional, kept
    on the page only, never saved or sent); then the authored explanation,
@@ -59,15 +67,30 @@ read come first) has three steps.
 A prediction is a guess made before looking, so it is not counted as right
 or wrong: My study lists how often each activity was done and how often the
 prediction matched. The follow-up question counts like a concept question,
-under the activity's topic. Chapter 3 has five activities: where the unit
-square goes under any \(2 \times 2\) matrix (3.1), when
-\(\begin{bmatrix} 1 & k \\ 1 & 1 \end{bmatrix}\) flattens the square (3.2), and
-what a shear, a rotation and a reflection keep (3.3).
+under the activity's topic. There are 14 activities, all drafts:
+
+| Chapter | Activities |
+| --- | --- |
+| 1 | How many solutions can a system have? (two lines, \(x + 2y = 3\) and \(2x + ky = c\)) |
+| 2 | Can a combination \(s\vec u + t\vec v\) reach \(\vec b\)? |
+| 3 | Where the unit square goes (3.1); when \(\begin{bmatrix} 1 & k \\ 1 & 1 \end{bmatrix}\) flattens it (3.2); what a shear, a rotation and a reflection keep (3.3) |
+| 4 | Does the order of a rotation and a shear matter (\(RS\) or \(SR\))? |
+| 5 | Which moves as \(k\) changes: \(\operatorname{Col} A\) or \(\operatorname{Nul} A\)? |
+| 6 | Scaling a row: what happens to the area (and the sign of the determinant)? |
+| 7 | Coordinates of \(\vec x\) in a new basis, on its coordinate grid |
+| 8 | Which directions does \(A\) only stretch (eigenvectors)? |
+| 9 | Where does a two-state Markov chain settle? |
+| 10 | The closest point on a line (orthogonal projection) |
+
+Every claim in them was checked numerically at every setting of the sliders
+(December 12, 2026).
 
 ### The mastery map
 
 My study opens with a map of the topics of the chapters that have teaching
-content, grouped by section. Each topic is in one of four states, shown as a
+content: one group per chapter, folded, with a strip of coloured tiles (one
+per topic) and the counts in its heading; the chapter being read is open,
+and inside a chapter the topics are listed by section. Each topic is in one of four states, shown as a
 meter of three segments, a word, and the evidence in a sentence ("3
 answers: 2 right at the first attempt (1 on a harder question); 1 missed at
 the first attempt, and put right later. Last answered 3 days ago."):
@@ -80,12 +103,15 @@ the first attempt, and put right later. Last answered 3 days ago."):
 | Demonstrated | 3 segments, olive | enough right first attempts, a harder one among them, and the latest answer right |
 
 So a topic never tried is never confused with a weak one. Above the map: how
-many topics are in each state, and a **suggested next step**: the topic to
-review (with the part of the notes to read, then two concept questions),
-else the developing topic with the least evidence (a harder question, a
-practice problem, or a Predict–Explore–Explain activity not yet done), else
-a topic not started (in the section being read, if there is one), else the
-topic answered longest ago, to check that it has stayed. Notes on a topic
+many topics are in each state, and a **suggested next step**, looked for in
+this order: a topic to review in the chapter being read, then in another
+chapter (with the part of the notes to read, then two concept questions); a
+topic of the section being read not yet started; a developing topic of the
+chapter being read (a harder question, a practice problem, or a
+Predict–Explore–Explain activity not yet done); a topic of that chapter not
+yet started; a developing topic elsewhere; a topic not started elsewhere;
+and when everything is demonstrated, the topic answered longest ago, to
+check that it has stayed. Notes on a topic
 say when it is *improving* (the last two answers right after a miss), when
 it was *shown before, but a while ago*, and when *a harder question* is
 what it needs next.
@@ -229,7 +255,7 @@ that says so.
 `site/engine.js` is the exact arithmetic (fractions with `BigInt`): row
 reduction, products, solutions, the parser of formulas such as
 `T(x, y) = (x + 2y, 3x - y)`, the checks, the claims, and the practice
-problems. Text that cannot be read raises an `InputError`, which the page reports as a format problem rather than a wrong answer. `engine-test.js` tests it (98 tests, including each kind of
+problems. Text that cannot be read raises an `InputError`, which the page reports as a format problem rather than a wrong answer. `engine-test.js` tests it (163 tests, including each kind of
 practice problem with 60 random seeds: the stored answer passes its own
 check, and wrong answers fail; and the formulas of the Predict–Explore–
 Explain activities, which `site/explore.js` evaluates, and the states of
@@ -240,7 +266,7 @@ the mastery map).
 | | Size | When |
 | --- | --- | --- |
 | The companion page, its scripts and styles | 0.2 MB (60 KB compressed) | when the panel first opens |
-| `index.json` (Chapters 1–3, 294 units) and `content.json` | 0.6 MB (0.2 MB compressed) | when the panel first opens |
+| `index.json` (Chapters 1–10, 1128 units) and `content.json` | 2.6 MB (0.8 MB compressed) | when the panel first opens |
 | `launcher.js` | 18 KB (6 KB compressed) | on every page of the book |
 | The model and its tokenizer | 33 MB (25 MB compressed) | the first search by meaning |
 | The ONNX runtime (WebAssembly) | 13.6 MB (3.7 MB compressed) | the first search by meaning |
@@ -260,7 +286,9 @@ the wait short or invisible:
 
 ### Questions about other chapters
 
-A question about a later chapter ("How do I find the inverse of a matrix?")
+With all ten chapters searched, every defined term of the book is in the
+search, so this never fires; it matters again only if chapters are added
+before their content is. A question about a later chapter ("How do I find the inverse of a matrix?")
 still finds something in the searched chapters, so the companion also checks
 the question against the terms of the chapters it does not search: the
 defined terms (`<dfn>`) and the chapter and section titles of the whole
@@ -294,13 +322,31 @@ renamed id never breaks the build.
 | `[[prerequisite]]` | For a `section`: `needs`, each with an `id` and `why`, or a `text` for knowledge outside the notes (trigonometry). |
 | `[[relation]]` | Statements that are `equivalent` or that `leads-to` one another, with the ids that state each part. |
 | `[[application]]` | A short real-world use (`title`, `body`, `refs`). Searched with the notes. |
-| `[[explore]]` | A Predict–Explore–Explain activity: `topic`, `section`, `title`, `setup`, the prediction (`predict`, `choices`, `answer`, `feedback` for each choice), the sliders (`params`: `name` (one letter), `label`, `min`, `max`, `step`, `start`, and `unit = "°"` for an angle in degrees), the `matrix` (its four entries, row by row, as formulas in the sliders: numbers, `+ - * / ^`, parentheses, `sin cos tan sqrt abs`, `pi`, and `deg` for \(\pi/180\), as in `cos(t*deg)`), what the explorer reports (`show`: `matrix`, `images`, `area`, `lengths`, `angle`, `shape`, `vectors`), optional `lines` (`through` a direction) and `vectors` (`at` a point) to draw, the letter of the transformation (`name`, default `T`), the `explore` instructions, the `explain`ation and its `refs`, and a `[explore.followup]` question as in the quiz. The build checks every formula at the ends of the sliders and leaves out an activity it cannot draw. |
+| `[[explore]]` | A Predict–Explore–Explain activity: `topic`, `section`, `title`, `setup`, the prediction (`predict`, `choices`, `answer`, `feedback` for each choice), the sliders (`params`: `name` (one letter), `label`, `min`, `max`, `step`, `start`, and `unit = "°"` for an angle in degrees), the `matrix` (its four entries, row by row, as formulas in the sliders: numbers, `+ - * / ^`, parentheses, `sin cos tan sqrt abs`, `pi`, and `deg` for \(\pi/180\), as in `cos(t*deg)`), the `picture` (`square`, the default; `rows`, the row picture of \(A\vec x = \vec b\) with `rhs` = the two right-hand sides; or `plain`), an optional fixed `view` = [xmin, xmax, ymin, ymax] (needed for `rows`), what the explorer reports (`show`: `matrix`, `images`, `area`, `det`, `lengths`, `angle`, `shape`, `solutions`, `vectors` (with \(\lambda\) when \(T(\vec x)\) is a multiple of \(\vec x\)), `outputs`, `target`, `residual`, `orbit`), optional `lines` (`through` a direction; `color` mustard, olive or wine), `points` (`at`, with a `label`) and `vectors` (`at`; `label`; `image`, the name of its image; `hide_input`; `steps` for the orbit \(\vec x, A\vec x, A^2\vec x, \ldots\)), `grid = true` for the image of the whole grid, names for the columns (`columns`), the letter of the transformation (`name`, default `T`), the `explore` instructions, the `explain`ation and its `refs`, and a `[explore.followup]` question as in the quiz. The build checks every formula at the ends of the sliders and leaves out an activity it cannot draw. |
 | `[styles]` | Ids whose kind of explanation differs from the default for their kind (proofs and theorems rigorous, figures geometric, remarks and paragraphs intuitive, definitions algebraic, examples algebraic). |
 
-The Chapter 3 file (9 topics, 60 hints for its 30 examples, 21 questions,
-11 misconceptions, 6 relations, 4 applications, 5 Predict–Explore–Explain
-activities, prerequisites for its three sections) was written by Claude from the text of the chapter in December
-2026 and has not been checked: it is marked as a draft at its top.
+The ten files together: 63 topics, two hints for each of 218 examples, 112
+questions, 57 misconceptions, 23 relations, 25 applications, 14
+Predict–Explore–Explain activities, and prerequisites for 44 sections. They
+were written by Claude from the text of the chapters in December 2026 and
+have not been checked by the author (Chapter 3 had a review, whose
+corrections are in): each is marked as a draft at its top.
+
+| Chapter | Topics | Examples with hints | Questions | Misconceptions | Activities |
+| --- | --- | --- | --- | --- | --- |
+| 1 | 8 | 30 | 12 | 6 | 1 |
+| 2 | 6 | 19 | 10 | 5 | 1 |
+| 3 | 9 | 30 | 21 | 11 | 5 |
+| 4 | 6 | 28 | 11 | 6 | 1 |
+| 5 | 5 | 12 | 10 | 5 | 1 |
+| 6 | 4 | 11 | 9 | 5 | 1 |
+| 7 | 7 | 20 | 10 | 5 | 1 |
+| 8 | 5 | 9 | 8 | 5 | 1 |
+| 9 | 6 | 18 | 9 | 4 | 1 |
+| 10 | 7 | 41 | 12 | 5 | 1 |
+
+Sections with no worked example get no authored hints (9.3, 7.6 and 7.7);
+the hint mode builds two from the ideas an example refers to instead.
 
 ## Building it
 
@@ -312,7 +358,7 @@ be reached), the book deploys without it and the log says why. It needs Node
 
 ```sh
 pretext build full --no-generate
-python3 scripts/companion/build.py --chapters 1 2 3    # model from Hugging Face
+python3 scripts/companion/build.py                     # Chapters 1-10; model from Hugging Face
 python3 scripts/companion/build.py --model-dir DIR     # model files already on disk
 python3 scripts/companion/build.py --remove            # take it out of the build
 ```
@@ -337,17 +383,21 @@ node scripts/companion/check.js output/full/companion
 ```
 
 `check.js` prints, for each sample question and problem, where the expected
-unit landed. On Chapters 1 to 3, with the published model (December 12,
-2026): 43 of 48 questions and 41 of 47 problems have an expected unit in the
-top three (34 and 33 in first place), and all 10 off-topic queries come out
-weak, the ones about later chapters with the right chapter named. On the
-Chapter 3 queries alone: 10 of 13 questions and 10 of 12 problems. Two
-known misses: "What is a shear?" (the notes treat shears only in examples,
+unit landed. On the whole book, with the published model (December 12,
+2026): 70 of 81 questions and 55 of 68 problems have an expected unit in the
+top three (54 and 44 in first place), and 6 of the 7 off-topic queries come
+out weak. (On Chapters 1 to 3 alone it was 43 of 48 and 41 of 47: with four
+times as many parts to choose from, the search is a little less sure.) Most
+misses return a relevant part all the same, such as the section "6.1
+Cofactor Expansion" for "How do I compute the determinant of a 3x3 matrix?"
+in place of its definition. The off-topic miss is "What is the derivative of
+sin x?": its best match scores 0.66, above the line of 0.58 below which a
+question is called weak, because Chapter 7 treats differentiation as a
+linear transformation; the lowest-scoring real question scores 0.67, too
+close to move the line safely. Two older known misses: "What is a shear?" (the notes treat shears only in examples,
 which Ask shows under the answer, not among the three results), and "How do
 you test if T is injective using the homogeneous equation?" (Theorem 3.22
-says \(A\vec x = \vec 0\) and not "homogeneous"). Add queries for each new
-chapter; while a chapter is not searched, its questions belong with the
-off-topic ones.
+says \(A\vec x = \vec 0\) and not "homogeneous").
 
 Choices made on these queries: the start of an example's solution is not
 embedded with it (it helped on Chapter 1 alone, and hurt on Chapters 1 and
@@ -358,13 +408,14 @@ an answer are shown from a score of 0.62.
 
 ## Adding chapters, and opening it to students
 
-- **More chapters to search:** add them to `--chapters` in
-  `scripts/build-site.sh` (the panel's label follows), and add their queries
-  to `check.js`.
-- **Teaching content for a chapter:** add `content/chN.toml` (copy the
-  structure of `ch3.toml`). The modes pick it up; the panel's footer lists
-  the chapters that have it. `PRACTICE_FOR` in `site/modes.js` lists the
-  examples that get "Practice one like this".
+- **A new chapter:** add it to `--chapters` in `scripts/build-site.sh`
+  (the panel's label follows), add its queries to `check.js`, and add
+  `content/chN.toml` (copy the structure of `ch3.toml`; give its topics
+  `practice` lists for the mastery map). The modes pick it up; the panel's
+  footer lists the chapters that have teaching content. `PRACTICE_FOR` in
+  `site/modes.js` lists the examples that get "Practice one like this",
+  and `PRACTICE_CHAPTER` in `site/engine.js` the chapter of each kind of
+  practice problem.
 - **The student notes:** run `build.py` on `output/web` as well (it takes
   `--site`). It reads only the pages that are built, so it follows the
   release list by itself. Two things to settle first: the first search costs

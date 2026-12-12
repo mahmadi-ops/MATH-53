@@ -19,6 +19,7 @@ key = "matrix-product"
 name = "The product of two matrices"
 section = "sec-matrix-multiplication"
 units = ["def-matrix-product", "rem-product-size", "thm-ij-entry-of-product", "eg-ab-not-ba"]
+practice = ["product"]
 
 [[topic]]
 key = "transpose"
@@ -31,6 +32,7 @@ key = "inverse"
 name = "Inverses and the inversion algorithm"
 section = "sec-inverse"
 units = ["def-inverse", "thm-two-by-two-inverse", "alg-matrix-inversion", "thm-inverses-transposes-products"]
+practice = ["inverse"]
 
 [[topic]]
 key = "elementary-matrices"
@@ -560,3 +562,53 @@ refs = ["rem-images-encryption", "def-invertible"]
 [styles]
 geometric = ["eg-rotation-three-shears", "eg-inverse-transformation", "rem-images-noncommutative"]
 rigorous = ["eg-sum-commutes", "eg-symmetric-combination", "eg-inverse-from-polynomial", "thm-inverse-unique"]
+
+# ------------------------------------------------- predict, explore, explain
+# (See content/ch3.toml for the fields.)
+
+[[explore]]
+id = "pe4-order"
+topic = "matrix-product"
+section = "sec-matrix-multiplication"
+title = '''Does the order of two transformations matter?'''
+setup = '''Let \(R = \begin{bmatrix} 0 & -1 \\ 1 & 0 \end{bmatrix}\), the rotation through \(90^\circ\), and \(S = \begin{bmatrix} 1 & k \\ 0 & 1 \end{bmatrix}\), a horizontal shear. Shearing first and then rotating has the matrix \(RS\); rotating first and then shearing has the matrix \(SR\). The slider "order" switches between the two.'''
+predict = '''Do \(RS\) and \(SR\) send the unit square to the same place?'''
+choices = [
+'''Yes, always: the same two moves are made''',
+'''Only when \(k = 0\), when the shear does nothing''',
+'''Never, whatever \(k\) is''',
+'''Yes, up to a reflection''',
+]
+answer = 1
+feedback = [
+'''The same moves in a different order can end in different places: with \(k = 1\), \(RS\vec{e}_2 = \begin{bmatrix} -1 \\ 1 \end{bmatrix}\) but \(SR\vec{e}_2 = \begin{bmatrix} -1 \\ 0 \end{bmatrix}\).''',
+'''Right. \(RS = \begin{bmatrix} 0 & -1 \\ 1 & k \end{bmatrix}\) and \(SR = \begin{bmatrix} k & -1 \\ 1 & 0 \end{bmatrix}\) are equal only when \(k = 0\).''',
+'''With \(k = 0\) the shear is the identity, and \(RS = SR = R\). For every other \(k\) the two orders differ.''',
+'''The two images are not mirror images in general. Compare the matrices: \(RS = \begin{bmatrix} 0 & -1 \\ 1 & k \end{bmatrix}\) and \(SR = \begin{bmatrix} k & -1 \\ 1 & 0 \end{bmatrix}\).''',
+]
+params = [
+  { name = "k", label = "k", min = -2, max = 2, step = 0.5, start = 1 },
+  { name = "o", label = "order (0: the shear first, RS; 1: the rotation first, SR)", min = 0, max = 1, step = 1, start = 0 },
+]
+matrix = ["o*k", "-1", "1", "(1-o)*k"]
+show = ["matrix", "images"]
+explore = '''Set \(k = 1\) and switch the order between 0 and 1; then try \(k = 0\).'''
+explain = '''Composing matrix transformations multiplies their matrices, with the transformation done first on the right: shearing first and then rotating is \(R(S\vec{x}) = (RS)\vec{x}\). Multiplying out, \(RS = \begin{bmatrix} 0 & -1 \\ 1 & k \end{bmatrix}\) and \(SR = \begin{bmatrix} k & -1 \\ 1 & 0 \end{bmatrix}\): they differ unless \(k = 0\). Matrix multiplication is not commutative: \(AB\) and \(BA\) are usually different, even when both exist.'''
+refs = ["eg-ab-not-ba", "def-matrix-product", "def-composition"]
+
+[explore.followup]
+question = '''Which of these pairs of \(2 \times 2\) matrices always commute, \(AB = BA\)?'''
+choices = [
+'''Any two rotations of the plane''',
+'''A rotation and a shear''',
+'''Any two matrices with the same determinant''',
+'''Any two invertible matrices''',
+]
+answer = 0
+feedback = [
+'''Right. Rotating through \(\alpha\) and then through \(\beta\) is rotating through \(\alpha + \beta\), in either order: \(R_\alpha R_\beta = R_\beta R_\alpha = R_{\alpha + \beta}\).''',
+'''Not quite: this activity shows a rotation and a shear that do not commute, for \(k \neq 0\).''',
+'''Not quite. \(R\) and \(S\) here both have determinant 1, and \(RS \neq SR\) for \(k \neq 0\).''',
+'''Not quite. \(R\) and \(S\) here are both invertible, and \(RS \neq SR\) for \(k \neq 0\).''',
+]
+review = ["eg-ab-not-ba", "def-commute"]

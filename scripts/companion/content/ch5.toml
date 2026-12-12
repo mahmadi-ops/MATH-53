@@ -26,18 +26,21 @@ key = "col-rank"
 name = "Column space and rank"
 section = "sec-column-null-space"
 units = ["def-column-space", "obs-rank-is-pivots", "eg-rank-column-space"]
+practice = ["bases"]
 
 [[topic]]
 key = "nul-ker"
 name = "Null space and kernel"
 section = "sec-column-null-space"
 units = ["def-null-space", "def-kernel", "obs-kernel-is-null-space", "eg-null-space"]
+practice = ["bases"]
 
 [[topic]]
 key = "rank-nullity"
 name = "Rank and nullity"
 section = "sec-column-null-space"
 units = ["thm-rank-nullity", "eg-rank-nullity", "thm-imt-continued"]
+practice = ["bases"]
 
 # ----------------------------------------------------------------- hints
 
@@ -393,3 +396,60 @@ refs = ["def-column-space", "obs-rank-is-pivots"]
 [styles]
 geometric = ["eg-subspace-or-not", "eg-subspaces-of-r3", "eg-two-bases", "eg-null-space-and-kernel"]
 rigorous = ["eg-subspace-contains-zero", "thm-bases-same-size", "thm-spanning-vs-independent"]
+
+# ------------------------------------------------- predict, explore, explain
+# (See content/ch3.toml for the fields.)
+
+[[explore]]
+id = "pe5-col-nul"
+topic = "nul-ker"
+section = "sec-column-null-space"
+name = "A"
+title = '''Which moves: the column space or the null space?'''
+setup = '''Let \(A = \begin{bmatrix} 1 & k \\ 2 & 2k \end{bmatrix}\). The picture shows \(\operatorname{Col} A\) (olive), \(\operatorname{Nul} A\) (deep wine), and a vector \(\vec{x}\) of length 1 at the angle \(\alpha\) with its image \(A\vec{x}\).'''
+predict = '''As \(k\) changes, which of \(\operatorname{Col} A\) and \(\operatorname{Nul} A\) move?'''
+choices = [
+'''Both move''',
+'''Only \(\operatorname{Col} A\)''',
+'''Only \(\operatorname{Nul} A\)''',
+'''Neither''',
+]
+answer = 2
+feedback = [
+'''\(\operatorname{Col} A\) stays put: both columns, \(\begin{bmatrix} 1 \\ 2 \end{bmatrix}\) and \(k\begin{bmatrix} 1 \\ 2 \end{bmatrix}\), lie on the same line for every \(k\).''',
+'''It is the other way round: the columns are \(\begin{bmatrix} 1 \\ 2 \end{bmatrix}\) and \(k\begin{bmatrix} 1 \\ 2 \end{bmatrix}\), so \(\operatorname{Col} A\) is always the line through \(\begin{bmatrix} 1 \\ 2 \end{bmatrix}\), while \(\operatorname{Nul} A\) turns with \(k\).''',
+'''Right. The columns always lie on the line through \(\begin{bmatrix} 1 \\ 2 \end{bmatrix}\), while the inputs sent to \(\vec{0}\) change with \(k\).''',
+'''Watch the deep wine line as \(k\) moves: \(\operatorname{Nul} A\) is the line through \(\begin{bmatrix} -k \\ 1 \end{bmatrix}\), which turns with \(k\).''',
+]
+params = [
+  { name = "k", label = "k", min = -2, max = 2, step = 0.25, start = 1 },
+  { name = "a", label = "α (the vector x)", min = 0, max = 355, step = 5, start = 60, unit = "°" },
+]
+matrix = ["1", "k", "2", "2*k"]
+columns = ["Ae₁", "Ae₂"]
+lines = [
+  { through = ["1", "2"], label = "Col A", color = "olive" },
+  { through = ["-k", "1"], label = "Nul A", color = "wine" },
+]
+vectors = [{ at = ["cos(a*deg)", "sin(a*deg)"], label = "x", image = "Ax" }]
+show = ["matrix", "outputs"]
+explore = '''Move \(k\) and watch the two lines. Then turn \(\vec{x}\) with \(\alpha\): where is \(A\vec{x}\), and when is it \(\vec{0}\)?'''
+explain = '''Both columns are multiples of \(\begin{bmatrix} 1 \\ 2 \end{bmatrix}\), so every output \(A\vec{x}\) is too: \(\operatorname{Col} A\) is the line through \(\begin{bmatrix} 1 \\ 2 \end{bmatrix}\) whatever \(k\) is, and the rank is 1. The two equations of \(A\vec{x} = \vec{0}\) both say \(x_1 + kx_2 = 0\), so \(\operatorname{Nul} A\) is the line through \(\begin{bmatrix} -k \\ 1 \end{bmatrix}\), which turns as \(k\) changes. The rank and the nullity add up to the number of columns: \(1 + 1 = 2\).'''
+refs = ["def-column-space", "def-null-space", "thm-rank-nullity"]
+
+[explore.followup]
+question = '''For which \(k\) is \(\operatorname{Nul} A\) the same line as \(\operatorname{Col} A\)?'''
+choices = [
+'''For no \(k\)''',
+'''For \(k = -\frac{1}{2}\)''',
+'''For \(k = 2\)''',
+'''For every \(k\)''',
+]
+answer = 1
+feedback = [
+'''Not quite. \(\begin{bmatrix} -k \\ 1 \end{bmatrix}\) is a multiple of \(\begin{bmatrix} 1 \\ 2 \end{bmatrix}\) when \(-2k = 1\).''',
+'''Right. For \(k = -\frac{1}{2}\), \(\begin{bmatrix} -k \\ 1 \end{bmatrix} = \begin{bmatrix} \frac{1}{2} \\ 1 \end{bmatrix} = \frac{1}{2}\begin{bmatrix} 1 \\ 2 \end{bmatrix}\): \(A\) sends every one of its outputs to \(\vec{0}\), so \(A^2 = 0\).''',
+'''Not quite. For \(k = 2\), \(\operatorname{Nul} A\) is the line through \(\begin{bmatrix} -2 \\ 1 \end{bmatrix}\), at right angles to \(\operatorname{Col} A\), not the same line.''',
+'''Not quite. Move \(k\): the two lines are different except for one value of \(k\).''',
+]
+review = ["def-null-space", "eg-null-space"]

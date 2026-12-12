@@ -138,8 +138,8 @@ async function loadData() {
     app.chapters = chapters.map(Number);
     app.scopeText = chapters.length ? chapterList(chapters) : "the notes";
     const taught = [...new Set(app.content.topics.map((t) => t.chapter))];
-    $("scope").textContent = `Searches ${app.scopeText} of the notes (a prototype: more chapters to come).` +
-        (taught.length ? ` Hints, quizzes and other teaching content: ${chapterList(taught)} for now.` : "");
+    $("scope").textContent = `Searches ${app.scopeText} of the notes (a prototype).` +
+        (taught.length ? ` Hints, quizzes and other teaching content: ${chapterList(taught)}.` : "");
 }
 
 // --------------------------------------------------------------- the model

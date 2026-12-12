@@ -996,7 +996,8 @@ const plainText = (t) => String(t || "").replace(/\\\(\\R\^n\\\)/g, "Rⁿ").repl
 // segments and in words, grouped by section, with a suggested next step.
 function masteryView(app, s) {
     const { el } = app;
-    const map = masteryMap(s, app.content, { section: app.ctx.sec });
+    const chapter = currentChapter(app);
+    const map = masteryMap(s, app.content, { section: app.ctx.sec, chapter });
     const view = el("section", { class: "mastery", "aria-labelledby": "mastery-title" }, el("h3", { id: "mastery-title", class: "results-heading" }, "Mastery map"));
     if (!map.rows.length) {
         view.append(el("p", {}, "There are no topics yet for the chapters searched."));
@@ -1009,26 +1010,37 @@ function masteryView(app, s) {
 
     const sectionName = new Map();
     for (const u of app.index.units) if (u.sec && !sectionName.has(u.sec)) sectionName.set(u.sec, u.section);
-    const groups = new Map();
+    // One group per chapter (open for the chapter being read, or when there
+    // is only one), and within it one list per section.
+    const chapters = new Map();
     for (const r of map.rows) {
-        if (!groups.has(r.topic.section)) groups.set(r.topic.section, []);
-        groups.get(r.topic.section).push(r);
+        const ch = r.topic.chapter || 0;
+        if (!chapters.has(ch)) chapters.set(ch, new Map());
+        const secs = chapters.get(ch);
+        if (!secs.has(r.topic.section)) secs.set(r.topic.section, []);
+        secs.get(r.topic.section).push(r);
     }
-    for (const [sec, rows] of groups) {
-        const list = el("ul", { class: "mastery-list" });
-        for (const r of rows) {
-            const t = r.topic;
-            const meter = el("span", { class: "meter", "aria-hidden": "true" }, ...[0, 1, 2].map((i) => el("span", { class: i < SEGMENTS[r.state] ? "seg on" : "seg" })));
-            const go = el("button", { type: "button", class: "tiny", "aria-label": `${ACTION[r.state]}: concept questions on ${t.name}` }, ACTION[r.state]);
-            go.addEventListener("click", () => app.setMode("quiz", { topic: t.key }));
-            const li = el("li", { class: `topic-row state-${r.state}` },
-                el("div", { class: "topic-head" }, el("span", { class: "topic-name" }, t.name), meter),
-                el("p", { class: "topic-state" }, el("strong", {}, STATES[r.state]), r.notes && r.notes.length ? ` (${r.notes.join("; ")})` : ""),
-                el("p", { class: "evidence" }, evidenceText(r)),
-                el("div", { class: "actions" }, go));
-            list.append(li);
-        }
-        view.append(el("h4", { class: "mastery-section math" }, sectionName.get(sec) || sec), list);
+    const row = (r) => {
+        const t = r.topic;
+        const meter = el("span", { class: "meter", "aria-hidden": "true" }, ...[0, 1, 2].map((i) => el("span", { class: i < SEGMENTS[r.state] ? "seg on" : "seg" })));
+        const go = el("button", { type: "button", class: "tiny", "aria-label": `${ACTION[r.state]}: concept questions on ${t.name}` }, ACTION[r.state]);
+        go.addEventListener("click", () => app.setMode("quiz", { topic: t.key }));
+        return el("li", { class: `topic-row state-${r.state}` },
+            el("div", { class: "topic-head" }, el("span", { class: "topic-name" }, t.name), meter),
+            el("p", { class: "topic-state" }, el("strong", {}, STATES[r.state]), r.notes && r.notes.length ? ` (${r.notes.join("; ")})` : ""),
+            el("p", { class: "evidence" }, evidenceText(r)),
+            el("div", { class: "actions" }, go));
+    };
+    for (const [ch, secs] of chapters) {
+        const rows = [...secs.values()].flat();
+        const c = { new: 0, review: 0, developing: 0, demonstrated: 0 };
+        for (const r of rows) c[r.state]++;
+        const strip = el("span", { class: "chapter-strip", "aria-hidden": "true" }, ...rows.map((r) => el("span", { class: `tile state-${r.state}` })));
+        const summary = el("summary", {}, el("span", { class: "chapter-name" }, ch ? `Chapter ${ch}` : "Topics", ch === chapter ? " (the chapter you are reading)" : ""), " ", strip,
+            el("span", { class: "chapter-counts" }, ["demonstrated", "developing", "review", "new"].filter((k) => c[k]).map((k) => `${c[k]} ${STATES[k].toLowerCase()}`).join(", ")));
+        const group = el("details", { class: "mastery-chapter", open: chapters.size === 1 || ch === chapter || (!chapter && ch === [...chapters.keys()][0]) }, summary);
+        for (const [sec, list] of secs) group.append(el("h4", { class: "mastery-section math" }, sectionName.get(sec) || sec), el("ul", { class: "mastery-list" }, ...list.map(row)));
+        view.append(group);
     }
     return view;
 }

@@ -13,18 +13,21 @@ key = "cofactor"
 name = "Minors, cofactors and cofactor expansion"
 section = "sec-cofactor-expansion"
 units = ["def-minor-cofactor", "def-cofactor-expansion", "rem-choose-row-with-zeros", "thm-triangular-determinant"]
+practice = ["determinant"]
 
 [[topic]]
 key = "det-row-ops"
 name = "Determinants and row operations"
 section = "sec-determinants-row-operations"
 units = ["thm-row-ops-determinant", "eg-det-by-row-reduction", "thm-det-scalar-multiple"]
+practice = ["determinant"]
 
 [[topic]]
 key = "det-rules"
 name = "Determinants of products, inverses and transposes"
 section = "sec-determinants-inverses-products"
 units = ["thm-det-nonzero-iff-invertible", "thm-det-product", "cor-det-inverse", "thm-det-transpose"]
+practice = ["det-rules"]
 
 [[topic]]
 key = "det-volume"
@@ -365,3 +368,52 @@ refs = ["thm-volume-det", "rem-why-det"]
 [styles]
 geometric = ["eg-volume-scaling", "eg-polar-jacobian", "rem-why-det", "lem-image-parallelepiped"]
 rigorous = ["eg-noninvertible-product", "eg-det-elementary-product"]
+
+# ------------------------------------------------- predict, explore, explain
+# (See content/ch3.toml for the fields.)
+
+[[explore]]
+id = "pe6-row-scaling"
+topic = "det-volume"
+section = "sec-determinant-volume"
+title = '''Scaling a row: what happens to the area?'''
+setup = '''Start from \(A = \begin{bmatrix} 2 & 1 \\ 1 & 3 \end{bmatrix}\), with \(\det A = 5\), and multiply its first row by \(k\): the new matrix is \(\begin{bmatrix} 2k & k \\ 1 & 3 \end{bmatrix}\). Its columns are the sides of the image of the unit square.'''
+predict = '''When the first row is multiplied by \(k\), the area of the image of the unit square is multiplied by'''
+choices = [
+'''\(k\)''',
+'''\(|k|\)''',
+'''\(k^2\)''',
+'''nothing: it stays 5''',
+]
+answer = 1
+feedback = [
+'''An area is never negative. The determinant is multiplied by \(k\); the area, its absolute value, by \(|k|\). For \(k < 0\) the picture is flipped over.''',
+'''Right. The determinant becomes \(5k\), and the area is \(|5k| = 5|k|\).''',
+'''Only one row is scaled, so there is only one factor of \(k\): the determinant becomes \(5k\). Scaling both rows, the whole matrix, would multiply it by \(k^2\).''',
+'''Try \(k = 2\): the area doubles to 10. Multiplying a row by \(k\) multiplies the determinant by \(k\).''',
+]
+params = [
+  { name = "k", label = "k", min = -2, max = 2, step = 0.25, start = 1 },
+]
+matrix = ["2*k", "k", "1", "3"]
+show = ["matrix", "images", "det"]
+explore = '''Move \(k\) from 1 to 2, then through 0 to negative values. Watch the area and the sign of the determinant.'''
+explain = '''Multiplying a row by \(k\) multiplies the determinant by \(k\), so the new determinant is \(5k\). The area of the image of the unit square is the absolute value of the determinant, \(5|k|\). In the picture, scaling the first row multiplies the first coordinate of every output by \(k\): the image is stretched horizontally by the factor \(|k|\), flipped over when \(k < 0\), and flattened onto the \(y\)-axis when \(k = 0\).'''
+refs = ["thm-row-ops-determinant", "thm-volume-det", "eg-volume-scaling"]
+
+[explore.followup]
+question = '''For a \(2 \times 2\) matrix \(A\), what is \(\det(3A)\)?'''
+choices = [
+'''\(3\det A\)''',
+'''\(6\det A\)''',
+'''\(9\det A\)''',
+'''\(\det A\)''',
+]
+answer = 2
+feedback = [
+'''Not quite: \(3A\) multiplies both rows by 3, and each row contributes a factor of 3.''',
+'''Not quite: the two factors of 3 multiply, they do not add.''',
+'''Right: each of the two rows is multiplied by 3, so \(\det(3A) = 3^2\det A\). In general \(\det(kA) = k^n\det A\) for an \(n \times n\) matrix.''',
+'''Not quite: \(3A\) stretches every area by \(3 \times 3 = 9\).''',
+]
+review = ["thm-det-scalar-multiple", "thm-row-ops-determinant"]
