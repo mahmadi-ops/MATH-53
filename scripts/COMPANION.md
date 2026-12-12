@@ -97,9 +97,10 @@ To see how well it finds things, run the sample questions and problems of
 node scripts/companion/check.js output/full/companion
 ```
 
-It prints, for each query, where the expected unit landed. On Chapter 1:
-19 of 20 questions and 17 of 20 problems have an expected unit in the top
-three, and all off-topic queries come out weak. Add queries for each new
+It prints, for each query, where the expected unit landed. On Chapter 1,
+with the published model (December 12, 2026): 18 of 20 questions and 17 of
+20 problems have an expected unit in the top three, and all 11 off-topic
+queries come out weak. Add queries for each new
 chapter; while a chapter is not searched, its questions belong with the
 off-topic ones.
 
