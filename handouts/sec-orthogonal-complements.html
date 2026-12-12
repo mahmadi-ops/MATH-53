@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<!--********************************************-->
+<!--*       Generated from PreTeXt source      *-->
+<!--*                                          *-->
+<!--*         https://pretextbook.org          *-->
+<!--*                                          *-->
+<!--********************************************-->
+<html lang="en-US" dir="ltr">
+<!--******************************************-->
+<!--*  Authored with PreTeXt                 *-->
+<!--*  pretextbook.org                       *-->
+<!--*  Theme: denver                         *-->
+<!--*  Palette:                              *-->
+<!--******************************************-->
+<head xmlns:og="http://ogp.me/ns#" xmlns:book="https://ogp.me/ns/book#">
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>Orthogonal Complements and the Matrix Transpose</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link rel="stylesheet" href="_static/pretext/fonts/material-symbols-outlined.css">
+<link href="_static/pretext/css/theme.css" rel="stylesheet" type="text/css">
+<style>
+@counter-style ptx-marker-1 { system: extends lower-alpha; prefix: '('; suffix: ') '; }
+@counter-style ptx-marker-2 { system: extends upper-roman; prefix: '('; suffix: ') '; }
+@counter-style ptx-marker-3 { system: extends upper-roman; prefix: ''; suffix: ' '; }
+</style>
+<link rel="stylesheet" type="text/css" href="external/custom.css">
+<link rel="stylesheet" type="text/css" href="external/handouts.css">
+<link rel="stylesheet" type="text/css" href="external/handouts-workspace.css">
+<script type="module">import { startMathJax } from './_static/pretext/js/dist/mathjax_startup.js';
+startMathJax({
+hasWebworkReps: false,
+hasSage: true,
+isReact: false,
+htmlPresentation: false,
+lang: "en-US",
+});
+</script><script defer data-pretext-mathjax="true" onerror="this.dataset.loadFailed = 'true';" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script><meta name="Keywords" content="Authored in PreTeXt">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta property="og:type" content="book">
+<meta name="twitter:title" content="MATH 53 Lecture Handouts">
+<meta property="og:title" content="MATH 53 Lecture Handouts">
+<meta property="book:title" content="MATH 53 Lecture Handouts">
+<meta name="twitter:description" content="Lecture handouts for Santa Clara University's MATH 53.">
+<meta property="og:description" content="Lecture handouts for Santa Clara University's MATH 53.">
+<meta name="twitter:card" content="summary">
+<script src="_static/pretext/js/jquery.min.js"></script><script src="_static/pretext/js/dist/pretext-core.js?v=2.56"></script><script src="_static/pretext/js/dist/pretext-read-aloud.js?v=2.56"></script><!--** eBookCongig is necessary to configure interactive       **-->
+<!--** Runestone components to run locally in reader's browser **-->
+<!--** No external communication:                              **-->
+<!--**     log level is 0, Runestone Services are disabled     **-->
+<script type="text/javascript">
+eBookConfig = {};
+eBookConfig.useRunestoneServices = false;
+eBookConfig.host = 'http://127.0.0.1:8000';
+eBookConfig.course = 'PTX_Course_Title_Here';
+eBookConfig.basecourse = 'PTX_Base_Course';
+eBookConfig.isLoggedIn = false;
+eBookConfig.email = '';
+eBookConfig.isInstructor = false;
+eBookConfig.logLevel = 0;
+eBookConfig.username = '';
+eBookConfig.readings = null;
+eBookConfig.activities = null;
+eBookConfig.downloadsEnabled = false;
+eBookConfig.allow_pairs = false;
+eBookConfig.enableScratchAC = false;
+eBookConfig.build_info = "";
+eBookConfig.python3 = null;
+eBookConfig.runestone_version = '8.4.5';
+eBookConfig.jobehost = '';
+eBookConfig.proxyuri_runs = '';
+eBookConfig.proxyuri_files = '';
+eBookConfig.enable_chatcodes =  false;
+</script>
+<!--*** Runestone Services ***-->
+<script src="_static/prefix-runtime.a0088f9add41fca6.bundle.js"></script><script src="_static/prefix-23.7d27cb317c36911a.bundle.js"></script><script src="_static/prefix-runestone.c97e392d8ab1b208.bundle.js"></script><link rel="stylesheet" type="text/css" href="_static/prefix-runestone.52ceae47a9e6e8ed.css">
+<script src="_static/pretext/js/dist/diagcess/diagcess.js"></script><script src="_static/pretext/js/dist/lti_iframe_resizer.js"></script><script src="https://sagecell.sagemath.org/static/embedded_sagecell.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/lunr.js/2.3.9/lunr.min.js" integrity="sha512-4xUl/d6D6THrAnXAwGajXkoWaeMNwEKK4iNfq5DotEbLPAfk6FSxSP3ydNxqDgCw1c/0Z1Jg6L8h2j+++9BZmg==" crossorigin="anonymous" referrerpolicy="no-referrer"></script><script src="lunr-pretext-search-index.js" async=""></script><script src="_static/pretext/js/dist/pretext_search.js"></script><!--knowl.js code controls Sage Cells within knowls--><script>sagecellEvalName='Evaluate (Sage)';
+</script>
+</head>
+<body id="math53-handouts" class="pretext book ignore-math">
+<a class="assistive" href="#ptx-content">Skip to main content</a><header id="ptx-masthead" class="ptx-masthead" role="banner"><div class="ptx-banner"><div class="title-container">
+<div class="heading ptx-banner-heading"><a href="math53-handouts.html"><span class="title">MATH 53 Lecture Handouts</span></a></div>
+<p class="byline"></p>
+</div></div></header><nav id="ptx-navbar" class="ptx-navbar navbar"><div class="ptx-navbar-contents">
+<button id="ptx-toc-toggle" type="button" aria-controls="ptx-sidebar" class="toc-toggle button" title="Contents"><span class="icon material-symbols-outlined" aria-hidden="true">&#xe5d2;</span><span class="name">Contents</span></button><div class="ptx-search-box">
+<div class="ptx-search-widget"><button id="ptx-search-button" type="button" class="ptx-search-button button" title="Search Book"><span class="icon material-symbols-outlined" aria-hidden="true">&#xe8b6;</span><span class="name">Search Book</span></button></div>
+<dialog id="ptx-search-dialog" class="ptx-dialog ptx-search-dialog"><div class="ptx-search-dialog-controls">
+<input aria-label="Search term" id="ptx-search-terms" class="ptx-search-terms" type="text" name="terms" placeholder="Search terms"><button aria-label="Close" id="ptx-search-close" class="ptx-search-close"><span class="icon material-symbols-outlined" aria-hidden="true">&#xe5cd;</span></button>
+</div>
+<div id="ptx-search-status" class="ptx-search-status" aria-live="polite" aria-atomic="true"></div>
+<h2 class="heading ptx-search-results-heading">Search Results: </h2>
+<div id="ptx-search-empty" class="ptx-search-empty"><span>No results.</span></div>
+<ol id="ptx-search-results" class="ptx-search-results"></ol></dialog>
+</div>
+<span class="nav-other-controls"><button id="ptx-read-aloud-button" class="ptx-read-aloud-button button" title="Read aloud" aria-expanded="false"><span class="icon material-symbols-outlined" aria-hidden="true">&#xf1bc;</span><span class="name">Read aloud</span></button><div id="ptx-read-aloud-player" class="ptx-read-aloud-player" hidden="hidden" role="group" aria-label="Read aloud">
+<button id="ptx-read-aloud-prev" class="button" title="Previous sentence"><span class="icon material-symbols-outlined" aria-hidden="true">&#xe045;</span></button><button id="ptx-read-aloud-toggle" class="ptx-read-aloud-toggle button" title="Play"><span class="ptx-read-aloud-icon-play"><span class="icon material-symbols-outlined" aria-hidden="true">&#xe037;</span></span><span class="ptx-read-aloud-icon-pause"><span class="icon material-symbols-outlined" aria-hidden="true">&#xe034;</span></span></button><button id="ptx-read-aloud-next" class="button" title="Next sentence"><span class="icon material-symbols-outlined" aria-hidden="true">&#xe044;</span></button><a id="ptx-read-aloud-continue" class="ptx-read-aloud-continue button" hidden="hidden">Continue<span class="icon material-symbols-outlined" aria-hidden="true">&#xe037;</span></a><button id="ptx-read-aloud-settings-button" class="ptx-read-aloud-settings-button button" title="Reading settings"><span class="icon material-symbols-outlined" aria-hidden="true">&#xe429;</span></button>
+</div>
+<dialog class="ptx-dialog ptx-read-aloud-settings-popup" id="ptx-read-aloud-settings-popup"><div class="ptx-readability-options-popup-controls">
+<h2 class="heading">Read aloud settings</h2>
+<button class="ptx-read-aloud-settings-close-button button" id="ptx-read-aloud-settings-close-button" title="Close"><span class="icon material-symbols-outlined" aria-hidden="true">&#xe5cd;</span></button>
+</div>
+<div class="ptx-readability-options-group">
+<label for="ptx-read-aloud-voice"><span class="icon material-symbols-outlined" aria-hidden="true">&#xe91f;</span><span>Voice</span></label><select id="ptx-read-aloud-voice"></select><label class="ptx-readability-slider-label" for="ptx-read-aloud-rate"><span class="icon material-symbols-outlined" aria-hidden="true">&#xe9e4;</span><span>Reading speed</span><output id="ptx-read-aloud-rate-value" for="ptx-read-aloud-rate">1×</output></label><input type="range" id="ptx-read-aloud-rate" min="0.5" max="2" step="0.1" value="1"><label for="ptx-read-aloud-asides"><span class="icon material-symbols-outlined" aria-hidden="true">&#xe5d7;</span><span>Collapsed content</span></label><select id="ptx-read-aloud-asides"><option value="skip">Announce, do not read</option>
+<option value="read">Read automatically</option></select><label for="ptx-read-aloud-autoscroll"><input type="checkbox" id="ptx-read-aloud-autoscroll" checked><span>Follow along (auto-scroll)</span></label><label for="ptx-read-aloud-autocontinue"><input type="checkbox" id="ptx-read-aloud-autocontinue"><span>Continue to the next page automatically</span></label>
+</div></dialog><button id="ptx-readability-options-button" class="ptx-readability-options-button button" title="Readability settings"><span class="icon material-symbols-outlined" aria-hidden="true">&#xf6f1;</span><span class="name">Readability settings</span></button><dialog class="ptx-dialog ptx-readability-options-popup" id="ptx-readability-options-popup"><div class="ptx-readability-options-popup-controls">
+<h2 class="heading">Readability settings</h2>
+<button class="ptx-readability-options-close-button button" id="ptx-readability-options-close-button" title="Close"><span class="icon material-symbols-outlined" aria-hidden="true">&#xe5cd;</span></button>
+</div>
+<div class="ptx-readability-options-group">
+<label class="ptx-readability-slider-label" for="ptx-readability-line-height"><span class="icon material-symbols-outlined" aria-hidden="true">&#xe240;</span><span>Line height</span><output id="ptx-readability-line-height-value" for="ptx-readability-line-height">1.35</output></label><input type="range" id="ptx-readability-line-height" min="1.10" max="3" step="0.05" value="1.35">
+</div>
+<div class="ptx-readability-options-group">
+<label class="ptx-readability-slider-label" for="ptx-readability-font-size"><span class="icon material-symbols-outlined" aria-hidden="true">&#xe245;</span><span>Content font size</span><output id="ptx-readability-font-size-value" for="ptx-readability-font-size">100%</output></label><input type="range" id="ptx-readability-font-size" min="0.8" max="1.5" step="0.05" value="1">
+</div>
+<fieldset class="ptx-readability-options-group ptx-readability-options-group-theme">
+<legend>Theme</legend>
+<label for="ptx-readability-theme-system"><input type="radio" name="ptx-readability-theme" id="ptx-readability-theme-system" value="system"><span class="icon material-symbols-outlined" aria-hidden="true">&#xe1ab;</span><span>System</span></label><label for="ptx-readability-theme-light"><input type="radio" name="ptx-readability-theme" id="ptx-readability-theme-light" value="light"><span class="icon material-symbols-outlined" aria-hidden="true">&#xe518;</span><span>Light</span></label><label for="ptx-readability-theme-dark"><input type="radio" name="ptx-readability-theme" id="ptx-readability-theme-dark" value="dark"><span class="icon material-symbols-outlined" aria-hidden="true">&#xe51c;</span><span>Dark</span></label>
+</fieldset>
+<fieldset class="ptx-readability-options-group">
+<legend>Assistive technologies</legend>
+<label for="ptx-readability-accessible-permalinks"><input type="checkbox" id="ptx-readability-accessible-permalinks"><span>🔗</span><span>Expose permalinks</span></label>
+</fieldset>
+<div class="ptx-readability-options-group"><button type="button" class="ptx-readability-reset-button button" id="ptx-readability-reset-button"><span class="icon material-symbols-outlined" aria-hidden="true">&#xf053;</span><span class="name">Reset All</span></button></div></dialog></span><span class="treebuttons"><a class="previous-button button" href="sec-dot-product-rn.html" title="Previous"><span class="icon material-symbols-outlined" aria-hidden="true">&#xe5cb;</span><span class="name">Prev</span></a><a class="up-button button" href="ch-orthogonality.html" title="Up"><span class="icon material-symbols-outlined" aria-hidden="true">&#xe5ce;</span><span class="name">Up</span></a><a class="next-button button" href="sec-orthogonal-bases-projections.html" title="Next"><span class="name">Next</span><span class="icon material-symbols-outlined" aria-hidden="true">&#xe5cc;</span></a></span>
+</div></nav><div id="latex-macros" class="hidden-content process-math" style="display:none"><span class="process-math">\(\newcommand{\real}{\Bbb R}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\lt}{&lt;}
+\newcommand{\gt}{&gt;}
+\newcommand{\amp}{&amp;}
+\definecolor{fillinmathshade}{gray}{0.9}
+\newcommand{\fillinmath}[1]{\mathchoice{\colorbox{fillinmathshade}{$\displaystyle     \phantom{\,#1\,}$}}{\colorbox{fillinmathshade}{$\textstyle        \phantom{\,#1\,}$}}{\colorbox{fillinmathshade}{$\scriptstyle      \phantom{\,#1\,}$}}{\colorbox{fillinmathshade}{$\scriptscriptstyle\phantom{\,#1\,}$}}}
+\)</span></div>
+<div class="ptx-page">
+<div id="ptx-sidebar" role="complementary" class="ptx-sidebar"><nav id="ptx-toc" tabindex="-1" aria-label="Contents" class="ptx-toc depth4 focused" data-preexpanded-levels="0" data-max-levels="4"><ul class="structural toc-item-list contains-active">
+<li class="toc-item toc-chapter">
+<div class="toc-title-box"><a href="ch-linear-systems.html" class="internal"><span class="codenumber">1</span> <span class="title">Systems of Linear Equations</span></a></div>
+<ul id="ptx-toc-group-ch-linear-systems" class="structural toc-item-list">
+<li class="toc-item toc-handout"><div class="toc-title-box"><a href="sec-systems-of-linear-equations.html" class="internal"><span class="codenumber">1.1</span> <span class="title">Systems of Linear Equations</span></a></div></li>
+<li class="toc-item toc-handout"><div class="toc-title-box"><a href="sec-elementary-operations.html" class="internal"><span class="codenumber">1.2</span> <span class="title">Elementary Operations</span></a></div></li>
+<li class="toc-item toc-handout"><div class="toc-title-box"><a href="sec-augmented-matrix.html" class="internal"><span class="codenumber">1.3</span> <span class="title">The Augmented Matrix and Echelon Forms</span></a></div></li>
+<li class="toc-item toc-handout"><div class="toc-title-box"><a href="sec-row-reduction.html" class="internal"><span class="codenumber">1.4</span> <span class="title">The Row Reduction Algorithm</span></a></div></li>
+<li class="toc-item toc-handout"><div class="toc-title-box"><a href="sec-polynomial-interpolation.html" class="internal"><span class="codenumber">1.5</span> <span class="title">A First Application: Polynomial Interpolation</span></a></div></li>
+<li class="toc-item toc-handout"><div class="toc-title-box"><a href="sec-further-applications.html" class="internal"><span class="codenumber">1.6</span> <span class="title">Further Applications: Heat, Levers, Triangles, and Magic Squares</span></a></div></li>
+</ul>
+</li>
+<li class="toc-item toc-chapter">
+<div class="toc-title-box"><a href="ch-vectors.html" class="internal"><span class="codenumber">2</span> <span class="title">Vectors in <span class="process-math">\(\R^n\)</span></span></a></div>
+<ul id="ptx-toc-group-ch-vectors" class="structural toc-item-list">
+<li class="toc-item toc-handout"><div class="toc-title-box"><a href="sec-vectors-in-rn.html" class="internal"><span class="codenumber">2.1</span> <span class="title">Vectors in <span class="process-math">\(\R^n\)</span></span></a></div></li>
+<li class="toc-item toc-handout"><div class="toc-title-box"><a href="sec-vector-form.html" class="internal"><span class="codenumber">2.2</span> <span class="title">Vector and Matrix Forms of a Linear System</span></a></div></li>
+<li class="toc-item toc-handout"><div class="toc-title-box"><a href="sec-homogeneous-systems.html" class="internal"><span class="codenumber">2.3</span> <span class="title">Homogeneous Systems</span></a></div></li>
+<li class="toc-item toc-handout"><div class="toc-title-box"><a href="sec-span.html" class="internal"><span class="codenumber">2.4</span> <span class="title">Span of a Set of Vectors</span></a></div></li>
+<li class="toc-item toc-handout"><div class="toc-title-box"><a href="sec-linear-independence.html" class="internal"><span class="codenumber">2.5</span> <span class="title">Linear Independence</span></a></div></li>
+</ul>
+</li>
+<li class="toc-item toc-chapter">
+<div class="toc-title-box"><a href="ch-linear-transformations.html" class="internal"><span class="codenumber">3</span> <span class="title">Linear Transformations</span></a></div>
+<ul id="ptx-toc-group-ch-linear-transformations" class="structural toc-item-list">
+<li class="toc-item toc-handout"><div class="toc-title-box"><a href="sec-transformations.html" class="internal"><span class="codenumber">3.1</span> <span class="title">Transformations and Linear Transformations</span></a></div></li>
+<li class="toc-item toc-handout"><div class="toc-title-box"><a href="sec-injections-surjections.html" class="internal"><span class="codenumber">3.2</span> <span class="title">One-to-One and Onto Transformations</span></a></div></li>
+<li class="toc-item toc-handout"><div class="toc-title-box"><a href="sec-special-transformations.html" class="internal"><span class="codenumber">3.3</span> <span class="title">Special Transformations of <span class="process-math">\(\R^2\)</span></span></a></div></li>
+</ul>
+</li>
+<li class="toc-item toc-chapter">
+<div class="toc-title-box"><a href="ch-matrix-algebra.html" class="internal"><span class="codenumber">4</span> <span class="title">Matrix Algebra</span></a></div>
+<ul id="ptx-toc-group-ch-matrix-algebra" class="structural toc-item-list">
+<li class="toc-item toc-handout"><div class="toc-title-box"><a href="sec-matrix-operations.html" class="internal"><span class="codenumber">4.1</span> <span class="title">Matrix Operations</span></a></div></li>
+<li class="toc-item toc-handout"><div class="toc-title-box"><a href="sec-matrix-multiplication.html" class="internal"><span class="codenumber">4.2</span> <span class="title">Matrix Multiplication</span></a></div></li>
+<li class="toc-item toc-handout"><div class="toc-title-box"><a href="sec-transpose.html" class="internal"><span class="codenumber">4.3</span> <span class="title">Matrix Transposition</span></a></div></li>
+<li class="toc-item toc-handout"><div class="toc-title-box"><a href="sec-inverse.html" class="internal"><span class="codenumber">4.4</span> <span class="title">The Inverse of a Matrix</span></a></div></li>
+<li class="toc-item toc-handout"><div class="toc-title-box"><a href="sec-elementary-matrices.html" class="internal"><span class="codenumber">4.5</span> <span class="title">Elementary Matrices</span></a></div></li>
+<li class="toc-item toc-handout"><div class="toc-title-box"><a href="sec-invertible-matrix-theorem.html" class="internal"><span class="codenumber">4.6</span> <span class="title">The Invertible Matrix Theorem</span></a></div></li>
+<li class="toc-item toc-handout"><div class="toc-title-box"><a href="sec-images-as-matrices.html" class="internal"><span class="codenumber">4.7</span> <span class="title">Digital Images as Matrices</span></a></div></li>
+</ul>
+</li>
+<li class="toc-item toc-chapter">
+<div class="toc-title-box"><a href="ch-subspaces.html" class="internal"><span class="codenumber">5</span> <span class="title">Subspaces, Basis, and Dimension</span></a></div>
+<ul id="ptx-toc-group-ch-subspaces" class="structural toc-item-list">
+<li class="toc-item toc-handout"><div class="toc-title-box"><a href="sec-subspaces.html" class="internal"><span class="codenumber">5.1</span> <span class="title">Subspaces</span></a></div></li>
+<li class="toc-item toc-handout"><div class="toc-title-box"><a href="sec-basis-dimension.html" class="internal"><span class="codenumber">5.2</span> <span class="title">Basis and Dimension</span></a></div></li>
+<li class="toc-item toc-handout"><div class="toc-title-box"><a href="sec-column-null-space.html" class="internal"><span class="codenumber">5.3</span> <span class="title">Column Space, Null Space, and Rank</span></a></div></li>
+</ul>
+</li>
+<li class="toc-item toc-chapter">
+<div class="toc-title-box"><a href="ch-determinants.html" class="internal"><span class="codenumber">6</span> <span class="title">Determinants</span></a></div>
+<ul id="ptx-toc-group-ch-determinants" class="structural toc-item-list">
+<li class="toc-item toc-handout"><div class="toc-title-box"><a href="sec-cofactor-expansion.html" class="internal"><span class="codenumber">6.1</span> <span class="title">Cofactor Expansion</span></a></div></li>
+<li class="toc-item toc-handout"><div class="toc-title-box"><a href="sec-determinants-row-operations.html" class="internal"><span class="codenumber">6.2</span> <span class="title">Determinants and Row Operations</span></a></div></li>
+<li class="toc-item toc-handout"><div class="toc-title-box"><a href="sec-determinants-inverses-products.html" class="internal"><span class="codenumber">6.3</span> <span class="title">Determinants of Inverses, Products, and Transposes</span></a></div></li>
+<li class="toc-item toc-handout"><div class="toc-title-box"><a href="sec-determinant-volume.html" class="internal"><span class="codenumber">6.4</span> <span class="title">An Application: The Determinant as Volume</span></a></div></li>
+</ul>
+</li>
+<li class="toc-item toc-chapter">
+<div class="toc-title-box"><a href="ch-vector-spaces.html" class="internal"><span class="codenumber">7</span> <span class="title">Vector Spaces</span></a></div>
+<ul id="ptx-toc-group-ch-vector-spaces" class="structural toc-item-list">
+<li class="toc-item toc-handout"><div class="toc-title-box"><a href="sec-vector-spaces.html" class="internal"><span class="codenumber">7.1</span> <span class="title">Vector Spaces</span></a></div></li>
+<li class="toc-item toc-handout"><div class="toc-title-box"><a href="sec-subspaces-of-vector-spaces.html" class="internal"><span class="codenumber">7.2</span> <span class="title">Subspaces and Bases in a Vector Space</span></a></div></li>
+<li class="toc-item toc-handout"><div class="toc-title-box"><a href="sec-isomorphisms.html" class="internal"><span class="codenumber">7.3</span> <span class="title">Linear Transformations and Isomorphisms</span></a></div></li>
+<li class="toc-item toc-handout"><div class="toc-title-box"><a href="sec-coordinates.html" class="internal"><span class="codenumber">7.4</span> <span class="title">Coordinates and Change of Basis</span></a></div></li>
+<li class="toc-item toc-handout"><div class="toc-title-box"><a href="sec-matrix-of-transformation.html" class="internal"><span class="codenumber">7.5</span> <span class="title">The Matrix of a Linear Transformation</span></a></div></li>
+<li class="toc-item toc-handout"><div class="toc-title-box"><a href="sec-superposition.html" class="internal"><span class="codenumber">7.6</span> <span class="title">A Plane of Cats: Linear Combinations of Images</span></a></div></li>
+<li class="toc-item toc-handout"><div class="toc-title-box"><a href="sec-recognition.html" class="internal"><span class="codenumber">7.7</span> <span class="title">Finding the Cat: A First Look at Image Recognition</span></a></div></li>
+</ul>
+</li>
+<li class="toc-item toc-chapter">
+<div class="toc-title-box"><a href="ch-eigenvalues.html" class="internal"><span class="codenumber">8</span> <span class="title">Eigenvalues and Eigenvectors (Spectral Theory)</span></a></div>
+<ul id="ptx-toc-group-ch-eigenvalues" class="structural toc-item-list">
+<li class="toc-item toc-handout"><div class="toc-title-box"><a href="sec-eigenvalues.html" class="internal"><span class="codenumber">8.1</span> <span class="title">Eigenvalues and Eigenvectors</span></a></div></li>
+<li class="toc-item toc-handout"><div class="toc-title-box"><a href="sec-diagonalization.html" class="internal"><span class="codenumber">8.2</span> <span class="title">Multiplicity, Eigenspaces, and Diagonalization</span></a></div></li>
+</ul>
+</li>
+<li class="toc-item toc-chapter">
+<div class="toc-title-box"><a href="ch-applications.html" class="internal"><span class="codenumber">9</span> <span class="title">Applications of Spectral Theory</span></a></div>
+<ul id="ptx-toc-group-ch-applications" class="structural toc-item-list">
+<li class="toc-item toc-handout"><div class="toc-title-box"><a href="sec-markov-chains.html" class="internal"><span class="codenumber">9.1</span> <span class="title">Markov Chains and Steady States</span></a></div></li>
+<li class="toc-item toc-handout"><div class="toc-title-box"><a href="sec-more-markov.html" class="internal"><span class="codenumber">9.2</span> <span class="title">Long-Run Behaviour: Two More Examples</span></a></div></li>
+<li class="toc-item toc-handout"><div class="toc-title-box"><a href="sec-epidemic-sage.html" class="internal"><span class="codenumber">9.3</span> <span class="title">Epidemic Dynamics</span></a></div></li>
+<li class="toc-item toc-handout"><div class="toc-title-box"><a href="sec-pagerank.html" class="internal"><span class="codenumber">9.4</span> <span class="title">The PageRank Algorithm: The 25 Billion Dollar Eigenvector</span></a></div></li>
+<li class="toc-item toc-handout"><div class="toc-title-box"><a href="sec-coupled-oscillators.html" class="internal"><span class="codenumber">9.5</span> <span class="title">Coupled Oscillators and Normal Modes</span></a></div></li>
+</ul>
+</li>
+<li class="toc-item toc-chapter contains-active">
+<div class="toc-title-box"><a href="ch-orthogonality.html" class="internal"><span class="codenumber">10</span> <span class="title">Orthogonality and Its Applications</span></a></div>
+<ul class="structural toc-item-list contains-active" id="ptx-toc-group-ch-orthogonality">
+<li class="toc-item toc-handout"><div class="toc-title-box"><a href="sec-dot-product-rn.html" class="internal"><span class="codenumber">10.1</span> <span class="title">The Dot Product in <span class="process-math">\(\R^n\)</span></span></a></div></li>
+<li class="toc-item toc-handout active"><div class="toc-title-box"><a href="sec-orthogonal-complements.html" class="internal"><span class="codenumber">10.2</span> <span class="title">Orthogonal Complements and the Matrix Transpose</span></a></div></li>
+<li class="toc-item toc-handout"><div class="toc-title-box"><a href="sec-orthogonal-bases-projections.html" class="internal"><span class="codenumber">10.3</span> <span class="title">Orthogonal Bases and Projections</span></a></div></li>
+<li class="toc-item toc-handout"><div class="toc-title-box"><a href="sec-gram-schmidt.html" class="internal"><span class="codenumber">10.4</span> <span class="title">Finding Orthogonal Bases</span></a></div></li>
+<li class="toc-item toc-handout"><div class="toc-title-box"><a href="sec-least-squares.html" class="internal"><span class="codenumber">10.5</span> <span class="title">Orthogonal Least Squares</span></a></div></li>
+</ul>
+</li>
+</ul></nav></div>
+<main class="ptx-main"><div id="ptx-content" class="ptx-content">
+<div class="print-preview-header">
+<h2 class="print-preview">Print preview</h2>
+<div class="print-controls">
+<button type="button" id="ptx-print-options-button" class="ptx-print-options-button button" title="Printing options"><span class="icon material-symbols-outlined" aria-hidden="true">&#xf6f1;</span><span class="name">Printing options</span></button><dialog class="ptx-dialog ptx-print-options-popup" id="ptx-print-options-popup"><div class="ptx-print-options-popup-controls">
+<h2 class="heading">Printing options</h2>
+<button type="button" class="ptx-print-options-close-button button" id="ptx-print-options-close-button" title="Close"><span class="icon material-symbols-outlined" aria-hidden="true">&#xe5cd;</span></button>
+</div>
+<div class="ptx-print-options-group">
+<div class="print-option-row papersize-select" id="papersize-select" role="radiogroup" aria-labelledby="ptx-print-papersize-label">
+<span class="print-option-label" id="ptx-print-papersize-label"><span class="icon material-symbols-outlined" aria-hidden="true">&#xe873;</span><span>Paper size</span></span><span class="papersize-choices"><label><input type="radio" name="papersize" value="a4"><span>A4</span></label><label><input type="radio" name="papersize" value="letter"><span>Letter</span></label></span>
+</div>
+<div class="print-option-row">
+<label for="ptx-print-font-size"><span class="icon material-symbols-outlined" aria-hidden="true">&#xe245;</span><span>Font size</span></label><select id="ptx-print-font-size"><option value="10">10 pt</option>
+<option value="" selected>11 pt (standard)</option>
+<option value="12">12 pt</option>
+<option value="14">14 pt</option>
+<option value="16">16 pt</option>
+<option value="18">18 pt</option>
+<option value="20">20 pt</option></select>
+</div>
+<div class="print-option-row">
+<label for="ptx-print-line-spacing"><span class="icon material-symbols-outlined" aria-hidden="true">&#xe240;</span><span>Line spacing</span></label><select id="ptx-print-line-spacing"><option value="1.15">1.15</option>
+<option value="" selected>1.35 (standard)</option>
+<option value="1.5">1.5</option>
+<option value="1.75">1.75</option>
+<option value="2">2</option>
+<option value="2.5">2.5</option></select>
+</div>
+<div class="print-option-row">
+<label for="ptx-print-letter-spacing"><span class="icon material-symbols-outlined" aria-hidden="true">&#xf773;</span><span>Letter spacing</span></label><select id="ptx-print-letter-spacing"><option value="" selected>Standard</option>
+<option value="wide">Wide</option>
+<option value="wider">Wider</option>
+<option value="widest">Widest</option></select>
+</div>
+<div class="print-option-row">
+<label for="ptx-print-font"><span class="icon material-symbols-outlined" aria-hidden="true">&#xe167;</span><span>Font</span></label><select id="ptx-print-font"><option value="" selected>Serif (standard)</option>
+<option value="sans-serif">Sans serif</option>
+<option value="hyperlegible">Atkinson Hyperlegible</option>
+<option value="lexend">Lexend</option>
+<option value="andika">Andika</option></select>
+</div>
+</div>
+<div class="ptx-print-options-group header-footer-options">
+<div class="header-option">
+<span class="title">Print headers</span><label><input type="checkbox" id="print-first-page-header-checkbox" checked><span>First page</span></label><label><input type="checkbox" id="print-running-header-checkbox" checked><span>Running</span></label>
+</div>
+<div class="footer-option">
+<span class="title">Print footers</span><label><input type="checkbox" id="print-first-page-footer-checkbox" checked><span>First page</span></label><label><input type="checkbox" id="print-running-footer-checkbox" checked><span>Running</span></label>
+</div>
+</div>
+<div class="ptx-print-options-group highlight-workspace-option"><label for="highlight-workspace-checkbox"><input type="checkbox" id="highlight-workspace-checkbox"><span>Highlight workspace</span></label></div>
+<div class="ptx-print-options-group"><button type="button" class="ptx-print-options-reset-button button" id="ptx-print-options-reset-button"><span class="icon material-symbols-outlined" aria-hidden="true">&#xf053;</span><span class="name">Reset All</span></button></div></dialog><button class="print-button" title="Print" onClick="window.print()"><span class="icon material-symbols-outlined" aria-hidden="true">&#xe8ad;</span><span class="name">Print</span></button>
+</div>
+</div>
+<section class="handout" id="sec-orthogonal-complements" data-margins="0.75in 0.75in 0.75in 0.75in">
+<h1 class="heading hide-type">
+<span class="type">Handout</span><span class="space heading-divison-mark heading-divison-mark__space"> </span><span class="codenumber">10.2</span><span class="space heading-divison-mark heading-divison-mark__space"> </span><span class="title">Orthogonal Complements and the Matrix Transpose</span><div class="print-links"><a href="?printpreview=sec-orthogonal-complements" class="print-link" title="Print preview"><span class="icon material-symbols-outlined" aria-hidden="true">&#xe8ad;</span></a></div>
+</h1>
+<section class="introduction" id="sec-orthogonal-complements-2">
+<div class="para" id="sec-orthogonal-complements-2-1">If you use a screen reader, read this handout on this web page; its PDF is a print copy only.<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#sec-orthogonal-complements-2-1" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div></section>
+<article class="definition definition-like" id="def-orthogonal-complement"><h2 class="heading">
+<span class="type">Definition</span><span class="space heading-divison-mark heading-divison-mark__space"> </span><span class="codenumber">10.21</span><span class="space heading-divison-mark heading-divison-mark__space"> </span><span class="title">Orthogonal Complement.</span>
+</h2>
+<div class="para logical" id="def-orthogonal-complement-2-1">
+<div class="para">Let <span class="process-math">\(W\)</span> be a subspace of <span class="process-math">\(\R^m\text{.}\)</span> The <dfn class="terminology">orthogonal complement</dfn> of <span class="process-math">\(W\)</span> is the set</div>
+<div class="displaymath process-math" id="def-orthogonal-complement-2-1-5">
+\begin{align*}
+W^{\perp} \amp = \{ \, \vec{y} \in \R^m : \vec{y} \cdot \vec{w} = 0\\
+\amp \qquad \text{for every } \vec{w} \in W \, \}.
+\end{align*}
+</div>
+<div class="para">The symbol <span class="process-math">\(W^{\perp}\)</span> is read “<span class="process-math">\(W\)</span> perp.”</div>
+<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#def-orthogonal-complement-2-1" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<div class="autopermalink" aria-hidden="true" data-description="Definition 10.21: Orthogonal Complement"><a tabindex="-1" href="#def-orthogonal-complement" title="Copy heading and permalink for Definition 10.21: Orthogonal Complement" aria-label="Copy heading and permalink for Definition 10.21: Orthogonal Complement">🔗</a></div>
+</article>
+<article class="theorem theorem-like" id="thm-complement-properties"><h2 class="heading">
+<span class="type">Theorem</span><span class="space heading-divison-mark heading-divison-mark__space"> </span><span class="codenumber">10.22</span><span class="space heading-divison-mark heading-divison-mark__space"> </span><span class="title">Basic Properties of <span class="process-math">\(W^{\perp}\)</span>.</span>
+</h2>
+<div class="para" id="thm-complement-properties-2-1">Let <span class="process-math">\(W\)</span> be a subspace of <span class="process-math">\(\R^m\text{.}\)</span><div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#thm-complement-properties-2-1" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div> 
+<div class="para logical" id="thm-complement-properties-2-2">
+<ol class="lower-alpha" style="list-style: ptx-marker-1;" id="thm-complement-properties-2-2-1">
+<li id="thm-complement-properties-2-2-1-1">
+<div class="para" id="thm-complement-properties-2-2-1-1-1">
+<span class="process-math">\(W^{\perp}\)</span> is a subspace of <span class="process-math">\(\R^m\text{.}\)</span><div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#thm-complement-properties-2-2-1-1-1" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<div class="autopermalink" aria-hidden="true" data-description="Item a"><a tabindex="-1" href="#thm-complement-properties-2-2-1-1" title="Copy heading and permalink for Item a" aria-label="Copy heading and permalink for Item a">🔗</a></div>
+</li>
+<li id="thm-complement-properties-2-2-1-2">
+<div class="para" id="thm-complement-properties-2-2-1-2-1">If <span class="process-math">\(W = \operatorname{Span}\{ \vec{v}_1, \ldots, \vec{v}_k \}\text{,}\)</span> then <span class="process-math">\(\vec{y}\)</span> belongs to <span class="process-math">\(W^{\perp}\)</span> exactly when <span class="process-math">\(\vec{y} \cdot \vec{v}_i = 0\)</span> for <span class="process-math">\(i = 1, \ldots, k\text{.}\)</span><div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#thm-complement-properties-2-2-1-2-1" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<div class="autopermalink" aria-hidden="true" data-description="Item b"><a tabindex="-1" href="#thm-complement-properties-2-2-1-2" title="Copy heading and permalink for Item b" aria-label="Copy heading and permalink for Item b">🔗</a></div>
+</li>
+<li id="thm-complement-properties-2-2-1-3">
+<div class="para" id="thm-complement-properties-2-2-1-3-1">
+<span class="process-math">\(W \cap W^{\perp} = \{ \vec{0} \}\text{.}\)</span><div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#thm-complement-properties-2-2-1-3-1" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<div class="autopermalink" aria-hidden="true" data-description="Item c"><a tabindex="-1" href="#thm-complement-properties-2-2-1-3" title="Copy heading and permalink for Item c" aria-label="Copy heading and permalink for Item c">🔗</a></div>
+</li>
+</ol>
+<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#thm-complement-properties-2-2" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<div class="autopermalink" aria-hidden="true" data-description="Theorem 10.22: Basic Properties of W^{\perp}"><a tabindex="-1" href="#thm-complement-properties" title="Copy heading and permalink for Theorem 10.22: Basic Properties of W^{\perp}" aria-label="Copy heading and permalink for Theorem 10.22: Basic Properties of W^{\perp}">🔗</a></div>
+</article>
+<article class="proof" id="thm-complement-properties-3"><h2 class="heading"><span class="type">Proof<span class="period heading-divison-mark heading-divison-mark__period">.</span></span></h2>
+<div class="workspace" data-space="3.5in"></div>
+<div class="autopermalink" aria-hidden="true" data-description="Proof 10.22.1"><a tabindex="-1" href="#thm-complement-properties-3" title="Copy heading and permalink for Proof 10.22.1" aria-label="Copy heading and permalink for Proof 10.22.1">🔗</a></div>
+</article>
+<article class="remark remark-like" id="stub-rem-complement-computable"><h2 class="heading">
+<span class="type">Remark</span><span class="space heading-divison-mark heading-divison-mark__space"> </span><span class="codenumber">10.23</span><span class="period heading-divison-mark heading-divison-mark__period">.</span>
+</h2>
+<div class="autopermalink" aria-hidden="true" data-description="Remark 10.23"><a tabindex="-1" href="#stub-rem-complement-computable" title="Copy heading and permalink for Remark 10.23" aria-label="Copy heading and permalink for Remark 10.23">🔗</a></div>
+</article>
+<article class="example example-like" id="eg-lines-planes-r3"><h2 class="heading">
+<span class="type">Example</span><span class="space heading-divison-mark heading-divison-mark__space"> </span><span class="codenumber">10.24</span><span class="space heading-divison-mark heading-divison-mark__space"> </span><span class="title">Lines and Planes in <span class="process-math">\(\R^3\)</span>.</span>
+</h2>
+<div class="para" id="eg-lines-planes-r3-2-1">Let <span class="process-math">\(L\)</span> be the line through the origin in <span class="process-math">\(\R^3\)</span> spanned by a nonzero vector <span class="process-math">\(\vec{n} = \begin{bmatrix} n_1 \\ n_2 \\ n_3 \end{bmatrix}\text{.}\)</span> Describe <span class="process-math">\(L^{\perp}\text{.}\)</span> Then describe the orthogonal complement of <span class="process-math">\(L^{\perp}\text{.}\)</span><div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#eg-lines-planes-r3-2-1" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<div class="workspace" data-space="3in"></div>
+<div class="autopermalink" aria-hidden="true" data-description="Example 10.24: Lines and Planes in \R^3"><a tabindex="-1" href="#eg-lines-planes-r3" title="Copy heading and permalink for Example 10.24: Lines and Planes in \R^3" aria-label="Copy heading and permalink for Example 10.24: Lines and Planes in \R^3">🔗</a></div>
+</article>
+<article class="remark remark-like" id="stub-fig-plane-normal-line"><h2 class="heading">
+<span class="type">Remark</span><span class="space heading-divison-mark heading-divison-mark__space"> </span><span class="codenumber">10.25</span><span class="period heading-divison-mark heading-divison-mark__period">.</span>
+</h2>
+<div class="autopermalink" aria-hidden="true" data-description="Remark 10.25"><a tabindex="-1" href="#stub-fig-plane-normal-line" title="Copy heading and permalink for Remark 10.25" aria-label="Copy heading and permalink for Remark 10.25">🔗</a></div>
+</article>
+<div class="para logical" id="intro-complement-parsons">
+<div class="para">At the two extremes, the complement of the whole space is the zero subspace, and the complement of the zero subspace is the whole space:</div>
+<div class="displaymath process-math" id="intro-complement-parsons-1">
+\begin{equation*}
+(\R^m)^{\perp} = \{ \vec{0} \}
+\qquad \text{and} \qquad
+\{ \vec{0} \}^{\perp} = \R^m.
+\end{equation*}
+</div>
+<div class="para">
+<em class="emphasis">Build the two proofs.</em> On this web page each is a Parsons exercise: arrange the valid blocks into a proof of the statement, leaving one incorrect block unused. On paper, write each proof in the space below it. Drag the blocks, or Tab into a puzzle and follow its keyboard instructions. Use the arrow keys and Space or Enter to select, move, and drop blocks. Select <em class="emphasis">Check</em> for feedback or <em class="emphasis">Reset</em> to start again.</div>
+<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#intro-complement-parsons" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<article class="exercise exercise-like" id="handout-ex-complement-of-everything-parsons"><h2 class="heading">
+<span class="type">Checkpoint</span><span class="space heading-divison-mark heading-divison-mark__space"> </span><span class="codenumber">10.26</span><span class="space heading-divison-mark heading-divison-mark__space"> </span><span class="title">The Complement of <span class="process-math">\(\R^m\)</span>.</span>
+</h2>
+<div class="ptx-runestone-container"><div class="runestone parsons_section" style="max-width: none;"><div data-component="parsons" class="parsons" id="rs-handout-ex-complement-of-everything-parsons">
+<div class="parsons_question parsons-text">
+<div class="para" id="handout-ex-complement-of-everything-parsons-2-1">Prove that <span class="process-math">\((\R^m)^{\perp} = \{ \vec{0} \}\text{:}\)</span> the only vector orthogonal to every vector of <span class="process-math">\(\R^m\)</span> is the zero vector.<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#handout-ex-complement-of-everything-parsons-2-1" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+</div>
+<pre class="parsonsblocks" data-question_label="" style="visibility: hidden;" data-language="natural" data-noindent="true">
+<div class="para" id="handout-ex-complement-of-everything-parsons-3-1-1">Let <span class="process-math">\(\vec{y}\)</span> be a vector in <span class="process-math">\((\R^m)^{\perp}\text{.}\)</span> Then <span class="process-math">\(\vec{y} \cdot \vec{w} = 0\)</span> for every <span class="process-math">\(\vec{w}\)</span> in <span class="process-math">\(\R^m\text{.}\)</span>
+</div>
+---
+
+<div class="para" id="handout-ex-complement-of-everything-parsons-3-2-1">In particular this holds for <span class="process-math">\(\vec{w} = \vec{y}\text{,}\)</span> so <span class="process-math">\(\vec{y} \cdot \vec{y} = 0\text{.}\)</span>
+</div>
+---
+
+<div class="para" id="handout-ex-complement-of-everything-parsons-3-3-1">By positivity, <span class="process-math">\(\vec{y} = \vec{0}\text{.}\)</span> So <span class="process-math">\((\R^m)^{\perp}\)</span> contains no vector other than <span class="process-math">\(\vec{0}\text{.}\)</span>
+</div>
+---
+
+<div class="para" id="handout-ex-complement-of-everything-parsons-3-4-1">Conversely, <span class="process-math">\(\vec{0} \cdot \vec{w} = 0\)</span> for every <span class="process-math">\(\vec{w}\)</span> in <span class="process-math">\(\R^m\text{.}\)</span>
+</div>
+---
+
+<div class="para" id="handout-ex-complement-of-everything-parsons-3-5-1">So <span class="process-math">\(\vec{0}\)</span> is in <span class="process-math">\((\R^m)^{\perp}\text{,}\)</span> and hence <span class="process-math">\((\R^m)^{\perp} = \{ \vec{0} \}\text{.}\)</span>
+</div>
+---
+
+<div class="para" id="handout-ex-complement-of-everything-parsons-3-6-1">In particular this holds for <span class="process-math">\(\vec{w} = \vec{0}\text{,}\)</span> so <span class="process-math">\(\vec{y} \cdot \vec{0} = 0\text{,}\)</span> and this forces <span class="process-math">\(\vec{y} = \vec{0}\text{.}\)</span>
+</div> #distractor</pre>
+</div></div></div>
+<div class="workspace" data-space="2.5in"></div>
+<div class="autopermalink" aria-hidden="true" data-description="Checkpoint 10.26: The Complement of \R^m"><a tabindex="-1" href="#handout-ex-complement-of-everything-parsons" title="Copy heading and permalink for Checkpoint 10.26: The Complement of \R^m" aria-label="Copy heading and permalink for Checkpoint 10.26: The Complement of \R^m">🔗</a></div>
+</article>
+<article class="exercise exercise-like" id="handout-ex-complement-of-zero-parsons"><h2 class="heading">
+<span class="type">Checkpoint</span><span class="space heading-divison-mark heading-divison-mark__space"> </span><span class="codenumber">10.27</span><span class="space heading-divison-mark heading-divison-mark__space"> </span><span class="title">The Complement of <span class="process-math">\(\{ \vec{0} \}\)</span>.</span>
+</h2>
+<div class="ptx-runestone-container"><div class="runestone parsons_section" style="max-width: none;"><div data-component="parsons" class="parsons" id="rs-handout-ex-complement-of-zero-parsons">
+<div class="parsons_question parsons-text">
+<div class="para" id="handout-ex-complement-of-zero-parsons-2-1">Prove that <span class="process-math">\(\{ \vec{0} \}^{\perp} = \R^m\text{:}\)</span> every vector of <span class="process-math">\(\R^m\)</span> is orthogonal to every vector of the zero subspace.<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#handout-ex-complement-of-zero-parsons-2-1" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+</div>
+<pre class="parsonsblocks" data-question_label="" style="visibility: hidden;" data-language="natural" data-noindent="true">
+<div class="para" id="handout-ex-complement-of-zero-parsons-3-1-1">Let <span class="process-math">\(\vec{y}\)</span> be any vector in <span class="process-math">\(\R^m\text{.}\)</span>
+</div>
+---
+
+<div class="para" id="handout-ex-complement-of-zero-parsons-3-2-1">The only vector in the subspace <span class="process-math">\(\{ \vec{0} \}\)</span> is <span class="process-math">\(\vec{0}\text{,}\)</span> and <span class="process-math">\(\vec{y} \cdot \vec{0} = 0\text{.}\)</span>
+</div>
+---
+
+<div class="para" id="handout-ex-complement-of-zero-parsons-3-3-1">So <span class="process-math">\(\vec{y}\)</span> is orthogonal to every vector of <span class="process-math">\(\{ \vec{0} \}\text{,}\)</span> which means that <span class="process-math">\(\vec{y}\)</span> is in <span class="process-math">\(\{ \vec{0} \}^{\perp}\text{.}\)</span>
+</div>
+---
+
+<div class="para" id="handout-ex-complement-of-zero-parsons-3-4-1">Since <span class="process-math">\(\vec{y}\)</span> was arbitrary, every vector of <span class="process-math">\(\R^m\)</span> is in <span class="process-math">\(\{ \vec{0} \}^{\perp}\text{.}\)</span> Hence <span class="process-math">\(\{ \vec{0} \}^{\perp} = \R^m\text{.}\)</span>
+</div>
+---
+
+<div class="para" id="handout-ex-complement-of-zero-parsons-3-5-1">Since <span class="process-math">\(\vec{y} \cdot \vec{y} = 0\)</span> only when <span class="process-math">\(\vec{y} = \vec{0}\text{,}\)</span> the vector <span class="process-math">\(\vec{y}\)</span> must be <span class="process-math">\(\vec{0}\text{.}\)</span>
+</div> #distractor</pre>
+</div></div></div>
+<div class="workspace" data-space="2in"></div>
+<div class="autopermalink" aria-hidden="true" data-description="Checkpoint 10.27: The Complement of \{ \vec{0} \}"><a tabindex="-1" href="#handout-ex-complement-of-zero-parsons" title="Copy heading and permalink for Checkpoint 10.27: The Complement of \{ \vec{0} \}" aria-label="Copy heading and permalink for Checkpoint 10.27: The Complement of \{ \vec{0} \}">🔗</a></div>
+</article>
+<article class="theorem theorem-like" id="thm-move-matrix-across"><h2 class="heading">
+<span class="type">Theorem</span><span class="space heading-divison-mark heading-divison-mark__space"> </span><span class="codenumber">10.28</span><span class="space heading-divison-mark heading-divison-mark__space"> </span><span class="title">Moving a Matrix Across a Dot Product.</span>
+</h2>
+<div class="para logical" id="thm-move-matrix-across-2-1">
+<div class="para">Let <span class="process-math">\(A\)</span> be an <span class="process-math">\(m \times n\)</span> matrix. For every <span class="process-math">\(\vec{x}\)</span> in <span class="process-math">\(\R^n\)</span> and every <span class="process-math">\(\vec{y}\)</span> in <span class="process-math">\(\R^m\text{,}\)</span>
+</div>
+<div class="displaymath process-math" id="eq-move-matrix-across">
+\begin{equation}
+(A\vec{x}) \cdot \vec{y} = \vec{x} \cdot (A^T\vec{y}).\tag{10.5}
+\end{equation}
+</div>
+<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#thm-move-matrix-across-2-1" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<div class="autopermalink" aria-hidden="true" data-description="Theorem 10.28: Moving a Matrix Across a Dot Product"><a tabindex="-1" href="#thm-move-matrix-across" title="Copy heading and permalink for Theorem 10.28: Moving a Matrix Across a Dot Product" aria-label="Copy heading and permalink for Theorem 10.28: Moving a Matrix Across a Dot Product">🔗</a></div>
+</article>
+<article class="proof" id="thm-move-matrix-across-3"><h2 class="heading"><span class="type">Proof<span class="period heading-divison-mark heading-divison-mark__period">.</span></span></h2>
+<div class="workspace" data-space="2in"></div>
+<div class="autopermalink" aria-hidden="true" data-description="Proof 10.28.1"><a tabindex="-1" href="#thm-move-matrix-across-3" title="Copy heading and permalink for Proof 10.28.1" aria-label="Copy heading and permalink for Proof 10.28.1">🔗</a></div>
+</article>
+<article class="example example-like" id="eg-checking-identity"><h2 class="heading">
+<span class="type">Example</span><span class="space heading-divison-mark heading-divison-mark__space"> </span><span class="codenumber">10.29</span><span class="space heading-divison-mark heading-divison-mark__space"> </span><span class="title">Checking the Identity.</span>
+</h2>
+<div class="para" id="eg-checking-identity-2-1">Let <span class="process-math">\(A = \begin{bmatrix} 1 \amp 2 \\ 0 \amp 1 \\ 3 \amp -1 \end{bmatrix}\text{,}\)</span> <span class="process-math">\(\vec{x} = \begin{bmatrix} 2 \\ 1 \end{bmatrix}\text{,}\)</span> and <span class="process-math">\(\vec{y} = \begin{bmatrix} 1 \\ -1 \\ 2 \end{bmatrix}\text{.}\)</span> Compute both sides of the identity <a href="sec-orthogonal-complements.html#eq-move-matrix-across" class="xref" data-knowl="./knowl/xref/eq-move-matrix-across.html" data-reveal-label="Reveal" data-close-label="Close" title="Equation 10.5">(10.5)</a>.<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#eg-checking-identity-2-1" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<div class="workspace" data-space="2.5in"></div>
+<div class="autopermalink" aria-hidden="true" data-description="Example 10.29: Checking the Identity"><a tabindex="-1" href="#eg-checking-identity" title="Copy heading and permalink for Example 10.29: Checking the Identity" aria-label="Copy heading and permalink for Example 10.29: Checking the Identity">🔗</a></div>
+</article>
+<article class="theorem theorem-like" id="thm-col-perp-nul-transpose"><h2 class="heading">
+<span class="type">Theorem</span><span class="space heading-divison-mark heading-divison-mark__space"> </span><span class="codenumber">10.30</span><span class="space heading-divison-mark heading-divison-mark__space"> </span><span class="title"><span class="process-math">\((\operatorname{Col} A)^{\perp} = \operatorname{Nul} A^T\)</span>.</span>
+</h2>
+<div class="para logical" id="thm-col-perp-nul-transpose-2-1">
+<div class="para">For every <span class="process-math">\(m \times n\)</span> matrix <span class="process-math">\(A\text{,}\)</span>
+</div>
+<div class="displaymath process-math" id="thm-col-perp-nul-transpose-2-1-3">
+\begin{equation*}
+(\operatorname{Col} A)^{\perp} = \operatorname{Nul} A^T.
+\end{equation*}
+</div>
+<div class="para">That is, a vector <span class="process-math">\(\vec{y}\)</span> in <span class="process-math">\(\R^m\)</span> is orthogonal to every vector of the form <span class="process-math">\(A\vec{x}\)</span> exactly when <span class="process-math">\(A^T\vec{y} = \vec{0}\text{.}\)</span>
+</div>
+<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#thm-col-perp-nul-transpose-2-1" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<div class="autopermalink" aria-hidden="true" data-description="Theorem 10.30: (\operatorname{Col} A)^{\perp} = \operatorname{Nul} A^T"><a tabindex="-1" href="#thm-col-perp-nul-transpose" title="Copy heading and permalink for Theorem 10.30: (\operatorname{Col} A)^{\perp} = \operatorname{Nul} A^T" aria-label="Copy heading and permalink for Theorem 10.30: (\operatorname{Col} A)^{\perp} = \operatorname{Nul} A^T">🔗</a></div>
+</article>
+<article class="proof" id="thm-col-perp-nul-transpose-3"><h2 class="heading"><span class="type">Proof<span class="period heading-divison-mark heading-divison-mark__period">.</span></span></h2>
+<div class="workspace" data-space="2in"></div>
+<div class="autopermalink" aria-hidden="true" data-description="Proof 10.30.1"><a tabindex="-1" href="#thm-col-perp-nul-transpose-3" title="Copy heading and permalink for Proof 10.30.1" aria-label="Copy heading and permalink for Proof 10.30.1">🔗</a></div>
+</article>
+<article class="remark remark-like" id="rem-recipe-complement"><h2 class="heading">
+<span class="type">Remark</span><span class="space heading-divison-mark heading-divison-mark__space"> </span><span class="codenumber">10.31</span><span class="space heading-divison-mark heading-divison-mark__space"> </span><span class="title">A Recipe for <span class="process-math">\(W^{\perp}\)</span>.</span>
+</h2>
+<div class="para" id="rem-recipe-complement-2">To find a basis for <span class="process-math">\(W^{\perp}\)</span> when <span class="process-math">\(W = \operatorname{Span}\{ \vec{v}_1, \ldots, \vec{v}_k \}\text{:}\)</span> write the vectors <span class="process-math">\(\vec{v}_i\)</span> as the <em class="emphasis">rows</em> of a matrix (this matrix is <span class="process-math">\(A^T\text{,}\)</span> where <span class="process-math">\(A\)</span> has the <span class="process-math">\(\vec{v}_i\)</span> as columns), and find a basis for its null space by row reduction, as in <a href="sec-column-null-space.html#eg-null-space" class="xref" data-knowl="./knowl/xref/eg-null-space.html" data-reveal-label="Reveal" data-close-label="Close" title="Example 5.31: Finding a Null Space">Example 5.31</a>. Why does this give <span class="process-math">\(W^{\perp}\text{?}\)</span><div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#rem-recipe-complement-2" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<div class="para" id="rem-recipe-complement-3">
+<div class="workspace" data-space="1.5in"></div>
+<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#rem-recipe-complement-3" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<div class="autopermalink" aria-hidden="true" data-description="Remark 10.31: A Recipe for W^{\perp}"><a tabindex="-1" href="#rem-recipe-complement" title="Copy heading and permalink for Remark 10.31: A Recipe for W^{\perp}" aria-label="Copy heading and permalink for Remark 10.31: A Recipe for W^{\perp}">🔗</a></div>
+</article>
+<article class="example example-like" id="eg-complement-plane-r3"><h2 class="heading">
+<span class="type">Example</span><span class="space heading-divison-mark heading-divison-mark__space"> </span><span class="codenumber">10.32</span><span class="space heading-divison-mark heading-divison-mark__space"> </span><span class="title">The Complement of a Plane in <span class="process-math">\(\R^3\)</span>.</span>
+</h2>
+<div class="para" id="eg-complement-plane-r3-2-1">Find <span class="process-math">\(W^{\perp}\)</span> for <span class="process-math">\(W = \operatorname{Span}\left\{ \begin{bmatrix} 1 \\ 1 \\ 0 \end{bmatrix},
+\begin{bmatrix} 0 \\ 1 \\ 1 \end{bmatrix} \right\}\text{.}\)</span><div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#eg-complement-plane-r3-2-1" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<div class="workspace" data-space="3in"></div>
+<div class="autopermalink" aria-hidden="true" data-description="Example 10.32: The Complement of a Plane in \R^3"><a tabindex="-1" href="#eg-complement-plane-r3" title="Copy heading and permalink for Example 10.32: The Complement of a Plane in \R^3" aria-label="Copy heading and permalink for Example 10.32: The Complement of a Plane in \R^3">🔗</a></div>
+</article>
+<article class="remark remark-like" id="stub-fig-complement-plane-r3"><h2 class="heading">
+<span class="type">Remark</span><span class="space heading-divison-mark heading-divison-mark__space"> </span><span class="codenumber">10.33</span><span class="period heading-divison-mark heading-divison-mark__period">.</span>
+</h2>
+<div class="autopermalink" aria-hidden="true" data-description="Remark 10.33"><a tabindex="-1" href="#stub-fig-complement-plane-r3" title="Copy heading and permalink for Remark 10.33" aria-label="Copy heading and permalink for Remark 10.33">🔗</a></div>
+</article>
+<article class="example example-like" id="eg-complement-r4"><h2 class="heading">
+<span class="type">Example</span><span class="space heading-divison-mark heading-divison-mark__space"> </span><span class="codenumber">10.34</span><span class="space heading-divison-mark heading-divison-mark__space"> </span><span class="title">A Two-Dimensional Subspace of <span class="process-math">\(\R^4\)</span>.</span>
+</h2>
+<div class="para logical" id="eg-complement-r4-2-1">
+<div class="para">Find a basis for <span class="process-math">\(W^{\perp}\)</span> when</div>
+<div class="displaymath process-math" id="eg-complement-r4-2-1-2">
+\begin{equation*}
+W = \operatorname{Span}\left\{ \begin{bmatrix} 1 \\ 0 \\ 1 \\ 1 \end{bmatrix},
+\begin{bmatrix} 0 \\ 1 \\ 1 \\ -1 \end{bmatrix} \right\}.
+\end{equation*}
+</div>
+<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#eg-complement-r4-2-1" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<div class="workspace" data-space="3in"></div>
+<div class="autopermalink" aria-hidden="true" data-description="Example 10.34: A Two-Dimensional Subspace of \R^4"><a tabindex="-1" href="#eg-complement-r4" title="Copy heading and permalink for Example 10.34: A Two-Dimensional Subspace of \R^4" aria-label="Copy heading and permalink for Example 10.34: A Two-Dimensional Subspace of \R^4">🔗</a></div>
+</article>
+<article class="activity project-like" id="eg-companion-true-false"><h2 class="heading">
+<span class="type">Example</span><span class="space heading-divison-mark heading-divison-mark__space"> </span><span class="codenumber">10.35</span><span class="space heading-divison-mark heading-divison-mark__space"> </span><span class="title">True or False? The Companion Statement.</span>
+</h2>
+<div class="introduction" id="eg-companion-true-false-2">
+<div class="para" id="eg-companion-true-false-2-1">
+<a href="sec-orthogonal-complements.html#thm-col-perp-nul-transpose" class="xref" data-knowl="./knowl/xref/thm-col-perp-nul-transpose.html" data-reveal-label="Reveal" data-close-label="Close" title="Theorem 10.30: (\operatorname{Col} A)^{\perp} = \operatorname{Nul} A^T">Theorem 10.30</a> describes the vectors orthogonal to the columns of a matrix. The rows have a statement of their own. Let <span class="process-math">\(A\)</span> be an <span class="process-math">\(m \times n\)</span> matrix. Choose <em class="emphasis">True</em> or <em class="emphasis">False</em> for each statement, then select <em class="emphasis">Check Me</em> to see feedback. You can change your answer and check again.<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#eg-companion-true-false-2-1" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+</div>
+<article class="task exercise-like" id="handout-tf-companion-col-transpose"><h3 class="heading"><span class="codenumber">(a)</span></h3>
+<div class="ptx-runestone-container"><div class="runestone multiplechoice_section"><ul data-component="multiplechoice" data-multipleanswers="false" id="rs-handout-tf-companion-col-transpose">
+<div class="para" id="handout-tf-companion-col-transpose-1-1">
+<span class="process-math">\((\operatorname{Col} A^T)^{\perp} = \operatorname{Nul} A\text{.}\)</span><div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#handout-tf-companion-col-transpose-1-1" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<li data-component="answer" id="rs-handout-tf-companion-col-transpose_opt_t" data-correct=""><p>True.</p></li>
+<li data-component="feedback" id="rs-handout-tf-companion-col-transpose_opt_t">
+<div class="para" id="handout-tf-companion-col-transpose-2-1">
+<a href="sec-orthogonal-complements.html#thm-col-perp-nul-transpose" class="xref" data-knowl="./knowl/xref/thm-col-perp-nul-transpose.html" data-reveal-label="Reveal" data-close-label="Close" title="Theorem 10.30: (\operatorname{Col} A)^{\perp} = \operatorname{Nul} A^T">Theorem 10.30</a> holds for every matrix. To which matrix would you apply it here?</div>
+</li>
+<li data-component="answer" id="rs-handout-tf-companion-col-transpose_opt_f"><p>False.</p></li>
+<li data-component="feedback" id="rs-handout-tf-companion-col-transpose_opt_f">
+<div class="para" id="handout-tf-companion-col-transpose-2-1">
+<a href="sec-orthogonal-complements.html#thm-col-perp-nul-transpose" class="xref" data-knowl="./knowl/xref/thm-col-perp-nul-transpose.html" data-reveal-label="Reveal" data-close-label="Close" title="Theorem 10.30: (\operatorname{Col} A)^{\perp} = \operatorname{Nul} A^T">Theorem 10.30</a> holds for every matrix. To which matrix would you apply it here?</div>
+</li>
+</ul></div></div>
+<div class="workspace" data-space="1in"></div>
+<div class="autopermalink" aria-hidden="true" data-description="Task 10.35.a"><a tabindex="-1" href="#handout-tf-companion-col-transpose" title="Copy heading and permalink for Task 10.35.a" aria-label="Copy heading and permalink for Task 10.35.a">🔗</a></div>
+</article>
+<article class="task exercise-like" id="handout-tf-companion-rows"><h3 class="heading"><span class="codenumber">(b)</span></h3>
+<div class="ptx-runestone-container"><div class="runestone multiplechoice_section"><ul data-component="multiplechoice" data-multipleanswers="false" id="rs-handout-tf-companion-rows">
+<div class="para" id="handout-tf-companion-rows-1-1">A vector <span class="process-math">\(\vec{x}\)</span> in <span class="process-math">\(\R^n\)</span> solves <span class="process-math">\(A\vec{x} = \vec{0}\)</span> exactly when <span class="process-math">\(\vec{x}\)</span> is orthogonal to every row of <span class="process-math">\(A\text{.}\)</span><div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#handout-tf-companion-rows-1-1" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<li data-component="answer" id="rs-handout-tf-companion-rows_opt_t" data-correct=""><p>True.</p></li>
+<li data-component="feedback" id="rs-handout-tf-companion-rows_opt_t">
+<div class="para" id="handout-tf-companion-rows-2-1">Write out the entries of <span class="process-math">\(A\vec{x}\)</span> one row at a time, and compare with <a href="sec-dot-product-rn.html#def-orthogonal-vectors" class="xref" data-knowl="./knowl/xref/def-orthogonal-vectors.html" data-reveal-label="Reveal" data-close-label="Close" title="Definition 10.12: Orthogonal Vectors">Definition 10.12</a>.</div>
+</li>
+<li data-component="answer" id="rs-handout-tf-companion-rows_opt_f"><p>False.</p></li>
+<li data-component="feedback" id="rs-handout-tf-companion-rows_opt_f">
+<div class="para" id="handout-tf-companion-rows-2-1">Write out the entries of <span class="process-math">\(A\vec{x}\)</span> one row at a time, and compare with <a href="sec-dot-product-rn.html#def-orthogonal-vectors" class="xref" data-knowl="./knowl/xref/def-orthogonal-vectors.html" data-reveal-label="Reveal" data-close-label="Close" title="Definition 10.12: Orthogonal Vectors">Definition 10.12</a>.</div>
+</li>
+</ul></div></div>
+<div class="workspace" data-space="1in"></div>
+<div class="autopermalink" aria-hidden="true" data-description="Task 10.35.b"><a tabindex="-1" href="#handout-tf-companion-rows" title="Copy heading and permalink for Task 10.35.b" aria-label="Copy heading and permalink for Task 10.35.b">🔗</a></div>
+</article>
+<article class="task exercise-like" id="handout-tf-companion-swap"><h3 class="heading"><span class="codenumber">(c)</span></h3>
+<div class="ptx-runestone-container"><div class="runestone multiplechoice_section"><ul data-component="multiplechoice" data-multipleanswers="false" id="rs-handout-tf-companion-swap">
+<div class="para" id="handout-tf-companion-swap-1-1">Replacing <span class="process-math">\(A\)</span> by <span class="process-math">\(A^T\)</span> in the equation <span class="process-math">\((\operatorname{Col} A)^{\perp} = \operatorname{Nul} A^T\)</span> produces the equation <span class="process-math">\((\operatorname{Nul} A)^{\perp} = \operatorname{Col} A^T\text{.}\)</span><div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#handout-tf-companion-swap-1-1" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<li data-component="answer" id="rs-handout-tf-companion-swap_opt_t"><p>True.</p></li>
+<li data-component="feedback" id="rs-handout-tf-companion-swap_opt_t">
+<div class="para" id="handout-tf-companion-swap-2-1">Carry out the replacement symbol by symbol in <a href="sec-orthogonal-complements.html#thm-col-perp-nul-transpose" class="xref" data-knowl="./knowl/xref/thm-col-perp-nul-transpose.html" data-reveal-label="Reveal" data-close-label="Close" title="Theorem 10.30: (\operatorname{Col} A)^{\perp} = \operatorname{Nul} A^T">Theorem 10.30</a>, simplify <span class="process-math">\((A^T)^T\text{,}\)</span> and compare the result with the equation in the statement.</div>
+</li>
+<li data-component="answer" id="rs-handout-tf-companion-swap_opt_f" data-correct=""><p>False.</p></li>
+<li data-component="feedback" id="rs-handout-tf-companion-swap_opt_f">
+<div class="para" id="handout-tf-companion-swap-2-1">Carry out the replacement symbol by symbol in <a href="sec-orthogonal-complements.html#thm-col-perp-nul-transpose" class="xref" data-knowl="./knowl/xref/thm-col-perp-nul-transpose.html" data-reveal-label="Reveal" data-close-label="Close" title="Theorem 10.30: (\operatorname{Col} A)^{\perp} = \operatorname{Nul} A^T">Theorem 10.30</a>, simplify <span class="process-math">\((A^T)^T\text{,}\)</span> and compare the result with the equation in the statement.</div>
+</li>
+</ul></div></div>
+<div class="workspace" data-space="1in"></div>
+<div class="autopermalink" aria-hidden="true" data-description="Task 10.35.c"><a tabindex="-1" href="#handout-tf-companion-swap" title="Copy heading and permalink for Task 10.35.c" aria-label="Copy heading and permalink for Task 10.35.c">🔗</a></div>
+</article><div class="autopermalink" aria-hidden="true" data-description="Example 10.35: True or False? The Companion Statement"><a tabindex="-1" href="#eg-companion-true-false" title="Copy heading and permalink for Example 10.35: True or False? The Companion Statement" aria-label="Copy heading and permalink for Example 10.35: True or False? The Companion Statement">🔗</a></div>
+</article>
+<article class="theorem theorem-like" id="thm-rank-transpose"><h2 class="heading">
+<span class="type">Theorem</span><span class="space heading-divison-mark heading-divison-mark__space"> </span><span class="codenumber">10.36</span><span class="space heading-divison-mark heading-divison-mark__space"> </span><span class="title">A Matrix and Its Transpose Have the Same Rank.</span>
+</h2>
+<div class="para" id="thm-rank-transpose-2-1">For every matrix <span class="process-math">\(A\text{,}\)</span> <span class="process-math">\(\operatorname{rank} A = \operatorname{rank} A^T\text{.}\)</span><div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#thm-rank-transpose-2-1" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<div class="autopermalink" aria-hidden="true" data-description="Theorem 10.36: A Matrix and Its Transpose Have the Same Rank"><a tabindex="-1" href="#thm-rank-transpose" title="Copy heading and permalink for Theorem 10.36: A Matrix and Its Transpose Have the Same Rank" aria-label="Copy heading and permalink for Theorem 10.36: A Matrix and Its Transpose Have the Same Rank">🔗</a></div>
+</article>
+<div class="para" id="intro-rank-transpose-parsons">
+<em class="emphasis">Build the proof.</em> On this web page it is a Parsons exercise: arrange the valid blocks into a proof of <a href="sec-orthogonal-complements.html#thm-rank-transpose" class="xref" data-knowl="./knowl/xref/thm-rank-transpose.html" data-reveal-label="Reveal" data-close-label="Close" title="Theorem 10.36: A Matrix and Its Transpose Have the Same Rank">Theorem 10.36</a>, leaving one incorrect block unused. On paper, write the proof in the space below it. Drag the blocks, or Tab into the puzzle and follow its keyboard instructions. Use the arrow keys and Space or Enter to select, move, and drop blocks. Select <em class="emphasis">Check</em> for feedback or <em class="emphasis">Reset</em> to start again.<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#intro-rank-transpose-parsons" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<article class="exercise exercise-like" id="handout-ex-rank-transpose-parsons"><h2 class="heading">
+<span class="type">Checkpoint</span><span class="space heading-divison-mark heading-divison-mark__space"> </span><span class="codenumber">10.37</span><span class="space heading-divison-mark heading-divison-mark__space"> </span><span class="title">Rank of <span class="process-math">\(A\)</span> and Rank of <span class="process-math">\(A^T\)</span>.</span>
+</h2>
+<div class="ptx-runestone-container"><div class="runestone parsons_section" style="max-width: none;"><div data-component="parsons" class="parsons" id="rs-handout-ex-rank-transpose-parsons">
+<div class="parsons_question parsons-text">
+<div class="para" id="handout-ex-rank-transpose-parsons-2-1">Let <span class="process-math">\(A\)</span> be an <span class="process-math">\(m \times n\)</span> matrix. Prove that <span class="process-math">\(\operatorname{rank} A = \operatorname{rank} A^T\)</span> by comparing the rows of <span class="process-math">\(A\)</span> with the rows of its reduced row-echelon form.<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#handout-ex-rank-transpose-parsons-2-1" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+</div>
+<pre class="parsonsblocks" data-question_label="" style="visibility: hidden;" data-language="natural" data-noindent="true">
+<div class="para" id="handout-ex-rank-transpose-parsons-3-1-1">Let <span class="process-math">\(R\)</span> be the reduced row-echelon form of <span class="process-math">\(A\text{,}\)</span> and let <span class="process-math">\(r\)</span> be the number of pivots, so that <span class="process-math">\(r = \operatorname{rank} A\text{.}\)</span>
+</div>
+---
+
+<div class="para" id="handout-ex-rank-transpose-parsons-3-2-1">Each row of <span class="process-math">\(R\)</span> is a linear combination of rows of <span class="process-math">\(A\text{.}\)</span> Since row operations are reversible, each row of <span class="process-math">\(A\)</span> is a linear combination of rows of <span class="process-math">\(R\text{.}\)</span>
+</div>
+---
+
+<div class="para" id="handout-ex-rank-transpose-parsons-3-3-1">So the rows of <span class="process-math">\(A\)</span> and the rows of <span class="process-math">\(R\)</span> span the same subspace of <span class="process-math">\(\R^n\text{.}\)</span> That subspace is <span class="process-math">\(\operatorname{Col} A^T\text{,}\)</span> whose dimension is <span class="process-math">\(\operatorname{rank} A^T\text{.}\)</span>
+</div>
+---
+
+<div class="para" id="handout-ex-rank-transpose-parsons-3-4-1">Now <span class="process-math">\(R\)</span> has exactly <span class="process-math">\(r\)</span> nonzero rows. They are linearly independent, because each has a leading <span class="process-math">\(1\)</span> in a column where all the other rows have <span class="process-math">\(0\text{.}\)</span>
+</div>
+---
+
+<div class="para" id="handout-ex-rank-transpose-parsons-3-5-1">So the nonzero rows of <span class="process-math">\(R\)</span> are a basis for <span class="process-math">\(\operatorname{Col} A^T\text{,}\)</span> and <span class="process-math">\(\operatorname{rank} A^T = r = \operatorname{rank} A\text{.}\)</span>
+</div>
+---
+
+<div class="para" id="handout-ex-rank-transpose-parsons-3-6-1">Row operations do not change the column space, so <span class="process-math">\(\operatorname{Col} R = \operatorname{Col} A\text{,}\)</span> and the columns of <span class="process-math">\(R\)</span> span <span class="process-math">\(\operatorname{Col} A^T\text{.}\)</span>
+</div> #distractor</pre>
+</div></div></div>
+<div class="workspace" data-space="3.5in"></div>
+<div class="autopermalink" aria-hidden="true" data-description="Checkpoint 10.37: Rank of A and Rank of A^T"><a tabindex="-1" href="#handout-ex-rank-transpose-parsons" title="Copy heading and permalink for Checkpoint 10.37: Rank of A and Rank of A^T" aria-label="Copy heading and permalink for Checkpoint 10.37: Rank of A and Rank of A^T">🔗</a></div>
+</article>
+<article class="example example-like" id="eg-rank-proof-3x3"><h2 class="heading">
+<span class="type">Example</span><span class="space heading-divison-mark heading-divison-mark__space"> </span><span class="codenumber">10.38</span><span class="space heading-divison-mark heading-divison-mark__space"> </span><span class="title">Following the Proof for a <span class="process-math">\(3 \times 3\)</span> Matrix.</span>
+</h2>
+<div class="para" id="eg-rank-proof-3x3-2-1">Let <span class="process-math">\(A = \begin{bmatrix} 1 \amp 2 \amp 1 \\ 2 \amp 4 \amp 3 \\ 3 \amp 6 \amp 4 \end{bmatrix}\text{.}\)</span> Go through the proof of <a href="sec-orthogonal-complements.html#thm-rank-transpose" class="xref" data-knowl="./knowl/xref/thm-rank-transpose.html" data-reveal-label="Reveal" data-close-label="Close" title="Theorem 10.36: A Matrix and Its Transpose Have the Same Rank">Theorem 10.36</a> one statement at a time for this matrix, and so show that <span class="process-math">\(\operatorname{rank} A = \operatorname{rank} A^T\text{.}\)</span><div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#eg-rank-proof-3x3-2-1" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<div class="workspace" data-space="6in"></div>
+<div class="autopermalink" aria-hidden="true" data-description="Example 10.38: Following the Proof for a 3 \times 3 Matrix"><a tabindex="-1" href="#eg-rank-proof-3x3" title="Copy heading and permalink for Example 10.38: Following the Proof for a 3 \times 3 Matrix" aria-label="Copy heading and permalink for Example 10.38: Following the Proof for a 3 \times 3 Matrix">🔗</a></div>
+</article>
+<article class="theorem theorem-like" id="thm-dim-complement"><h2 class="heading">
+<span class="type">Theorem</span><span class="space heading-divison-mark heading-divison-mark__space"> </span><span class="codenumber">10.39</span><span class="space heading-divison-mark heading-divison-mark__space"> </span><span class="title">Dimension of the Orthogonal Complement.</span>
+</h2>
+<div class="para logical" id="thm-dim-complement-2-1">
+<div class="para">If <span class="process-math">\(W\)</span> is a subspace of <span class="process-math">\(\R^m\text{,}\)</span> then</div>
+<div class="displaymath process-math" id="thm-dim-complement-2-1-3">
+\begin{equation*}
+\dim W + \dim W^{\perp} = m.
+\end{equation*}
+</div>
+<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#thm-dim-complement-2-1" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<div class="autopermalink" aria-hidden="true" data-description="Theorem 10.39: Dimension of the Orthogonal Complement"><a tabindex="-1" href="#thm-dim-complement" title="Copy heading and permalink for Theorem 10.39: Dimension of the Orthogonal Complement" aria-label="Copy heading and permalink for Theorem 10.39: Dimension of the Orthogonal Complement">🔗</a></div>
+</article>
+<article class="proof" id="thm-dim-complement-3"><h2 class="heading"><span class="type">Proof<span class="period heading-divison-mark heading-divison-mark__period">.</span></span></h2>
+<div class="workspace" data-space="2.5in"></div>
+<div class="autopermalink" aria-hidden="true" data-description="Proof 10.39.1"><a tabindex="-1" href="#thm-dim-complement-3" title="Copy heading and permalink for Proof 10.39.1" aria-label="Copy heading and permalink for Proof 10.39.1">🔗</a></div>
+</article>
+<article class="example example-like" id="eg-dimension-count-r5"><h2 class="heading">
+<span class="type">Example</span><span class="space heading-divison-mark heading-divison-mark__space"> </span><span class="codenumber">10.40</span><span class="space heading-divison-mark heading-divison-mark__space"> </span><span class="title">Predicting the Dimension of a Complement.</span>
+</h2>
+<div class="para logical" id="eg-dimension-count-r5-2-1">
+<div class="para">Let <span class="process-math">\(W\)</span> be the subspace of <span class="process-math">\(\R^5\)</span> spanned by</div>
+<div class="displaymath process-math" data-contains-math-knowls="./knowl/xref/thm-dim-complement.html" id="eg-dimension-count-r5-2-1-3">
+\begin{equation*}
+\vec{v}_1 = \begin{bmatrix} 1 \\ 0 \\ 1 \\ 0 \\ 1 \end{bmatrix}, \qquad
+\vec{v}_2 = \begin{bmatrix} 0 \\ 1 \\ 1 \\ 0 \\ 0 \end{bmatrix}, \qquad
+\vec{v}_3 = \begin{bmatrix} 1 \\ 1 \\ 2 \\ 0 \\ 1 \end{bmatrix}.
+\end{equation*}
+</div>
+<div class="para">Use <a href="sec-orthogonal-complements.html#thm-dim-complement" class="xref" data-knowl="./knowl/xref/thm-dim-complement.html" data-reveal-label="Reveal" data-close-label="Close" title="Theorem 10.39: Dimension of the Orthogonal Complement">Theorem 10.39</a> to predict <span class="process-math">\(\dim W^{\perp}\text{.}\)</span> Then find a basis for <span class="process-math">\(W^{\perp}\)</span> and compare.</div>
+<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#eg-dimension-count-r5-2-1" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<div class="workspace" data-space="4in"></div>
+<div class="autopermalink" aria-hidden="true" data-description="Example 10.40: Predicting the Dimension of a Complement"><a tabindex="-1" href="#eg-dimension-count-r5" title="Copy heading and permalink for Example 10.40: Predicting the Dimension of a Complement" aria-label="Copy heading and permalink for Example 10.40: Predicting the Dimension of a Complement">🔗</a></div>
+</article>
+<article class="corollary theorem-like" id="cor-double-complement"><h2 class="heading">
+<span class="type">Corollary</span><span class="space heading-divison-mark heading-divison-mark__space"> </span><span class="codenumber">10.41</span><span class="space heading-divison-mark heading-divison-mark__space"> </span><span class="title">The Complement of the Complement.</span>
+</h2>
+<div class="para" id="cor-double-complement-2-1">For every subspace <span class="process-math">\(W\)</span> of <span class="process-math">\(\R^m\text{,}\)</span> <span class="process-math">\((W^{\perp})^{\perp} = W\text{.}\)</span><div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#cor-double-complement-2-1" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<div class="autopermalink" aria-hidden="true" data-description="Corollary 10.41: The Complement of the Complement"><a tabindex="-1" href="#cor-double-complement" title="Copy heading and permalink for Corollary 10.41: The Complement of the Complement" aria-label="Copy heading and permalink for Corollary 10.41: The Complement of the Complement">🔗</a></div>
+</article>
+<article class="proof" id="cor-double-complement-3"><h2 class="heading"><span class="type">Proof<span class="period heading-divison-mark heading-divison-mark__period">.</span></span></h2>
+<div class="workspace" data-space="3in"></div>
+<div class="autopermalink" aria-hidden="true" data-description="Proof 10.41.1"><a tabindex="-1" href="#cor-double-complement-3" title="Copy heading and permalink for Proof 10.41.1" aria-label="Copy heading and permalink for Proof 10.41.1">🔗</a></div>
+</article>
+<article class="corollary theorem-like" id="cor-nul-perp"><h2 class="heading">
+<span class="type">Corollary</span><span class="space heading-divison-mark heading-divison-mark__space"> </span><span class="codenumber">10.42</span><span class="space heading-divison-mark heading-divison-mark__space"> </span><span class="title"><span class="process-math">\((\operatorname{Nul} A)^{\perp} = \operatorname{Col} A^T\)</span>.</span>
+</h2>
+<div class="para" id="cor-nul-perp-2-1">For every matrix <span class="process-math">\(A\text{,}\)</span> <span class="process-math">\((\operatorname{Nul} A)^{\perp} = \operatorname{Col} A^T\text{.}\)</span><div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#cor-nul-perp-2-1" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<div class="autopermalink" aria-hidden="true" data-description="Corollary 10.42: (\operatorname{Nul} A)^{\perp} = \operatorname{Col} A^T"><a tabindex="-1" href="#cor-nul-perp" title="Copy heading and permalink for Corollary 10.42: (\operatorname{Nul} A)^{\perp} = \operatorname{Col} A^T" aria-label="Copy heading and permalink for Corollary 10.42: (\operatorname{Nul} A)^{\perp} = \operatorname{Col} A^T">🔗</a></div>
+</article>
+<article class="proof" id="cor-nul-perp-3"><h2 class="heading"><span class="type">Proof<span class="period heading-divison-mark heading-divison-mark__period">.</span></span></h2>
+<div class="workspace" data-space="1.5in"></div>
+<div class="autopermalink" aria-hidden="true" data-description="Proof 10.42.1"><a tabindex="-1" href="#cor-nul-perp-3" title="Copy heading and permalink for Proof 10.42.1" aria-label="Copy heading and permalink for Proof 10.42.1">🔗</a></div>
+</article>
+<article class="example example-like" id="eg-counting-dimensions"><h2 class="heading">
+<span class="type">Example</span><span class="space heading-divison-mark heading-divison-mark__space"> </span><span class="codenumber">10.43</span><span class="space heading-divison-mark heading-divison-mark__space"> </span><span class="title">Counting Dimensions.</span>
+</h2>
+<div class="para" id="eg-counting-dimensions-2-1">Let <span class="process-math">\(A = \begin{bmatrix} 1 \amp 2 \amp 0 \amp 1 \\ 2 \amp 4 \amp 1 \amp 3 \\ 1 \amp 2 \amp 1 \amp 2 \end{bmatrix}\text{.}\)</span> Find the dimensions of <span class="process-math">\(\operatorname{Col} A\)</span> and of its orthogonal complement in <span class="process-math">\(\R^3\text{,}\)</span> and the dimensions of <span class="process-math">\(\operatorname{Nul} A\)</span> and of its orthogonal complement in <span class="process-math">\(\R^4\text{.}\)</span><div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#eg-counting-dimensions-2-1" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<div class="workspace" data-space="4in"></div>
+<div class="autopermalink" aria-hidden="true" data-description="Example 10.43: Counting Dimensions"><a tabindex="-1" href="#eg-counting-dimensions" title="Copy heading and permalink for Example 10.43: Counting Dimensions" aria-label="Copy heading and permalink for Example 10.43: Counting Dimensions">🔗</a></div>
+</article>
+<article class="remark remark-like" id="stub-rem-complement-fills-space"><h2 class="heading">
+<span class="type">Remark</span><span class="space heading-divison-mark heading-divison-mark__space"> </span><span class="codenumber">10.44</span><span class="period heading-divison-mark heading-divison-mark__period">.</span>
+</h2>
+<div class="autopermalink" aria-hidden="true" data-description="Remark 10.44"><a tabindex="-1" href="#stub-rem-complement-fills-space" title="Copy heading and permalink for Remark 10.44" aria-label="Copy heading and permalink for Remark 10.44">🔗</a></div>
+</article><div class="autopermalink" aria-hidden="true" data-description="Handout 10.2: Orthogonal Complements and the Matrix Transpose"><a tabindex="-1" href="#sec-orthogonal-complements" title="Copy heading and permalink for Handout 10.2: Orthogonal Complements and the Matrix Transpose" aria-label="Copy heading and permalink for Handout 10.2: Orthogonal Complements and the Matrix Transpose">🔗</a></div>
+</section>
+</div>
+<div id="ptx-content-footer" class="ptx-content-footer">
+<a class="previous-button button" href="sec-dot-product-rn.html" title="Previous"><span class="icon material-symbols-outlined" aria-hidden="true">&#xe5cb;</span><span class="name">Prev</span></a><a class="top-button button" href="#" title="Top"><span class="icon material-symbols-outlined" aria-hidden="true">&#xe5ce;</span><span class="name">Top</span></a><a class="next-button button" href="sec-orthogonal-bases-projections.html" title="Next"><span class="name">Next</span><span class="icon material-symbols-outlined" aria-hidden="true">&#xe5cc;</span></a>
+</div></main>
+</div>
+<div id="ptx-page-footer" class="ptx-page-footer">
+<a class="pretext-link" href="https://pretextbook.org" title="PreTeXt"><div class="logo"><svg xmlns="http://www.w3.org/2000/svg" height="100%" viewBox="338 3000 8772 6866" role="img"><title>PreTeXt logo</title><g style="stroke-width:.025in; stroke:currentColor; fill:none"><polyline points="472,3590 472,9732 " style="stroke-width:174; stroke-linejoin:miter; stroke-linecap:round; "></polyline><path style="stroke-width:126;stroke-linecap:butt;" d="M 4724,9448 A 4660 4660  0  0  1  8598  9259"></path><path style="stroke-width:174;stroke-linecap:butt;" d="M 4488,9685 A 4228 4228  0  0  0   472  9732"></path><path style="stroke-width:126;stroke-linecap:butt;" d="M 4724,3590 A 4241 4241  0  0  1  8598  3496"></path><path style="stroke-width:126;stroke-linecap:round;" d="M 850,3496  A 4241 4241  0  0  1  4724  3590"></path><path style="stroke-width:126;stroke-linecap:round;" d="M 850,9259  A 4507 4507  0  0  1  4724  9448"></path><polyline points="5385,4299 4062,8125" style="stroke-width:300; stroke-linejoin:miter; stroke-linecap:round;"></polyline><polyline points="8598,3496 8598,9259" style="stroke-width:126; stroke-linejoin:miter; stroke-linecap:round;"></polyline><polyline points="850,3496 850,9259" style="stroke-width:126; stroke-linejoin:miter; stroke-linecap:round;"></polyline><polyline points="4960,9685 4488,9685" style="stroke-width:174; stroke-linejoin:miter; stroke-linecap:round;"></polyline><polyline points="3070,4582 1889,6141 3070,7700" style="stroke-width:300; stroke-linejoin:miter; stroke-linecap:round;"></polyline><polyline points="6418,4582 7600,6141 6418,7700" style="stroke-width:300; stroke-linejoin:miter; stroke-linecap:round;"></polyline><polyline points="8976,3590 8976,9732" style="stroke-width:174; stroke-linejoin:miter; stroke-linecap:round;"></polyline><path style="stroke-width:174;stroke-linecap:butt;" d="M 4960,9685 A 4228 4228  0  0  1  8976  9732"></path></g></svg></div></a><a class="runestone-link" href="https://runestone.academy" title="Runestone Academy"><img class="logo" alt="Runestone Academy logo" src="data:image/png;base64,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"></a><a class="mathjax-link" href="https://www.mathjax.org" title="MathJax"><img class="logo" alt="MathJax logo" src="data:image/png;base64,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"></a>
+</div>
+<!--Start: Google Global Site Tag code--><!--*** DO NOT COPY ANOTHER PROJECT'S MAGIC NUMBERS/ID ***--><!--***           GET YOUR OWN FROM GOOGLE             ***-->
+<script async="" src="https://www.googletagmanager.com/gtag/js?id=G-HLPGGP7XJ2"></script><script>  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-HLPGGP7XJ2');
+</script><!--End: Google Global Site Tag code--><script>diagcess.Base.init()</script><script src="external/custom.js"></script>
+</body>
+</html>

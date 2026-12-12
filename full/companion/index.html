@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Learning companion</title>
+<!--
+  The learning companion of the MATH 53 notes (scripts/COMPANION.md).
+  Shown in a panel beside the book by launcher.js, or on its own.
+  It finds and shows the notes, gives hints and practice from content the
+  author wrote, and checks computations with an exact local engine.  It
+  never writes free text of its own, and everything runs in the browser:
+  nothing typed is sent anywhere, and the study history stays on the device.
+-->
+<link rel="stylesheet" href="companion.css">
+<script>
+window.MathJax = {
+    tex: {
+        inlineMath: [["\\(", "\\)"]],
+        displayMath: [["\\[", "\\]"]],
+        tags: "none",
+        packages: { "[+]": ["color"] },
+    },
+    loader: { load: ["[tex]/color"] },
+    options: { processHtmlClass: "math", ignoreHtmlClass: "no-math" },
+    output: { font: "mathjax-pagella" },
+    chtml: { scale: 0.98, mtextInheritFont: true },
+    startup: { typeset: false },
+};
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+<script type="module" src="companion.js"></script>
+</head>
+<body class="no-math">
+<main id="main" aria-label="Learning companion">
+  <h1 id="page-title" class="sr-only">Learning companion</h1>
+  <p id="standalone-back" hidden><a href="../math53-linear-algebra.html">Back to the notes</a></p>
+
+  <fieldset class="modes">
+    <legend>What would you like to do?</legend>
+    <div class="mode-grid" id="mode-grid">
+      <label class="mode"><input type="radio" name="mode" value="ask" checked> <span>Ask a question</span></label>
+      <label class="mode"><input type="radio" name="mode" value="similar"> <span>Find a similar example</span></label>
+      <label class="mode"><input type="radio" name="mode" value="hint"> <span>Give me a hint</span></label>
+      <label class="mode"><input type="radio" name="mode" value="quiz"> <span>Test my understanding</span></label>
+      <label class="mode"><input type="radio" name="mode" value="visualize"> <span>Help me visualize</span></label>
+      <label class="mode"><input type="radio" name="mode" value="connect"> <span>Connect the concepts</span></label>
+      <label class="mode"><input type="radio" name="mode" value="check"> <span>Check my work</span></label>
+      <label class="mode"><input type="radio" name="mode" value="prereq"> <span>Review prerequisites</span></label>
+      <label class="mode"><input type="radio" name="mode" value="study"> <span>My study</span></label>
+    </div>
+  </fieldset>
+
+  <div id="context" class="context" hidden>
+    <p>You are reading <span id="context-name" class="math"></span>.</p>
+    <div class="context-actions" role="group" aria-label="About this section">
+      <button type="button" class="small" data-how="explain">Explain this section</button>
+      <button type="button" class="small" data-how="theorem">Its theorems</button>
+      <button type="button" class="small" data-how="geometric">Show it geometrically</button>
+    </div>
+  </div>
+
+  <section id="pane" aria-labelledby="pane-title">
+    <h2 id="pane-title" class="sr-only"></h2>
+    <div id="pane-body"></div>
+  </section>
+
+  <p id="status" role="status" aria-live="polite"></p>
+  <div id="progress-wrap" hidden><progress id="progress" max="100" value="0" aria-label="Getting the search ready"></progress></div>
+
+  <details id="settings" class="settings">
+    <summary>Settings</summary>
+    <fieldset>
+      <legend>Explanations I prefer</legend>
+      <div class="choice-row" id="style-choices">
+        <label><input type="radio" name="style" value="any" checked> Any</label>
+        <label><input type="radio" name="style" value="intuitive"> Intuitive</label>
+        <label><input type="radio" name="style" value="geometric"> Geometric</label>
+        <label><input type="radio" name="style" value="algebraic"> Algebraic</label>
+        <label><input type="radio" name="style" value="rigorous"> Rigorous</label>
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>How much to show of each result</legend>
+      <div class="choice-row" id="depth-choices">
+        <label><input type="radio" name="depth" value="brief"> Brief</label>
+        <label><input type="radio" name="depth" value="standard" checked> Standard</label>
+        <label><input type="radio" name="depth" value="full"> Everything</label>
+      </div>
+    </fieldset>
+    <label class="toggle"><input type="checkbox" id="focus-mode"> Distraction-free reading (hide the book's header, contents and footer)</label>
+    <label class="toggle" id="speak-row" hidden><input type="checkbox" id="speak"> Read results aloud with this device's own voice</label>
+  </details>
+
+  <footer>
+    <p id="scope">Searches the notes.</p>
+    <p>It shows the parts of the notes that match, gives the hints and questions written for the notes, and checks computations exactly; it does not compose answers of its own. What you type and your study history stay on this device.</p>
+  </footer>
+</main>
+<div id="macros" class="math" hidden aria-hidden="true"></div>
+</body>
+</html>

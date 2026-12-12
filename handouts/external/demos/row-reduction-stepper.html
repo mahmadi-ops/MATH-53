@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Row reduction, one step at a time</title>
+  <link rel="stylesheet" href="../demos-manim/book-theme.css">
+  <link rel="stylesheet" href="css/row-reduction-stepper.css">
+  <script src="../demos-manim/book-theme.js" defer></script>
+  <script src="../demos-manim/book-math.js" defer></script>
+  <script src="js/row-reduction-stepper.js" defer></script>
+</head>
+<body class="row-stepper">
+<main>
+  <header class="intro">
+    <h1>Row reduction, one step at a time</h1>
+    <p class="lead">You choose every elementary row operation. This page only does the arithmetic, exactly, with fractions.</p>
+  </header>
+
+  <div id="stepper" hidden>
+    <div class="chooser">
+      <label for="system">System</label>
+      <select id="system">
+        <option value="eg-unique-solution">A System with a Unique Solution</option>
+        <option value="eg-no-solution-rr">An Inconsistent System</option>
+        <option value="eg-infinitely-many-rr">A System with Infinitely Many Solutions</option>
+        <option value="custom">Enter your own</option>
+      </select>
+      <button id="edit-custom" type="button" hidden>Edit your matrix</button>
+    </div>
+
+    <form id="custom-form" class="custom" novalidate hidden>
+      <fieldset>
+        <legend>Enter your own augmented matrix</legend>
+        <p id="custom-help" class="hint">Type integers or fractions such as −2/3. The last column holds the constants.</p>
+        <div class="size">
+          <label for="custom-rows">Rows</label>
+          <select id="custom-rows">
+            <option>1</option><option>2</option><option selected>3</option><option>4</option>
+          </select>
+          <label for="custom-cols">Columns</label>
+          <select id="custom-cols">
+            <option>2</option><option>3</option><option selected>4</option><option>5</option><option>6</option>
+          </select>
+        </div>
+        <div id="custom-grid" class="entry-grid"></div>
+        <ul id="custom-errors" class="errors" hidden></ul>
+        <div class="actions">
+          <button class="primary" type="submit">Use this matrix</button>
+        </div>
+      </fieldset>
+    </form>
+
+    <section class="board" aria-labelledby="matrix-heading">
+      <h2 id="matrix-heading">Augmented matrix <span id="step-count" class="count"></span> <span id="form-note" class="form-note" hidden></span></h2>
+      <div id="matrix-scroll" class="matrix-scroll">
+        <div class="matrix-frame"><table id="matrix" class="augmented"></table></div>
+      </div>
+      <p id="status" class="status" role="status" aria-live="polite" aria-atomic="true"></p>
+      <div class="history">
+        <h3 id="history-heading">History</h3>
+        <ol id="history-list" role="list" aria-labelledby="history-heading"></ol>
+        <p id="history-empty" class="hint">No steps yet.</p>
+        <div class="actions">
+          <button id="undo" type="button" aria-disabled="true">Undo</button>
+          <button id="reset" type="button" aria-disabled="true">Reset</button>
+        </div>
+      </div>
+    </section>
+
+    <form id="classify" class="classify" novalidate hidden>
+      <fieldset>
+        <legend>Classify the system</legend>
+        <div class="question">
+          <label for="answer">By the Existence and Uniqueness theorem, the system has</label>
+          <span class="pair">
+            <select id="answer" name="answer">
+              <option value="">choose…</option>
+              <option value="none">no solution</option>
+              <option value="unique">a unique solution</option>
+              <option value="infinite">infinitely many solutions</option>
+            </select>
+            <button class="primary" type="submit">Check</button>
+          </span>
+        </div>
+        <p id="classify-feedback" class="feedback" role="status" aria-live="polite" aria-atomic="true"></p>
+      </fieldset>
+    </form>
+
+    <form id="operation" class="operation" novalidate>
+      <fieldset>
+        <legend>Choose an elementary row operation</legend>
+        <div class="kinds">
+          <label class="kind"><input type="radio" name="operation" value="interchange" checked><span>Interchange</span></label>
+          <label class="kind"><input type="radio" name="operation" value="scaling"><span>Scaling</span></label>
+          <label class="kind"><input type="radio" name="operation" value="replacement"><span>Replacement</span></label>
+        </div>
+        <div class="fields" data-kind="interchange">
+          <span class="pair"><label for="swap-first">Interchange row</label>
+            <select id="swap-first" data-rows="0"></select></span>
+          <span class="pair"><label for="swap-second">and row</label>
+            <select id="swap-second" data-rows="1"></select></span>
+        </div>
+        <div class="fields" data-kind="scaling" hidden>
+          <span class="pair"><label for="scale-row">Multiply row</label>
+            <select id="scale-row" data-rows="0"></select></span>
+          <span class="pair"><label for="scale-k">by <span class="math">k</span> =</label>
+            <input id="scale-k" type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" aria-describedby="number-help"></span>
+        </div>
+        <div class="fields" data-kind="replacement" hidden>
+          <span class="pair"><label for="replace-k">Add <span class="math">k</span> =</label>
+            <input id="replace-k" type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" aria-describedby="number-help"></span>
+          <span class="pair"><label for="replace-source">times row</label>
+            <select id="replace-source" data-rows="0"></select></span>
+          <span class="pair"><label for="replace-target">to row<span class="visually-hidden"> (the row that changes)</span></label>
+            <select id="replace-target" data-rows="1"></select></span>
+        </div>
+        <p id="number-help" class="hint" hidden>For <span class="math">k</span>, type an integer or a fraction such as −2/3.</p>
+        <p id="operation-error" class="error" hidden></p>
+        <div class="apply">
+          <span id="preview" class="preview"></span>
+          <button class="primary" type="submit" aria-describedby="preview">Apply</button>
+        </div>
+      </fieldset>
+    </form>
+  </div>
+
+  <div class="fallback">
+    <p>This stepper needs JavaScript. Without it, row reduce these three augmented matrices from the section on paper, writing each step in the notation <span class="math">rᵢ ↔ rⱼ</span> (interchange), <span class="math">k rᵢ</span> (scaling, with <span class="math">k ≠ 0</span>) and <span class="math">k rⱼ + rᵢ</span> (replacement: the row written last is the one that changes).</p>
+    <ol>
+      <li>A System with a Unique Solution: rows <span class="math">[1, 1, 2 | −1]</span>, <span class="math">[2, 1, 3 | 0]</span>, <span class="math">[0, −2, 1 | 2]</span>.</li>
+      <li>An Inconsistent System: rows <span class="math">[−3, −9, 1 | −9]</span>, <span class="math">[2, 6, −1 | 6]</span>, <span class="math">[1, 3, −1 | 2]</span>.</li>
+      <li>A System with Infinitely Many Solutions: rows <span class="math">[2, 1, 3 | 1]</span>, <span class="math">[1, 2, −1 | 0]</span>, <span class="math">[0, −6, 10 | 2]</span>.</li>
+    </ol>
+    <p>Once a matrix is in row-echelon form, use the Existence and Uniqueness theorem to decide whether the system has no solution, a unique solution, or infinitely many.</p>
+  </div>
+</main>
+</body>
+</html>

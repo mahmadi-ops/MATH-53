@@ -1,0 +1,227 @@
+/* Row-reduction stepper. The Pagella font, the olive and wine accents and the
+   math styles come from ../../demos-manim/book-theme.css. */
+.row-stepper {
+  --rule: #c4cdb1;
+  --ink: #111;
+  --quiet: #505050;
+  --wine-tint: var(--definition-like-body-background, #f9f3f4);
+  --mustard-tint: var(--remark-like-body-background, #fbf7e8);
+  --name-width: 34px;
+  margin: 0;
+  background: white;
+  color: var(--ink);
+  font: 16px/1.45 var(--font-body, Palatino, Georgia, serif);
+}
+.row-stepper *,
+.row-stepper *::before,
+.row-stepper *::after { box-sizing: border-box; }
+.row-stepper [hidden] { display: none !important; }
+.row-stepper main { max-width: 760px; margin: 0 auto; padding: 12px; }
+.row-stepper h1 { margin: 0 0 4px; font-size: 1.3rem; font-weight: 400; line-height: 1.25; }
+.row-stepper h2,
+.row-stepper h3,
+.row-stepper legend { margin: 0; font-size: 1.05rem; font-weight: 700; line-height: 1.3; }
+.row-stepper p { margin: 8px 0; }
+.row-stepper .lead { margin: 0 0 10px; color: var(--quiet); }
+.row-stepper .hint { margin: 6px 0; color: var(--quiet); font-size: .92rem; }
+.row-stepper .visually-hidden {
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+  overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+}
+
+/* Controls: native, and large enough to touch. */
+.row-stepper button,
+.row-stepper select,
+.row-stepper input[type="text"] {
+  min-height: 44px; border-radius: 5px; font: inherit; color: inherit; background: white;
+}
+.row-stepper button {
+  padding: 7px 14px; border: 1px solid var(--olive); color: var(--olive); font-weight: 700; cursor: pointer;
+}
+.row-stepper button:hover { background: var(--pane); }
+.row-stepper button.primary { color: white; background: var(--olive); }
+.row-stepper button.primary:hover { background: #38471a; }
+.row-stepper button[aria-disabled="true"] { opacity: .55; cursor: default; }
+.row-stepper button[aria-disabled="true"]:hover { background: white; }
+.row-stepper select { padding: 6px 8px; border: 1px solid #8c9874; }
+.row-stepper input[type="text"] {
+  width: 5.4em; padding: 6px 4px; border: 1px solid #8c9874; text-align: center;
+}
+.row-stepper input[aria-invalid="true"],
+.row-stepper select[aria-invalid="true"] { border: 2px solid var(--wine); background: var(--wine-tint); }
+.row-stepper button:focus-visible,
+.row-stepper select:focus-visible,
+.row-stepper input:focus-visible,
+.row-stepper .matrix-scroll:focus-visible { outline: 3px solid var(--wine); outline-offset: 2px; }
+.row-stepper fieldset { min-width: 0; margin: 0; }
+.row-stepper legend { padding: 0 6px; }
+.row-stepper .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* Which system. */
+.row-stepper .chooser { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin-bottom: 10px; }
+.row-stepper .chooser label { font-weight: 700; }
+.row-stepper .chooser select { flex: 1 1 220px; min-width: 0; max-width: 100%; }
+.row-stepper .custom fieldset { margin-bottom: 10px; padding: 8px 12px 12px; border: 1px solid var(--rule); border-radius: 8px; }
+.row-stepper .size { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
+.row-stepper .size select { margin-right: 8px; }
+.row-stepper .entry-grid {
+  display: grid; grid-template-columns: repeat(var(--columns, 4), minmax(0, 4.6em));
+  gap: 6px; margin: 10px 0; justify-content: start;
+}
+.row-stepper .entry-grid label { min-width: 0; }
+.row-stepper .entry-grid input { width: 100%; }
+/* The bar of the augmented matrix, in the grid of entry boxes too. */
+.row-stepper .entry-grid .constant { padding-left: 6px; border-left: 1.5px solid #222; }
+.row-stepper .errors { margin: 8px 0; padding-left: 22px; color: var(--wine); }
+
+/* The matrix, drawn like the book's: square brackets, centered columns, a bar
+   before the constants. Row names stand outside the left bracket. */
+.row-stepper .board { padding: 10px 12px 12px; border: 1px solid var(--olive); border-radius: 8px; background: var(--pane); }
+.row-stepper .count { margin-left: 4px; color: var(--quiet); font-size: .92rem; font-weight: 400; }
+.row-stepper .form-note {
+  display: inline-block; margin-left: 6px; padding: 0 9px; border: 1px solid var(--olive); border-radius: 999px;
+  background: white; color: var(--olive); font-size: .88rem; font-weight: 700; white-space: nowrap;
+}
+.row-stepper .matrix-scroll {
+  margin: 8px 0; padding: 12px 10px; overflow-x: auto; border: 1px solid #DDE2CF; border-radius: 4px;
+  background: white; text-align: center;
+}
+.row-stepper .matrix-frame { position: relative; display: inline-block; padding: 3px 0; vertical-align: top; }
+.row-stepper .matrix-frame::before,
+.row-stepper .matrix-frame::after {
+  content: ""; position: absolute; top: 0; bottom: 0; width: 7px; border: 1.5px solid #222; pointer-events: none;
+}
+.row-stepper .matrix-frame::before { left: var(--name-width); border-right: 0; }
+.row-stepper .matrix-frame::after { right: 0; border-left: 0; }
+.row-stepper .augmented { border-collapse: separate; border-spacing: 0; font-size: 1.15rem; line-height: 1.25; }
+.row-stepper .augmented thead th { height: 0; padding: 0; border: 0; line-height: 0; }
+.row-stepper .augmented .row-name {
+  width: var(--name-width); min-width: var(--name-width); padding: 0 9px 0 0;
+  color: var(--olive); font-size: 1rem; font-weight: 400; text-align: left; white-space: nowrap;
+}
+.row-stepper .augmented td { height: 2.15em; min-width: 2.3em; padding: 2px 7px; text-align: center; white-space: nowrap; }
+.row-stepper .augmented td:first-of-type { padding-left: 13px; }
+.row-stepper .augmented td:last-child { padding-right: 13px; }
+.row-stepper .augmented td.constant { padding-left: 11px; border-left: 1.5px solid #222; }
+.row-stepper .number { display: inline-block; min-width: 1.5em; padding: 0 4px; border: 2px solid transparent; border-radius: 999px; }
+/* A pivot is ringed, not only tinted, so the mark does not depend on color. */
+.row-stepper .pivot .number { border-color: var(--olive); background: var(--pane); }
+.row-stepper tr.changed td { background: var(--mustard-tint); }
+.row-stepper tr.changed .row-name { font-weight: 700; }
+@media (prefers-reduced-motion: no-preference) {
+  .row-stepper tr.changed td { animation: row-stepper-changed .9s ease-out; }
+}
+@keyframes row-stepper-changed {
+  from { background: #f0dc8c; }
+  to { background: #fbf7e8; }
+}
+/* A stacked fraction, as in the book's matrices. */
+.row-stepper .fraction {
+  display: inline-flex; flex-direction: column; align-items: center; margin: 0 1px;
+  font-size: .78em; line-height: 1.12; vertical-align: middle;
+}
+.row-stepper .fraction .numerator { padding: 0 3px 1px; border-bottom: 1px solid currentColor; }
+.row-stepper .fraction .denominator { padding: 1px 3px 0; }
+.row-stepper .step { white-space: nowrap; }
+
+/* What just happened. */
+.row-stepper .status {
+  min-height: 2.9em; margin: 8px 0; padding: 7px 10px; border-left: 3px solid var(--olive);
+  border-radius: 0 4px 4px 0; background: white; overflow-wrap: anywhere;
+}
+.row-stepper .status[data-state="success"] { font-weight: 700; color: #38471a; }
+.row-stepper .status[data-state="warning"] { border-left-color: var(--mustard); background: var(--mustard-tint); }
+.row-stepper .status[data-state="error"] { border-left-color: var(--wine); background: var(--wine-tint); color: var(--wine); }
+
+/* The steps so far, in the book's notation. */
+.row-stepper .history { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: start; gap: 6px 10px; }
+.row-stepper .history h3 { grid-column: 1; grid-row: 1; line-height: 44px; }
+.row-stepper #history-list,
+.row-stepper #history-empty { grid-column: 2; grid-row: 1; align-self: center; }
+.row-stepper .history .hint { margin: 0; }
+.row-stepper .history .actions { grid-column: 3; grid-row: 1; flex-wrap: nowrap; }
+.row-stepper #history-list {
+  display: flex; flex-wrap: wrap; gap: 5px 7px; margin: 0; padding: 0; list-style: none; counter-reset: step;
+}
+.row-stepper #history-list li {
+  counter-increment: step; min-height: 30px; padding: 1px 10px; border: 1px solid var(--rule); border-radius: 999px;
+  background: white; white-space: nowrap; display: inline-flex; align-items: center; gap: 5px;
+}
+.row-stepper #history-list li::before { content: counter(step) "."; color: var(--quiet); font-size: .88rem; }
+.row-stepper .reached { color: var(--olive); font-size: .8rem; font-weight: 700; text-decoration: none; letter-spacing: .03em; }
+
+/* Classifying the system: the wine of the book's theorems. */
+.row-stepper .classify fieldset { margin-top: 10px; padding: 8px 12px 12px; border: 1px solid var(--wine); border-radius: 8px; background: var(--wine-tint); }
+.row-stepper .classify legend { color: var(--wine); }
+.row-stepper .question { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin-top: 4px; }
+.row-stepper .question .pair { flex-wrap: wrap; max-width: 100%; }
+.row-stepper .question select { min-width: 0; max-width: 100%; }
+.row-stepper .feedback { margin: 10px 0 0; overflow-wrap: anywhere; }
+.row-stepper .feedback:empty { margin: 0; }
+.row-stepper .feedback[data-state="correct"] { color: #38471a; }
+.row-stepper .feedback[data-state="incorrect"],
+.row-stepper .feedback[data-state="prompt"] { color: var(--wine); }
+
+/* The three operations. */
+.row-stepper .operation fieldset { margin-top: 10px; padding: 8px 12px 12px; border: 1px solid var(--olive); border-radius: 8px; background: var(--pane); }
+.row-stepper .kinds { display: flex; margin-top: 4px; }
+.row-stepper .kind { position: relative; flex: 1 1 0; min-width: 0; }
+.row-stepper .kind input { position: absolute; z-index: 2; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.row-stepper .kind span {
+  display: flex; align-items: center; justify-content: center; min-height: 44px; padding: 4px 6px;
+  border: 1px solid var(--olive); background: white; color: var(--olive); text-align: center;
+}
+.row-stepper .kind + .kind span { border-left: 0; }
+.row-stepper .kind:first-child span { border-radius: 5px 0 0 5px; }
+.row-stepper .kind:last-child span { border-radius: 0 5px 5px 0; }
+.row-stepper .kind input:checked + span { background: var(--olive); color: white; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
+.row-stepper .kind input:focus-visible + span { position: relative; z-index: 1; outline: 3px solid var(--wine); outline-offset: 2px; }
+.row-stepper .kind input:disabled { cursor: default; }
+.row-stepper .kind input:disabled + span { opacity: .5; }
+.row-stepper .fields { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-top: 10px; }
+.row-stepper .pair { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; }
+.row-stepper .error { margin: 8px 0 0; color: var(--wine); }
+.row-stepper .apply { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 10px; }
+.row-stepper .preview { min-width: 0; font-size: 1.15rem; }
+.row-stepper .preview .changes { margin-left: 8px; color: var(--quiet); font-size: .88rem; white-space: nowrap; }
+.row-stepper .apply button { flex: 0 0 auto; min-width: 96px; }
+
+/* Without JavaScript the three starting matrices are given in words. */
+.row-stepper .fallback { padding: 10px 12px; border: 1px solid var(--rule); border-radius: 8px; }
+.row-stepper .fallback li { margin: 6px 0; }
+.js-ready .row-stepper .fallback { display: none; }
+
+@media (max-width: 480px) {
+  .row-stepper main { padding: 8px; }
+  .row-stepper h1 { font-size: 1.15rem; }
+  .row-stepper .lead { font-size: .92rem; }
+  .row-stepper .board,
+  .row-stepper .operation fieldset,
+  .row-stepper .classify fieldset,
+  .row-stepper .custom fieldset { padding: 8px 9px 10px; }
+  .row-stepper .matrix-scroll { padding: 10px 4px; }
+  .row-stepper .augmented { font-size: 1.05rem; }
+  .row-stepper .augmented td { min-width: 2em; padding: 2px 5px; }
+  .row-stepper .chooser { gap: 2px 10px; }
+  .row-stepper .chooser label { flex-basis: 100%; }
+  .row-stepper .history { grid-template-columns: minmax(0, 1fr) auto; }
+  .row-stepper .history .actions { grid-column: 2; }
+  .row-stepper #history-list,
+  .row-stepper #history-empty { grid-column: 1 / -1; grid-row: 2; }
+  .row-stepper .entry-grid { grid-template-columns: repeat(var(--columns, 4), minmax(0, 1fr)); gap: 4px; }
+  .row-stepper .entry-grid .constant { padding-left: 4px; }
+}
+/* Frames narrower than a 375-pixel phone leaves: the three operations become separate buttons that may wrap. */
+@media (max-width: 339px) {
+  .row-stepper .kinds { flex-wrap: wrap; gap: 4px; }
+  .row-stepper .kinds .kind { flex: 1 1 auto; }
+  .row-stepper .kinds .kind span { border: 1px solid var(--olive); border-radius: 5px; }
+  .row-stepper .apply { flex-wrap: wrap; justify-content: flex-end; }
+  .row-stepper .preview { flex: 1 1 100%; }
+}
+@media print {
+  .row-stepper .chooser,
+  .row-stepper .custom,
+  .row-stepper .operation,
+  .row-stepper .actions { display: none; }
+}

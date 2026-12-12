@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en-US" dir="ltr">
+<!--******************************************-->
+<!--*  Authored with PreTeXt                 *-->
+<!--*  pretextbook.org                       *-->
+<!--*  Theme: denver                         *-->
+<!--*  Palette:                              *-->
+<!--******************************************-->
+
+<!--********************************************-->
+<!--*       Generated from PreTeXt source      *-->
+<!--*                                          *-->
+<!--*         https://pretextbook.org          *-->
+<!--*                                          *-->
+<!--********************************************-->
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<meta name="robots" content="noindex, nofollow">
+</head>
+<body class="ignore-math">
+<article class="example example-like"><h2 class="heading">
+<span class="type">Example</span><span class="space heading-divison-mark heading-divison-mark__space"> </span><span class="codenumber">10.80</span><span class="space heading-divison-mark heading-divison-mark__space"> </span><span class="title">Gram–Schmidt, Seen in Three Dimensions.</span>
+</h2>
+<div class="para logical">
+<div class="para">Apply Gram–Schmidt to</div>
+<div class="displaymath process-math">
+\begin{equation*}
+\vec{v}_1 = \begin{bmatrix} 2 \\ 0 \\ 0 \end{bmatrix}, \qquad
+\vec{v}_2 = \begin{bmatrix} 1 \\ 2 \\ 0 \end{bmatrix}, \qquad
+\vec{v}_3 = \begin{bmatrix} 1 \\ 1 \\ 2 \end{bmatrix},
+\end{equation*}
+</div>
+<div class="para">and describe each step geometrically.</div>
+<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#eg-gram-schmidt-3d-picture-2-1" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<div class="solutions">
+<details class="solution solution-like born-hidden-knowl"><summary class="knowl__link"><span class="type">Solution</span><span class="period heading-divison-mark heading-divison-mark__period">.</span></summary>
+<div class="solution solution-like knowl__content">
+<div class="para">These three vectors form a basis of <span class="process-math">\(\R^3\text{,}\)</span> and no two of them are orthogonal: <span class="process-math">\(\vec{v}_1 \cdot \vec{v}_2 = 2\text{,}\)</span> <span class="process-math">\(\vec{v}_1 \cdot \vec{v}_3 = 2\text{,}\)</span> and <span class="process-math">\(\vec{v}_2 \cdot \vec{v}_3 = 3\text{.}\)</span> They were chosen so that each step is easy to see.<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#eg-gram-schmidt-3d-picture-3-1" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<div class="para">
+<em class="emphasis">Step 1.</em> Keep the first vector: <span class="process-math">\(\vec{w}_1 = \vec{v}_1\text{,}\)</span> along the <span class="process-math">\(x\)</span>-axis.<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#eg-gram-schmidt-3d-picture-3-2" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<div class="para logical">
+<div class="para">
+<em class="emphasis">Step 2.</em> The projection of <span class="process-math">\(\vec{v}_2\)</span> onto the line of <span class="process-math">\(\vec{w}_1\)</span> is</div>
+<div class="displaymath process-math" data-contains-math-knowls="./knowl/xref/fig-gram-schmidt-step2-3d.html">
+\begin{equation*}
+\vec{p}_2 = \frac{\vec{v}_2 \cdot \vec{w}_1}{\vec{w}_1 \cdot \vec{w}_1} \, \vec{w}_1
+= \frac{2}{4} \, \vec{w}_1 = \begin{bmatrix} 1 \\ 0 \\ 0 \end{bmatrix},
+\end{equation*}
+</div>
+<div class="para">the point of the line closest to the tip of <span class="process-math">\(\vec{v}_2\text{.}\)</span> What is left over is the part of <span class="process-math">\(\vec{v}_2\)</span> perpendicular to the line:</div>
+<div class="displaymath process-math" data-contains-math-knowls="./knowl/xref/fig-gram-schmidt-step2-3d.html">
+\begin{equation*}
+\vec{w}_2 = \vec{v}_2 - \vec{p}_2 = \begin{bmatrix} 0 \\ 2 \\ 0 \end{bmatrix}.
+\end{equation*}
+</div>
+<div class="para">In <a href="sec-gram-schmidt.html#fig-gram-schmidt-step2-3d" class="xref" data-knowl="./knowl/xref/fig-gram-schmidt-step2-3d.html" data-reveal-label="Reveal" data-close-label="Close" title="Figure 10.81">Figure 10.81</a> it is the dashed segment from the tip of <span class="process-math">\(\vec{p}_2\)</span> to the tip of <span class="process-math">\(\vec{v}_2\text{,}\)</span> moved to start at the origin. The plane of <span class="process-math">\(\vec{v}_1\)</span> and <span class="process-math">\(\vec{v}_2\text{,}\)</span> here the <span class="process-math">\(xy\)</span>-plane, is also the plane of <span class="process-math">\(\vec{w}_1\)</span> and <span class="process-math">\(\vec{w}_2\text{.}\)</span>
+</div>
+<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#eg-gram-schmidt-3d-picture-3-3" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<div class="para logical">
+<div class="para">
+<em class="emphasis">Step 3.</em> Call that plane <span class="process-math">\(W_2 = \operatorname{Span}\{ \vec{w}_1, \vec{w}_2 \}\text{.}\)</span> The projection of <span class="process-math">\(\vec{v}_3\)</span> onto it is</div>
+<div class="displaymath process-math" data-contains-math-knowls="./knowl/xref/fig-gram-schmidt-step3-3d.html">
+\begin{align*}
+\vec{p}_3 \amp = \frac{\vec{v}_3 \cdot \vec{w}_1}{\vec{w}_1 \cdot \vec{w}_1} \, \vec{w}_1 + \frac{\vec{v}_3 \cdot \vec{w}_2}{\vec{w}_2 \cdot \vec{w}_2} \, \vec{w}_2\\
+\amp = \frac{2}{4} \, \vec{w}_1 + \frac{2}{4} \, \vec{w}_2 = \begin{bmatrix} 1 \\ 1 \\ 0 \end{bmatrix},
+\end{align*}
+</div>
+<div class="para">the point of the plane directly below the tip of <span class="process-math">\(\vec{v}_3\text{,}\)</span> and</div>
+<div class="displaymath process-math" data-contains-math-knowls="./knowl/xref/fig-gram-schmidt-step3-3d.html">
+\begin{equation*}
+\vec{w}_3 = \vec{v}_3 - \vec{p}_3 = \begin{bmatrix} 0 \\ 0 \\ 2 \end{bmatrix}
+\end{equation*}
+</div>
+<div class="para">is the part of <span class="process-math">\(\vec{v}_3\)</span> that sticks out of the plane (<a href="sec-gram-schmidt.html#fig-gram-schmidt-step3-3d" class="xref" data-knowl="./knowl/xref/fig-gram-schmidt-step3-3d.html" data-reveal-label="Reveal" data-close-label="Close" title="Figure 10.82">Figure 10.82</a>).</div>
+<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#eg-gram-schmidt-3d-picture-3-4" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<div class="para">So Gram–Schmidt has replaced the slanted frame <span class="process-math">\(\vec{v}_1, \vec{v}_2, \vec{v}_3\)</span> by the perpendicular frame <span class="process-math">\(\vec{w}_1, \vec{w}_2, \vec{w}_3\text{.}\)</span> At each step the new vector keeps only the part of <span class="process-math">\(\vec{v}_k\)</span> that is perpendicular to everything built so far, and the earlier vectors are never changed. With other starting vectors the same three steps take place in tilted lines and planes.<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#eg-gram-schmidt-3d-picture-3-5" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<div class="autopermalink" aria-hidden="true" data-description="Solution 10.80.1"><a tabindex="-1" href="#eg-gram-schmidt-3d-picture-3" title="Copy heading and permalink for Solution 10.80.1" aria-label="Copy heading and permalink for Solution 10.80.1">🔗</a></div>
+</div></details>
+</div>
+<div class="autopermalink" aria-hidden="true" data-description="Example 10.80: Gram–Schmidt, Seen in Three Dimensions"><a tabindex="-1" href="#eg-gram-schmidt-3d-picture" title="Copy heading and permalink for Example 10.80: Gram–Schmidt, Seen in Three Dimensions" aria-label="Copy heading and permalink for Example 10.80: Gram–Schmidt, Seen in Three Dimensions">🔗</a></div>
+</article><span class="incontext"><a class="internal" href="sec-gram-schmidt.html#eg-gram-schmidt-3d-picture">In Context</a></span>
+</body>
+</html>

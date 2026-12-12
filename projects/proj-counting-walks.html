@@ -1,0 +1,1221 @@
+<!DOCTYPE html>
+<!--********************************************-->
+<!--*       Generated from PreTeXt source      *-->
+<!--*                                          *-->
+<!--*         https://pretextbook.org          *-->
+<!--*                                          *-->
+<!--********************************************-->
+<html lang="en-US" dir="ltr">
+<!--******************************************-->
+<!--*  Authored with PreTeXt                 *-->
+<!--*  pretextbook.org                       *-->
+<!--*  Theme: denver                         *-->
+<!--*  Palette:                              *-->
+<!--******************************************-->
+<head xmlns:og="http://ogp.me/ns#" xmlns:book="https://ogp.me/ns/book#">
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>Counting Walks in a Social Network</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link rel="stylesheet" href="_static/pretext/fonts/material-symbols-outlined.css">
+<link href="_static/pretext/css/theme.css" rel="stylesheet" type="text/css">
+<link rel="stylesheet" type="text/css" href="external/custom.css">
+<link rel="stylesheet" type="text/css" href="external/projects.css">
+<script type="module">import { startMathJax } from './_static/pretext/js/dist/mathjax_startup.js';
+startMathJax({
+hasWebworkReps: false,
+hasSage: true,
+isReact: false,
+htmlPresentation: false,
+lang: "en-US",
+});
+</script><script defer data-pretext-mathjax="true" onerror="this.dataset.loadFailed = 'true';" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script><meta name="Keywords" content="Authored in PreTeXt">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta property="og:type" content="article">
+<meta name="twitter:title" content="MATH 53 Mini-Projects">
+<meta property="og:title" content="MATH 53 Mini-Projects">
+<meta name="twitter:description" content="Group projects for Santa Clara University's MATH 53.">
+<meta property="og:description" content="Group projects for Santa Clara University's MATH 53.">
+<meta name="twitter:card" content="summary">
+<script src="_static/pretext/js/jquery.min.js"></script><script src="_static/pretext/js/dist/pretext-core.js?v=2.56"></script><script src="_static/pretext/js/dist/pretext-read-aloud.js?v=2.56"></script><!--** eBookCongig is necessary to configure interactive       **-->
+<!--** Runestone components to run locally in reader's browser **-->
+<!--** No external communication:                              **-->
+<!--**     log level is 0, Runestone Services are disabled     **-->
+<script type="text/javascript">
+eBookConfig = {};
+eBookConfig.useRunestoneServices = false;
+eBookConfig.host = 'http://127.0.0.1:8000';
+eBookConfig.course = 'PTX_Course_Title_Here';
+eBookConfig.basecourse = 'PTX_Base_Course';
+eBookConfig.isLoggedIn = false;
+eBookConfig.email = '';
+eBookConfig.isInstructor = false;
+eBookConfig.logLevel = 0;
+eBookConfig.username = '';
+eBookConfig.readings = null;
+eBookConfig.activities = null;
+eBookConfig.downloadsEnabled = false;
+eBookConfig.allow_pairs = false;
+eBookConfig.enableScratchAC = false;
+eBookConfig.build_info = "";
+eBookConfig.python3 = null;
+eBookConfig.runestone_version = '8.4.5';
+eBookConfig.jobehost = '';
+eBookConfig.proxyuri_runs = '';
+eBookConfig.proxyuri_files = '';
+eBookConfig.enable_chatcodes =  false;
+</script>
+<!--*** Runestone Services ***-->
+<script src="_static/prefix-runtime.a0088f9add41fca6.bundle.js"></script><script src="_static/prefix-23.7d27cb317c36911a.bundle.js"></script><script src="_static/prefix-runestone.c97e392d8ab1b208.bundle.js"></script><link rel="stylesheet" type="text/css" href="_static/prefix-runestone.52ceae47a9e6e8ed.css">
+<script src="_static/pretext/js/dist/diagcess/diagcess.js"></script><script src="_static/pretext/js/dist/lti_iframe_resizer.js"></script><script src="https://sagecell.sagemath.org/static/embedded_sagecell.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/lunr.js/2.3.9/lunr.min.js" integrity="sha512-4xUl/d6D6THrAnXAwGajXkoWaeMNwEKK4iNfq5DotEbLPAfk6FSxSP3ydNxqDgCw1c/0Z1Jg6L8h2j+++9BZmg==" crossorigin="anonymous" referrerpolicy="no-referrer"></script><script src="lunr-pretext-search-index.js" async=""></script><script src="_static/pretext/js/dist/pretext_search.js"></script><!--knowl.js code controls Sage Cells within knowls--><script>sagecellEvalName='Evaluate (Sage)';
+</script><script>// Make *any* div with class 'sagecell-sage' an executable Sage cell
+// Their results will be linked, only within language type
+sagecell.makeSagecell({
+  "inputLocation": "div.sagecell-sage",
+  "linked": true,
+  "linkKey": "linked-sage",
+  "autoeval": false,
+  "languages": [
+    "sage"
+  ],
+  "evalButtonText": "Evaluate (Sage)"
+});
+</script>
+</head>
+<body id="math53-projects" class="pretext article ignore-math">
+<a class="assistive" href="#ptx-content">Skip to main content</a><header id="ptx-masthead" class="ptx-masthead" role="banner"><div class="ptx-banner"><div class="title-container">
+<div class="heading ptx-banner-heading"><a href="math53-projects.html"><span class="title">MATH 53 Mini-Projects</span></a></div>
+<p class="byline"></p>
+</div></div></header><nav id="ptx-navbar" class="ptx-navbar navbar"><div class="ptx-navbar-contents">
+<button id="ptx-toc-toggle" type="button" aria-controls="ptx-sidebar" class="toc-toggle button" title="Contents"><span class="icon material-symbols-outlined" aria-hidden="true">&#xe5d2;</span><span class="name">Contents</span></button><div class="ptx-search-box">
+<div class="ptx-search-widget"><button id="ptx-search-button" type="button" class="ptx-search-button button" title="Search Book"><span class="icon material-symbols-outlined" aria-hidden="true">&#xe8b6;</span><span class="name">Search Book</span></button></div>
+<dialog id="ptx-search-dialog" class="ptx-dialog ptx-search-dialog"><div class="ptx-search-dialog-controls">
+<input aria-label="Search term" id="ptx-search-terms" class="ptx-search-terms" type="text" name="terms" placeholder="Search terms"><button aria-label="Close" id="ptx-search-close" class="ptx-search-close"><span class="icon material-symbols-outlined" aria-hidden="true">&#xe5cd;</span></button>
+</div>
+<div id="ptx-search-status" class="ptx-search-status" aria-live="polite" aria-atomic="true"></div>
+<h2 class="heading ptx-search-results-heading">Search Results: </h2>
+<div id="ptx-search-empty" class="ptx-search-empty"><span>No results.</span></div>
+<ol id="ptx-search-results" class="ptx-search-results"></ol></dialog>
+</div>
+<span class="nav-other-controls"><button id="ptx-read-aloud-button" class="ptx-read-aloud-button button" title="Read aloud" aria-expanded="false"><span class="icon material-symbols-outlined" aria-hidden="true">&#xf1bc;</span><span class="name">Read aloud</span></button><div id="ptx-read-aloud-player" class="ptx-read-aloud-player" hidden="hidden" role="group" aria-label="Read aloud">
+<button id="ptx-read-aloud-prev" class="button" title="Previous sentence"><span class="icon material-symbols-outlined" aria-hidden="true">&#xe045;</span></button><button id="ptx-read-aloud-toggle" class="ptx-read-aloud-toggle button" title="Play"><span class="ptx-read-aloud-icon-play"><span class="icon material-symbols-outlined" aria-hidden="true">&#xe037;</span></span><span class="ptx-read-aloud-icon-pause"><span class="icon material-symbols-outlined" aria-hidden="true">&#xe034;</span></span></button><button id="ptx-read-aloud-next" class="button" title="Next sentence"><span class="icon material-symbols-outlined" aria-hidden="true">&#xe044;</span></button><a id="ptx-read-aloud-continue" class="ptx-read-aloud-continue button" hidden="hidden">Continue<span class="icon material-symbols-outlined" aria-hidden="true">&#xe037;</span></a><button id="ptx-read-aloud-settings-button" class="ptx-read-aloud-settings-button button" title="Reading settings"><span class="icon material-symbols-outlined" aria-hidden="true">&#xe429;</span></button>
+</div>
+<dialog class="ptx-dialog ptx-read-aloud-settings-popup" id="ptx-read-aloud-settings-popup"><div class="ptx-readability-options-popup-controls">
+<h2 class="heading">Read aloud settings</h2>
+<button class="ptx-read-aloud-settings-close-button button" id="ptx-read-aloud-settings-close-button" title="Close"><span class="icon material-symbols-outlined" aria-hidden="true">&#xe5cd;</span></button>
+</div>
+<div class="ptx-readability-options-group">
+<label for="ptx-read-aloud-voice"><span class="icon material-symbols-outlined" aria-hidden="true">&#xe91f;</span><span>Voice</span></label><select id="ptx-read-aloud-voice"></select><label class="ptx-readability-slider-label" for="ptx-read-aloud-rate"><span class="icon material-symbols-outlined" aria-hidden="true">&#xe9e4;</span><span>Reading speed</span><output id="ptx-read-aloud-rate-value" for="ptx-read-aloud-rate">1×</output></label><input type="range" id="ptx-read-aloud-rate" min="0.5" max="2" step="0.1" value="1"><label for="ptx-read-aloud-asides"><span class="icon material-symbols-outlined" aria-hidden="true">&#xe5d7;</span><span>Collapsed content</span></label><select id="ptx-read-aloud-asides"><option value="skip">Announce, do not read</option>
+<option value="read">Read automatically</option></select><label for="ptx-read-aloud-autoscroll"><input type="checkbox" id="ptx-read-aloud-autoscroll" checked><span>Follow along (auto-scroll)</span></label><label for="ptx-read-aloud-autocontinue"><input type="checkbox" id="ptx-read-aloud-autocontinue"><span>Continue to the next page automatically</span></label>
+</div></dialog><button id="ptx-readability-options-button" class="ptx-readability-options-button button" title="Readability settings"><span class="icon material-symbols-outlined" aria-hidden="true">&#xf6f1;</span><span class="name">Readability settings</span></button><dialog class="ptx-dialog ptx-readability-options-popup" id="ptx-readability-options-popup"><div class="ptx-readability-options-popup-controls">
+<h2 class="heading">Readability settings</h2>
+<button class="ptx-readability-options-close-button button" id="ptx-readability-options-close-button" title="Close"><span class="icon material-symbols-outlined" aria-hidden="true">&#xe5cd;</span></button>
+</div>
+<div class="ptx-readability-options-group">
+<label class="ptx-readability-slider-label" for="ptx-readability-line-height"><span class="icon material-symbols-outlined" aria-hidden="true">&#xe240;</span><span>Line height</span><output id="ptx-readability-line-height-value" for="ptx-readability-line-height">1.35</output></label><input type="range" id="ptx-readability-line-height" min="1.10" max="3" step="0.05" value="1.35">
+</div>
+<div class="ptx-readability-options-group">
+<label class="ptx-readability-slider-label" for="ptx-readability-font-size"><span class="icon material-symbols-outlined" aria-hidden="true">&#xe245;</span><span>Content font size</span><output id="ptx-readability-font-size-value" for="ptx-readability-font-size">100%</output></label><input type="range" id="ptx-readability-font-size" min="0.8" max="1.5" step="0.05" value="1">
+</div>
+<fieldset class="ptx-readability-options-group ptx-readability-options-group-theme">
+<legend>Theme</legend>
+<label for="ptx-readability-theme-system"><input type="radio" name="ptx-readability-theme" id="ptx-readability-theme-system" value="system"><span class="icon material-symbols-outlined" aria-hidden="true">&#xe1ab;</span><span>System</span></label><label for="ptx-readability-theme-light"><input type="radio" name="ptx-readability-theme" id="ptx-readability-theme-light" value="light"><span class="icon material-symbols-outlined" aria-hidden="true">&#xe518;</span><span>Light</span></label><label for="ptx-readability-theme-dark"><input type="radio" name="ptx-readability-theme" id="ptx-readability-theme-dark" value="dark"><span class="icon material-symbols-outlined" aria-hidden="true">&#xe51c;</span><span>Dark</span></label>
+</fieldset>
+<fieldset class="ptx-readability-options-group">
+<legend>Assistive technologies</legend>
+<label for="ptx-readability-accessible-permalinks"><input type="checkbox" id="ptx-readability-accessible-permalinks"><span>🔗</span><span>Expose permalinks</span></label>
+</fieldset>
+<div class="ptx-readability-options-group"><button type="button" class="ptx-readability-reset-button button" id="ptx-readability-reset-button"><span class="icon material-symbols-outlined" aria-hidden="true">&#xf053;</span><span class="name">Reset All</span></button></div></dialog></span><span class="treebuttons"><a class="previous-button button" href="choose-a-project.html" title="Previous"><span class="icon material-symbols-outlined" aria-hidden="true">&#xe5cb;</span><span class="name">Prev</span></a><a class="up-button button" href="math53-projects.html" title="Up"><span class="icon material-symbols-outlined" aria-hidden="true">&#xe5ce;</span><span class="name">Up</span></a><a class="next-button button" href="proj-robot-arms.html" title="Next"><span class="name">Next</span><span class="icon material-symbols-outlined" aria-hidden="true">&#xe5cc;</span></a></span>
+</div></nav><div id="latex-macros" class="hidden-content process-math" style="display:none"><span class="process-math">\(\newcommand{\real}{\Bbb R}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\lt}{&lt;}
+\newcommand{\gt}{&gt;}
+\newcommand{\amp}{&amp;}
+\definecolor{fillinmathshade}{gray}{0.9}
+\newcommand{\fillinmath}[1]{\mathchoice{\colorbox{fillinmathshade}{$\displaystyle     \phantom{\,#1\,}$}}{\colorbox{fillinmathshade}{$\textstyle        \phantom{\,#1\,}$}}{\colorbox{fillinmathshade}{$\scriptstyle      \phantom{\,#1\,}$}}{\colorbox{fillinmathshade}{$\scriptscriptstyle\phantom{\,#1\,}$}}}
+\)</span></div>
+<div class="ptx-page">
+<div id="ptx-sidebar" role="complementary" class="ptx-sidebar"><nav id="ptx-toc" tabindex="-1" aria-label="Contents" class="ptx-toc depth2 focused" data-preexpanded-levels="0" data-max-levels="2"><ul class="structural toc-item-list contains-active">
+<li class="toc-item toc-introduction"><div class="toc-title-box"><a href="choose-a-project.html" class="internal"><span class="title">Introduction</span></a></div></li>
+<li class="toc-item toc-section contains-active">
+<div class="toc-title-box"><a href="proj-counting-walks.html" class="internal"><span class="codenumber">1</span> <span class="title">Counting Walks</span></a></div>
+<ul class="structural toc-item-list active" id="ptx-toc-group-proj-counting-walks">
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="proj-counting-walks.html#cw-how" class="internal"><span class="title">How Your Group Works</span></a></div></li>
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="proj-counting-walks.html#cw-networks" class="internal"><span class="title">Networks as Matrices</span></a></div></li>
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="proj-counting-walks.html#cw-data" class="internal"><span class="title">The Karate Club</span></a></div></li>
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="proj-counting-walks.html#cw-start" class="internal"><span class="title">Start Together</span></a></div></li>
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="proj-counting-walks.html#cw-part-a" class="internal"><span class="title">Part A: Friends and Triangles</span></a></div></li>
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="proj-counting-walks.html#cw-part-b" class="internal"><span class="title">Part B: Friend Suggestions</span></a></div></li>
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="proj-counting-walks.html#cw-part-c" class="internal"><span class="title">Part C: Degrees of Separation</span></a></div></li>
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="proj-counting-walks.html#cw-part-d" class="internal"><span class="title">Part D: Influence</span></a></div></li>
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="proj-counting-walks.html#cw-part-e" class="internal"><span class="title">Part E: Followers Instead of Friends</span></a></div></li>
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="proj-counting-walks.html#cw-finish" class="internal"><span class="title">Finish Together: Predict the Split</span></a></div></li>
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="proj-counting-walks.html#cw-hand-in" class="internal"><span class="title">Hand In Your Work</span></a></div></li>
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="proj-counting-walks.html#cw-further" class="internal"><span class="title">Going Further (Not Graded)</span></a></div></li>
+<li class="toc-item toc-references"><div class="toc-title-box"><a href="proj-counting-walks.html#cw-references" class="internal"><span class="title">References</span></a></div></li>
+</ul>
+</li>
+<li class="toc-item toc-section">
+<div class="toc-title-box"><a href="proj-robot-arms.html" class="internal"><span class="codenumber">2</span> <span class="title">Robot Arms</span></a></div>
+<ul id="ptx-toc-group-proj-robot-arms" class="structural toc-item-list">
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="proj-robot-arms.html#ra-how" class="internal"><span class="title">How Your Group Works</span></a></div></li>
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="proj-robot-arms.html#ra-arm" class="internal"><span class="title">The Arm</span></a></div></li>
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="proj-robot-arms.html#ra-speed" class="internal"><span class="title">How Fast Is the Hand Moving?</span></a></div></li>
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="proj-robot-arms.html#ra-start" class="internal"><span class="title">Start Together</span></a></div></li>
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="proj-robot-arms.html#ra-part-a" class="internal"><span class="title">Part A: One Matrix per Link</span></a></div></li>
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="proj-robot-arms.html#ra-part-b" class="internal"><span class="title">Part B: The Jacobian, Column by Column</span></a></div></li>
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="proj-robot-arms.html#ra-part-c" class="internal"><span class="title">Part C: Poses Where the Robot Gets Stuck</span></a></div></li>
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="proj-robot-arms.html#ra-part-d" class="internal"><span class="title">Part D: Fast or Agile?</span></a></div></li>
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="proj-robot-arms.html#ra-part-e" class="internal"><span class="title">Part E: Driving the Hand</span></a></div></li>
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="proj-robot-arms.html#ra-finish" class="internal"><span class="title">Finish Together: Can the Robot Do the Job?</span></a></div></li>
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="proj-robot-arms.html#ra-hand-in" class="internal"><span class="title">Hand In Your Work</span></a></div></li>
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="proj-robot-arms.html#ra-further" class="internal"><span class="title">Going Further (Not Graded)</span></a></div></li>
+<li class="toc-item toc-references"><div class="toc-title-box"><a href="proj-robot-arms.html#ra-references" class="internal"><span class="title">References</span></a></div></li>
+</ul>
+</li>
+<li class="toc-item toc-section">
+<div class="toc-title-box"><a href="proj-molecular-clocks.html" class="internal"><span class="codenumber">3</span> <span class="title">Molecular Clocks</span></a></div>
+<ul id="ptx-toc-group-proj-molecular-clocks" class="structural toc-item-list">
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="proj-molecular-clocks.html#mc-how" class="internal"><span class="title">How Your Group Works</span></a></div></li>
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="proj-molecular-clocks.html#mc-chain" class="internal"><span class="title">DNA as a Markov Chain</span></a></div></li>
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="proj-molecular-clocks.html#mc-clock" class="internal"><span class="title">The Clock</span></a></div></li>
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="proj-molecular-clocks.html#mc-start" class="internal"><span class="title">Start Together</span></a></div></li>
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="proj-molecular-clocks.html#mc-part-a" class="internal"><span class="title">Part A: The Eigenvectors of the DNA Matrix</span></a></div></li>
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="proj-molecular-clocks.html#mc-part-b" class="internal"><span class="title">Part B: After Many Copies</span></a></div></li>
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="proj-molecular-clocks.html#mc-part-c" class="internal"><span class="title">Part C: Where the Distance Comes From</span></a></div></li>
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="proj-molecular-clocks.html#mc-part-d" class="internal"><span class="title">Part D: Reading the Clock</span></a></div></li>
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="proj-molecular-clocks.html#mc-part-e" class="internal"><span class="title">Part E: Testing the Model</span></a></div></li>
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="proj-molecular-clocks.html#mc-finish" class="internal"><span class="title">Finish Together: How Good Is the Clock?</span></a></div></li>
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="proj-molecular-clocks.html#mc-hand-in" class="internal"><span class="title">Hand In Your Work</span></a></div></li>
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="proj-molecular-clocks.html#mc-further" class="internal"><span class="title">Going Further (Not Graded)</span></a></div></li>
+<li class="toc-item toc-references"><div class="toc-title-box"><a href="proj-molecular-clocks.html#mc-references" class="internal"><span class="title">References</span></a></div></li>
+</ul>
+</li>
+<li class="toc-item toc-section">
+<div class="toc-title-box"><a href="proj-finding-relatives.html" class="internal"><span class="codenumber">4</span> <span class="title">Finding Relatives</span></a></div>
+<ul id="ptx-toc-group-proj-finding-relatives" class="structural toc-item-list">
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="proj-finding-relatives.html#fr-how" class="internal"><span class="title">How Your Group Works</span></a></div></li>
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="proj-finding-relatives.html#fr-person" class="internal"><span class="title">A Person as a Vector</span></a></div></li>
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="proj-finding-relatives.html#fr-matrix" class="internal"><span class="title">The Relationship Matrix</span></a></div></li>
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="proj-finding-relatives.html#fr-start" class="internal"><span class="title">Start Together</span></a></div></li>
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="proj-finding-relatives.html#fr-part-a" class="internal"><span class="title">Part A: How Many SNPs Are Enough?</span></a></div></li>
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="proj-finding-relatives.html#fr-part-b" class="internal"><span class="title">Part B: Why a Parent and Child Score One Half</span></a></div></li>
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="proj-finding-relatives.html#fr-part-c" class="internal"><span class="title">Part C: Find the Families</span></a></div></li>
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="proj-finding-relatives.html#fr-part-d" class="internal"><span class="title">Part D: Checking the Rule of Inheritance</span></a></div></li>
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="proj-finding-relatives.html#fr-part-e" class="internal"><span class="title">Part E: Too Many Unknowns</span></a></div></li>
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="proj-finding-relatives.html#fr-finish" class="internal"><span class="title">Finish Together: What Your Relatives Reveal About You</span></a></div></li>
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="proj-finding-relatives.html#fr-hand-in" class="internal"><span class="title">Hand In Your Work</span></a></div></li>
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="proj-finding-relatives.html#fr-further" class="internal"><span class="title">Going Further (Not Graded)</span></a></div></li>
+<li class="toc-item toc-references"><div class="toc-title-box"><a href="proj-finding-relatives.html#fr-references" class="internal"><span class="title">References</span></a></div></li>
+</ul>
+</li>
+<li class="toc-item toc-section">
+<div class="toc-title-box"><a href="proj-seeing-inside.html" class="internal"><span class="codenumber">5</span> <span class="title">Seeing Inside</span></a></div>
+<ul id="ptx-toc-group-proj-seeing-inside" class="structural toc-item-list">
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="proj-seeing-inside.html#si-how" class="internal"><span class="title">How Your Group Works</span></a></div></li>
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="proj-seeing-inside.html#si-equations" class="internal"><span class="title">From X-Rays to Equations</span></a></div></li>
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="proj-seeing-inside.html#si-start" class="internal"><span class="title">Start Together</span></a></div></li>
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="proj-seeing-inside.html#si-part-a" class="internal"><span class="title">Part A: Solve a Small Scan</span></a></div></li>
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="proj-seeing-inside.html#si-part-b" class="internal"><span class="title">Part B: Ghosts</span></a></div></li>
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="proj-seeing-inside.html#si-part-c" class="internal"><span class="title">Part C: How Many Rays Are Enough?</span></a></div></li>
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="proj-seeing-inside.html#si-part-d" class="internal"><span class="title">Part D: Rebuild a Hidden Picture</span></a></div></li>
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="proj-seeing-inside.html#si-part-e" class="internal"><span class="title">Part E: Small Errors</span></a></div></li>
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="proj-seeing-inside.html#si-finish" class="internal"><span class="title">Finish Together: Advice for a Hospital</span></a></div></li>
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="proj-seeing-inside.html#si-hand-in" class="internal"><span class="title">Hand In Your Work</span></a></div></li>
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="proj-seeing-inside.html#si-further" class="internal"><span class="title">Going Further (Not Graded)</span></a></div></li>
+<li class="toc-item toc-references"><div class="toc-title-box"><a href="proj-seeing-inside.html#si-references" class="internal"><span class="title">References</span></a></div></li>
+</ul>
+</li>
+<li class="toc-item toc-section">
+<div class="toc-title-box"><a href="proj-ranking-teams.html" class="internal"><span class="codenumber">6</span> <span class="title">Ranking Teams</span></a></div>
+<ul id="ptx-toc-group-proj-ranking-teams" class="structural toc-item-list">
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="proj-ranking-teams.html#rt-how" class="internal"><span class="title">How Your Group Works</span></a></div></li>
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="proj-ranking-teams.html#rt-ratings" class="internal"><span class="title">Ratings from Margins</span></a></div></li>
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="proj-ranking-teams.html#rt-season" class="internal"><span class="title">The Season</span></a></div></li>
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="proj-ranking-teams.html#rt-start" class="internal"><span class="title">Start Together</span></a></div></li>
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="proj-ranking-teams.html#rt-part-a" class="internal"><span class="title">Part A: A Small League by Hand</span></a></div></li>
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="proj-ranking-teams.html#rt-part-b" class="internal"><span class="title">Part B: What Ratings Cannot Say</span></a></div></li>
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="proj-ranking-teams.html#rt-part-c" class="internal"><span class="title">Part C: The Full Season</span></a></div></li>
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="proj-ranking-teams.html#rt-part-d" class="internal"><span class="title">Part D: Predicting Games</span></a></div></li>
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="proj-ranking-teams.html#rt-part-e" class="internal"><span class="title">Part E: The Home Court</span></a></div></li>
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="proj-ranking-teams.html#rt-finish" class="internal"><span class="title">Finish Together: Who Is the Best?</span></a></div></li>
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="proj-ranking-teams.html#rt-hand-in" class="internal"><span class="title">Hand In Your Work</span></a></div></li>
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="proj-ranking-teams.html#rt-further" class="internal"><span class="title">Going Further (Not Graded)</span></a></div></li>
+<li class="toc-item toc-references"><div class="toc-title-box"><a href="proj-ranking-teams.html#rt-references" class="internal"><span class="title">References</span></a></div></li>
+</ul>
+</li>
+</ul></nav></div>
+<main class="ptx-main"><div id="ptx-content" class="ptx-content">
+<div class="print-preview-header">
+<h2 class="print-preview">Print preview</h2>
+<div class="print-controls">
+<button type="button" id="ptx-print-options-button" class="ptx-print-options-button button" title="Printing options"><span class="icon material-symbols-outlined" aria-hidden="true">&#xf6f1;</span><span class="name">Printing options</span></button><dialog class="ptx-dialog ptx-print-options-popup" id="ptx-print-options-popup"><div class="ptx-print-options-popup-controls">
+<h2 class="heading">Printing options</h2>
+<button type="button" class="ptx-print-options-close-button button" id="ptx-print-options-close-button" title="Close"><span class="icon material-symbols-outlined" aria-hidden="true">&#xe5cd;</span></button>
+</div>
+<div class="ptx-print-options-group">
+<div class="print-option-row papersize-select" id="papersize-select" role="radiogroup" aria-labelledby="ptx-print-papersize-label">
+<span class="print-option-label" id="ptx-print-papersize-label"><span class="icon material-symbols-outlined" aria-hidden="true">&#xe873;</span><span>Paper size</span></span><span class="papersize-choices"><label><input type="radio" name="papersize" value="a4"><span>A4</span></label><label><input type="radio" name="papersize" value="letter"><span>Letter</span></label></span>
+</div>
+<div class="print-option-row">
+<label for="ptx-print-font-size"><span class="icon material-symbols-outlined" aria-hidden="true">&#xe245;</span><span>Font size</span></label><select id="ptx-print-font-size"><option value="10">10 pt</option>
+<option value="" selected>11 pt (standard)</option>
+<option value="12">12 pt</option>
+<option value="14">14 pt</option>
+<option value="16">16 pt</option>
+<option value="18">18 pt</option>
+<option value="20">20 pt</option></select>
+</div>
+<div class="print-option-row">
+<label for="ptx-print-line-spacing"><span class="icon material-symbols-outlined" aria-hidden="true">&#xe240;</span><span>Line spacing</span></label><select id="ptx-print-line-spacing"><option value="1.15">1.15</option>
+<option value="" selected>1.35 (standard)</option>
+<option value="1.5">1.5</option>
+<option value="1.75">1.75</option>
+<option value="2">2</option>
+<option value="2.5">2.5</option></select>
+</div>
+<div class="print-option-row">
+<label for="ptx-print-letter-spacing"><span class="icon material-symbols-outlined" aria-hidden="true">&#xf773;</span><span>Letter spacing</span></label><select id="ptx-print-letter-spacing"><option value="" selected>Standard</option>
+<option value="wide">Wide</option>
+<option value="wider">Wider</option>
+<option value="widest">Widest</option></select>
+</div>
+<div class="print-option-row">
+<label for="ptx-print-font"><span class="icon material-symbols-outlined" aria-hidden="true">&#xe167;</span><span>Font</span></label><select id="ptx-print-font"><option value="" selected>Serif (standard)</option>
+<option value="sans-serif">Sans serif</option>
+<option value="hyperlegible">Atkinson Hyperlegible</option>
+<option value="lexend">Lexend</option>
+<option value="andika">Andika</option></select>
+</div>
+</div>
+<div class="ptx-print-options-group header-footer-options">
+<div class="header-option">
+<span class="title">Print headers</span><label><input type="checkbox" id="print-first-page-header-checkbox" checked><span>First page</span></label><label><input type="checkbox" id="print-running-header-checkbox" checked><span>Running</span></label>
+</div>
+<div class="footer-option">
+<span class="title">Print footers</span><label><input type="checkbox" id="print-first-page-footer-checkbox" checked><span>First page</span></label><label><input type="checkbox" id="print-running-footer-checkbox" checked><span>Running</span></label>
+</div>
+</div>
+<div class="ptx-print-options-group highlight-workspace-option"><label for="highlight-workspace-checkbox"><input type="checkbox" id="highlight-workspace-checkbox"><span>Highlight workspace</span></label></div>
+<div class="ptx-print-options-group"><button type="button" class="ptx-print-options-reset-button button" id="ptx-print-options-reset-button"><span class="icon material-symbols-outlined" aria-hidden="true">&#xf053;</span><span class="name">Reset All</span></button></div></dialog><button class="print-button" title="Print" onClick="window.print()"><span class="icon material-symbols-outlined" aria-hidden="true">&#xe8ad;</span><span class="name">Print</span></button>
+</div>
+</div>
+<section class="section" id="proj-counting-walks">
+<h1 class="heading hide-type">
+<span class="type">Section</span><span class="space heading-divison-mark heading-divison-mark__space"> </span><span class="codenumber">1</span><span class="space heading-divison-mark heading-divison-mark__space"> </span><span class="title">Counting Walks in a Social Network</span>
+</h1>
+<section class="introduction" id="proj-counting-walks-3">
+<div class="para" id="proj-counting-walks-3-1">A social network is a record of who knows whom, and that record is a matrix. In this project you use the powers of one matrix to find close groups of friends, suggest new friends, measure how far apart people are, and predict how a real club broke in two.<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#proj-counting-walks-3-1" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<div class="para" id="cw-print">
+<a class="external" href="external/projects/counting-walks-packet.pdf" target="_blank">Print this project (PDF)</a><div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#cw-print" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div></section>
+<section class="subsection" id="cw-how">
+<h2 class="heading hide-type">
+<span class="type">Subsection</span><span class="space heading-divison-mark heading-divison-mark__space"> </span><span class="codenumber"></span><span class="space heading-divison-mark heading-divison-mark__space"> </span><span class="title">How Your Group Works</span>
+</h2>
+<div class="para" id="cw-need">You need <a class="external" href="https://mahmadi-ops.github.io/MATH-53/sec-matrix-multiplication.html" target="_blank">Section 4.2</a> (matrix multiplication) for every part, <a class="external" href="https://mahmadi-ops.github.io/MATH-53/sec-inverse.html" target="_blank">Section 4.4</a> (the inverse) for Part D, and <a class="external" href="https://mahmadi-ops.github.io/MATH-53/sec-transpose.html" target="_blank">Section 4.3</a> (the transpose) for Part E.<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#cw-need" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<div class="para logical" id="cw-how-3">
+<ol class="decimal" id="cw-steps">
+<li id="cw-steps-1">
+<div class="para" id="cw-steps-1-1">
+<em class="emphasis">Start Together</em> (10 minutes). Everyone reads “Networks as Matrices” and “The Karate Club,” and then does the warm-up.<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#cw-steps-1-1" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<div class="autopermalink" aria-hidden="true" data-description="Item 1"><a tabindex="-1" href="#cw-steps-1" title="Copy heading and permalink for Item 1" aria-label="Copy heading and permalink for Item 1">🔗</a></div>
+</li>
+<li id="cw-steps-2">
+<div class="para" id="cw-steps-2-1">
+<em class="emphasis">Lead one part</em> (35 minutes). Each member leads one of Parts A to E. You can all work at the same time: no part waits for another.<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#cw-steps-2-1" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<div class="autopermalink" aria-hidden="true" data-description="Item 2"><a tabindex="-1" href="#cw-steps-2" title="Copy heading and permalink for Item 2" aria-label="Copy heading and permalink for Item 2">🔗</a></div>
+</li>
+<li id="cw-steps-3">
+<div class="para" id="cw-steps-3-1">
+<em class="emphasis">Check another part</em> (5 minutes). Swap parts. Redo one step, run the Sage cells, and ask about anything you could not explain yourself. Then initial the part.<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#cw-steps-3-1" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<div class="autopermalink" aria-hidden="true" data-description="Item 3"><a tabindex="-1" href="#cw-steps-3" title="Copy heading and permalink for Item 3" aria-label="Copy heading and permalink for Item 3">🔗</a></div>
+</li>
+<li id="cw-steps-4">
+<div class="para" id="cw-steps-4-1">
+<em class="emphasis">Finish Together</em> (10 minutes). Put the parts together and predict how the club split.<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#cw-steps-4-1" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<div class="autopermalink" aria-hidden="true" data-description="Item 4"><a tabindex="-1" href="#cw-steps-4" title="Copy heading and permalink for Item 4" aria-label="Copy heading and permalink for Item 4">🔗</a></div>
+</li>
+</ol>
+<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#cw-how-3" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<div class="para" id="cw-write">Print the packet and write your answers in it. Use this page for reading and for Sage. If you use a screen reader, read the project here; the PDF is a print copy only.<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#cw-write" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<div class="para" id="cw-points">The project is worth 30 points: 2 for Start Together, 5 for each part, and 3 for Finish Together. In each part, 3 points are for correct work with reasons (for the part as a whole, not question by question), 1 is for the line you typed in Sage and what it returned, and 1 is for saying in words what a result means. The whole group gets one mark.<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#cw-points" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<div class="autopermalink" aria-hidden="true" data-description="Subsection: How Your Group Works"><a tabindex="-1" href="#cw-how" title="Copy heading and permalink for Subsection: How Your Group Works" aria-label="Copy heading and permalink for Subsection: How Your Group Works">🔗</a></div>
+</section>
+<section class="subsection" id="cw-networks">
+<h2 class="heading hide-type">
+<span class="type">Subsection</span><span class="space heading-divison-mark heading-divison-mark__space"> </span><span class="codenumber"></span><span class="space heading-divison-mark heading-divison-mark__space"> </span><span class="title">Networks as Matrices</span>
+</h2>
+<div class="para logical" id="cw-networks-2">
+<div class="para">Number the people in a network <span class="process-math">\(1, 2, \dots, n\text{.}\)</span> The <dfn class="terminology">adjacency matrix</dfn> of the network is the <span class="process-math">\(n \times n\)</span> matrix <span class="process-math">\(A = \begin{bmatrix} a_{ij} \end{bmatrix}\)</span> with</div>
+<div class="displaymath process-math" id="cw-networks-2-5">
+\begin{equation*}
+a_{ij} = \begin{cases} 1 \amp \text{if persons } i \text{ and } j \text{ are friends,} \\
+0 \amp \text{otherwise,} \end{cases}
+\end{equation*}
+</div>
+<div class="para">and <span class="process-math">\(a_{ii} = 0\text{.}\)</span> Friendship is mutual, so <span class="process-math">\(a_{ij} = a_{ji}\text{;}\)</span> that is, <span class="process-math">\(A^T = A\text{.}\)</span>
+</div>
+<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#cw-networks-2" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<div class="para" id="cw-networks-3">A <dfn class="terminology">walk of length <span class="process-math">\(k\)</span></dfn> from <span class="process-math">\(i\)</span> to <span class="process-math">\(j\)</span> takes <span class="process-math">\(k\)</span> steps, each from a person to one of their friends, starting at <span class="process-math">\(i\)</span> and ending at <span class="process-math">\(j\text{.}\)</span> People may repeat: <span class="process-math">\(1, 2, 1\)</span> is a walk of length <span class="process-math">\(2\)</span> from person <span class="process-math">\(1\)</span> back to person <span class="process-math">\(1\text{.}\)</span><div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#cw-networks-3" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<article class="theorem theorem-like" id="cw-thm-walks"><h3 class="heading">
+<span class="type">Theorem</span><span class="space heading-divison-mark heading-divison-mark__space"> </span><span class="codenumber">1.1</span><span class="space heading-divison-mark heading-divison-mark__space"> </span><span class="title">Counting Walks.</span>
+</h3>
+<div class="para" id="cw-thm-walks-2-1">For every <span class="process-math">\(k \geq 1\text{,}\)</span> the <span class="process-math">\((i,j)\)</span>-entry of <span class="process-math">\(A^k\)</span> is the number of walks of length <span class="process-math">\(k\)</span> from <span class="process-math">\(i\)</span> to <span class="process-math">\(j\text{.}\)</span><div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#cw-thm-walks-2-1" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<div class="autopermalink" aria-hidden="true" data-description="Theorem 1.1: Counting Walks"><a tabindex="-1" href="#cw-thm-walks" title="Copy heading and permalink for Theorem 1.1: Counting Walks" aria-label="Copy heading and permalink for Theorem 1.1: Counting Walks">🔗</a></div>
+</article>
+<div class="para logical" id="cw-why-two">
+<div class="para">Here is the reason for <span class="process-math">\(k = 2\text{.}\)</span> The <span class="process-math">\((i,j)\)</span>-entry of <span class="process-math">\(A^2\)</span> is</div>
+<div class="displaymath process-math" id="cw-why-two-4">
+\begin{equation*}
+(A^2)_{ij} = a_{i1}a_{1j} + a_{i2}a_{2j} + \cdots + a_{in}a_{nj}.
+\end{equation*}
+</div>
+<div class="para">The term <span class="process-math">\(a_{im}a_{mj}\)</span> is <span class="process-math">\(1\)</span> when <span class="process-math">\(i, m, j\)</span> is a walk, and <span class="process-math">\(0\)</span> otherwise. So the sum counts the walks of length <span class="process-math">\(2\)</span> from <span class="process-math">\(i\)</span> to <span class="process-math">\(j\text{.}\)</span> Part E finishes the proof for every <span class="process-math">\(k\text{.}\)</span>
+</div>
+<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#cw-why-two" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<div class="autopermalink" aria-hidden="true" data-description="Subsection: Networks as Matrices"><a tabindex="-1" href="#cw-networks" title="Copy heading and permalink for Subsection: Networks as Matrices" aria-label="Copy heading and permalink for Subsection: Networks as Matrices">🔗</a></div>
+</section>
+<section class="subsection" id="cw-data">
+<h2 class="heading hide-type">
+<span class="type">Subsection</span><span class="space heading-divison-mark heading-divison-mark__space"> </span><span class="codenumber"></span><span class="space heading-divison-mark heading-divison-mark__space"> </span><span class="title">The Karate Club</span>
+</h2>
+<div class="para" id="cw-data-2">From 1970 to 1972 the anthropologist Wayne Zachary studied a university karate club <a href="proj-counting-walks.html#cw-ref-zachary" class="xref" data-knowl="./knowl/xref/cw-ref-zachary.html" data-reveal-label="Reveal" data-close-label="Close" title="Bibliographic Entry 1: An information flow model for conflict and fission in small groups">[1]</a>. He recorded which of its <span class="process-math">\(34\)</span> members spent time together outside the club: <span class="process-math">\(78\)</span> friendships in all. Meanwhile a dispute over the price of lessons grew between the instructor, whom Zachary calls Mr. Hi (member <span class="process-math">\(1\)</span>), and the club president, John A. (member <span class="process-math">\(34\)</span>). In the end the club split in two.<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#cw-data-2" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<figure class="figure figure-like" id="cw-fig-karate"><div class="image-box" style="width: 88%; margin-left: 6%; margin-right: 6%;">
+<div class="ChemAccess-element" data-src="generated/prefigure/pf-cw-karate-diagcess.svg" data-cml="generated/prefigure/pf-cw-karate-annotations.xml"></div>
+<details class="instructions diagcess__instructions"><summary>Diagram Exploration Keyboard Controls</summary><div class="diagcess-navigation-controls"><table>
+<thead><tr>
+<th>Key</th>
+<th>Action</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>Enter, A</td>
+<td>Activate keyboard driven exploration</td>
+</tr>
+<tr>
+<td>B</td>
+<td>Activate menu driven exploration</td>
+</tr>
+<tr>
+<td>Escape</td>
+<td>Leave exploration mode</td>
+</tr>
+<tr>
+<td>Cursor down</td>
+<td>Explore next lower level</td>
+</tr>
+<tr>
+<td>Cursor up</td>
+<td>Explore next upper level</td>
+</tr>
+<tr>
+<td>Cursor right</td>
+<td>Explore next element on level</td>
+</tr>
+<tr>
+<td>Cursor left</td>
+<td>Explore previous element on level</td>
+</tr>
+<tr>
+<td>X</td>
+<td>Toggle expert mode</td>
+</tr>
+<tr>
+<td>W</td>
+<td>Extra details if available</td>
+</tr>
+<tr>
+<td>Space</td>
+<td>Repeat speech</td>
+</tr>
+<tr>
+<td>M</td>
+<td>Activate step magnification</td>
+</tr>
+<tr>
+<td>Comma</td>
+<td>Activate direct magnification</td>
+</tr>
+<tr>
+<td>N</td>
+<td>Deactivate magnification</td>
+</tr>
+<tr>
+<td>Z</td>
+<td>Toggle subtitles</td>
+</tr>
+<tr>
+<td>C</td>
+<td>Cycle contrast settings</td>
+</tr>
+<tr>
+<td>T</td>
+<td>Monochrome colours</td>
+</tr>
+<tr>
+<td>L</td>
+<td>Toggle language (if available)</td>
+</tr>
+<tr>
+<td>K</td>
+<td>Kill current sound</td>
+</tr>
+<tr>
+<td>Y</td>
+<td>Stop sound output</td>
+</tr>
+<tr>
+<td>O</td>
+<td>Start and stop sonification</td>
+</tr>
+<tr>
+<td>P</td>
+<td>Repeat sonification output</td>
+</tr>
+</tbody>
+</table></div></details>
+</div>
+<figcaption><span class="type">Figure</span><span class="space heading-divison-mark heading-divison-mark__space"> </span><span class="codenumber">1.2<span class="period heading-divison-mark heading-divison-mark__period">.</span></span><span class="space heading-divison-mark heading-divison-mark__space"> </span>Zachary’s karate club: <span class="process-math">\(34\)</span> members and <span class="process-math">\(78\)</span> friendships. Member <span class="process-math">\(1\)</span> is Mr. Hi and member <span class="process-math">\(34\)</span> is John A.<div class="autopermalink" aria-hidden="true" data-description="Figure 1.2"><a tabindex="-1" href="#cw-fig-karate" title="Copy heading and permalink for Figure 1.2" aria-label="Copy heading and permalink for Figure 1.2">🔗</a></div></figcaption>
+</figure>
+<div class="para" id="cw-data-4">Run Cell 1 before any other cell. If you reload the page, what you typed is gone and Cell 1 has to be run again, so copy your Sage lines into the packet as you go.<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#cw-data-4" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<div id="cw-sage-data" class="ptx-sagecell sagecell-sage"><script type="text/x-sage"># Cell 1: the karate club. Run this first; the other cells use it.
+edges = [(1,2),(1,3),(1,4),(1,5),(1,6),(1,7),(1,8),(1,9),(1,11),(1,12),
+         (1,13),(1,14),(1,18),(1,20),(1,22),(1,32),(2,3),(2,4),(2,8),
+         (2,14),(2,18),(2,20),(2,22),(2,31),(3,4),(3,8),(3,9),(3,10),
+         (3,14),(3,28),(3,29),(3,33),(4,8),(4,13),(4,14),(5,7),(5,11),
+         (6,7),(6,11),(6,17),(7,17),(9,31),(9,33),(9,34),(10,34),(14,34),
+         (15,33),(15,34),(16,33),(16,34),(19,33),(19,34),(20,34),(21,33),
+         (21,34),(23,33),(23,34),(24,26),(24,28),(24,30),(24,33),(24,34),
+         (25,26),(25,28),(25,32),(26,32),(27,30),(27,34),(28,34),(29,32),
+         (29,34),(30,33),(30,34),(31,33),(31,34),(32,33),(32,34),(33,34)]
+A = matrix(ZZ, 34, 34)
+for (i, j) in edges:
+    A[i-1, j-1] = 1
+    A[j-1, i-1] = 1
+A2 = A^2
+A3 = A^3
+
+# Sage numbers rows and columns from 0. The function entry numbers them from 1,
+# as we do: entry(A, 1, 34) is the entry of A in row 1, column 34.
+def entry(M, i, j):
+    return M[i-1, j-1]
+
+print(len(edges), "friendships. Is A symmetric?", A == A.transpose())
+</script></div>
+<div class="autopermalink" aria-hidden="true" data-description="Subsection: The Karate Club"><a tabindex="-1" href="#cw-data" title="Copy heading and permalink for Subsection: The Karate Club" aria-label="Copy heading and permalink for Subsection: The Karate Club">🔗</a></div>
+</section>
+<section class="subsection" id="cw-start">
+<h2 class="heading hide-type">
+<span class="type">Subsection</span><span class="space heading-divison-mark heading-divison-mark__space"> </span><span class="codenumber"></span><span class="space heading-divison-mark heading-divison-mark__space"> </span><span class="title">Start Together</span>
+</h2>
+<div class="para" id="cw-start-2">Four people have the friendships <span class="process-math">\(1\)</span>–<span class="process-math">\(2\text{,}\)</span> <span class="process-math">\(1\)</span>–<span class="process-math">\(3\text{,}\)</span> <span class="process-math">\(2\)</span>–<span class="process-math">\(3\)</span> and <span class="process-math">\(3\)</span>–<span class="process-math">\(4\text{.}\)</span><div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#cw-start-2" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<figure class="figure figure-like" id="cw-fig-four"><div class="image-box" style="width: 42%; margin-left: 29%; margin-right: 29%;">
+<div class="ChemAccess-element" data-src="generated/prefigure/pf-cw-four-diagcess.svg" data-cml="generated/prefigure/pf-cw-four-annotations.xml"></div>
+<details class="instructions diagcess__instructions"><summary>Diagram Exploration Keyboard Controls</summary><div class="diagcess-navigation-controls"><table>
+<thead><tr>
+<th>Key</th>
+<th>Action</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>Enter, A</td>
+<td>Activate keyboard driven exploration</td>
+</tr>
+<tr>
+<td>B</td>
+<td>Activate menu driven exploration</td>
+</tr>
+<tr>
+<td>Escape</td>
+<td>Leave exploration mode</td>
+</tr>
+<tr>
+<td>Cursor down</td>
+<td>Explore next lower level</td>
+</tr>
+<tr>
+<td>Cursor up</td>
+<td>Explore next upper level</td>
+</tr>
+<tr>
+<td>Cursor right</td>
+<td>Explore next element on level</td>
+</tr>
+<tr>
+<td>Cursor left</td>
+<td>Explore previous element on level</td>
+</tr>
+<tr>
+<td>X</td>
+<td>Toggle expert mode</td>
+</tr>
+<tr>
+<td>W</td>
+<td>Extra details if available</td>
+</tr>
+<tr>
+<td>Space</td>
+<td>Repeat speech</td>
+</tr>
+<tr>
+<td>M</td>
+<td>Activate step magnification</td>
+</tr>
+<tr>
+<td>Comma</td>
+<td>Activate direct magnification</td>
+</tr>
+<tr>
+<td>N</td>
+<td>Deactivate magnification</td>
+</tr>
+<tr>
+<td>Z</td>
+<td>Toggle subtitles</td>
+</tr>
+<tr>
+<td>C</td>
+<td>Cycle contrast settings</td>
+</tr>
+<tr>
+<td>T</td>
+<td>Monochrome colours</td>
+</tr>
+<tr>
+<td>L</td>
+<td>Toggle language (if available)</td>
+</tr>
+<tr>
+<td>K</td>
+<td>Kill current sound</td>
+</tr>
+<tr>
+<td>Y</td>
+<td>Stop sound output</td>
+</tr>
+<tr>
+<td>O</td>
+<td>Start and stop sonification</td>
+</tr>
+<tr>
+<td>P</td>
+<td>Repeat sonification output</td>
+</tr>
+</tbody>
+</table></div></details>
+</div>
+<figcaption><span class="type">Figure</span><span class="space heading-divison-mark heading-divison-mark__space"> </span><span class="codenumber">1.3<span class="period heading-divison-mark heading-divison-mark__period">.</span></span><span class="space heading-divison-mark heading-divison-mark__space"> </span>Four people and their four friendships.<div class="autopermalink" aria-hidden="true" data-description="Figure 1.3"><a tabindex="-1" href="#cw-fig-four" title="Copy heading and permalink for Figure 1.3" aria-label="Copy heading and permalink for Figure 1.3">🔗</a></div></figcaption>
+</figure>
+<article class="activity project-like standalone-printout" id="cw-q-start" data-margins="0.75in 0.75in 0.75in 0.75in"><h3 class="heading">
+<span class="type">Activity</span><span class="space heading-divison-mark heading-divison-mark__space"> </span><span class="codenumber">1.4</span><span class="period heading-divison-mark heading-divison-mark__period">.</span>
+</h3>
+<div class="print-links"><a href="?printpreview=cw-q-start" class="print-link" title="Print preview"><span class="icon material-symbols-outlined" aria-hidden="true">&#xe8ad;</span></a></div>
+<article class="task exercise-like" id="cw-start-square"><h4 class="heading"><span class="codenumber">(a)</span></h4>
+<div class="para" id="cw-start-square-1">Write down the adjacency matrix <span class="process-math">\(A\)</span> and compute <span class="process-math">\(A^2\)</span> by hand.<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#cw-start-square-1" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<div class="workspace" data-space="2.6in"></div>
+<div class="autopermalink" aria-hidden="true" data-description="Task 1.4.a"><a tabindex="-1" href="#cw-start-square" title="Copy heading and permalink for Task 1.4.a" aria-label="Copy heading and permalink for Task 1.4.a">🔗</a></div>
+</article>
+<article class="task exercise-like" id="cw-start-diagonal"><h4 class="heading"><span class="codenumber">(b)</span></h4>
+<div class="para" id="cw-start-diagonal-1">What do the diagonal entries of <span class="process-math">\(A^2\)</span> tell you about each person?<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#cw-start-diagonal-1" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<div class="workspace" data-space="1in"></div>
+<div class="autopermalink" aria-hidden="true" data-description="Task 1.4.b"><a tabindex="-1" href="#cw-start-diagonal" title="Copy heading and permalink for Task 1.4.b" aria-label="Copy heading and permalink for Task 1.4.b">🔗</a></div>
+</article>
+<article class="task exercise-like" id="cw-start-mutual"><h4 class="heading"><span class="codenumber">(c)</span></h4>
+<div class="para" id="cw-start-mutual-1">Persons <span class="process-math">\(1\)</span> and <span class="process-math">\(4\)</span> are not friends. What does <span class="process-math">\((A^2)_{14}\)</span> tell you about them?<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#cw-start-mutual-1" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<div class="workspace" data-space="1in"></div>
+<div class="autopermalink" aria-hidden="true" data-description="Task 1.4.c"><a tabindex="-1" href="#cw-start-mutual" title="Copy heading and permalink for Task 1.4.c" aria-label="Copy heading and permalink for Task 1.4.c">🔗</a></div>
+</article><div class="autopermalink" aria-hidden="true" data-description="Activity 1.4"><a tabindex="-1" href="#cw-q-start" title="Copy heading and permalink for Activity 1.4" aria-label="Copy heading and permalink for Activity 1.4">🔗</a></div>
+</article><div class="autopermalink" aria-hidden="true" data-description="Subsection: Start Together"><a tabindex="-1" href="#cw-start" title="Copy heading and permalink for Subsection: Start Together" aria-label="Copy heading and permalink for Subsection: Start Together">🔗</a></div>
+</section>
+<section class="subsection" id="cw-part-a">
+<h2 class="heading hide-type">
+<span class="type">Subsection</span><span class="space heading-divison-mark heading-divison-mark__space"> </span><span class="codenumber"></span><span class="space heading-divison-mark heading-divison-mark__space"> </span><span class="title">Part A: Friends and Triangles</span>
+</h2>
+<div class="para" id="cw-part-a-2">Who has the most friends, and whose friends also know each other?<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#cw-part-a-2" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<article class="activity project-like standalone-printout" id="cw-q-a" data-margins="0.75in 0.75in 0.75in 0.75in"><h3 class="heading">
+<span class="type">Activity</span><span class="space heading-divison-mark heading-divison-mark__space"> </span><span class="codenumber">1.5</span><span class="period heading-divison-mark heading-divison-mark__period">.</span>
+</h3>
+<div class="print-links"><a href="?printpreview=cw-q-a" class="print-link" title="Print preview"><span class="icon material-symbols-outlined" aria-hidden="true">&#xe8ad;</span></a></div>
+<article class="task exercise-like" id="cw-a-degrees"><h4 class="heading"><span class="codenumber">(a)</span></h4>
+<div class="para" id="cw-a-degrees-1">Let <span class="process-math">\(\vec{u}\)</span> be the vector in <span class="process-math">\(\R^{34}\)</span> whose entries are all <span class="process-math">\(1\text{.}\)</span> Explain why entry <span class="process-math">\(i\)</span> of <span class="process-math">\(A\vec{u}\)</span> is the number of friends of member <span class="process-math">\(i\text{.}\)</span> Then complete Cell A1: which three members have the most friends, and how many does each have?<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#cw-a-degrees-1" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<div id="cw-sage-a" class="ptx-sagecell sagecell-sage"><script type="text/x-sage"># Cell A1: how many friends does each member have?
+u = vector(ZZ, [1]*34)      # the vector of R^34 whose entries are all 1
+# your turn: complete the line d = with the product of A and u.
+# How: for B = matrix(ZZ, [[1, 2], [3, 4]]) and v = vector(ZZ, [5, 6]), the
+# product Bv is typed
+#     B*v
+d =
+for i in range(1, 35):
+    print("member", i, "- friends:", d[i-1])
+</script></div>
+<div class="workspace" data-space="1.3in"></div>
+<div class="autopermalink" aria-hidden="true" data-description="Task 1.5.a"><a tabindex="-1" href="#cw-a-degrees" title="Copy heading and permalink for Task 1.5.a" aria-label="Copy heading and permalink for Task 1.5.a">🔗</a></div>
+</article>
+<article class="task exercise-like" id="cw-a-square-diagonal"><h4 class="heading"><span class="codenumber">(b)</span></h4>
+<div class="para" id="cw-a-square-diagonal-1">Show that in any friendship network, <span class="process-math">\((A^2)_{ii}\)</span> is the number of friends of person <span class="process-math">\(i\text{.}\)</span> (Use <span class="process-math">\(a_{im} = a_{mi}\)</span> and <span class="process-math">\(a_{im}^2 = a_{im}\text{.}\)</span>)<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#cw-a-square-diagonal-1" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<div class="workspace" data-space="2.2in"></div>
+<div class="autopermalink" aria-hidden="true" data-description="Task 1.5.b"><a tabindex="-1" href="#cw-a-square-diagonal" title="Copy heading and permalink for Task 1.5.b" aria-label="Copy heading and permalink for Task 1.5.b">🔗</a></div>
+</article>
+<article class="task exercise-like" id="cw-a-triangles"><h4 class="heading"><span class="codenumber">(c)</span></h4>
+<div class="para" id="cw-a-triangles-1">A <dfn class="terminology">triangle</dfn> is a set of three people who are all friends with one another. The <dfn class="terminology">trace</dfn> of a square matrix <span class="process-math">\(M\text{,}\)</span> written <span class="process-math">\(\operatorname{tr} M\text{,}\)</span> is the sum of its diagonal entries. Explain why the number of triangles in a friendship network is <span class="process-math">\(\frac{1}{6}\operatorname{tr}(A^3)\text{.}\)</span> Then complete Cell A2: how many triangles does the karate club have?<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#cw-a-triangles-1" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<div id="cw-sage-a-trace" class="ptx-sagecell sagecell-sage"><script type="text/x-sage"># Cell A2: triangles. Cell 1 has already computed A3, the cube of A.
+# your turn: print the trace of A3 divided by 6.
+# How: for B = matrix(ZZ, [[1, 2], [3, 4]]), the trace of B is B.trace().
+
+# your turn: print the entries of A3 in row 8, column 8 and in row 1, column 1.
+# How: entry(B, 1, 2) is the entry of B in row 1, column 2.
+</script></div>
+<div class="workspace" data-space="1.9in"></div>
+<div class="autopermalink" aria-hidden="true" data-description="Task 1.5.c"><a tabindex="-1" href="#cw-a-triangles" title="Copy heading and permalink for Task 1.5.c" aria-label="Copy heading and permalink for Task 1.5.c">🔗</a></div>
+</article>
+<article class="task exercise-like" id="cw-a-fractions"><h4 class="heading"><span class="codenumber">(d)</span></h4>
+<div class="para" id="cw-a-fractions-1">Member <span class="process-math">\(i\)</span> belongs to <span class="process-math">\(\frac{1}{2}(A^3)_{ii}\)</span> triangles. A person with <span class="process-math">\(d\)</span> friends can belong to at most <span class="process-math">\(\frac{1}{2}d(d-1)\)</span> triangles, one for each pair of friends. Member <span class="process-math">\(8\)</span> has <span class="process-math">\(4\)</span> friends and member <span class="process-math">\(1\)</span> has <span class="process-math">\(16\text{.}\)</span> For each of them, find the number of triangles and the fraction of the maximum.<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#cw-a-fractions-1" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<div class="workspace" data-space="1.9in"></div>
+<div class="autopermalink" aria-hidden="true" data-description="Task 1.5.d"><a tabindex="-1" href="#cw-a-fractions" title="Copy heading and permalink for Task 1.5.d" aria-label="Copy heading and permalink for Task 1.5.d">🔗</a></div>
+</article>
+<article class="task exercise-like" id="cw-a-meaning"><h4 class="heading"><span class="codenumber">(e)</span></h4>
+<div class="para" id="cw-a-meaning-1">In words: what do the two fractions say about the place each of these members has in the club?<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#cw-a-meaning-1" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<div class="workspace" data-space="1.2in"></div>
+<div class="autopermalink" aria-hidden="true" data-description="Task 1.5.e"><a tabindex="-1" href="#cw-a-meaning" title="Copy heading and permalink for Task 1.5.e" aria-label="Copy heading and permalink for Task 1.5.e">🔗</a></div>
+</article><div class="autopermalink" aria-hidden="true" data-description="Activity 1.5"><a tabindex="-1" href="#cw-q-a" title="Copy heading and permalink for Activity 1.5" aria-label="Copy heading and permalink for Activity 1.5">🔗</a></div>
+</article><div class="autopermalink" aria-hidden="true" data-description="Subsection: Part A: Friends and Triangles"><a tabindex="-1" href="#cw-part-a" title="Copy heading and permalink for Subsection: Part A: Friends and Triangles" aria-label="Copy heading and permalink for Subsection: Part A: Friends and Triangles">🔗</a></div>
+</section>
+<section class="subsection" id="cw-part-b">
+<h2 class="heading hide-type">
+<span class="type">Subsection</span><span class="space heading-divison-mark heading-divison-mark__space"> </span><span class="codenumber"></span><span class="space heading-divison-mark heading-divison-mark__space"> </span><span class="title">Part B: Friend Suggestions</span>
+</h2>
+<div class="para" id="cw-part-b-2">Social media sites suggest “people you may know.” The simplest rule: suggest to person <span class="process-math">\(i\)</span> the people <span class="process-math">\(j\)</span> who are not yet friends of <span class="process-math">\(i\)</span> and have the largest <span class="process-math">\((A^2)_{ij}\text{.}\)</span><div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#cw-part-b-2" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<article class="activity project-like standalone-printout" id="cw-q-b" data-margins="0.75in 0.75in 0.75in 0.75in"><h3 class="heading">
+<span class="type">Activity</span><span class="space heading-divison-mark heading-divison-mark__space"> </span><span class="codenumber">1.6</span><span class="period heading-divison-mark heading-divison-mark__period">.</span>
+</h3>
+<div class="print-links"><a href="?printpreview=cw-q-b" class="print-link" title="Print preview"><span class="icon material-symbols-outlined" aria-hidden="true">&#xe8ad;</span></a></div>
+<article class="task exercise-like" id="cw-b-mutual"><h4 class="heading"><span class="codenumber">(a)</span></h4>
+<div class="para" id="cw-b-mutual-1">Explain why, for two different people <span class="process-math">\(i\)</span> and <span class="process-math">\(j\text{,}\)</span> the entry <span class="process-math">\((A^2)_{ij}\)</span> is the number of friends they have in common.<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#cw-b-mutual-1" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<div class="workspace" data-space="1.2in"></div>
+<div class="autopermalink" aria-hidden="true" data-description="Task 1.6.a"><a tabindex="-1" href="#cw-b-mutual" title="Copy heading and permalink for Task 1.6.a" aria-label="Copy heading and permalink for Task 1.6.a">🔗</a></div>
+</article>
+<article class="task exercise-like" id="cw-b-leaders"><h4 class="heading"><span class="codenumber">(b)</span></h4>
+<div class="para" id="cw-b-leaders-1">Mr. Hi (member <span class="process-math">\(1\)</span>) and John A. (member <span class="process-math">\(34\)</span>) were not friends. How many friends did they have in common? Complete Cell B1, and then name these friends.<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#cw-b-leaders-1" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<div id="cw-sage-b-leaders" class="ptx-sagecell sagecell-sage"><script type="text/x-sage"># Cell B1: friends in common
+# your turn: print the entry of A2 (the square of A) in row 1, column 34.
+# How: entry(B, 1, 2) is the entry of B in row 1, column 2.
+
+
+def friends(i):
+    return [j for j in range(1, 35) if entry(A, i, j) == 1]
+
+print("Friends of member 1: ", friends(1))
+print("Friends of member 34:", friends(34))
+</script></div>
+<div class="workspace" data-space="0.9in"></div>
+<div class="autopermalink" aria-hidden="true" data-description="Task 1.6.b"><a tabindex="-1" href="#cw-b-leaders" title="Copy heading and permalink for Task 1.6.b" aria-label="Copy heading and permalink for Task 1.6.b">🔗</a></div>
+</article>
+<article class="task exercise-like" id="cw-b-member-25"><h4 class="heading"><span class="codenumber">(c)</span></h4>
+<div class="para" id="cw-b-member-25-1">Member <span class="process-math">\(25\)</span> has three friends. Run Cell B2. Whom does the rule suggest first? Explain the tie at the top of the list.<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#cw-b-member-25-1" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<div id="cw-sage-b-suggest" class="ptx-sagecell sagecell-sage"><script type="text/x-sage"># Cell B2: suggestions for member i, best first
+def suggest(i):
+    scores = [(entry(A2, i, j), j) for j in range(1, 35)
+              if j != i and entry(A, i, j) == 0 and entry(A2, i, j) > 0]
+    return sorted(scores, key=lambda s: (-s[0], s[1]))
+
+for common, j in suggest(25):
+    print("member", j, "- friends in common:", common)
+</script></div>
+<div class="workspace" data-space="1.2in"></div>
+<div class="autopermalink" aria-hidden="true" data-description="Task 1.6.c"><a tabindex="-1" href="#cw-b-member-25" title="Copy heading and permalink for Task 1.6.c" aria-label="Copy heading and permalink for Task 1.6.c">🔗</a></div>
+</article>
+<article class="task exercise-like" id="cw-b-own"><h4 class="heading"><span class="codenumber">(d)</span></h4>
+<div class="para" id="cw-b-own-1">
+<em class="emphasis">Your choice.</em> Pick another member with at least three friends and change the <code class="code-inline tex2jax_ignore">25</code> in Cell B2 to that number. Which member did you pick, and whom does the rule suggest first? If there is a tie, choose one. Check the score by hand: name the friends they have in common, using <a href="proj-counting-walks.html#cw-fig-karate" class="xref" data-knowl="./knowl/xref/cw-fig-karate.html" data-reveal-label="Reveal" data-close-label="Close" title="Figure 1.2">the picture of the club</a>.<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#cw-b-own-1" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<div class="workspace" data-space="2.2in"></div>
+<div class="autopermalink" aria-hidden="true" data-description="Task 1.6.d"><a tabindex="-1" href="#cw-b-own" title="Copy heading and permalink for Task 1.6.d" aria-label="Copy heading and permalink for Task 1.6.d">🔗</a></div>
+</article>
+<article class="task exercise-like" id="cw-b-pair"><h4 class="heading"><span class="codenumber">(e)</span></h4>
+<div class="para" id="cw-b-pair-1">Complete Cell B3. Which two members have the most friends in common without being friends, and how many do they share?<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#cw-b-pair-1" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<div id="cw-sage-b-pair" class="ptx-sagecell sagecell-sage"><script type="text/x-sage"># Cell B3: search all pairs. The last line printed is the winner.
+best = 1
+for i in range(1, 35):
+    for j in range(i+1, 35):
+        # your turn: replace False by the condition that the entry of A in
+        # row i, column j is 0.
+        # How: the condition that the entry of B in row 1, column 2 is 5 is
+        #     entry(B, 1, 2) == 5
+        # (two equal signs ask a question; one equal sign gives a value).
+        not_friends = False
+        if not_friends and entry(A2, i, j) >= best:
+            best = entry(A2, i, j)
+            print("members", i, "and", j, "- friends in common:", best)
+</script></div>
+<div class="workspace" data-space="0.8in"></div>
+<div class="autopermalink" aria-hidden="true" data-description="Task 1.6.e"><a tabindex="-1" href="#cw-b-pair" title="Copy heading and permalink for Task 1.6.e" aria-label="Copy heading and permalink for Task 1.6.e">🔗</a></div>
+</article>
+<article class="task exercise-like" id="cw-b-meaning"><h4 class="heading"><span class="codenumber">(f)</span></h4>
+<div class="para" id="cw-b-meaning-1">In words: would you trust this rule? Name one thing about real friendships that it does not see.<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#cw-b-meaning-1" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<div class="workspace" data-space="1.5in"></div>
+<div class="autopermalink" aria-hidden="true" data-description="Task 1.6.f"><a tabindex="-1" href="#cw-b-meaning" title="Copy heading and permalink for Task 1.6.f" aria-label="Copy heading and permalink for Task 1.6.f">🔗</a></div>
+</article><div class="autopermalink" aria-hidden="true" data-description="Activity 1.6"><a tabindex="-1" href="#cw-q-b" title="Copy heading and permalink for Activity 1.6" aria-label="Copy heading and permalink for Activity 1.6">🔗</a></div>
+</article><div class="autopermalink" aria-hidden="true" data-description="Subsection: Part B: Friend Suggestions"><a tabindex="-1" href="#cw-part-b" title="Copy heading and permalink for Subsection: Part B: Friend Suggestions" aria-label="Copy heading and permalink for Subsection: Part B: Friend Suggestions">🔗</a></div>
+</section>
+<section class="subsection" id="cw-part-c">
+<h2 class="heading hide-type">
+<span class="type">Subsection</span><span class="space heading-divison-mark heading-divison-mark__space"> </span><span class="codenumber"></span><span class="space heading-divison-mark heading-divison-mark__space"> </span><span class="title">Part C: Degrees of Separation</span>
+</h2>
+<div class="para" id="cw-part-c-2">The <dfn class="terminology">distance</dfn> from <span class="process-math">\(i\)</span> to <span class="process-math">\(j\)</span> is the length of the shortest walk from <span class="process-math">\(i\)</span> to <span class="process-math">\(j\text{.}\)</span> The distance from a person to themselves is <span class="process-math">\(0\text{.}\)</span><div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#cw-part-c-2" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<article class="activity project-like standalone-printout" id="cw-q-c" data-margins="0.75in 0.75in 0.75in 0.75in"><h3 class="heading">
+<span class="type">Activity</span><span class="space heading-divison-mark heading-divison-mark__space"> </span><span class="codenumber">1.7</span><span class="period heading-divison-mark heading-divison-mark__period">.</span>
+</h3>
+<div class="print-links"><a href="?printpreview=cw-q-c" class="print-link" title="Print preview"><span class="icon material-symbols-outlined" aria-hidden="true">&#xe8ad;</span></a></div>
+<article class="task exercise-like" id="cw-c-powers"><h4 class="heading"><span class="codenumber">(a)</span></h4>
+<div class="para" id="cw-c-powers-1">Show that <span class="process-math">\((I + A)^2 = I + 2A + A^2\text{.}\)</span> Use this to explain why the <span class="process-math">\((i,j)\)</span>-entry of <span class="process-math">\((I + A)^2\)</span> is positive exactly when the distance from <span class="process-math">\(i\)</span> to <span class="process-math">\(j\)</span> is at most <span class="process-math">\(2\text{.}\)</span><div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#cw-c-powers-1" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<div class="workspace" data-space="2.3in"></div>
+<div class="autopermalink" aria-hidden="true" data-description="Task 1.7.a"><a tabindex="-1" href="#cw-c-powers" title="Copy heading and permalink for Task 1.7.a" aria-label="Copy heading and permalink for Task 1.7.a">🔗</a></div>
+</article>
+<article class="task exercise-like" id="cw-c-diameter"><h4 class="heading"><span class="codenumber">(b)</span></h4>
+<div class="para" id="cw-c-diameter-1">In the same way, the <span class="process-math">\((i,j)\)</span>-entry of <span class="process-math">\((I + A)^k\)</span> is positive exactly when the distance is at most <span class="process-math">\(k\text{.}\)</span> Let <span class="process-math">\(z_k\)</span> be the number of zero entries of <span class="process-math">\((I + A)^k\text{.}\)</span> Complete Cell C1 and record <span class="process-math">\(z_1, \dots, z_6\text{.}\)</span> The largest distance between two members is the <dfn class="terminology">diameter</dfn> of the network. What is the diameter of the karate club, and how do you know?<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#cw-c-diameter-1" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<div id="cw-sage-c-zeros" class="ptx-sagecell sagecell-sage"><script type="text/x-sage"># Cell C1: counting the zero entries of (I + A)^k
+I34 = identity_matrix(ZZ, 34)
+P = I34
+for k in range(1, 7):
+    # your turn: change the next line so that P is multiplied by I34 + A.
+    # How: the line
+    #     Q = Q*(B + C)
+    # replaces the matrix Q by the product of Q and B + C.
+    P = P
+    print("k =", k, " zero entries:", P.list().count(0))
+</script></div>
+<div class="workspace" data-space="1.4in"></div>
+<div class="autopermalink" aria-hidden="true" data-description="Task 1.7.b"><a tabindex="-1" href="#cw-c-diameter" title="Copy heading and permalink for Task 1.7.b" aria-label="Copy heading and permalink for Task 1.7.b">🔗</a></div>
+</article>
+<article class="task exercise-like" id="cw-c-farthest"><h4 class="heading"><span class="codenumber">(c)</span></h4>
+<div class="para" id="cw-c-farthest-1">How many pairs of members are at the largest distance? Choose the right <span class="process-math">\(k\)</span> in Cell C2 to list them. One member is in every pair. Find that member in <a href="proj-counting-walks.html#cw-fig-karate" class="xref" data-knowl="./knowl/xref/cw-fig-karate.html" data-reveal-label="Reveal" data-close-label="Close" title="Figure 1.2">the picture of the club</a> and say what is special about their place in the club.<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#cw-c-farthest-1" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<div id="cw-sage-c-pairs" class="ptx-sagecell sagecell-sage"><script type="text/x-sage"># Cell C2: the pairs i, j for which the (i,j)-entry of (I + A)^k is zero
+# your turn: change k so that only the pairs at the largest distance are listed.
+k = 1
+far = (identity_matrix(ZZ, 34) + A)^k
+pairs = [(i, j) for i in range(1, 35) for j in range(i+1, 35)
+         if entry(far, i, j) == 0]
+print(len(pairs), "pairs:", pairs)
+</script></div>
+<div class="workspace" data-space="1.5in"></div>
+<div class="autopermalink" aria-hidden="true" data-description="Task 1.7.c"><a tabindex="-1" href="#cw-c-farthest" title="Copy heading and permalink for Task 1.7.c" aria-label="Copy heading and permalink for Task 1.7.c">🔗</a></div>
+</article>
+<article class="task exercise-like" id="cw-c-average"><h4 class="heading"><span class="codenumber">(d)</span></h4>
+<div class="para logical" id="cw-c-average-1">
+<div class="para">Let <span class="process-math">\(z_0 = 34 \cdot 33 = 1122\text{,}\)</span> the number of ordered pairs of different members. Then <span class="process-math">\(z_k\)</span> counts the ordered pairs at distance greater than <span class="process-math">\(k\text{.}\)</span> Explain why the average distance between two different members is</div>
+<div class="displaymath process-math" id="cw-c-average-1-4">
+\begin{equation*}
+\frac{z_0 + z_1 + z_2 + \cdots}{1122},
+\end{equation*}
+</div>
+<div class="para">and compute it. (How many of <span class="process-math">\(z_0, z_1, z_2, \dots\)</span> count a pair at distance <span class="process-math">\(3\text{?}\)</span>)</div>
+<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#cw-c-average-1" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<div class="workspace" data-space="2in"></div>
+<div class="autopermalink" aria-hidden="true" data-description="Task 1.7.d"><a tabindex="-1" href="#cw-c-average" title="Copy heading and permalink for Task 1.7.d" aria-label="Copy heading and permalink for Task 1.7.d">🔗</a></div>
+</article>
+<article class="task exercise-like" id="cw-c-facebook"><h4 class="heading"><span class="codenumber">(e)</span></h4>
+<div class="para" id="cw-c-facebook-1">In 2011 Facebook had about <span class="process-math">\(721\)</span> million people, and the average distance between two of them was <span class="process-math">\(4.74\)</span> <a href="proj-counting-walks.html#cw-ref-backstrom" class="xref" data-knowl="./knowl/xref/cw-ref-backstrom.html" data-reveal-label="Reveal" data-close-label="Close" title="Bibliographic Entry 2: Four degrees of separation">[2]</a>. That network was about <span class="process-math">\(21\)</span> million times as large as the karate club. In words: what does the comparison with your answer to <a href="proj-counting-walks.html#cw-c-average" class="xref" data-knowl="./knowl/xref/cw-c-average.html" data-reveal-label="Reveal" data-close-label="Close" title="Task 1.7.d">(d)</a> suggest about how distance grows with size?<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#cw-c-facebook-1" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<div class="workspace" data-space="1.2in"></div>
+<div class="autopermalink" aria-hidden="true" data-description="Task 1.7.e"><a tabindex="-1" href="#cw-c-facebook" title="Copy heading and permalink for Task 1.7.e" aria-label="Copy heading and permalink for Task 1.7.e">🔗</a></div>
+</article><div class="autopermalink" aria-hidden="true" data-description="Activity 1.7"><a tabindex="-1" href="#cw-q-c" title="Copy heading and permalink for Activity 1.7" aria-label="Copy heading and permalink for Activity 1.7">🔗</a></div>
+</article><div class="autopermalink" aria-hidden="true" data-description="Subsection: Part C: Degrees of Separation"><a tabindex="-1" href="#cw-part-c" title="Copy heading and permalink for Subsection: Part C: Degrees of Separation" aria-label="Copy heading and permalink for Subsection: Part C: Degrees of Separation">🔗</a></div>
+</section>
+<section class="subsection" id="cw-part-d">
+<h2 class="heading hide-type">
+<span class="type">Subsection</span><span class="space heading-divison-mark heading-divison-mark__space"> </span><span class="codenumber"></span><span class="space heading-divison-mark heading-divison-mark__space"> </span><span class="title">Part D: Influence</span>
+</h2>
+<div class="para logical" id="cw-part-d-2">
+<div class="para">Counting friends treats all friends alike. In 1953 Leo Katz proposed counting walks of every length, with a walk of length <span class="process-math">\(k\)</span> multiplied by <span class="process-math">\(\alpha^k\)</span> for a small positive number <span class="process-math">\(\alpha\text{,}\)</span> so that long connections count less <a href="proj-counting-walks.html#cw-ref-katz" class="xref" data-knowl="./knowl/xref/cw-ref-katz.html" data-reveal-label="Reveal" data-close-label="Close" title="Bibliographic Entry 3: A new status index derived from sociometric analysis">[3]</a>. Let</div>
+<div class="displaymath process-math" data-contains-math-knowls="./knowl/xref/cw-ref-katz.html ./knowl/xref/cw-d-shrink.html" id="cw-part-d-2-5">
+\begin{equation*}
+S = \alpha A + \alpha^2 A^2 + \alpha^3 A^3 + \cdots
+\end{equation*}
+</div>
+<div class="para">and let <span class="process-math">\(\vec{x} = S\vec{u}\text{,}\)</span> where every entry of <span class="process-math">\(\vec{u}\)</span> is <span class="process-math">\(1\text{.}\)</span> Entry <span class="process-math">\(i\)</span> of <span class="process-math">\(\vec{x}\)</span> is the <dfn class="terminology">Katz score</dfn> of member <span class="process-math">\(i\text{.}\)</span> The sum <span class="process-math">\(S\)</span> has infinitely many terms, and it converges only if <span class="process-math">\(\alpha\)</span> is small enough. Question <a href="proj-counting-walks.html#cw-d-shrink" class="xref" data-knowl="./knowl/xref/cw-d-shrink.html" data-reveal-label="Reveal" data-close-label="Close" title="Task 1.8.b">(b)</a> shows that <span class="process-math">\(\frac{1}{10}\)</span> is small enough for the club.</div>
+<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#cw-part-d-2" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<article class="activity project-like standalone-printout" id="cw-q-d" data-margins="0.75in 0.75in 0.75in 0.75in"><h3 class="heading">
+<span class="type">Activity</span><span class="space heading-divison-mark heading-divison-mark__space"> </span><span class="codenumber">1.8</span><span class="period heading-divison-mark heading-divison-mark__period">.</span>
+</h3>
+<div class="print-links"><a href="?printpreview=cw-q-d" class="print-link" title="Print preview"><span class="icon material-symbols-outlined" aria-hidden="true">&#xe8ad;</span></a></div>
+<article class="task exercise-like" id="cw-d-telescope"><h4 class="heading"><span class="codenumber">(a)</span></h4>
+<div class="para logical" id="cw-d-telescope-1">
+<div class="para">Multiply out to show that for every <span class="process-math">\(m \geq 1\text{,}\)</span>
+</div>
+<div class="displaymath process-math" id="cw-d-telescope-1-2">
+\begin{align*}
+(I - \alpha A)(I + \alpha A \amp + \alpha^2 A^2 + \cdots + \alpha^m A^m)\\
+\amp = I - \alpha^{m+1} A^{m+1}.
+\end{align*}
+</div>
+<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#cw-d-telescope-1" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<div class="workspace" data-space="1.7in"></div>
+<div class="autopermalink" aria-hidden="true" data-description="Task 1.8.a"><a tabindex="-1" href="#cw-d-telescope" title="Copy heading and permalink for Task 1.8.a" aria-label="Copy heading and permalink for Task 1.8.a">🔗</a></div>
+</article>
+<article class="task exercise-like" id="cw-d-shrink"><h4 class="heading"><span class="codenumber">(b)</span></h4>
+<div class="para" id="cw-d-shrink-1">No member of the club starts more than <span class="process-math">\(69\)</span> walks of length <span class="process-math">\(2\text{.}\)</span> Explain why no member starts more than <span class="process-math">\(69^k\)</span> walks of length <span class="process-math">\(2k\text{.}\)</span> Then take <span class="process-math">\(\alpha = \frac{1}{10}\text{.}\)</span> Explain why no entry of <span class="process-math">\(\alpha^{2k}A^{2k}\)</span> is larger than <span class="process-math">\(\left(\frac{69}{100}\right)^k\text{,}\)</span> and why the even powers <span class="process-math">\(\alpha^2A^2 + \alpha^4A^4 + \cdots\)</span> therefore have a finite sum. (The odd powers are <span class="process-math">\(\alpha A\)</span> times <span class="process-math">\(I + \alpha^2A^2 + \alpha^4A^4 + \cdots\text{,}\)</span> so they have a finite sum too.)<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#cw-d-shrink-1" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<div class="workspace" data-space="2.1in"></div>
+<div class="autopermalink" aria-hidden="true" data-description="Task 1.8.b"><a tabindex="-1" href="#cw-d-shrink" title="Copy heading and permalink for Task 1.8.b" aria-label="Copy heading and permalink for Task 1.8.b">🔗</a></div>
+</article>
+<article class="task exercise-like" id="cw-d-scores"><h4 class="heading"><span class="codenumber">(c)</span></h4>
+<div class="para" id="cw-d-scores-1">Let <span class="process-math">\(m \to \infty\)</span> in <a href="proj-counting-walks.html#cw-d-telescope" class="xref" data-knowl="./knowl/xref/cw-d-telescope.html" data-reveal-label="Reveal" data-close-label="Close" title="Task 1.8.a">(a)</a> to conclude that <span class="process-math">\(S = (I - \alpha A)^{-1} - I\text{.}\)</span> Then complete Cell D1 and list the five members with the highest Katz scores.<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#cw-d-scores-1" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<div id="cw-sage-d" class="ptx-sagecell sagecell-sage"><script type="text/x-sage"># Cell D1: Katz scores
+alpha = 1/10
+I34 = identity_matrix(QQ, 34)
+u = vector(QQ, [1]*34)
+print("Most walks of length 2 from one member:", max(A2*u))
+
+# your turn: complete the line S = with the formula for S. Type alpha for the
+# number and I34 for the identity matrix.
+# How: for B = matrix(QQ, [[2, 1], [1, 1]]), the inverse of B is B.inverse(),
+# and the inverse of 3B + C is (3*B + C).inverse().
+S =
+x = S*u
+ranking = sorted([(x[i-1], i) for i in range(1, 35)], reverse=True)
+for score, i in ranking[:10]:
+    print("member", i, " score", score.n(digits=4), " friends", sum(A.row(i-1)))
+</script></div>
+<div class="workspace" data-space="1.5in"></div>
+<div class="autopermalink" aria-hidden="true" data-description="Task 1.8.c"><a tabindex="-1" href="#cw-d-scores" title="Copy heading and permalink for Task 1.8.c" aria-label="Copy heading and permalink for Task 1.8.c">🔗</a></div>
+</article>
+<article class="task exercise-like" id="cw-d-compare"><h4 class="heading"><span class="codenumber">(d)</span></h4>
+<div class="para" id="cw-d-compare-1">Members <span class="process-math">\(9\)</span> and <span class="process-math">\(14\)</span> have <span class="process-math">\(5\)</span> friends each, yet both score higher than members <span class="process-math">\(4\)</span> and <span class="process-math">\(32\text{,}\)</span> who have <span class="process-math">\(6\text{.}\)</span> Look at who their friends are in <a href="proj-counting-walks.html#cw-fig-karate" class="xref" data-knowl="./knowl/xref/cw-fig-karate.html" data-reveal-label="Reveal" data-close-label="Close" title="Figure 1.2">the picture of the club</a>. In words: what does the Katz score reward that counting friends does not?<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#cw-d-compare-1" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<div class="workspace" data-space="1.4in"></div>
+<div class="autopermalink" aria-hidden="true" data-description="Task 1.8.d"><a tabindex="-1" href="#cw-d-compare" title="Copy heading and permalink for Task 1.8.d" aria-label="Copy heading and permalink for Task 1.8.d">🔗</a></div>
+</article>
+<article class="task exercise-like" id="cw-d-alpha"><h4 class="heading"><span class="codenumber">(e)</span></h4>
+<div class="para" id="cw-d-alpha-1">Change <span class="process-math">\(\alpha\)</span> to <span class="process-math">\(\frac{1}{100}\)</span> in Cell D1 and run it again. In what order do members <span class="process-math">\(4\text{,}\)</span> <span class="process-math">\(9\text{,}\)</span> <span class="process-math">\(14\)</span> and <span class="process-math">\(32\)</span> come now? Explain why a very small <span class="process-math">\(\alpha\)</span> almost ranks the members by their number of friends.<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#cw-d-alpha-1" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<div class="workspace" data-space="1.6in"></div>
+<div class="autopermalink" aria-hidden="true" data-description="Task 1.8.e"><a tabindex="-1" href="#cw-d-alpha" title="Copy heading and permalink for Task 1.8.e" aria-label="Copy heading and permalink for Task 1.8.e">🔗</a></div>
+</article><div class="autopermalink" aria-hidden="true" data-description="Activity 1.8"><a tabindex="-1" href="#cw-q-d" title="Copy heading and permalink for Activity 1.8" aria-label="Copy heading and permalink for Activity 1.8">🔗</a></div>
+</article><div class="autopermalink" aria-hidden="true" data-description="Subsection: Part D: Influence"><a tabindex="-1" href="#cw-part-d" title="Copy heading and permalink for Subsection: Part D: Influence" aria-label="Copy heading and permalink for Subsection: Part D: Influence">🔗</a></div>
+</section>
+<section class="subsection" id="cw-part-e">
+<h2 class="heading hide-type">
+<span class="type">Subsection</span><span class="space heading-divison-mark heading-divison-mark__space"> </span><span class="codenumber"></span><span class="space heading-divison-mark heading-divison-mark__space"> </span><span class="title">Part E: Followers Instead of Friends</span>
+</h2>
+<div class="para" id="cw-part-e-2">On Instagram, connections run one way. Set <span class="process-math">\(a_{ij} = 1\)</span> if account <span class="process-math">\(i\)</span> follows account <span class="process-math">\(j\text{.}\)</span> Now <span class="process-math">\(A\)</span> need not be symmetric. Here is an invented example with four accounts.<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#cw-part-e-2" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<figure class="figure figure-like" id="cw-fig-follow">
+<div class="sidebyside">
+<div class="sbsrow" style="margin-left:5.5%;margin-right:5.5%;grid-template-columns:42.6966292134831% 44.9438202247191%;column-gap:11%;">
+<div class="sbspanel sbspanel--middle middle" style=""><div class="image-box"><div class="ChemAccess-element" data-src="generated/prefigure/pf-cw-follow-diagcess.svg" data-cml="generated/prefigure/pf-cw-follow-annotations.xml"></div></div></div>
+<div class="sbspanel sbspanel--middle middle" style="">
+<div class="para logical" id="cw-fig-follow-2-2">
+<div class="displaymath process-math" id="cw-fig-follow-2-2-1">
+\begin{equation*}
+A = \begin{bmatrix} 0 \amp 1 \amp 1 \amp 0 \\ 0 \amp 0 \amp 1 \amp 0 \\
+1 \amp 0 \amp 0 \amp 0 \\ 0 \amp 1 \amp 1 \amp 0 \end{bmatrix}
+\end{equation*}
+</div>
+<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#cw-fig-follow-2-2" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+</div>
+</div>
+</div>
+<details class="instructions diagcess__instructions"><summary>Diagram Exploration Keyboard Controls</summary><div class="diagcess-navigation-controls"><table>
+<thead><tr>
+<th>Key</th>
+<th>Action</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>Enter, A</td>
+<td>Activate keyboard driven exploration</td>
+</tr>
+<tr>
+<td>B</td>
+<td>Activate menu driven exploration</td>
+</tr>
+<tr>
+<td>Escape</td>
+<td>Leave exploration mode</td>
+</tr>
+<tr>
+<td>Cursor down</td>
+<td>Explore next lower level</td>
+</tr>
+<tr>
+<td>Cursor up</td>
+<td>Explore next upper level</td>
+</tr>
+<tr>
+<td>Cursor right</td>
+<td>Explore next element on level</td>
+</tr>
+<tr>
+<td>Cursor left</td>
+<td>Explore previous element on level</td>
+</tr>
+<tr>
+<td>X</td>
+<td>Toggle expert mode</td>
+</tr>
+<tr>
+<td>W</td>
+<td>Extra details if available</td>
+</tr>
+<tr>
+<td>Space</td>
+<td>Repeat speech</td>
+</tr>
+<tr>
+<td>M</td>
+<td>Activate step magnification</td>
+</tr>
+<tr>
+<td>Comma</td>
+<td>Activate direct magnification</td>
+</tr>
+<tr>
+<td>N</td>
+<td>Deactivate magnification</td>
+</tr>
+<tr>
+<td>Z</td>
+<td>Toggle subtitles</td>
+</tr>
+<tr>
+<td>C</td>
+<td>Cycle contrast settings</td>
+</tr>
+<tr>
+<td>T</td>
+<td>Monochrome colours</td>
+</tr>
+<tr>
+<td>L</td>
+<td>Toggle language (if available)</td>
+</tr>
+<tr>
+<td>K</td>
+<td>Kill current sound</td>
+</tr>
+<tr>
+<td>Y</td>
+<td>Stop sound output</td>
+</tr>
+<tr>
+<td>O</td>
+<td>Start and stop sonification</td>
+</tr>
+<tr>
+<td>P</td>
+<td>Repeat sonification output</td>
+</tr>
+</tbody>
+</table></div></details><figcaption><span class="type">Figure</span><span class="space heading-divison-mark heading-divison-mark__space"> </span><span class="codenumber">1.9<span class="period heading-divison-mark heading-divison-mark__period">.</span></span><span class="space heading-divison-mark heading-divison-mark__space"> </span>An arrow from <span class="process-math">\(i\)</span> to <span class="process-math">\(j\)</span> means that account <span class="process-math">\(i\)</span> follows account <span class="process-math">\(j\text{.}\)</span><div class="autopermalink" aria-hidden="true" data-description="Figure 1.9"><a tabindex="-1" href="#cw-fig-follow" title="Copy heading and permalink for Figure 1.9" aria-label="Copy heading and permalink for Figure 1.9">🔗</a></div></figcaption>
+</figure>
+<article class="activity project-like standalone-printout" id="cw-q-e" data-margins="0.75in 0.75in 0.75in 0.75in"><h3 class="heading">
+<span class="type">Activity</span><span class="space heading-divison-mark heading-divison-mark__space"> </span><span class="codenumber">1.10</span><span class="period heading-divison-mark heading-divison-mark__period">.</span>
+</h3>
+<div class="print-links"><a href="?printpreview=cw-q-e" class="print-link" title="Print preview"><span class="icon material-symbols-outlined" aria-hidden="true">&#xe8ad;</span></a></div>
+<article class="task exercise-like" id="cw-e-sums"><h4 class="heading"><span class="codenumber">(a)</span></h4>
+<div class="para" id="cw-e-sums-1">What do the row sums of <span class="process-math">\(A\)</span> count? What do the column sums count? Which account has the most followers?<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#cw-e-sums-1" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<div class="workspace" data-space="0.9in"></div>
+<div class="autopermalink" aria-hidden="true" data-description="Task 1.10.a"><a tabindex="-1" href="#cw-e-sums" title="Copy heading and permalink for Task 1.10.a" aria-label="Copy heading and permalink for Task 1.10.a">🔗</a></div>
+</article>
+<article class="task exercise-like" id="cw-e-square"><h4 class="heading"><span class="codenumber">(b)</span></h4>
+<div class="para" id="cw-e-square-1">Compute <span class="process-math">\(A^2\)</span> by hand. What does <span class="process-math">\((A^2)_{ij}\)</span> count now?<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#cw-e-square-1" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<div class="workspace" data-space="1.6in"></div>
+<div class="autopermalink" aria-hidden="true" data-description="Task 1.10.b"><a tabindex="-1" href="#cw-e-square" title="Copy heading and permalink for Task 1.10.b" aria-label="Copy heading and permalink for Task 1.10.b">🔗</a></div>
+</article>
+<article class="task exercise-like" id="cw-e-products"><h4 class="heading"><span class="codenumber">(c)</span></h4>
+<div class="para" id="cw-e-products-1">Compute <span class="process-math">\(A^T A\)</span> and <span class="process-math">\(A A^T\)</span> by hand, and check all three products in Cell E1. Show from the definition of the matrix product that <span class="process-math">\((A^T A)_{ij}\)</span> is the number of accounts that follow both <span class="process-math">\(i\)</span> and <span class="process-math">\(j\text{.}\)</span> What does <span class="process-math">\((A A^T)_{ij}\)</span> count?<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#cw-e-products-1" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<div id="cw-sage-e" class="ptx-sagecell sagecell-sage"><script type="text/x-sage"># Cell E1: check your hand work. It does not need Cell 1.
+F = matrix(ZZ, [[0, 1, 1, 0], [0, 0, 1, 0], [1, 0, 0, 0], [0, 1, 1, 0]])
+# your turn: print the square of F, then the product of the transpose of F
+# with F, then the product of F with its transpose.
+# How: for a matrix B, the transpose is B.transpose(), the product of B and C
+# is B*C, and a matrix M is shown by print(M).
+</script></div>
+<div class="workspace" data-space="2.2in"></div>
+<div class="autopermalink" aria-hidden="true" data-description="Task 1.10.c"><a tabindex="-1" href="#cw-e-products" title="Copy heading and permalink for Task 1.10.c" aria-label="Copy heading and permalink for Task 1.10.c">🔗</a></div>
+</article>
+<article class="task exercise-like" id="cw-e-use"><h4 class="heading"><span class="codenumber">(d)</span></h4>
+<div class="para" id="cw-e-use-1">In words: which of the two matrices in <a href="proj-counting-walks.html#cw-e-products" class="xref" data-knowl="./knowl/xref/cw-e-products.html" data-reveal-label="Reveal" data-close-label="Close" title="Task 1.10.c">(c)</a> would you use to find people whose tastes are like yours, and why?<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#cw-e-use-1" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<div class="workspace" data-space="0.8in"></div>
+<div class="autopermalink" aria-hidden="true" data-description="Task 1.10.d"><a tabindex="-1" href="#cw-e-use" title="Copy heading and permalink for Task 1.10.d" aria-label="Copy heading and permalink for Task 1.10.d">🔗</a></div>
+</article>
+<article class="task exercise-like" id="cw-e-proof"><h4 class="heading"><span class="codenumber">(e)</span></h4>
+<div class="para" id="cw-e-proof-1">The theorem <a href="proj-counting-walks.html#cw-thm-walks" class="xref" data-knowl="./knowl/xref/cw-thm-walks.html" data-reveal-label="Reveal" data-close-label="Close" title="Theorem 1.1: Counting Walks">Counting Walks</a> also holds when connections run one way. Finish its proof: assume that it holds for some <span class="process-math">\(k \geq 1\text{,}\)</span> and use <span class="process-math">\(A^{k+1} = A^k A\)</span> to show that it holds for <span class="process-math">\(k + 1\text{.}\)</span> (A walk of length <span class="process-math">\(k+1\)</span> from <span class="process-math">\(i\)</span> to <span class="process-math">\(j\)</span> is a walk of length <span class="process-math">\(k\)</span> from <span class="process-math">\(i\)</span> to some <span class="process-math">\(m\text{,}\)</span> and then one step from <span class="process-math">\(m\)</span> to <span class="process-math">\(j\text{.}\)</span>)<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#cw-e-proof-1" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<div class="workspace" data-space="1.7in"></div>
+<div class="autopermalink" aria-hidden="true" data-description="Task 1.10.e"><a tabindex="-1" href="#cw-e-proof" title="Copy heading and permalink for Task 1.10.e" aria-label="Copy heading and permalink for Task 1.10.e">🔗</a></div>
+</article><div class="autopermalink" aria-hidden="true" data-description="Activity 1.10"><a tabindex="-1" href="#cw-q-e" title="Copy heading and permalink for Activity 1.10" aria-label="Copy heading and permalink for Activity 1.10">🔗</a></div>
+</article><div class="autopermalink" aria-hidden="true" data-description="Subsection: Part E: Followers Instead of Friends"><a tabindex="-1" href="#cw-part-e" title="Copy heading and permalink for Subsection: Part E: Followers Instead of Friends" aria-label="Copy heading and permalink for Subsection: Part E: Followers Instead of Friends">🔗</a></div>
+</section>
+<section class="subsection" id="cw-finish">
+<h2 class="heading hide-type">
+<span class="type">Subsection</span><span class="space heading-divison-mark heading-divison-mark__space"> </span><span class="codenumber"></span><span class="space heading-divison-mark heading-divison-mark__space"> </span><span class="title">Finish Together: Predict the Split</span>
+</h2>
+<div class="para" id="cw-finish-2">After the dispute every member had to choose: Mr. Hi’s new club, or the old club with John A. Here is a rule that uses nothing but the friendship matrix. Member <span class="process-math">\(i\)</span> follows the leader to whom there are more walks of length <span class="process-math">\(3\text{:}\)</span> Mr. Hi if <span class="process-math">\((A^3)_{i,1} \gt (A^3)_{i,34}\text{,}\)</span> and John A. if <span class="process-math">\((A^3)_{i,1} \lt (A^3)_{i,34}\text{.}\)</span><div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#cw-finish-2" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<div id="cw-sage-f" class="ptx-sagecell sagecell-sage"><script type="text/x-sage"># Cell F1: run it as it is.
+hi   = [i for i in range(1, 35) if entry(A3, i, 1) > entry(A3, i, 34)]
+john = [i for i in range(1, 35) if entry(A3, i, 34) > entry(A3, i, 1)]
+print("Predicted for Mr. Hi: ", hi)
+print("Predicted for John A.:", john)
+</script></div>
+<article class="activity project-like standalone-printout" id="cw-q-finish" data-margins="0.75in 0.75in 0.75in 0.75in"><h3 class="heading">
+<span class="type">Activity</span><span class="space heading-divison-mark heading-divison-mark__space"> </span><span class="codenumber">1.11</span><span class="period heading-divison-mark heading-divison-mark__period">.</span>
+</h3>
+<div class="print-links"><a href="?printpreview=cw-q-finish" class="print-link" title="Print preview"><span class="icon material-symbols-outlined" aria-hidden="true">&#xe8ad;</span></a></div>
+<article class="task exercise-like" id="cw-f-predict"><h4 class="heading"><span class="codenumber">(a)</span></h4>
+<div class="para" id="cw-f-predict-1">Run Cell F1. Whom does the rule predict for Mr. Hi?<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#cw-f-predict-1" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<div class="workspace" data-space="0.8in"></div>
+<div class="autopermalink" aria-hidden="true" data-description="Task 1.11.a"><a tabindex="-1" href="#cw-f-predict" title="Copy heading and permalink for Task 1.11.a" aria-label="Copy heading and permalink for Task 1.11.a">🔗</a></div>
+</article>
+<article class="task exercise-like" id="cw-f-actual"><h4 class="heading"><span class="codenumber">(b)</span></h4>
+<div class="para" id="cw-f-actual-1">What happened: members <span class="process-math">\(1\)</span>–<span class="process-math">\(9\text{,}\)</span> <span class="process-math">\(11\)</span>–<span class="process-math">\(14\text{,}\)</span> <span class="process-math">\(17\text{,}\)</span> <span class="process-math">\(18\text{,}\)</span> <span class="process-math">\(20\)</span> and <span class="process-math">\(22\)</span> joined Mr. Hi, and the others stayed with John A. <a href="proj-counting-walks.html#cw-ref-zachary" class="xref" data-knowl="./knowl/xref/cw-ref-zachary.html" data-reveal-label="Reveal" data-close-label="Close" title="Bibliographic Entry 1: An information flow model for conflict and fission in small groups">[1]</a>. How many of the <span class="process-math">\(34\)</span> predictions are right, and for whom does the rule fail?<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#cw-f-actual-1" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<div class="workspace" data-space="0.8in"></div>
+<div class="autopermalink" aria-hidden="true" data-description="Task 1.11.b"><a tabindex="-1" href="#cw-f-actual" title="Copy heading and permalink for Task 1.11.b" aria-label="Copy heading and permalink for Task 1.11.b">🔗</a></div>
+</article>
+<article class="task exercise-like" id="cw-f-report"><h4 class="heading"><span class="codenumber">(c)</span></h4>
+<div class="para" id="cw-f-report-1">Write one paragraph about the club just before it split, for a reader who knows no linear algebra. Use a result from at least two of Parts A to E. End with one thing about the club that a friendship matrix cannot show.<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#cw-f-report-1" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<div class="workspace" data-space="3.3in"></div>
+<div class="autopermalink" aria-hidden="true" data-description="Task 1.11.c"><a tabindex="-1" href="#cw-f-report" title="Copy heading and permalink for Task 1.11.c" aria-label="Copy heading and permalink for Task 1.11.c">🔗</a></div>
+</article><div class="autopermalink" aria-hidden="true" data-description="Activity 1.11"><a tabindex="-1" href="#cw-q-finish" title="Copy heading and permalink for Activity 1.11" aria-label="Copy heading and permalink for Activity 1.11">🔗</a></div>
+</article><div class="autopermalink" aria-hidden="true" data-description="Subsection: Finish Together: Predict the Split"><a tabindex="-1" href="#cw-finish" title="Copy heading and permalink for Subsection: Finish Together: Predict the Split" aria-label="Copy heading and permalink for Subsection: Finish Together: Predict the Split">🔗</a></div>
+</section>
+<section class="subsection" id="cw-hand-in">
+<h2 class="heading hide-type">
+<span class="type">Subsection</span><span class="space heading-divison-mark heading-divison-mark__space"> </span><span class="codenumber"></span><span class="space heading-divison-mark heading-divison-mark__space"> </span><span class="title">Hand In Your Work</span>
+</h2>
+<div class="para logical" id="cw-hand-in-2">
+<ol class="decimal" id="cw-hand-in-steps">
+<li id="cw-hand-in-steps-1">
+<div class="para" id="cw-hand-in-steps-1-1">Check that every part has a second member’s initials, and that everyone has signed the cover.<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#cw-hand-in-steps-1-1" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<div class="autopermalink" aria-hidden="true" data-description="Item 1"><a tabindex="-1" href="#cw-hand-in-steps-1" title="Copy heading and permalink for Item 1" aria-label="Copy heading and permalink for Item 1">🔗</a></div>
+</li>
+<li id="cw-hand-in-steps-2">
+<div class="para" id="cw-hand-in-steps-2-1">Scan all the pages of the packet, in order, into one PDF.<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#cw-hand-in-steps-2-1" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<div class="autopermalink" aria-hidden="true" data-description="Item 2"><a tabindex="-1" href="#cw-hand-in-steps-2" title="Copy heading and permalink for Item 2" aria-label="Copy heading and permalink for Item 2">🔗</a></div>
+</li>
+<li id="cw-hand-in-steps-3">
+<div class="para" id="cw-hand-in-steps-3-1">One member uploads the PDF to Gradescope and adds the other members to the submission. Everyone in the group then sees the same mark and the same comments.<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#cw-hand-in-steps-3-1" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<div class="autopermalink" aria-hidden="true" data-description="Item 3"><a tabindex="-1" href="#cw-hand-in-steps-3" title="Copy heading and permalink for Item 3" aria-label="Copy heading and permalink for Item 3">🔗</a></div>
+</li>
+</ol>
+<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#cw-hand-in-2" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<div class="autopermalink" aria-hidden="true" data-description="Subsection: Hand In Your Work"><a tabindex="-1" href="#cw-hand-in" title="Copy heading and permalink for Subsection: Hand In Your Work" aria-label="Copy heading and permalink for Subsection: Hand In Your Work">🔗</a></div>
+</section>
+<section class="subsection" id="cw-further">
+<h2 class="heading hide-type">
+<span class="type">Subsection</span><span class="space heading-divison-mark heading-divison-mark__space"> </span><span class="codenumber"></span><span class="space heading-divison-mark heading-divison-mark__space"> </span><span class="title">Going Further (Not Graded)</span>
+</h2>
+<div class="para logical" id="cw-further-2">
+<ol class="decimal" id="cw-further-2-1">
+<li id="cw-further-2-1-1">
+<div class="para" id="cw-further-2-1-1-1">In Cell F1, use <code class="code-inline tex2jax_ignore">A2</code> in place of <code class="code-inline tex2jax_ignore">A3</code>. The rule gets worse. Look at members <span class="process-math">\(10\)</span> and <span class="process-math">\(12\text{:}\)</span> what do walks of length exactly <span class="process-math">\(2\)</span> fail to see? Build a matrix from <span class="process-math">\(A\)</span> that repairs this, and test it.<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#cw-further-2-1-1-1" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<div class="autopermalink" aria-hidden="true" data-description="Item 1"><a tabindex="-1" href="#cw-further-2-1-1" title="Copy heading and permalink for Item 1" aria-label="Copy heading and permalink for Item 1">🔗</a></div>
+</li>
+<li id="cw-further-2-1-2">
+<div class="para" id="cw-further-2-1-2-1">
+<a class="external" href="https://mahmadi-ops.github.io/MATH-53/sec-pagerank.html" target="_blank">PageRank</a> also ranks by the importance of one’s neighbors. For the followers of Part E, how does its matrix differ from <span class="process-math">\(A\text{,}\)</span> and what plays the part of <span class="process-math">\(\alpha\text{?}\)</span><div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#cw-further-2-1-2-1" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<div class="autopermalink" aria-hidden="true" data-description="Item 2"><a tabindex="-1" href="#cw-further-2-1-2" title="Copy heading and permalink for Item 2" aria-label="Copy heading and permalink for Item 2">🔗</a></div>
+</li>
+<li id="cw-further-2-1-3">
+<div class="para" id="cw-further-2-1-3-1">Stanford’s SNAP collection has anonymized Facebook friend lists with <span class="process-math">\(4039\)</span> people and <span class="process-math">\(88234\)</span> friendships <a href="proj-counting-walks.html#cw-ref-snap" class="xref" data-knowl="./knowl/xref/cw-ref-snap.html" data-reveal-label="Reveal" data-close-label="Close" title="Bibliographic Entry 4: Learning to discover social circles in ego networks">[4]</a>. Try Parts A to C on them. Which computations become slow?<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#cw-further-2-1-3-1" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<div class="autopermalink" aria-hidden="true" data-description="Item 3"><a tabindex="-1" href="#cw-further-2-1-3" title="Copy heading and permalink for Item 3" aria-label="Copy heading and permalink for Item 3">🔗</a></div>
+</li>
+</ol>
+<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#cw-further-2" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<div class="autopermalink" aria-hidden="true" data-description="Subsection: Going Further (Not Graded)"><a tabindex="-1" href="#cw-further" title="Copy heading and permalink for Subsection: Going Further (Not Graded)" aria-label="Copy heading and permalink for Subsection: Going Further (Not Graded)">🔗</a></div>
+</section>
+<section class="references" id="cw-references">
+<h2 class="heading hide-type">
+<span class="type">References</span><span class="space heading-divison-mark heading-divison-mark__space"> </span><span class="codenumber"></span><span class="space heading-divison-mark heading-divison-mark__space"> </span><span class="title">References</span>
+</h2>
+<article class="bib" id="cw-ref-zachary"><div class="bibitem">[1]</div>
+<div class="bibentry">W. W. Zachary, <i>An information flow model for conflict and fission in small groups</i>, Journal of Anthropological Research 33 (1977), no. 4, 452–473.</div>
+<div class="autopermalink" aria-hidden="true" data-description="Bibliographic Entry 1: An information flow model for conflict and fission in small groups"><a tabindex="-1" href="#cw-ref-zachary" title="Copy heading and permalink for Bibliographic Entry 1: An information flow model for conflict and fission in small groups" aria-label="Copy heading and permalink for Bibliographic Entry 1: An information flow model for conflict and fission in small groups">🔗</a></div>
+</article>
+<article class="bib" id="cw-ref-backstrom"><div class="bibitem">[2]</div>
+<div class="bibentry">L. Backstrom, P. Boldi, M. Rosa, J. Ugander and S. Vigna, <i>Four degrees of separation</i>, Proceedings of the ACM Web Science Conference (2012), <a class="external" href="https://arxiv.org/abs/1111.4570" target="_blank">arXiv:1111.4570</a>.</div>
+<div class="autopermalink" aria-hidden="true" data-description="Bibliographic Entry 2: Four degrees of separation"><a tabindex="-1" href="#cw-ref-backstrom" title="Copy heading and permalink for Bibliographic Entry 2: Four degrees of separation" aria-label="Copy heading and permalink for Bibliographic Entry 2: Four degrees of separation">🔗</a></div>
+</article>
+<article class="bib" id="cw-ref-katz"><div class="bibitem">[3]</div>
+<div class="bibentry">L. Katz, <i>A new status index derived from sociometric analysis</i>, Psychometrika 18 (1953), no. 1, 39–43.</div>
+<div class="autopermalink" aria-hidden="true" data-description="Bibliographic Entry 3: A new status index derived from sociometric analysis"><a tabindex="-1" href="#cw-ref-katz" title="Copy heading and permalink for Bibliographic Entry 3: A new status index derived from sociometric analysis" aria-label="Copy heading and permalink for Bibliographic Entry 3: A new status index derived from sociometric analysis">🔗</a></div>
+</article>
+<article class="bib" id="cw-ref-snap"><div class="bibitem">[4]</div>
+<div class="bibentry">J. McAuley and J. Leskovec, <i>Learning to discover social circles in ego networks</i>, NIPS (2012). Data: <a class="external" href="https://snap.stanford.edu/data/ego-Facebook.html" target="_blank">ego-Facebook</a>.</div>
+<div class="autopermalink" aria-hidden="true" data-description="Bibliographic Entry 4: Learning to discover social circles in ego networks"><a tabindex="-1" href="#cw-ref-snap" title="Copy heading and permalink for Bibliographic Entry 4: Learning to discover social circles in ego networks" aria-label="Copy heading and permalink for Bibliographic Entry 4: Learning to discover social circles in ego networks">🔗</a></div>
+</article><div class="autopermalink" aria-hidden="true" data-description="References: References"><a tabindex="-1" href="#cw-references" title="Copy heading and permalink for References: References" aria-label="Copy heading and permalink for References: References">🔗</a></div>
+</section><div class="autopermalink" aria-hidden="true" data-description="Section 1: Counting Walks in a Social Network"><a tabindex="-1" href="#proj-counting-walks" title="Copy heading and permalink for Section 1: Counting Walks in a Social Network" aria-label="Copy heading and permalink for Section 1: Counting Walks in a Social Network">🔗</a></div>
+</section>
+</div>
+<div id="ptx-content-footer" class="ptx-content-footer">
+<a class="previous-button button" href="choose-a-project.html" title="Previous"><span class="icon material-symbols-outlined" aria-hidden="true">&#xe5cb;</span><span class="name">Prev</span></a><a class="top-button button" href="#" title="Top"><span class="icon material-symbols-outlined" aria-hidden="true">&#xe5ce;</span><span class="name">Top</span></a><a class="next-button button" href="proj-robot-arms.html" title="Next"><span class="name">Next</span><span class="icon material-symbols-outlined" aria-hidden="true">&#xe5cc;</span></a>
+</div></main>
+</div>
+<div id="ptx-page-footer" class="ptx-page-footer">
+<a class="pretext-link" href="https://pretextbook.org" title="PreTeXt"><div class="logo"><svg xmlns="http://www.w3.org/2000/svg" height="100%" viewBox="338 3000 8772 6866" role="img"><title>PreTeXt logo</title><g style="stroke-width:.025in; stroke:currentColor; fill:none"><polyline points="472,3590 472,9732 " style="stroke-width:174; stroke-linejoin:miter; stroke-linecap:round; "></polyline><path style="stroke-width:126;stroke-linecap:butt;" d="M 4724,9448 A 4660 4660  0  0  1  8598  9259"></path><path style="stroke-width:174;stroke-linecap:butt;" d="M 4488,9685 A 4228 4228  0  0  0   472  9732"></path><path style="stroke-width:126;stroke-linecap:butt;" d="M 4724,3590 A 4241 4241  0  0  1  8598  3496"></path><path style="stroke-width:126;stroke-linecap:round;" d="M 850,3496  A 4241 4241  0  0  1  4724  3590"></path><path style="stroke-width:126;stroke-linecap:round;" d="M 850,9259  A 4507 4507  0  0  1  4724  9448"></path><polyline points="5385,4299 4062,8125" style="stroke-width:300; stroke-linejoin:miter; stroke-linecap:round;"></polyline><polyline points="8598,3496 8598,9259" style="stroke-width:126; stroke-linejoin:miter; stroke-linecap:round;"></polyline><polyline points="850,3496 850,9259" style="stroke-width:126; stroke-linejoin:miter; stroke-linecap:round;"></polyline><polyline points="4960,9685 4488,9685" style="stroke-width:174; stroke-linejoin:miter; stroke-linecap:round;"></polyline><polyline points="3070,4582 1889,6141 3070,7700" style="stroke-width:300; stroke-linejoin:miter; stroke-linecap:round;"></polyline><polyline points="6418,4582 7600,6141 6418,7700" style="stroke-width:300; stroke-linejoin:miter; stroke-linecap:round;"></polyline><polyline points="8976,3590 8976,9732" style="stroke-width:174; stroke-linejoin:miter; stroke-linecap:round;"></polyline><path style="stroke-width:174;stroke-linecap:butt;" d="M 4960,9685 A 4228 4228  0  0  1  8976  9732"></path></g></svg></div></a><a class="runestone-link" href="https://runestone.academy" title="Runestone Academy"><img class="logo" alt="Runestone Academy logo" src="data:image/png;base64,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"></a><a class="mathjax-link" href="https://www.mathjax.org" title="MathJax"><img class="logo" alt="MathJax logo" src="data:image/png;base64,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"></a>
+</div>
+<!--Start: Google Global Site Tag code--><!--*** DO NOT COPY ANOTHER PROJECT'S MAGIC NUMBERS/ID ***--><!--***           GET YOUR OWN FROM GOOGLE             ***-->
+<script async="" src="https://www.googletagmanager.com/gtag/js?id=G-HLPGGP7XJ2"></script><script>  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-HLPGGP7XJ2');
+</script><!--End: Google Global Site Tag code--><script>diagcess.Base.init()</script><script src="external/custom.js"></script>
+</body>
+</html>

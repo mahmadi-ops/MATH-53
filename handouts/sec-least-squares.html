@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<!--********************************************-->
+<!--*       Generated from PreTeXt source      *-->
+<!--*                                          *-->
+<!--*         https://pretextbook.org          *-->
+<!--*                                          *-->
+<!--********************************************-->
+<html lang="en-US" dir="ltr">
+<!--******************************************-->
+<!--*  Authored with PreTeXt                 *-->
+<!--*  pretextbook.org                       *-->
+<!--*  Theme: denver                         *-->
+<!--*  Palette:                              *-->
+<!--******************************************-->
+<head xmlns:og="http://ogp.me/ns#" xmlns:book="https://ogp.me/ns/book#">
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>Orthogonal Least Squares</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link rel="stylesheet" href="_static/pretext/fonts/material-symbols-outlined.css">
+<link href="_static/pretext/css/theme.css" rel="stylesheet" type="text/css">
+<style>
+@counter-style ptx-marker-1 { system: extends lower-alpha; prefix: '('; suffix: ') '; }
+@counter-style ptx-marker-2 { system: extends upper-roman; prefix: '('; suffix: ') '; }
+@counter-style ptx-marker-3 { system: extends upper-roman; prefix: ''; suffix: ' '; }
+</style>
+<link rel="stylesheet" type="text/css" href="external/custom.css">
+<link rel="stylesheet" type="text/css" href="external/handouts.css">
+<link rel="stylesheet" type="text/css" href="external/handouts-workspace.css">
+<script type="module">import { startMathJax } from './_static/pretext/js/dist/mathjax_startup.js';
+startMathJax({
+hasWebworkReps: false,
+hasSage: true,
+isReact: false,
+htmlPresentation: false,
+lang: "en-US",
+});
+</script><script defer data-pretext-mathjax="true" onerror="this.dataset.loadFailed = 'true';" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script><meta name="Keywords" content="Authored in PreTeXt">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta property="og:type" content="book">
+<meta name="twitter:title" content="MATH 53 Lecture Handouts">
+<meta property="og:title" content="MATH 53 Lecture Handouts">
+<meta property="book:title" content="MATH 53 Lecture Handouts">
+<meta name="twitter:description" content="Lecture handouts for Santa Clara University's MATH 53.">
+<meta property="og:description" content="Lecture handouts for Santa Clara University's MATH 53.">
+<meta name="twitter:card" content="summary">
+<script src="_static/pretext/js/jquery.min.js"></script><script src="_static/pretext/js/dist/pretext-core.js?v=2.56"></script><script src="_static/pretext/js/dist/pretext-read-aloud.js?v=2.56"></script><!--** eBookCongig is necessary to configure interactive       **-->
+<!--** Runestone components to run locally in reader's browser **-->
+<!--** No external communication:                              **-->
+<!--**     log level is 0, Runestone Services are disabled     **-->
+<script type="text/javascript">
+eBookConfig = {};
+eBookConfig.useRunestoneServices = false;
+eBookConfig.host = 'http://127.0.0.1:8000';
+eBookConfig.course = 'PTX_Course_Title_Here';
+eBookConfig.basecourse = 'PTX_Base_Course';
+eBookConfig.isLoggedIn = false;
+eBookConfig.email = '';
+eBookConfig.isInstructor = false;
+eBookConfig.logLevel = 0;
+eBookConfig.username = '';
+eBookConfig.readings = null;
+eBookConfig.activities = null;
+eBookConfig.downloadsEnabled = false;
+eBookConfig.allow_pairs = false;
+eBookConfig.enableScratchAC = false;
+eBookConfig.build_info = "";
+eBookConfig.python3 = null;
+eBookConfig.runestone_version = '8.4.5';
+eBookConfig.jobehost = '';
+eBookConfig.proxyuri_runs = '';
+eBookConfig.proxyuri_files = '';
+eBookConfig.enable_chatcodes =  false;
+</script>
+<!--*** Runestone Services ***-->
+<script src="_static/prefix-runtime.a0088f9add41fca6.bundle.js"></script><script src="_static/prefix-23.7d27cb317c36911a.bundle.js"></script><script src="_static/prefix-runestone.c97e392d8ab1b208.bundle.js"></script><link rel="stylesheet" type="text/css" href="_static/prefix-runestone.52ceae47a9e6e8ed.css">
+<script src="_static/pretext/js/dist/diagcess/diagcess.js"></script><script src="_static/pretext/js/dist/lti_iframe_resizer.js"></script><script src="https://sagecell.sagemath.org/static/embedded_sagecell.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/lunr.js/2.3.9/lunr.min.js" integrity="sha512-4xUl/d6D6THrAnXAwGajXkoWaeMNwEKK4iNfq5DotEbLPAfk6FSxSP3ydNxqDgCw1c/0Z1Jg6L8h2j+++9BZmg==" crossorigin="anonymous" referrerpolicy="no-referrer"></script><script src="lunr-pretext-search-index.js" async=""></script><script src="_static/pretext/js/dist/pretext_search.js"></script><!--knowl.js code controls Sage Cells within knowls--><script>sagecellEvalName='Evaluate (Sage)';
+</script><script>// Make *any* div with class 'sagecell-sage' an executable Sage cell
+// Their results will be linked, only within language type
+sagecell.makeSagecell({
+  "inputLocation": "div.sagecell-sage",
+  "linked": true,
+  "linkKey": "linked-sage",
+  "autoeval": false,
+  "languages": [
+    "sage"
+  ],
+  "evalButtonText": "Evaluate (Sage)"
+});
+</script>
+</head>
+<body id="math53-handouts" class="pretext book ignore-math">
+<a class="assistive" href="#ptx-content">Skip to main content</a><header id="ptx-masthead" class="ptx-masthead" role="banner"><div class="ptx-banner"><div class="title-container">
+<div class="heading ptx-banner-heading"><a href="math53-handouts.html"><span class="title">MATH 53 Lecture Handouts</span></a></div>
+<p class="byline"></p>
+</div></div></header><nav id="ptx-navbar" class="ptx-navbar navbar"><div class="ptx-navbar-contents">
+<button id="ptx-toc-toggle" type="button" aria-controls="ptx-sidebar" class="toc-toggle button" title="Contents"><span class="icon material-symbols-outlined" aria-hidden="true">&#xe5d2;</span><span class="name">Contents</span></button><div class="ptx-search-box">
+<div class="ptx-search-widget"><button id="ptx-search-button" type="button" class="ptx-search-button button" title="Search Book"><span class="icon material-symbols-outlined" aria-hidden="true">&#xe8b6;</span><span class="name">Search Book</span></button></div>
+<dialog id="ptx-search-dialog" class="ptx-dialog ptx-search-dialog"><div class="ptx-search-dialog-controls">
+<input aria-label="Search term" id="ptx-search-terms" class="ptx-search-terms" type="text" name="terms" placeholder="Search terms"><button aria-label="Close" id="ptx-search-close" class="ptx-search-close"><span class="icon material-symbols-outlined" aria-hidden="true">&#xe5cd;</span></button>
+</div>
+<div id="ptx-search-status" class="ptx-search-status" aria-live="polite" aria-atomic="true"></div>
+<h2 class="heading ptx-search-results-heading">Search Results: </h2>
+<div id="ptx-search-empty" class="ptx-search-empty"><span>No results.</span></div>
+<ol id="ptx-search-results" class="ptx-search-results"></ol></dialog>
+</div>
+<span class="nav-other-controls"><button id="ptx-read-aloud-button" class="ptx-read-aloud-button button" title="Read aloud" aria-expanded="false"><span class="icon material-symbols-outlined" aria-hidden="true">&#xf1bc;</span><span class="name">Read aloud</span></button><div id="ptx-read-aloud-player" class="ptx-read-aloud-player" hidden="hidden" role="group" aria-label="Read aloud">
+<button id="ptx-read-aloud-prev" class="button" title="Previous sentence"><span class="icon material-symbols-outlined" aria-hidden="true">&#xe045;</span></button><button id="ptx-read-aloud-toggle" class="ptx-read-aloud-toggle button" title="Play"><span class="ptx-read-aloud-icon-play"><span class="icon material-symbols-outlined" aria-hidden="true">&#xe037;</span></span><span class="ptx-read-aloud-icon-pause"><span class="icon material-symbols-outlined" aria-hidden="true">&#xe034;</span></span></button><button id="ptx-read-aloud-next" class="button" title="Next sentence"><span class="icon material-symbols-outlined" aria-hidden="true">&#xe044;</span></button><a id="ptx-read-aloud-continue" class="ptx-read-aloud-continue button" hidden="hidden">Continue<span class="icon material-symbols-outlined" aria-hidden="true">&#xe037;</span></a><button id="ptx-read-aloud-settings-button" class="ptx-read-aloud-settings-button button" title="Reading settings"><span class="icon material-symbols-outlined" aria-hidden="true">&#xe429;</span></button>
+</div>
+<dialog class="ptx-dialog ptx-read-aloud-settings-popup" id="ptx-read-aloud-settings-popup"><div class="ptx-readability-options-popup-controls">
+<h2 class="heading">Read aloud settings</h2>
+<button class="ptx-read-aloud-settings-close-button button" id="ptx-read-aloud-settings-close-button" title="Close"><span class="icon material-symbols-outlined" aria-hidden="true">&#xe5cd;</span></button>
+</div>
+<div class="ptx-readability-options-group">
+<label for="ptx-read-aloud-voice"><span class="icon material-symbols-outlined" aria-hidden="true">&#xe91f;</span><span>Voice</span></label><select id="ptx-read-aloud-voice"></select><label class="ptx-readability-slider-label" for="ptx-read-aloud-rate"><span class="icon material-symbols-outlined" aria-hidden="true">&#xe9e4;</span><span>Reading speed</span><output id="ptx-read-aloud-rate-value" for="ptx-read-aloud-rate">1×</output></label><input type="range" id="ptx-read-aloud-rate" min="0.5" max="2" step="0.1" value="1"><label for="ptx-read-aloud-asides"><span class="icon material-symbols-outlined" aria-hidden="true">&#xe5d7;</span><span>Collapsed content</span></label><select id="ptx-read-aloud-asides"><option value="skip">Announce, do not read</option>
+<option value="read">Read automatically</option></select><label for="ptx-read-aloud-autoscroll"><input type="checkbox" id="ptx-read-aloud-autoscroll" checked><span>Follow along (auto-scroll)</span></label><label for="ptx-read-aloud-autocontinue"><input type="checkbox" id="ptx-read-aloud-autocontinue"><span>Continue to the next page automatically</span></label>
+</div></dialog><button id="ptx-readability-options-button" class="ptx-readability-options-button button" title="Readability settings"><span class="icon material-symbols-outlined" aria-hidden="true">&#xf6f1;</span><span class="name">Readability settings</span></button><dialog class="ptx-dialog ptx-readability-options-popup" id="ptx-readability-options-popup"><div class="ptx-readability-options-popup-controls">
+<h2 class="heading">Readability settings</h2>
+<button class="ptx-readability-options-close-button button" id="ptx-readability-options-close-button" title="Close"><span class="icon material-symbols-outlined" aria-hidden="true">&#xe5cd;</span></button>
+</div>
+<div class="ptx-readability-options-group">
+<label class="ptx-readability-slider-label" for="ptx-readability-line-height"><span class="icon material-symbols-outlined" aria-hidden="true">&#xe240;</span><span>Line height</span><output id="ptx-readability-line-height-value" for="ptx-readability-line-height">1.35</output></label><input type="range" id="ptx-readability-line-height" min="1.10" max="3" step="0.05" value="1.35">
+</div>
+<div class="ptx-readability-options-group">
+<label class="ptx-readability-slider-label" for="ptx-readability-font-size"><span class="icon material-symbols-outlined" aria-hidden="true">&#xe245;</span><span>Content font size</span><output id="ptx-readability-font-size-value" for="ptx-readability-font-size">100%</output></label><input type="range" id="ptx-readability-font-size" min="0.8" max="1.5" step="0.05" value="1">
+</div>
+<fieldset class="ptx-readability-options-group ptx-readability-options-group-theme">
+<legend>Theme</legend>
+<label for="ptx-readability-theme-system"><input type="radio" name="ptx-readability-theme" id="ptx-readability-theme-system" value="system"><span class="icon material-symbols-outlined" aria-hidden="true">&#xe1ab;</span><span>System</span></label><label for="ptx-readability-theme-light"><input type="radio" name="ptx-readability-theme" id="ptx-readability-theme-light" value="light"><span class="icon material-symbols-outlined" aria-hidden="true">&#xe518;</span><span>Light</span></label><label for="ptx-readability-theme-dark"><input type="radio" name="ptx-readability-theme" id="ptx-readability-theme-dark" value="dark"><span class="icon material-symbols-outlined" aria-hidden="true">&#xe51c;</span><span>Dark</span></label>
+</fieldset>
+<fieldset class="ptx-readability-options-group">
+<legend>Assistive technologies</legend>
+<label for="ptx-readability-accessible-permalinks"><input type="checkbox" id="ptx-readability-accessible-permalinks"><span>🔗</span><span>Expose permalinks</span></label>
+</fieldset>
+<div class="ptx-readability-options-group"><button type="button" class="ptx-readability-reset-button button" id="ptx-readability-reset-button"><span class="icon material-symbols-outlined" aria-hidden="true">&#xf053;</span><span class="name">Reset All</span></button></div></dialog></span><span class="treebuttons"><a class="previous-button button" href="sec-gram-schmidt.html" title="Previous"><span class="icon material-symbols-outlined" aria-hidden="true">&#xe5cb;</span><span class="name">Prev</span></a><a class="up-button button" href="ch-orthogonality.html" title="Up"><span class="icon material-symbols-outlined" aria-hidden="true">&#xe5ce;</span><span class="name">Up</span></a><span class="next-button button disabled"><span class="name">Next</span><span class="icon material-symbols-outlined" aria-hidden="true">&#xe5cc;</span></span></span>
+</div></nav><div id="latex-macros" class="hidden-content process-math" style="display:none"><span class="process-math">\(\newcommand{\real}{\Bbb R}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\lt}{&lt;}
+\newcommand{\gt}{&gt;}
+\newcommand{\amp}{&amp;}
+\definecolor{fillinmathshade}{gray}{0.9}
+\newcommand{\fillinmath}[1]{\mathchoice{\colorbox{fillinmathshade}{$\displaystyle     \phantom{\,#1\,}$}}{\colorbox{fillinmathshade}{$\textstyle        \phantom{\,#1\,}$}}{\colorbox{fillinmathshade}{$\scriptstyle      \phantom{\,#1\,}$}}{\colorbox{fillinmathshade}{$\scriptscriptstyle\phantom{\,#1\,}$}}}
+\)</span></div>
+<div class="ptx-page">
+<div id="ptx-sidebar" role="complementary" class="ptx-sidebar"><nav id="ptx-toc" tabindex="-1" aria-label="Contents" class="ptx-toc depth4 focused" data-preexpanded-levels="0" data-max-levels="4"><ul class="structural toc-item-list contains-active">
+<li class="toc-item toc-chapter">
+<div class="toc-title-box"><a href="ch-linear-systems.html" class="internal"><span class="codenumber">1</span> <span class="title">Systems of Linear Equations</span></a></div>
+<ul id="ptx-toc-group-ch-linear-systems" class="structural toc-item-list">
+<li class="toc-item toc-handout"><div class="toc-title-box"><a href="sec-systems-of-linear-equations.html" class="internal"><span class="codenumber">1.1</span> <span class="title">Systems of Linear Equations</span></a></div></li>
+<li class="toc-item toc-handout"><div class="toc-title-box"><a href="sec-elementary-operations.html" class="internal"><span class="codenumber">1.2</span> <span class="title">Elementary Operations</span></a></div></li>
+<li class="toc-item toc-handout"><div class="toc-title-box"><a href="sec-augmented-matrix.html" class="internal"><span class="codenumber">1.3</span> <span class="title">The Augmented Matrix and Echelon Forms</span></a></div></li>
+<li class="toc-item toc-handout"><div class="toc-title-box"><a href="sec-row-reduction.html" class="internal"><span class="codenumber">1.4</span> <span class="title">The Row Reduction Algorithm</span></a></div></li>
+<li class="toc-item toc-handout"><div class="toc-title-box"><a href="sec-polynomial-interpolation.html" class="internal"><span class="codenumber">1.5</span> <span class="title">A First Application: Polynomial Interpolation</span></a></div></li>
+<li class="toc-item toc-handout"><div class="toc-title-box"><a href="sec-further-applications.html" class="internal"><span class="codenumber">1.6</span> <span class="title">Further Applications: Heat, Levers, Triangles, and Magic Squares</span></a></div></li>
+</ul>
+</li>
+<li class="toc-item toc-chapter">
+<div class="toc-title-box"><a href="ch-vectors.html" class="internal"><span class="codenumber">2</span> <span class="title">Vectors in <span class="process-math">\(\R^n\)</span></span></a></div>
+<ul id="ptx-toc-group-ch-vectors" class="structural toc-item-list">
+<li class="toc-item toc-handout"><div class="toc-title-box"><a href="sec-vectors-in-rn.html" class="internal"><span class="codenumber">2.1</span> <span class="title">Vectors in <span class="process-math">\(\R^n\)</span></span></a></div></li>
+<li class="toc-item toc-handout"><div class="toc-title-box"><a href="sec-vector-form.html" class="internal"><span class="codenumber">2.2</span> <span class="title">Vector and Matrix Forms of a Linear System</span></a></div></li>
+<li class="toc-item toc-handout"><div class="toc-title-box"><a href="sec-homogeneous-systems.html" class="internal"><span class="codenumber">2.3</span> <span class="title">Homogeneous Systems</span></a></div></li>
+<li class="toc-item toc-handout"><div class="toc-title-box"><a href="sec-span.html" class="internal"><span class="codenumber">2.4</span> <span class="title">Span of a Set of Vectors</span></a></div></li>
+<li class="toc-item toc-handout"><div class="toc-title-box"><a href="sec-linear-independence.html" class="internal"><span class="codenumber">2.5</span> <span class="title">Linear Independence</span></a></div></li>
+</ul>
+</li>
+<li class="toc-item toc-chapter">
+<div class="toc-title-box"><a href="ch-linear-transformations.html" class="internal"><span class="codenumber">3</span> <span class="title">Linear Transformations</span></a></div>
+<ul id="ptx-toc-group-ch-linear-transformations" class="structural toc-item-list">
+<li class="toc-item toc-handout"><div class="toc-title-box"><a href="sec-transformations.html" class="internal"><span class="codenumber">3.1</span> <span class="title">Transformations and Linear Transformations</span></a></div></li>
+<li class="toc-item toc-handout"><div class="toc-title-box"><a href="sec-injections-surjections.html" class="internal"><span class="codenumber">3.2</span> <span class="title">One-to-One and Onto Transformations</span></a></div></li>
+<li class="toc-item toc-handout"><div class="toc-title-box"><a href="sec-special-transformations.html" class="internal"><span class="codenumber">3.3</span> <span class="title">Special Transformations of <span class="process-math">\(\R^2\)</span></span></a></div></li>
+</ul>
+</li>
+<li class="toc-item toc-chapter">
+<div class="toc-title-box"><a href="ch-matrix-algebra.html" class="internal"><span class="codenumber">4</span> <span class="title">Matrix Algebra</span></a></div>
+<ul id="ptx-toc-group-ch-matrix-algebra" class="structural toc-item-list">
+<li class="toc-item toc-handout"><div class="toc-title-box"><a href="sec-matrix-operations.html" class="internal"><span class="codenumber">4.1</span> <span class="title">Matrix Operations</span></a></div></li>
+<li class="toc-item toc-handout"><div class="toc-title-box"><a href="sec-matrix-multiplication.html" class="internal"><span class="codenumber">4.2</span> <span class="title">Matrix Multiplication</span></a></div></li>
+<li class="toc-item toc-handout"><div class="toc-title-box"><a href="sec-transpose.html" class="internal"><span class="codenumber">4.3</span> <span class="title">Matrix Transposition</span></a></div></li>
+<li class="toc-item toc-handout"><div class="toc-title-box"><a href="sec-inverse.html" class="internal"><span class="codenumber">4.4</span> <span class="title">The Inverse of a Matrix</span></a></div></li>
+<li class="toc-item toc-handout"><div class="toc-title-box"><a href="sec-elementary-matrices.html" class="internal"><span class="codenumber">4.5</span> <span class="title">Elementary Matrices</span></a></div></li>
+<li class="toc-item toc-handout"><div class="toc-title-box"><a href="sec-invertible-matrix-theorem.html" class="internal"><span class="codenumber">4.6</span> <span class="title">The Invertible Matrix Theorem</span></a></div></li>
+<li class="toc-item toc-handout"><div class="toc-title-box"><a href="sec-images-as-matrices.html" class="internal"><span class="codenumber">4.7</span> <span class="title">Digital Images as Matrices</span></a></div></li>
+</ul>
+</li>
+<li class="toc-item toc-chapter">
+<div class="toc-title-box"><a href="ch-subspaces.html" class="internal"><span class="codenumber">5</span> <span class="title">Subspaces, Basis, and Dimension</span></a></div>
+<ul id="ptx-toc-group-ch-subspaces" class="structural toc-item-list">
+<li class="toc-item toc-handout"><div class="toc-title-box"><a href="sec-subspaces.html" class="internal"><span class="codenumber">5.1</span> <span class="title">Subspaces</span></a></div></li>
+<li class="toc-item toc-handout"><div class="toc-title-box"><a href="sec-basis-dimension.html" class="internal"><span class="codenumber">5.2</span> <span class="title">Basis and Dimension</span></a></div></li>
+<li class="toc-item toc-handout"><div class="toc-title-box"><a href="sec-column-null-space.html" class="internal"><span class="codenumber">5.3</span> <span class="title">Column Space, Null Space, and Rank</span></a></div></li>
+</ul>
+</li>
+<li class="toc-item toc-chapter">
+<div class="toc-title-box"><a href="ch-determinants.html" class="internal"><span class="codenumber">6</span> <span class="title">Determinants</span></a></div>
+<ul id="ptx-toc-group-ch-determinants" class="structural toc-item-list">
+<li class="toc-item toc-handout"><div class="toc-title-box"><a href="sec-cofactor-expansion.html" class="internal"><span class="codenumber">6.1</span> <span class="title">Cofactor Expansion</span></a></div></li>
+<li class="toc-item toc-handout"><div class="toc-title-box"><a href="sec-determinants-row-operations.html" class="internal"><span class="codenumber">6.2</span> <span class="title">Determinants and Row Operations</span></a></div></li>
+<li class="toc-item toc-handout"><div class="toc-title-box"><a href="sec-determinants-inverses-products.html" class="internal"><span class="codenumber">6.3</span> <span class="title">Determinants of Inverses, Products, and Transposes</span></a></div></li>
+<li class="toc-item toc-handout"><div class="toc-title-box"><a href="sec-determinant-volume.html" class="internal"><span class="codenumber">6.4</span> <span class="title">An Application: The Determinant as Volume</span></a></div></li>
+</ul>
+</li>
+<li class="toc-item toc-chapter">
+<div class="toc-title-box"><a href="ch-vector-spaces.html" class="internal"><span class="codenumber">7</span> <span class="title">Vector Spaces</span></a></div>
+<ul id="ptx-toc-group-ch-vector-spaces" class="structural toc-item-list">
+<li class="toc-item toc-handout"><div class="toc-title-box"><a href="sec-vector-spaces.html" class="internal"><span class="codenumber">7.1</span> <span class="title">Vector Spaces</span></a></div></li>
+<li class="toc-item toc-handout"><div class="toc-title-box"><a href="sec-subspaces-of-vector-spaces.html" class="internal"><span class="codenumber">7.2</span> <span class="title">Subspaces and Bases in a Vector Space</span></a></div></li>
+<li class="toc-item toc-handout"><div class="toc-title-box"><a href="sec-isomorphisms.html" class="internal"><span class="codenumber">7.3</span> <span class="title">Linear Transformations and Isomorphisms</span></a></div></li>
+<li class="toc-item toc-handout"><div class="toc-title-box"><a href="sec-coordinates.html" class="internal"><span class="codenumber">7.4</span> <span class="title">Coordinates and Change of Basis</span></a></div></li>
+<li class="toc-item toc-handout"><div class="toc-title-box"><a href="sec-matrix-of-transformation.html" class="internal"><span class="codenumber">7.5</span> <span class="title">The Matrix of a Linear Transformation</span></a></div></li>
+<li class="toc-item toc-handout"><div class="toc-title-box"><a href="sec-superposition.html" class="internal"><span class="codenumber">7.6</span> <span class="title">A Plane of Cats: Linear Combinations of Images</span></a></div></li>
+<li class="toc-item toc-handout"><div class="toc-title-box"><a href="sec-recognition.html" class="internal"><span class="codenumber">7.7</span> <span class="title">Finding the Cat: A First Look at Image Recognition</span></a></div></li>
+</ul>
+</li>
+<li class="toc-item toc-chapter">
+<div class="toc-title-box"><a href="ch-eigenvalues.html" class="internal"><span class="codenumber">8</span> <span class="title">Eigenvalues and Eigenvectors (Spectral Theory)</span></a></div>
+<ul id="ptx-toc-group-ch-eigenvalues" class="structural toc-item-list">
+<li class="toc-item toc-handout"><div class="toc-title-box"><a href="sec-eigenvalues.html" class="internal"><span class="codenumber">8.1</span> <span class="title">Eigenvalues and Eigenvectors</span></a></div></li>
+<li class="toc-item toc-handout"><div class="toc-title-box"><a href="sec-diagonalization.html" class="internal"><span class="codenumber">8.2</span> <span class="title">Multiplicity, Eigenspaces, and Diagonalization</span></a></div></li>
+</ul>
+</li>
+<li class="toc-item toc-chapter">
+<div class="toc-title-box"><a href="ch-applications.html" class="internal"><span class="codenumber">9</span> <span class="title">Applications of Spectral Theory</span></a></div>
+<ul id="ptx-toc-group-ch-applications" class="structural toc-item-list">
+<li class="toc-item toc-handout"><div class="toc-title-box"><a href="sec-markov-chains.html" class="internal"><span class="codenumber">9.1</span> <span class="title">Markov Chains and Steady States</span></a></div></li>
+<li class="toc-item toc-handout"><div class="toc-title-box"><a href="sec-more-markov.html" class="internal"><span class="codenumber">9.2</span> <span class="title">Long-Run Behaviour: Two More Examples</span></a></div></li>
+<li class="toc-item toc-handout"><div class="toc-title-box"><a href="sec-epidemic-sage.html" class="internal"><span class="codenumber">9.3</span> <span class="title">Epidemic Dynamics</span></a></div></li>
+<li class="toc-item toc-handout"><div class="toc-title-box"><a href="sec-pagerank.html" class="internal"><span class="codenumber">9.4</span> <span class="title">The PageRank Algorithm: The 25 Billion Dollar Eigenvector</span></a></div></li>
+<li class="toc-item toc-handout"><div class="toc-title-box"><a href="sec-coupled-oscillators.html" class="internal"><span class="codenumber">9.5</span> <span class="title">Coupled Oscillators and Normal Modes</span></a></div></li>
+</ul>
+</li>
+<li class="toc-item toc-chapter contains-active">
+<div class="toc-title-box"><a href="ch-orthogonality.html" class="internal"><span class="codenumber">10</span> <span class="title">Orthogonality and Its Applications</span></a></div>
+<ul class="structural toc-item-list contains-active" id="ptx-toc-group-ch-orthogonality">
+<li class="toc-item toc-handout"><div class="toc-title-box"><a href="sec-dot-product-rn.html" class="internal"><span class="codenumber">10.1</span> <span class="title">The Dot Product in <span class="process-math">\(\R^n\)</span></span></a></div></li>
+<li class="toc-item toc-handout"><div class="toc-title-box"><a href="sec-orthogonal-complements.html" class="internal"><span class="codenumber">10.2</span> <span class="title">Orthogonal Complements and the Matrix Transpose</span></a></div></li>
+<li class="toc-item toc-handout"><div class="toc-title-box"><a href="sec-orthogonal-bases-projections.html" class="internal"><span class="codenumber">10.3</span> <span class="title">Orthogonal Bases and Projections</span></a></div></li>
+<li class="toc-item toc-handout"><div class="toc-title-box"><a href="sec-gram-schmidt.html" class="internal"><span class="codenumber">10.4</span> <span class="title">Finding Orthogonal Bases</span></a></div></li>
+<li class="toc-item toc-handout active"><div class="toc-title-box"><a href="sec-least-squares.html" class="internal"><span class="codenumber">10.5</span> <span class="title">Orthogonal Least Squares</span></a></div></li>
+</ul>
+</li>
+</ul></nav></div>
+<main class="ptx-main"><div id="ptx-content" class="ptx-content">
+<div class="print-preview-header">
+<h2 class="print-preview">Print preview</h2>
+<div class="print-controls">
+<button type="button" id="ptx-print-options-button" class="ptx-print-options-button button" title="Printing options"><span class="icon material-symbols-outlined" aria-hidden="true">&#xf6f1;</span><span class="name">Printing options</span></button><dialog class="ptx-dialog ptx-print-options-popup" id="ptx-print-options-popup"><div class="ptx-print-options-popup-controls">
+<h2 class="heading">Printing options</h2>
+<button type="button" class="ptx-print-options-close-button button" id="ptx-print-options-close-button" title="Close"><span class="icon material-symbols-outlined" aria-hidden="true">&#xe5cd;</span></button>
+</div>
+<div class="ptx-print-options-group">
+<div class="print-option-row papersize-select" id="papersize-select" role="radiogroup" aria-labelledby="ptx-print-papersize-label">
+<span class="print-option-label" id="ptx-print-papersize-label"><span class="icon material-symbols-outlined" aria-hidden="true">&#xe873;</span><span>Paper size</span></span><span class="papersize-choices"><label><input type="radio" name="papersize" value="a4"><span>A4</span></label><label><input type="radio" name="papersize" value="letter"><span>Letter</span></label></span>
+</div>
+<div class="print-option-row">
+<label for="ptx-print-font-size"><span class="icon material-symbols-outlined" aria-hidden="true">&#xe245;</span><span>Font size</span></label><select id="ptx-print-font-size"><option value="10">10 pt</option>
+<option value="" selected>11 pt (standard)</option>
+<option value="12">12 pt</option>
+<option value="14">14 pt</option>
+<option value="16">16 pt</option>
+<option value="18">18 pt</option>
+<option value="20">20 pt</option></select>
+</div>
+<div class="print-option-row">
+<label for="ptx-print-line-spacing"><span class="icon material-symbols-outlined" aria-hidden="true">&#xe240;</span><span>Line spacing</span></label><select id="ptx-print-line-spacing"><option value="1.15">1.15</option>
+<option value="" selected>1.35 (standard)</option>
+<option value="1.5">1.5</option>
+<option value="1.75">1.75</option>
+<option value="2">2</option>
+<option value="2.5">2.5</option></select>
+</div>
+<div class="print-option-row">
+<label for="ptx-print-letter-spacing"><span class="icon material-symbols-outlined" aria-hidden="true">&#xf773;</span><span>Letter spacing</span></label><select id="ptx-print-letter-spacing"><option value="" selected>Standard</option>
+<option value="wide">Wide</option>
+<option value="wider">Wider</option>
+<option value="widest">Widest</option></select>
+</div>
+<div class="print-option-row">
+<label for="ptx-print-font"><span class="icon material-symbols-outlined" aria-hidden="true">&#xe167;</span><span>Font</span></label><select id="ptx-print-font"><option value="" selected>Serif (standard)</option>
+<option value="sans-serif">Sans serif</option>
+<option value="hyperlegible">Atkinson Hyperlegible</option>
+<option value="lexend">Lexend</option>
+<option value="andika">Andika</option></select>
+</div>
+</div>
+<div class="ptx-print-options-group header-footer-options">
+<div class="header-option">
+<span class="title">Print headers</span><label><input type="checkbox" id="print-first-page-header-checkbox" checked><span>First page</span></label><label><input type="checkbox" id="print-running-header-checkbox" checked><span>Running</span></label>
+</div>
+<div class="footer-option">
+<span class="title">Print footers</span><label><input type="checkbox" id="print-first-page-footer-checkbox" checked><span>First page</span></label><label><input type="checkbox" id="print-running-footer-checkbox" checked><span>Running</span></label>
+</div>
+</div>
+<div class="ptx-print-options-group highlight-workspace-option"><label for="highlight-workspace-checkbox"><input type="checkbox" id="highlight-workspace-checkbox"><span>Highlight workspace</span></label></div>
+<div class="ptx-print-options-group"><button type="button" class="ptx-print-options-reset-button button" id="ptx-print-options-reset-button"><span class="icon material-symbols-outlined" aria-hidden="true">&#xf053;</span><span class="name">Reset All</span></button></div></dialog><button class="print-button" title="Print" onClick="window.print()"><span class="icon material-symbols-outlined" aria-hidden="true">&#xe8ad;</span><span class="name">Print</span></button>
+</div>
+</div>
+<section class="handout" id="sec-least-squares" data-margins="0.75in 0.75in 0.75in 0.75in">
+<h1 class="heading hide-type">
+<span class="type">Handout</span><span class="space heading-divison-mark heading-divison-mark__space"> </span><span class="codenumber">10.5</span><span class="space heading-divison-mark heading-divison-mark__space"> </span><span class="title">Orthogonal Least Squares</span><div class="print-links"><a href="?printpreview=sec-least-squares" class="print-link" title="Print preview"><span class="icon material-symbols-outlined" aria-hidden="true">&#xe8ad;</span></a></div>
+</h1>
+<section class="introduction" id="sec-least-squares-2">
+<div class="para" id="sec-least-squares-2-1">If you use a screen reader, read this handout on this web page; its PDF is a print copy only.<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#sec-least-squares-2-1" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div></section>
+<div class="para logical" id="p-ls-example-system">
+<div class="para">Consider the system</div>
+<div class="displaymath process-math" data-contains-math-knowls="./knowl/xref/def-consistent.html" id="p-ls-example-system-1">
+\begin{align}
+x_1 \amp = 1\notag\\
+x_2 \amp = 1\tag{10.17}\\
+x_1 + x_2 \amp = 0,\notag
+\end{align}
+</div>
+<div class="para">that is, <span class="process-math">\(A\vec{x} = \vec{b}\)</span> with</div>
+<div class="displaymath process-math" data-contains-math-knowls="./knowl/xref/def-consistent.html" id="p-ls-example-system-3">
+\begin{equation*}
+A = \begin{bmatrix} 1 \amp 0 \\ 0 \amp 1 \\ 1 \amp 1 \end{bmatrix},
+\qquad
+\vec{b} = \begin{bmatrix} 1 \\ 1 \\ 0 \end{bmatrix}.
+\end{equation*}
+</div>
+<div class="para">The first two equations force <span class="process-math">\(x_1 = x_2 = 1\text{,}\)</span> and then the third fails. There is no solution: the system is inconsistent (<a href="sec-systems-of-linear-equations.html#def-consistent" class="xref" data-knowl="./knowl/xref/def-consistent.html" data-reveal-label="Reveal" data-close-label="Close" title="Definition 1.7: Consistent and Inconsistent Systems">Definition 1.7</a>). In Chapter 1 that was the end of the story. But if the three equations are three measurements, each a little wrong, then “no solution” is not a practical answer. We still want the values of <span class="process-math">\(x_1\)</span> and <span class="process-math">\(x_2\)</span> that come closest to satisfying all three.</div>
+<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#p-ls-example-system" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<article class="definition definition-like" id="def-least-squares-solution"><h2 class="heading">
+<span class="type">Definition</span><span class="space heading-divison-mark heading-divison-mark__space"> </span><span class="codenumber">10.101</span><span class="space heading-divison-mark heading-divison-mark__space"> </span><span class="title">Least-Squares Solution.</span>
+</h2>
+<div class="para logical" id="def-least-squares-solution-2-1">
+<div class="para">Let <span class="process-math">\(A\)</span> be an <span class="process-math">\(m \times n\)</span> matrix and <span class="process-math">\(\vec{b}\)</span> a vector in <span class="process-math">\(\R^m\text{.}\)</span> A <dfn class="terminology">least-squares solution</dfn> of <span class="process-math">\(A\vec{x} = \vec{b}\)</span> is a vector <span class="process-math">\(\vec{x}_*\)</span> in <span class="process-math">\(\R^n\)</span> such that</div>
+<div class="displaymath process-math" id="def-least-squares-solution-2-1-9">
+\begin{equation*}
+\| \vec{b} - A\vec{x}_* \| \leq \| \vec{b} - A\vec{x} \|
+\end{equation*}
+</div>
+<div class="para">for every <span class="process-math">\(\vec{x}\)</span> in <span class="process-math">\(\R^n\text{.}\)</span> The vector <span class="process-math">\(\vec{b} - A\vec{x}_*\)</span> is the <dfn class="terminology">residual</dfn>, and its length <span class="process-math">\(\| \vec{b} - A\vec{x}_* \|\)</span> is the <dfn class="terminology">least-squares error</dfn>.</div>
+<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#def-least-squares-solution-2-1" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<div class="autopermalink" aria-hidden="true" data-description="Definition 10.101: Least-Squares Solution"><a tabindex="-1" href="#def-least-squares-solution" title="Copy heading and permalink for Definition 10.101: Least-Squares Solution" aria-label="Copy heading and permalink for Definition 10.101: Least-Squares Solution">🔗</a></div>
+</article>
+<article class="example example-like" id="eg-least-squares-calculus"><h2 class="heading">
+<span class="type">Example</span><span class="space heading-divison-mark heading-divison-mark__space"> </span><span class="codenumber">10.102</span><span class="space heading-divison-mark heading-divison-mark__space"> </span><span class="title">The Closest Point by Calculus.</span>
+</h2>
+<div class="para" id="eg-least-squares-calculus-2-1">Graph the three equations of the system <a href="sec-least-squares.html#p-ls-example-system-1" class="xref" data-knowl="./knowl/xref/eq-ls-example-system.html" data-reveal-label="Reveal" data-close-label="Close" title="Equation 10.17">(10.17)</a> as lines in the <span class="process-math">\(x_1x_2\)</span>-plane. Then use calculus to find the point <span class="process-math">\((x_1, x_2)\)</span> that makes the sum of the squared errors as small as possible.<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#eg-least-squares-calculus-2-1" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<div class="workspace" data-space="5in"></div>
+<div class="autopermalink" aria-hidden="true" data-description="Example 10.102: The Closest Point by Calculus"><a tabindex="-1" href="#eg-least-squares-calculus" title="Copy heading and permalink for Example 10.102: The Closest Point by Calculus" aria-label="Copy heading and permalink for Example 10.102: The Closest Point by Calculus">🔗</a></div>
+</article>
+<div class="para logical" id="stub-sec-least-squares-eq-180">
+<div class="displaymath process-math" id="stub-sec-least-squares-eq-180-1">
+\begin{equation}
+0\tag{10.18}
+\end{equation}
+</div>
+<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#stub-sec-least-squares-eq-180" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<article class="remark remark-like" id="stub-fig-least-squares-three-lines"><h2 class="heading">
+<span class="type">Remark</span><span class="space heading-divison-mark heading-divison-mark__space"> </span><span class="codenumber">10.103</span><span class="period heading-divison-mark heading-divison-mark__period">.</span>
+</h2>
+<div class="autopermalink" aria-hidden="true" data-description="Remark 10.103"><a tabindex="-1" href="#stub-fig-least-squares-three-lines" title="Copy heading and permalink for Remark 10.103" aria-label="Copy heading and permalink for Remark 10.103">🔗</a></div>
+</article>
+<article class="remark remark-like" id="stub-fig-least-squares-geometry"><h2 class="heading">
+<span class="type">Remark</span><span class="space heading-divison-mark heading-divison-mark__space"> </span><span class="codenumber">10.104</span><span class="period heading-divison-mark heading-divison-mark__period">.</span>
+</h2>
+<div class="autopermalink" aria-hidden="true" data-description="Remark 10.104"><a tabindex="-1" href="#stub-fig-least-squares-geometry" title="Copy heading and permalink for Remark 10.104" aria-label="Copy heading and permalink for Remark 10.104">🔗</a></div>
+</article>
+<div class="para" id="p-normal-equations-derivation">As <span class="process-math">\(\vec{x}\)</span> ranges over <span class="process-math">\(\R^n\text{,}\)</span> the vector <span class="process-math">\(A\vec{x}\)</span> ranges over <span class="process-math">\(\operatorname{Col} A\text{,}\)</span> so we are looking for the point of <span class="process-math">\(\operatorname{Col} A\)</span> closest to <span class="process-math">\(\vec{b}\text{.}\)</span> Draw the picture for a plane <span class="process-math">\(\operatorname{Col} A\)</span> in <span class="process-math">\(\R^3\text{.}\)</span> The condition suggested by the picture is that the residual <span class="process-math">\(\vec{b} - A\vec{x}_*\)</span> be orthogonal to <span class="process-math">\(\operatorname{Col} A\text{.}\)</span> Use <a href="sec-orthogonal-complements.html#thm-col-perp-nul-transpose" class="xref" data-knowl="./knowl/xref/thm-col-perp-nul-transpose.html" data-reveal-label="Reveal" data-close-label="Close" title="Theorem 10.30: (\operatorname{Col} A)^{\perp} = \operatorname{Nul} A^T">Theorem 10.30</a> to write this condition as a system of equations for <span class="process-math">\(\vec{x}_*\text{.}\)</span><div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#p-normal-equations-derivation" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<div class="para" id="sec-least-squares-10">
+<div class="workspace" data-space="3in"></div>
+<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#sec-least-squares-10" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<article class="definition definition-like" id="def-normal-equations"><h2 class="heading">
+<span class="type">Definition</span><span class="space heading-divison-mark heading-divison-mark__space"> </span><span class="codenumber">10.105</span><span class="space heading-divison-mark heading-divison-mark__space"> </span><span class="title">Normal Equations.</span>
+</h2>
+<div class="para logical" id="def-normal-equations-2-1">
+<div class="para">The <dfn class="terminology">normal equations</dfn> for <span class="process-math">\(A\vec{x} = \vec{b}\)</span> are the system</div>
+<div class="displaymath process-math" id="eq-normal-equations">
+\begin{equation}
+A^TA\,\vec{x}_* = A^T\vec{b}.\tag{10.19}
+\end{equation}
+</div>
+<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#def-normal-equations-2-1" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<div class="autopermalink" aria-hidden="true" data-description="Definition 10.105: Normal Equations"><a tabindex="-1" href="#def-normal-equations" title="Copy heading and permalink for Definition 10.105: Normal Equations" aria-label="Copy heading and permalink for Definition 10.105: Normal Equations">🔗</a></div>
+</article>
+<article class="theorem theorem-like" id="thm-least-squares-independent"><h2 class="heading">
+<span class="type">Theorem</span><span class="space heading-divison-mark heading-divison-mark__space"> </span><span class="codenumber">10.106</span><span class="space heading-divison-mark heading-divison-mark__space"> </span><span class="title">Least Squares with Independent Columns.</span>
+</h2>
+<div class="para logical" id="thm-least-squares-independent-2-1">
+<div class="para">Let <span class="process-math">\(A\)</span> be an <span class="process-math">\(m \times n\)</span> matrix with linearly independent columns. Then <span class="process-math">\(A^TA\)</span> is invertible, and for every <span class="process-math">\(\vec{b}\)</span> in <span class="process-math">\(\R^m\)</span> the system <span class="process-math">\(A\vec{x} = \vec{b}\)</span> has exactly one least-squares solution, namely the solution of the normal equations <a href="sec-least-squares.html#eq-normal-equations" class="xref" data-knowl="./knowl/xref/eq-normal-equations.html" data-reveal-label="Reveal" data-close-label="Close" title="Equation 10.19">(10.19)</a>:</div>
+<div class="displaymath process-math" data-contains-math-knowls="./knowl/xref/eq-normal-equations.html" id="eq-ls-solution">
+\begin{equation}
+\vec{x}_* = (A^TA)^{-1}A^T\vec{b}.\tag{10.20}
+\end{equation}
+</div>
+<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#thm-least-squares-independent-2-1" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<div class="autopermalink" aria-hidden="true" data-description="Theorem 10.106: Least Squares with Independent Columns"><a tabindex="-1" href="#thm-least-squares-independent" title="Copy heading and permalink for Theorem 10.106: Least Squares with Independent Columns" aria-label="Copy heading and permalink for Theorem 10.106: Least Squares with Independent Columns">🔗</a></div>
+</article>
+<article class="proof" id="thm-least-squares-independent-3"><h2 class="heading"><span class="type">Proof<span class="period heading-divison-mark heading-divison-mark__period">.</span></span></h2>
+<div class="workspace" data-space="5in"></div>
+<div class="autopermalink" aria-hidden="true" data-description="Proof 10.106.1"><a tabindex="-1" href="#thm-least-squares-independent-3" title="Copy heading and permalink for Proof 10.106.1" aria-label="Copy heading and permalink for Proof 10.106.1">🔗</a></div>
+</article>
+<div class="para logical" id="stub-eq-ls-pythagoras">
+<div class="displaymath process-math" id="stub-eq-ls-pythagoras-1">
+\begin{equation}
+0\tag{10.21}
+\end{equation}
+</div>
+<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#stub-eq-ls-pythagoras" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<article class="remark remark-like" id="stub-rem-least-squares-proof-ingredients"><h2 class="heading">
+<span class="type">Remark</span><span class="space heading-divison-mark heading-divison-mark__space"> </span><span class="codenumber">10.107</span><span class="period heading-divison-mark heading-divison-mark__period">.</span>
+</h2>
+<div class="autopermalink" aria-hidden="true" data-description="Remark 10.107"><a tabindex="-1" href="#stub-rem-least-squares-proof-ingredients" title="Copy heading and permalink for Remark 10.107" aria-label="Copy heading and permalink for Remark 10.107">🔗</a></div>
+</article>
+<article class="example example-like" id="eg-least-squares-normal-equations"><h2 class="heading">
+<span class="type">Example</span><span class="space heading-divison-mark heading-divison-mark__space"> </span><span class="codenumber">10.108</span><span class="space heading-divison-mark heading-divison-mark__space"> </span><span class="title">Solving the Normal Equations.</span>
+</h2>
+<div class="para" id="eg-least-squares-normal-equations-2-1">Find the least-squares solution of the system <a href="sec-least-squares.html#p-ls-example-system-1" class="xref" data-knowl="./knowl/xref/eq-ls-example-system.html" data-reveal-label="Reveal" data-close-label="Close" title="Equation 10.17">(10.17)</a> at the start of this section, and compare it with the answer of <a href="sec-least-squares.html#eg-least-squares-calculus" class="xref" data-knowl="./knowl/xref/eg-least-squares-calculus.html" data-reveal-label="Reveal" data-close-label="Close" title="Example 10.102: The Closest Point by Calculus">Example 10.102</a>.<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#eg-least-squares-normal-equations-2-1" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<div class="workspace" data-space="3.5in"></div>
+<div class="autopermalink" aria-hidden="true" data-description="Example 10.108: Solving the Normal Equations"><a tabindex="-1" href="#eg-least-squares-normal-equations" title="Copy heading and permalink for Example 10.108: Solving the Normal Equations" aria-label="Copy heading and permalink for Example 10.108: Solving the Normal Equations">🔗</a></div>
+</article>
+<article class="example example-like" id="eg-least-squares-second"><h2 class="heading">
+<span class="type">Example</span><span class="space heading-divison-mark heading-divison-mark__space"> </span><span class="codenumber">10.109</span><span class="space heading-divison-mark heading-divison-mark__space"> </span><span class="title">A Second Example.</span>
+</h2>
+<div class="para" id="eg-least-squares-second-2-1">Find the least-squares solution of <span class="process-math">\(A\vec{x} = \vec{b}\)</span> for <span class="process-math">\(A = \begin{bmatrix} 2 \amp 0 \\ 0 \amp 1 \\ 1 \amp 1 \end{bmatrix}\)</span> and <span class="process-math">\(\vec{b} = \begin{bmatrix} 1 \\ 0 \\ 2 \end{bmatrix}\text{.}\)</span><div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#eg-least-squares-second-2-1" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<div class="workspace" data-space="3.5in"></div>
+<div class="autopermalink" aria-hidden="true" data-description="Example 10.109: A Second Example"><a tabindex="-1" href="#eg-least-squares-second" title="Copy heading and permalink for Example 10.109: A Second Example" aria-label="Copy heading and permalink for Example 10.109: A Second Example">🔗</a></div>
+</article>
+<article class="remark remark-like" id="rem-closest-point-projection"><h2 class="heading">
+<span class="type">Remark</span><span class="space heading-divison-mark heading-divison-mark__space"> </span><span class="codenumber">10.110</span><span class="space heading-divison-mark heading-divison-mark__space"> </span><span class="title">The Closest Point Is a Projection.</span>
+</h2>
+<div class="para" id="rem-closest-point-projection-2">Let <span class="process-math">\(A\)</span> have linearly independent columns, and let <span class="process-math">\(\vec{x}_*\)</span> be the least-squares solution of <span class="process-math">\(A\vec{x} = \vec{b}\text{.}\)</span> In the language of <a href="sec-orthogonal-bases-projections.html#def-orthogonal-projection" class="xref" data-knowl="./knowl/xref/def-orthogonal-projection.html" data-reveal-label="Reveal" data-close-label="Close" title="Definition 10.63: Orthogonal Projection">Definition 10.63</a> and <a href="sec-orthogonal-bases-projections.html#thm-orthogonal-decomposition" class="xref" data-knowl="./knowl/xref/thm-orthogonal-decomposition.html" data-reveal-label="Reveal" data-close-label="Close" title="Theorem 10.69: Orthogonal Decomposition">Theorem 10.69</a>, what are <span class="process-math">\(A\vec{x}_*\text{,}\)</span> the residual, and the least-squares error? Use <a href="sec-least-squares.html#thm-least-squares-independent" class="xref" data-knowl="./knowl/xref/thm-least-squares-independent.html" data-reveal-label="Reveal" data-close-label="Close" title="Theorem 10.106: Least Squares with Independent Columns">Theorem 10.106</a> to find the projection matrix onto <span class="process-math">\(\operatorname{Col} A\)</span> in terms of <span class="process-math">\(A\text{.}\)</span><div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#rem-closest-point-projection-2" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<div class="para" id="rem-closest-point-projection-3">
+<div class="workspace" data-space="2.5in"></div>
+<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#rem-closest-point-projection-3" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<div class="autopermalink" aria-hidden="true" data-description="Remark 10.110: The Closest Point Is a Projection"><a tabindex="-1" href="#rem-closest-point-projection" title="Copy heading and permalink for Remark 10.110: The Closest Point Is a Projection" aria-label="Copy heading and permalink for Remark 10.110: The Closest Point Is a Projection">🔗</a></div>
+</article>
+<div class="para logical" id="stub-eq-ls-projection-matrix">
+<div class="displaymath process-math" id="stub-eq-ls-projection-matrix-1">
+\begin{equation}
+0\tag{10.22}
+\end{equation}
+</div>
+<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#stub-eq-ls-projection-matrix" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<article class="remark remark-like" id="rem-least-squares-dependent-columns"><h2 class="heading">
+<span class="type">Remark</span><span class="space heading-divison-mark heading-divison-mark__space"> </span><span class="codenumber">10.111</span><span class="space heading-divison-mark heading-divison-mark__space"> </span><span class="title">When the Columns Are Dependent.</span>
+</h2>
+<div class="para" id="rem-least-squares-dependent-columns-2">The normal equations are consistent for every matrix <span class="process-math">\(A\text{,}\)</span> and their solutions are exactly the least-squares solutions of <span class="process-math">\(A\vec{x} = \vec{b}\text{.}\)</span> When the columns of <span class="process-math">\(A\)</span> are dependent, how many least-squares solutions are there, and how do two of them differ?<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#rem-least-squares-dependent-columns-2" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<div class="para" id="rem-least-squares-dependent-columns-3">
+<div class="workspace" data-space="2in"></div>
+<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#rem-least-squares-dependent-columns-3" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<div class="autopermalink" aria-hidden="true" data-description="Remark 10.111: When the Columns Are Dependent"><a tabindex="-1" href="#rem-least-squares-dependent-columns" title="Copy heading and permalink for Remark 10.111: When the Columns Are Dependent" aria-label="Copy heading and permalink for Remark 10.111: When the Columns Are Dependent">🔗</a></div>
+</article>
+<article class="example example-like" id="eg-least-squares-dependent-columns"><h2 class="heading">
+<span class="type">Example</span><span class="space heading-divison-mark heading-divison-mark__space"> </span><span class="codenumber">10.112</span><span class="space heading-divison-mark heading-divison-mark__space"> </span><span class="title">Dependent Columns in <span class="process-math">\(\R^3\)</span>.</span>
+</h2>
+<div class="para logical" id="eg-least-squares-dependent-columns-2-1">
+<div class="para">Find all least-squares solutions of <span class="process-math">\(A\vec{x} = \vec{b}\)</span> for</div>
+<div class="displaymath process-math" id="eg-least-squares-dependent-columns-2-1-2">
+\begin{equation*}
+A = \begin{bmatrix} 1 \amp 0 \amp 1 \\ 0 \amp 1 \amp 1 \\ 1 \amp 1 \amp 2 \end{bmatrix},
+\qquad
+\vec{b} = \begin{bmatrix} 1 \\ 1 \\ 0 \end{bmatrix},
+\end{equation*}
+</div>
+<div class="para">and explain the answer geometrically.</div>
+<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#eg-least-squares-dependent-columns-2-1" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<div class="workspace" data-space="5in"></div>
+<div class="autopermalink" aria-hidden="true" data-description="Example 10.112: Dependent Columns in \R^3"><a tabindex="-1" href="#eg-least-squares-dependent-columns" title="Copy heading and permalink for Example 10.112: Dependent Columns in \R^3" aria-label="Copy heading and permalink for Example 10.112: Dependent Columns in \R^3">🔗</a></div>
+</article>
+<article class="remark remark-like" id="stub-fig-least-squares-dependent-output"><h2 class="heading">
+<span class="type">Remark</span><span class="space heading-divison-mark heading-divison-mark__space"> </span><span class="codenumber">10.113</span><span class="period heading-divison-mark heading-divison-mark__period">.</span>
+</h2>
+<div class="autopermalink" aria-hidden="true" data-description="Remark 10.113"><a tabindex="-1" href="#stub-fig-least-squares-dependent-output" title="Copy heading and permalink for Remark 10.113" aria-label="Copy heading and permalink for Remark 10.113">🔗</a></div>
+</article>
+<article class="remark remark-like" id="stub-fig-least-squares-dependent-input"><h2 class="heading">
+<span class="type">Remark</span><span class="space heading-divison-mark heading-divison-mark__space"> </span><span class="codenumber">10.114</span><span class="period heading-divison-mark heading-divison-mark__period">.</span>
+</h2>
+<div class="autopermalink" aria-hidden="true" data-description="Remark 10.114"><a tabindex="-1" href="#stub-fig-least-squares-dependent-input" title="Copy heading and permalink for Remark 10.114" aria-label="Copy heading and permalink for Remark 10.114">🔗</a></div>
+</article>
+<div class="para" id="p-ls-qr-derivation">Suppose <span class="process-math">\(A\)</span> has independent columns and <span class="process-math">\(A = QR\)</span> as in <a href="sec-gram-schmidt.html#thm-qr-factorization" class="xref" data-knowl="./knowl/xref/thm-qr-factorization.html" data-reveal-label="Reveal" data-close-label="Close" title="Theorem 10.91: The QR Factorization">Theorem 10.91</a>. Substitute <span class="process-math">\(A = QR\)</span> into the normal equations <a href="sec-least-squares.html#eq-normal-equations" class="xref" data-knowl="./knowl/xref/eq-normal-equations.html" data-reveal-label="Reveal" data-close-label="Close" title="Equation 10.19">(10.19)</a> and simplify, using <span class="process-math">\(Q^TQ = I\)</span> (<a href="sec-orthogonal-bases-projections.html#thm-orthonormal-columns" class="xref" data-knowl="./knowl/xref/thm-orthonormal-columns.html" data-reveal-label="Reveal" data-close-label="Close" title="Theorem 10.50: Orthonormal Columns">Theorem 10.50</a>). What kind of system is left, and how is it solved?<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#p-ls-qr-derivation" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<div class="para" id="sec-least-squares-24">
+<div class="workspace" data-space="2.5in"></div>
+<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#sec-least-squares-24" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<div class="para logical" id="stub-eq-ls-qr">
+<div class="displaymath process-math" id="stub-eq-ls-qr-1">
+\begin{equation}
+0\tag{10.23}
+\end{equation}
+</div>
+<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#stub-eq-ls-qr" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<article class="example example-like" id="eg-least-squares-two-routes"><h2 class="heading">
+<span class="type">Example</span><span class="space heading-divison-mark heading-divison-mark__space"> </span><span class="codenumber">10.115</span><span class="space heading-divison-mark heading-divison-mark__space"> </span><span class="title">The Two Routes Compared.</span>
+</h2>
+<div class="para" id="eg-least-squares-two-routes-2-1">Find the least-squares solution of <span class="process-math">\(A\vec{x} = \vec{b}\)</span> for the matrix <span class="process-math">\(A = \begin{bmatrix} 1 \amp 1 \\ 2 \amp -1 \\ 2 \amp 5 \end{bmatrix}\)</span> of <a href="sec-gram-schmidt.html#eg-qr-3x2" class="xref" data-knowl="./knowl/xref/eg-qr-3x2.html" data-reveal-label="Reveal" data-close-label="Close" title="Example 10.92: QR for a 3 \times 2 Matrix">Example 10.92</a> and <span class="process-math">\(\vec{b} = \begin{bmatrix} 3 \\ 0 \\ 3 \end{bmatrix}\text{.}\)</span><div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#eg-least-squares-two-routes-2-1" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<div class="workspace" data-space="5in"></div>
+<div class="autopermalink" aria-hidden="true" data-description="Example 10.115: The Two Routes Compared"><a tabindex="-1" href="#eg-least-squares-two-routes" title="Copy heading and permalink for Example 10.115: The Two Routes Compared" aria-label="Copy heading and permalink for Example 10.115: The Two Routes Compared">🔗</a></div>
+</article>
+<article class="activity project-like" id="eg-least-squares-orthonormal-true-false"><h2 class="heading">
+<span class="type">Example</span><span class="space heading-divison-mark heading-divison-mark__space"> </span><span class="codenumber">10.116</span><span class="space heading-divison-mark heading-divison-mark__space"> </span><span class="title">True or False? Orthonormal Columns.</span>
+</h2>
+<div class="introduction" id="eg-least-squares-orthonormal-true-false-2">
+<div class="para" id="eg-least-squares-orthonormal-true-false-2-1">Each statement is about an <span class="process-math">\(m \times n\)</span> matrix <span class="process-math">\(A\)</span> and a vector <span class="process-math">\(\vec{b}\)</span> in <span class="process-math">\(\R^m\text{.}\)</span> Choose <em class="emphasis">True</em> or <em class="emphasis">False</em> for each statement, then select <em class="emphasis">Check Me</em> to see feedback. You can change your answer and check again.<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#eg-least-squares-orthonormal-true-false-2-1" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+</div>
+<article class="task exercise-like" id="handout-tf-orthonormal-qr"><h3 class="heading"><span class="codenumber">(a)</span></h3>
+<div class="ptx-runestone-container"><div class="runestone multiplechoice_section"><ul data-component="multiplechoice" data-multipleanswers="false" id="rs-handout-tf-orthonormal-qr">
+<div class="para" id="handout-tf-orthonormal-qr-1-1">If the columns of <span class="process-math">\(A\)</span> are orthonormal, then <span class="process-math">\(A = QR\)</span> with <span class="process-math">\(Q = A\)</span> and <span class="process-math">\(R = I\text{.}\)</span><div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#handout-tf-orthonormal-qr-1-1" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<li data-component="answer" id="rs-handout-tf-orthonormal-qr_opt_t" data-correct=""><p>True.</p></li>
+<li data-component="feedback" id="rs-handout-tf-orthonormal-qr_opt_t">
+<div class="para" id="handout-tf-orthonormal-qr-2-1">Check the proposed <span class="process-math">\(Q\)</span> and <span class="process-math">\(R\)</span> against each requirement of <a href="sec-gram-schmidt.html#thm-qr-factorization" class="xref" data-knowl="./knowl/xref/thm-qr-factorization.html" data-reveal-label="Reveal" data-close-label="Close" title="Theorem 10.91: The QR Factorization">Theorem 10.91</a>.</div>
+</li>
+<li data-component="answer" id="rs-handout-tf-orthonormal-qr_opt_f"><p>False.</p></li>
+<li data-component="feedback" id="rs-handout-tf-orthonormal-qr_opt_f">
+<div class="para" id="handout-tf-orthonormal-qr-2-1">Check the proposed <span class="process-math">\(Q\)</span> and <span class="process-math">\(R\)</span> against each requirement of <a href="sec-gram-schmidt.html#thm-qr-factorization" class="xref" data-knowl="./knowl/xref/thm-qr-factorization.html" data-reveal-label="Reveal" data-close-label="Close" title="Theorem 10.91: The QR Factorization">Theorem 10.91</a>.</div>
+</li>
+</ul></div></div>
+<div class="workspace" data-space="1in"></div>
+<div class="autopermalink" aria-hidden="true" data-description="Task 10.116.a"><a tabindex="-1" href="#handout-tf-orthonormal-qr" title="Copy heading and permalink for Task 10.116.a" aria-label="Copy heading and permalink for Task 10.116.a">🔗</a></div>
+</article>
+<article class="task exercise-like" id="handout-tf-orthonormal-least-squares"><h3 class="heading"><span class="codenumber">(b)</span></h3>
+<div class="ptx-runestone-container"><div class="runestone multiplechoice_section"><ul data-component="multiplechoice" data-multipleanswers="false" id="rs-handout-tf-orthonormal-least-squares">
+<div class="para" id="handout-tf-orthonormal-least-squares-1-1">If the columns of <span class="process-math">\(A\)</span> are orthonormal, then the least-squares solution of <span class="process-math">\(A\vec{x} = \vec{b}\)</span> is <span class="process-math">\(\vec{x}_* = A^T\vec{b}\text{.}\)</span><div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#handout-tf-orthonormal-least-squares-1-1" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<li data-component="answer" id="rs-handout-tf-orthonormal-least-squares_opt_t" data-correct=""><p>True.</p></li>
+<li data-component="feedback" id="rs-handout-tf-orthonormal-least-squares_opt_t">
+<div class="para" id="handout-tf-orthonormal-least-squares-2-1">Write the normal equations (<a href="sec-least-squares.html#def-normal-equations" class="xref" data-knowl="./knowl/xref/def-normal-equations.html" data-reveal-label="Reveal" data-close-label="Close" title="Definition 10.105: Normal Equations">Definition 10.105</a>) and use <a href="sec-orthogonal-bases-projections.html#thm-orthonormal-columns" class="xref" data-knowl="./knowl/xref/thm-orthonormal-columns.html" data-reveal-label="Reveal" data-close-label="Close" title="Theorem 10.50: Orthonormal Columns">Theorem 10.50</a> to simplify <span class="process-math">\(A^TA\text{.}\)</span>
+</div>
+</li>
+<li data-component="answer" id="rs-handout-tf-orthonormal-least-squares_opt_f"><p>False.</p></li>
+<li data-component="feedback" id="rs-handout-tf-orthonormal-least-squares_opt_f">
+<div class="para" id="handout-tf-orthonormal-least-squares-2-1">Write the normal equations (<a href="sec-least-squares.html#def-normal-equations" class="xref" data-knowl="./knowl/xref/def-normal-equations.html" data-reveal-label="Reveal" data-close-label="Close" title="Definition 10.105: Normal Equations">Definition 10.105</a>) and use <a href="sec-orthogonal-bases-projections.html#thm-orthonormal-columns" class="xref" data-knowl="./knowl/xref/thm-orthonormal-columns.html" data-reveal-label="Reveal" data-close-label="Close" title="Theorem 10.50: Orthonormal Columns">Theorem 10.50</a> to simplify <span class="process-math">\(A^TA\text{.}\)</span>
+</div>
+</li>
+</ul></div></div>
+<div class="workspace" data-space="1in"></div>
+<div class="autopermalink" aria-hidden="true" data-description="Task 10.116.b"><a tabindex="-1" href="#handout-tf-orthonormal-least-squares" title="Copy heading and permalink for Task 10.116.b" aria-label="Copy heading and permalink for Task 10.116.b">🔗</a></div>
+</article>
+<article class="task exercise-like" id="handout-tf-orthogonal-least-squares"><h3 class="heading"><span class="codenumber">(c)</span></h3>
+<div class="ptx-runestone-container"><div class="runestone multiplechoice_section"><ul data-component="multiplechoice" data-multipleanswers="false" id="rs-handout-tf-orthogonal-least-squares">
+<div class="para" id="handout-tf-orthogonal-least-squares-1-1">If the columns of <span class="process-math">\(A\)</span> are orthogonal and nonzero, then the least-squares solution of <span class="process-math">\(A\vec{x} = \vec{b}\)</span> is <span class="process-math">\(\vec{x}_* = A^T\vec{b}\text{.}\)</span><div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#handout-tf-orthogonal-least-squares-1-1" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<li data-component="answer" id="rs-handout-tf-orthogonal-least-squares_opt_t"><p>True.</p></li>
+<li data-component="feedback" id="rs-handout-tf-orthogonal-least-squares_opt_t">
+<div class="para" id="handout-tf-orthogonal-least-squares-2-1">Find <span class="process-math">\(A^TA\)</span> for columns that are orthogonal but not of length <span class="process-math">\(1\text{,}\)</span> and write the normal equations (<a href="sec-least-squares.html#def-normal-equations" class="xref" data-knowl="./knowl/xref/def-normal-equations.html" data-reveal-label="Reveal" data-close-label="Close" title="Definition 10.105: Normal Equations">Definition 10.105</a>). Test the claim on a matrix with a single column.</div>
+</li>
+<li data-component="answer" id="rs-handout-tf-orthogonal-least-squares_opt_f" data-correct=""><p>False.</p></li>
+<li data-component="feedback" id="rs-handout-tf-orthogonal-least-squares_opt_f">
+<div class="para" id="handout-tf-orthogonal-least-squares-2-1">Find <span class="process-math">\(A^TA\)</span> for columns that are orthogonal but not of length <span class="process-math">\(1\text{,}\)</span> and write the normal equations (<a href="sec-least-squares.html#def-normal-equations" class="xref" data-knowl="./knowl/xref/def-normal-equations.html" data-reveal-label="Reveal" data-close-label="Close" title="Definition 10.105: Normal Equations">Definition 10.105</a>). Test the claim on a matrix with a single column.</div>
+</li>
+</ul></div></div>
+<div class="workspace" data-space="1in"></div>
+<div class="autopermalink" aria-hidden="true" data-description="Task 10.116.c"><a tabindex="-1" href="#handout-tf-orthogonal-least-squares" title="Copy heading and permalink for Task 10.116.c" aria-label="Copy heading and permalink for Task 10.116.c">🔗</a></div>
+</article>
+<article class="task exercise-like" id="handout-tf-orthonormal-projection-not-b"><h3 class="heading"><span class="codenumber">(d)</span></h3>
+<div class="ptx-runestone-container"><div class="runestone multiplechoice_section"><ul data-component="multiplechoice" data-multipleanswers="false" id="rs-handout-tf-orthonormal-projection-not-b">
+<div class="para" id="handout-tf-orthonormal-projection-not-b-1-1">If the columns of <span class="process-math">\(A\)</span> are orthonormal, then <span class="process-math">\(AA^T\vec{b} = \vec{b}\)</span> for every <span class="process-math">\(\vec{b}\)</span> in <span class="process-math">\(\R^m\text{.}\)</span><div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#handout-tf-orthonormal-projection-not-b-1-1" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<li data-component="answer" id="rs-handout-tf-orthonormal-projection-not-b_opt_t"><p>True.</p></li>
+<li data-component="feedback" id="rs-handout-tf-orthonormal-projection-not-b_opt_t">
+<div class="para" id="handout-tf-orthonormal-projection-not-b-2-1">Which of the two products <span class="process-math">\(A^TA\)</span> and <span class="process-math">\(AA^T\)</span> does <a href="sec-orthogonal-bases-projections.html#thm-orthonormal-columns" class="xref" data-knowl="./knowl/xref/thm-orthonormal-columns.html" data-reveal-label="Reveal" data-close-label="Close" title="Theorem 10.50: Orthonormal Columns">Theorem 10.50</a> describe? Compare with <a href="sec-orthogonal-bases-projections.html#thm-projection-matrix" class="xref" data-knowl="./knowl/xref/thm-projection-matrix.html" data-reveal-label="Reveal" data-close-label="Close" title="Theorem 10.66: The Projection Matrix">Theorem 10.66</a>.</div>
+</li>
+<li data-component="answer" id="rs-handout-tf-orthonormal-projection-not-b_opt_f" data-correct=""><p>False.</p></li>
+<li data-component="feedback" id="rs-handout-tf-orthonormal-projection-not-b_opt_f">
+<div class="para" id="handout-tf-orthonormal-projection-not-b-2-1">Which of the two products <span class="process-math">\(A^TA\)</span> and <span class="process-math">\(AA^T\)</span> does <a href="sec-orthogonal-bases-projections.html#thm-orthonormal-columns" class="xref" data-knowl="./knowl/xref/thm-orthonormal-columns.html" data-reveal-label="Reveal" data-close-label="Close" title="Theorem 10.50: Orthonormal Columns">Theorem 10.50</a> describe? Compare with <a href="sec-orthogonal-bases-projections.html#thm-projection-matrix" class="xref" data-knowl="./knowl/xref/thm-projection-matrix.html" data-reveal-label="Reveal" data-close-label="Close" title="Theorem 10.66: The Projection Matrix">Theorem 10.66</a>.</div>
+</li>
+</ul></div></div>
+<div class="workspace" data-space="1in"></div>
+<div class="autopermalink" aria-hidden="true" data-description="Task 10.116.d"><a tabindex="-1" href="#handout-tf-orthonormal-projection-not-b" title="Copy heading and permalink for Task 10.116.d" aria-label="Copy heading and permalink for Task 10.116.d">🔗</a></div>
+</article><div class="autopermalink" aria-hidden="true" data-description="Example 10.116: True or False? Orthonormal Columns"><a tabindex="-1" href="#eg-least-squares-orthonormal-true-false" title="Copy heading and permalink for Example 10.116: True or False? Orthonormal Columns" aria-label="Copy heading and permalink for Example 10.116: True or False? Orthonormal Columns">🔗</a></div>
+</article>
+<div class="para" id="p-ls-line-setup">Suppose an experiment produces data points <span class="process-math">\((t_1, y_1), \ldots, (t_m, y_m)\text{,}\)</span> and we expect <span class="process-math">\(y\)</span> to depend on <span class="process-math">\(t\)</span> through a straight line <span class="process-math">\(y = c_0 + c_1 t\text{.}\)</span> If the points lay exactly on a line, the unknown coefficients <span class="process-math">\(c_0, c_1\)</span> would satisfy <span class="process-math">\(m\)</span> equations. Write them as a system <span class="process-math">\(A\vec{c} = \vec{y}\text{.}\)</span> What are the unknowns, and what are the columns of <span class="process-math">\(A\text{?}\)</span> The matrix <span class="process-math">\(A\)</span> is called the <dfn class="terminology">design matrix</dfn>.<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#p-ls-line-setup" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<div class="para" id="sec-least-squares-29">
+<div class="workspace" data-space="2.5in"></div>
+<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#sec-least-squares-29" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<div class="para" id="p-ls-line-best">Real data never lie exactly on a line, so the system <span class="process-math">\(A\vec{c} = \vec{y}\)</span> is inconsistent, and we take its least-squares solution; the line it gives is the least-squares line. What does the <span class="process-math">\(i\)</span>th entry of <span class="process-math">\(\vec{y} - A\vec{c}\)</span> measure, and what does the least-squares line make as small as possible? Multiply out <span class="process-math">\(A^TA\)</span> and <span class="process-math">\(A^T\vec{y}\)</span> to write the normal equations (<a href="sec-least-squares.html#def-normal-equations" class="xref" data-knowl="./knowl/xref/def-normal-equations.html" data-reveal-label="Reveal" data-close-label="Close" title="Definition 10.105: Normal Equations">Definition 10.105</a>) for the line.<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#p-ls-line-best" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<div class="para" id="sec-least-squares-31">
+<div class="workspace" data-space="3in"></div>
+<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#sec-least-squares-31" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<div class="para logical" id="stub-sec-least-squares-eq-189">
+<div class="displaymath process-math" id="stub-sec-least-squares-eq-189-1">
+\begin{equation}
+0\tag{10.24}
+\end{equation}
+</div>
+<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#stub-sec-least-squares-eq-189" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<article class="example example-like" id="eg-least-squares-line-four-points"><h2 class="heading">
+<span class="type">Example</span><span class="space heading-divison-mark heading-divison-mark__space"> </span><span class="codenumber">10.117</span><span class="space heading-divison-mark heading-divison-mark__space"> </span><span class="title">A Line Through Four Points.</span>
+</h2>
+<div class="para" id="eg-least-squares-line-four-points-2-1">Find the least-squares line for the data <span class="process-math">\((0, 1)\text{,}\)</span> <span class="process-math">\((1, 2)\text{,}\)</span> <span class="process-math">\((2, 2)\text{,}\)</span> <span class="process-math">\((3, 4)\text{.}\)</span><div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#eg-least-squares-line-four-points-2-1" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<div class="workspace" data-space="4in"></div>
+<div class="autopermalink" aria-hidden="true" data-description="Example 10.117: A Line Through Four Points"><a tabindex="-1" href="#eg-least-squares-line-four-points" title="Copy heading and permalink for Example 10.117: A Line Through Four Points" aria-label="Copy heading and permalink for Example 10.117: A Line Through Four Points">🔗</a></div>
+</article>
+<article class="remark remark-like" id="stub-fig-least-squares-line-four-points"><h2 class="heading">
+<span class="type">Remark</span><span class="space heading-divison-mark heading-divison-mark__space"> </span><span class="codenumber">10.118</span><span class="period heading-divison-mark heading-divison-mark__period">.</span>
+</h2>
+<div class="autopermalink" aria-hidden="true" data-description="Remark 10.118"><a tabindex="-1" href="#stub-fig-least-squares-line-four-points" title="Copy heading and permalink for Remark 10.118" aria-label="Copy heading and permalink for Remark 10.118">🔗</a></div>
+</article>
+<figure class="table table-like" id="tab-co2-mauna-loa"><figcaption><span class="type">Table</span><span class="space heading-divison-mark heading-divison-mark__space"> </span><span class="codenumber">10.119<span class="period heading-divison-mark heading-divison-mark__period">.</span></span><span class="space heading-divison-mark heading-divison-mark__space"> </span>Annual mean <span class="process-math">\(\mathrm{CO_2}\)</span> at Mauna Loa (ppm)<div class="autopermalink" aria-hidden="true" data-description="Table 10.119: Annual mean \mathrm{CO_2} at Mauna Loa (ppm)"><a tabindex="-1" href="#tab-co2-mauna-loa" title="Copy heading and permalink for Table 10.119: Annual mean \mathrm{CO_2} at Mauna Loa (ppm)" aria-label="Copy heading and permalink for Table 10.119: Annual mean \mathrm{CO_2} at Mauna Loa (ppm)">🔗</a></div></figcaption><div class="tabular-box natural-width"><table class="tabular">
+<tr class="header-horizontal">
+<th scope="col" class="c m b2 r0 l0 t1 lines">Year</th>
+<th scope="col" class="c m b2 r2 l0 t1 lines">ppm</th>
+<th scope="col" class="c m b2 r0 l0 t1 lines">Year</th>
+<th scope="col" class="c m b2 r0 l0 t1 lines">ppm</th>
+</tr>
+<tr>
+<td class="c m b1 r0 l0 t0 lines">2014</td>
+<td class="c m b1 r2 l0 t0 lines">398.81</td>
+<td class="c m b1 r0 l0 t0 lines">2019</td>
+<td class="c m b1 r0 l0 t0 lines">411.65</td>
+</tr>
+<tr>
+<td class="c m b1 r0 l0 t0 lines">2015</td>
+<td class="c m b1 r2 l0 t0 lines">401.01</td>
+<td class="c m b1 r0 l0 t0 lines">2020</td>
+<td class="c m b1 r0 l0 t0 lines">414.21</td>
+</tr>
+<tr>
+<td class="c m b1 r0 l0 t0 lines">2016</td>
+<td class="c m b1 r2 l0 t0 lines">404.41</td>
+<td class="c m b1 r0 l0 t0 lines">2021</td>
+<td class="c m b1 r0 l0 t0 lines">416.41</td>
+</tr>
+<tr>
+<td class="c m b1 r0 l0 t0 lines">2017</td>
+<td class="c m b1 r2 l0 t0 lines">406.76</td>
+<td class="c m b1 r0 l0 t0 lines">2022</td>
+<td class="c m b1 r0 l0 t0 lines">418.53</td>
+</tr>
+<tr>
+<td class="c m b1 r0 l0 t0 lines">2018</td>
+<td class="c m b1 r2 l0 t0 lines">408.72</td>
+<td class="c m b1 r0 l0 t0 lines">2023</td>
+<td class="c m b1 r0 l0 t0 lines">421.08</td>
+</tr>
+</table></div>
+</figure><div id="sage-least-squares-co2" class="ptx-sagecell sagecell-sage"><script type="text/x-sage"># The Sage cells on this page share their variables: run them in order.
+# Each "your turn" comes with a small example of the Sage code it needs.
+# Complete it before running the cells after it.
+
+# The least-squares line for the table of carbon dioxide at Mauna Loa, 2014 to 2023.
+co2 = [398.81, 401.01, 404.41, 406.76, 408.72,
+       411.65, 414.21, 416.41, 418.53, 421.08]
+t = list(range(10))                       # years since 2014
+A = matrix(RDF, [[1, ti] for ti in t])    # design matrix
+y = vector(RDF, co2)
+c = (A.transpose() * A).solve_right(A.transpose() * y)
+print("c0, c1 =", c)
+print("error  =", (y - A * c).norm())
+
+from matplotlib import rcParams
+rcParams['font.family'] = 'serif'
+rcParams['font.serif'] = ['TeX Gyre Pagella', 'Palatino', 'DejaVu Serif']
+graph = plot(c[0] + c[1] * x, (x, -0.5, 9.5), thickness=2, color='#4A5D23')
+graph = graph + points(list(zip(t, co2)), color='#5E011C', size=40)
+show(graph, axes_labels=['years since 2014', 'ppm'])
+</script></div>
+<article class="remark remark-like" id="stub-fig-least-squares-co2"><h2 class="heading">
+<span class="type">Remark</span><span class="space heading-divison-mark heading-divison-mark__space"> </span><span class="codenumber">10.120</span><span class="period heading-divison-mark heading-divison-mark__period">.</span>
+</h2>
+<div class="autopermalink" aria-hidden="true" data-description="Remark 10.120"><a tabindex="-1" href="#stub-fig-least-squares-co2" title="Copy heading and permalink for Remark 10.120" aria-label="Copy heading and permalink for Remark 10.120">🔗</a></div>
+</article>
+<article class="example example-like" id="eg-least-squares-parabola"><h2 class="heading">
+<span class="type">Example</span><span class="space heading-divison-mark heading-divison-mark__space"> </span><span class="codenumber">10.121</span><span class="space heading-divison-mark heading-divison-mark__space"> </span><span class="title">Fitting a Parabola.</span>
+</h2>
+<div class="para" id="eg-least-squares-parabola-2-1">Fit <span class="process-math">\(y = c_0 + c_1 t + c_2 t^2\)</span> to the data <span class="process-math">\((-2, 3)\text{,}\)</span> <span class="process-math">\((-1, 1)\text{,}\)</span> <span class="process-math">\((0, 0)\text{,}\)</span> <span class="process-math">\((1, 1)\text{,}\)</span> <span class="process-math">\((2, 4)\text{.}\)</span><div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#eg-least-squares-parabola-2-1" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<div class="workspace" data-space="4.5in"></div>
+<div class="autopermalink" aria-hidden="true" data-description="Example 10.121: Fitting a Parabola"><a tabindex="-1" href="#eg-least-squares-parabola" title="Copy heading and permalink for Example 10.121: Fitting a Parabola" aria-label="Copy heading and permalink for Example 10.121: Fitting a Parabola">🔗</a></div>
+</article>
+<article class="remark remark-like" id="stub-fig-least-squares-parabola"><h2 class="heading">
+<span class="type">Remark</span><span class="space heading-divison-mark heading-divison-mark__space"> </span><span class="codenumber">10.122</span><span class="period heading-divison-mark heading-divison-mark__period">.</span>
+</h2>
+<div class="autopermalink" aria-hidden="true" data-description="Remark 10.122"><a tabindex="-1" href="#stub-fig-least-squares-parabola" title="Copy heading and permalink for Remark 10.122" aria-label="Copy heading and permalink for Remark 10.122">🔗</a></div>
+</article>
+<figure class="table table-like" id="tab-monthly-temperatures"><figcaption><span class="type">Table</span><span class="space heading-divison-mark heading-divison-mark__space"> </span><span class="codenumber">10.123<span class="period heading-divison-mark heading-divison-mark__period">.</span></span><span class="space heading-divison-mark heading-divison-mark__space"> </span>Sample monthly mean temperatures<div class="autopermalink" aria-hidden="true" data-description="Table 10.123: Sample monthly mean temperatures"><a tabindex="-1" href="#tab-monthly-temperatures" title="Copy heading and permalink for Table 10.123: Sample monthly mean temperatures" aria-label="Copy heading and permalink for Table 10.123: Sample monthly mean temperatures">🔗</a></div></figcaption><div class="tabular-box natural-width"><table class="tabular">
+<tr class="header-horizontal">
+<th scope="col" class="c m b2 r0 l0 t1 lines"><span class="process-math">\(t\)</span></th>
+<th scope="col" class="c m b2 r2 l0 t1 lines">
+<span class="process-math">\(y\)</span> (<span class="process-math">\({}^\circ\)</span>C)</th>
+<th scope="col" class="c m b2 r0 l0 t1 lines"><span class="process-math">\(t\)</span></th>
+<th scope="col" class="c m b2 r0 l0 t1 lines">
+<span class="process-math">\(y\)</span> (<span class="process-math">\({}^\circ\)</span>C)</th>
+</tr>
+<tr>
+<td class="c m b1 r0 l0 t0 lines">0</td>
+<td class="c m b1 r2 l0 t0 lines">10</td>
+<td class="c m b1 r0 l0 t0 lines">6</td>
+<td class="c m b1 r0 l0 t0 lines">23</td>
+</tr>
+<tr>
+<td class="c m b1 r0 l0 t0 lines">1</td>
+<td class="c m b1 r2 l0 t0 lines">11</td>
+<td class="c m b1 r0 l0 t0 lines">7</td>
+<td class="c m b1 r0 l0 t0 lines">23</td>
+</tr>
+<tr>
+<td class="c m b1 r0 l0 t0 lines">2</td>
+<td class="c m b1 r2 l0 t0 lines">13</td>
+<td class="c m b1 r0 l0 t0 lines">8</td>
+<td class="c m b1 r0 l0 t0 lines">21</td>
+</tr>
+<tr>
+<td class="c m b1 r0 l0 t0 lines">3</td>
+<td class="c m b1 r2 l0 t0 lines">15</td>
+<td class="c m b1 r0 l0 t0 lines">9</td>
+<td class="c m b1 r0 l0 t0 lines">18</td>
+</tr>
+<tr>
+<td class="c m b1 r0 l0 t0 lines">4</td>
+<td class="c m b1 r2 l0 t0 lines">18</td>
+<td class="c m b1 r0 l0 t0 lines">10</td>
+<td class="c m b1 r0 l0 t0 lines">13</td>
+</tr>
+<tr>
+<td class="c m b1 r0 l0 t0 lines">5</td>
+<td class="c m b1 r2 l0 t0 lines">21</td>
+<td class="c m b1 r0 l0 t0 lines">11</td>
+<td class="c m b1 r0 l0 t0 lines">10</td>
+</tr>
+</table></div>
+</figure>
+<article class="example example-like" id="eg-least-squares-periodic"><h2 class="heading">
+<span class="type">Example</span><span class="space heading-divison-mark heading-divison-mark__space"> </span><span class="codenumber">10.124</span><span class="space heading-divison-mark heading-divison-mark__space"> </span><span class="title">A Periodic Model.</span>
+</h2>
+<div class="para logical" id="eg-least-squares-periodic-2-1">
+<div class="para">
+<a href="sec-least-squares.html#tab-monthly-temperatures" class="xref" data-knowl="./knowl/xref/tab-monthly-temperatures.html" data-reveal-label="Reveal" data-close-label="Close" title="Table 10.123: Sample monthly mean temperatures">Table 10.123</a> gives sample monthly mean temperatures, in degrees Celsius, for a town with mild winters; <span class="process-math">\(t = 0\)</span> is January and <span class="process-math">\(t = 11\)</span> is December. Temperatures repeat every twelve months, so a line is the wrong model. Fit instead</div>
+<div class="displaymath process-math" data-contains-math-knowls="./knowl/xref/tab-monthly-temperatures.html" id="eg-least-squares-periodic-2-1-4">
+\begin{equation*}
+y = c_0 + c_1 \cos\left( \frac{\pi t}{6} \right) + c_2 \sin\left( \frac{\pi t}{6} \right).
+\end{equation*}
+</div>
+<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#eg-least-squares-periodic-2-1" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<div class="workspace" data-space="5in"></div>
+<div class="autopermalink" aria-hidden="true" data-description="Example 10.124: A Periodic Model"><a tabindex="-1" href="#eg-least-squares-periodic" title="Copy heading and permalink for Example 10.124: A Periodic Model" aria-label="Copy heading and permalink for Example 10.124: A Periodic Model">🔗</a></div>
+</article>
+<article class="remark remark-like" id="stub-fig-least-squares-periodic"><h2 class="heading">
+<span class="type">Remark</span><span class="space heading-divison-mark heading-divison-mark__space"> </span><span class="codenumber">10.125</span><span class="period heading-divison-mark heading-divison-mark__period">.</span>
+</h2>
+<div class="autopermalink" aria-hidden="true" data-description="Remark 10.125"><a tabindex="-1" href="#stub-fig-least-squares-periodic" title="Copy heading and permalink for Remark 10.125" aria-label="Copy heading and permalink for Remark 10.125">🔗</a></div>
+</article><div class="autopermalink" aria-hidden="true" data-description="Handout 10.5: Orthogonal Least Squares"><a tabindex="-1" href="#sec-least-squares" title="Copy heading and permalink for Handout 10.5: Orthogonal Least Squares" aria-label="Copy heading and permalink for Handout 10.5: Orthogonal Least Squares">🔗</a></div>
+</section>
+</div>
+<div id="ptx-content-footer" class="ptx-content-footer">
+<a class="previous-button button" href="sec-gram-schmidt.html" title="Previous"><span class="icon material-symbols-outlined" aria-hidden="true">&#xe5cb;</span><span class="name">Prev</span></a><a class="top-button button" href="#" title="Top"><span class="icon material-symbols-outlined" aria-hidden="true">&#xe5ce;</span><span class="name">Top</span></a><span class="next-button button disabled"><span class="name">Next</span><span class="icon material-symbols-outlined" aria-hidden="true">&#xe5cc;</span></span>
+</div></main>
+</div>
+<div id="ptx-page-footer" class="ptx-page-footer">
+<a class="pretext-link" href="https://pretextbook.org" title="PreTeXt"><div class="logo"><svg xmlns="http://www.w3.org/2000/svg" height="100%" viewBox="338 3000 8772 6866" role="img"><title>PreTeXt logo</title><g style="stroke-width:.025in; stroke:currentColor; fill:none"><polyline points="472,3590 472,9732 " style="stroke-width:174; stroke-linejoin:miter; stroke-linecap:round; "></polyline><path style="stroke-width:126;stroke-linecap:butt;" d="M 4724,9448 A 4660 4660  0  0  1  8598  9259"></path><path style="stroke-width:174;stroke-linecap:butt;" d="M 4488,9685 A 4228 4228  0  0  0   472  9732"></path><path style="stroke-width:126;stroke-linecap:butt;" d="M 4724,3590 A 4241 4241  0  0  1  8598  3496"></path><path style="stroke-width:126;stroke-linecap:round;" d="M 850,3496  A 4241 4241  0  0  1  4724  3590"></path><path style="stroke-width:126;stroke-linecap:round;" d="M 850,9259  A 4507 4507  0  0  1  4724  9448"></path><polyline points="5385,4299 4062,8125" style="stroke-width:300; stroke-linejoin:miter; stroke-linecap:round;"></polyline><polyline points="8598,3496 8598,9259" style="stroke-width:126; stroke-linejoin:miter; stroke-linecap:round;"></polyline><polyline points="850,3496 850,9259" style="stroke-width:126; stroke-linejoin:miter; stroke-linecap:round;"></polyline><polyline points="4960,9685 4488,9685" style="stroke-width:174; stroke-linejoin:miter; stroke-linecap:round;"></polyline><polyline points="3070,4582 1889,6141 3070,7700" style="stroke-width:300; stroke-linejoin:miter; stroke-linecap:round;"></polyline><polyline points="6418,4582 7600,6141 6418,7700" style="stroke-width:300; stroke-linejoin:miter; stroke-linecap:round;"></polyline><polyline points="8976,3590 8976,9732" style="stroke-width:174; stroke-linejoin:miter; stroke-linecap:round;"></polyline><path style="stroke-width:174;stroke-linecap:butt;" d="M 4960,9685 A 4228 4228  0  0  1  8976  9732"></path></g></svg></div></a><a class="runestone-link" href="https://runestone.academy" title="Runestone Academy"><img class="logo" alt="Runestone Academy logo" src="data:image/png;base64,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"></a><a class="mathjax-link" href="https://www.mathjax.org" title="MathJax"><img class="logo" alt="MathJax logo" src="data:image/png;base64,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"></a>
+</div>
+<!--Start: Google Global Site Tag code--><!--*** DO NOT COPY ANOTHER PROJECT'S MAGIC NUMBERS/ID ***--><!--***           GET YOUR OWN FROM GOOGLE             ***-->
+<script async="" src="https://www.googletagmanager.com/gtag/js?id=G-HLPGGP7XJ2"></script><script>  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-HLPGGP7XJ2');
+</script><!--End: Google Global Site Tag code--><script>diagcess.Base.init()</script><script src="external/custom.js"></script>
+</body>
+</html>

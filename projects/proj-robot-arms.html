@@ -1,0 +1,1108 @@
+<!DOCTYPE html>
+<!--********************************************-->
+<!--*       Generated from PreTeXt source      *-->
+<!--*                                          *-->
+<!--*         https://pretextbook.org          *-->
+<!--*                                          *-->
+<!--********************************************-->
+<html lang="en-US" dir="ltr">
+<!--******************************************-->
+<!--*  Authored with PreTeXt                 *-->
+<!--*  pretextbook.org                       *-->
+<!--*  Theme: denver                         *-->
+<!--*  Palette:                              *-->
+<!--******************************************-->
+<head xmlns:og="http://ogp.me/ns#" xmlns:book="https://ogp.me/ns/book#">
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>Robot Arms</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link rel="stylesheet" href="_static/pretext/fonts/material-symbols-outlined.css">
+<link href="_static/pretext/css/theme.css" rel="stylesheet" type="text/css">
+<link rel="stylesheet" type="text/css" href="external/custom.css">
+<link rel="stylesheet" type="text/css" href="external/projects.css">
+<script type="module">import { startMathJax } from './_static/pretext/js/dist/mathjax_startup.js';
+startMathJax({
+hasWebworkReps: false,
+hasSage: true,
+isReact: false,
+htmlPresentation: false,
+lang: "en-US",
+});
+</script><script defer data-pretext-mathjax="true" onerror="this.dataset.loadFailed = 'true';" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script><meta name="Keywords" content="Authored in PreTeXt">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta property="og:type" content="article">
+<meta name="twitter:title" content="MATH 53 Mini-Projects">
+<meta property="og:title" content="MATH 53 Mini-Projects">
+<meta name="twitter:description" content="Group projects for Santa Clara University's MATH 53.">
+<meta property="og:description" content="Group projects for Santa Clara University's MATH 53.">
+<meta name="twitter:card" content="summary">
+<script src="_static/pretext/js/jquery.min.js"></script><script src="_static/pretext/js/dist/pretext-core.js?v=2.56"></script><script src="_static/pretext/js/dist/pretext-read-aloud.js?v=2.56"></script><!--** eBookCongig is necessary to configure interactive       **-->
+<!--** Runestone components to run locally in reader's browser **-->
+<!--** No external communication:                              **-->
+<!--**     log level is 0, Runestone Services are disabled     **-->
+<script type="text/javascript">
+eBookConfig = {};
+eBookConfig.useRunestoneServices = false;
+eBookConfig.host = 'http://127.0.0.1:8000';
+eBookConfig.course = 'PTX_Course_Title_Here';
+eBookConfig.basecourse = 'PTX_Base_Course';
+eBookConfig.isLoggedIn = false;
+eBookConfig.email = '';
+eBookConfig.isInstructor = false;
+eBookConfig.logLevel = 0;
+eBookConfig.username = '';
+eBookConfig.readings = null;
+eBookConfig.activities = null;
+eBookConfig.downloadsEnabled = false;
+eBookConfig.allow_pairs = false;
+eBookConfig.enableScratchAC = false;
+eBookConfig.build_info = "";
+eBookConfig.python3 = null;
+eBookConfig.runestone_version = '8.4.5';
+eBookConfig.jobehost = '';
+eBookConfig.proxyuri_runs = '';
+eBookConfig.proxyuri_files = '';
+eBookConfig.enable_chatcodes =  false;
+</script>
+<!--*** Runestone Services ***-->
+<script src="_static/prefix-runtime.a0088f9add41fca6.bundle.js"></script><script src="_static/prefix-23.7d27cb317c36911a.bundle.js"></script><script src="_static/prefix-runestone.c97e392d8ab1b208.bundle.js"></script><link rel="stylesheet" type="text/css" href="_static/prefix-runestone.52ceae47a9e6e8ed.css">
+<script src="_static/pretext/js/dist/diagcess/diagcess.js"></script><script src="_static/pretext/js/dist/lti_iframe_resizer.js"></script><script src="https://sagecell.sagemath.org/static/embedded_sagecell.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/lunr.js/2.3.9/lunr.min.js" integrity="sha512-4xUl/d6D6THrAnXAwGajXkoWaeMNwEKK4iNfq5DotEbLPAfk6FSxSP3ydNxqDgCw1c/0Z1Jg6L8h2j+++9BZmg==" crossorigin="anonymous" referrerpolicy="no-referrer"></script><script src="lunr-pretext-search-index.js" async=""></script><script src="_static/pretext/js/dist/pretext_search.js"></script><!--knowl.js code controls Sage Cells within knowls--><script>sagecellEvalName='Evaluate (Sage)';
+</script><script>// Make *any* div with class 'sagecell-sage' an executable Sage cell
+// Their results will be linked, only within language type
+sagecell.makeSagecell({
+  "inputLocation": "div.sagecell-sage",
+  "linked": true,
+  "linkKey": "linked-sage",
+  "autoeval": false,
+  "languages": [
+    "sage"
+  ],
+  "evalButtonText": "Evaluate (Sage)"
+});
+</script>
+</head>
+<body id="math53-projects" class="pretext article ignore-math">
+<a class="assistive" href="#ptx-content">Skip to main content</a><header id="ptx-masthead" class="ptx-masthead" role="banner"><div class="ptx-banner"><div class="title-container">
+<div class="heading ptx-banner-heading"><a href="math53-projects.html"><span class="title">MATH 53 Mini-Projects</span></a></div>
+<p class="byline"></p>
+</div></div></header><nav id="ptx-navbar" class="ptx-navbar navbar"><div class="ptx-navbar-contents">
+<button id="ptx-toc-toggle" type="button" aria-controls="ptx-sidebar" class="toc-toggle button" title="Contents"><span class="icon material-symbols-outlined" aria-hidden="true">&#xe5d2;</span><span class="name">Contents</span></button><div class="ptx-search-box">
+<div class="ptx-search-widget"><button id="ptx-search-button" type="button" class="ptx-search-button button" title="Search Book"><span class="icon material-symbols-outlined" aria-hidden="true">&#xe8b6;</span><span class="name">Search Book</span></button></div>
+<dialog id="ptx-search-dialog" class="ptx-dialog ptx-search-dialog"><div class="ptx-search-dialog-controls">
+<input aria-label="Search term" id="ptx-search-terms" class="ptx-search-terms" type="text" name="terms" placeholder="Search terms"><button aria-label="Close" id="ptx-search-close" class="ptx-search-close"><span class="icon material-symbols-outlined" aria-hidden="true">&#xe5cd;</span></button>
+</div>
+<div id="ptx-search-status" class="ptx-search-status" aria-live="polite" aria-atomic="true"></div>
+<h2 class="heading ptx-search-results-heading">Search Results: </h2>
+<div id="ptx-search-empty" class="ptx-search-empty"><span>No results.</span></div>
+<ol id="ptx-search-results" class="ptx-search-results"></ol></dialog>
+</div>
+<span class="nav-other-controls"><button id="ptx-read-aloud-button" class="ptx-read-aloud-button button" title="Read aloud" aria-expanded="false"><span class="icon material-symbols-outlined" aria-hidden="true">&#xf1bc;</span><span class="name">Read aloud</span></button><div id="ptx-read-aloud-player" class="ptx-read-aloud-player" hidden="hidden" role="group" aria-label="Read aloud">
+<button id="ptx-read-aloud-prev" class="button" title="Previous sentence"><span class="icon material-symbols-outlined" aria-hidden="true">&#xe045;</span></button><button id="ptx-read-aloud-toggle" class="ptx-read-aloud-toggle button" title="Play"><span class="ptx-read-aloud-icon-play"><span class="icon material-symbols-outlined" aria-hidden="true">&#xe037;</span></span><span class="ptx-read-aloud-icon-pause"><span class="icon material-symbols-outlined" aria-hidden="true">&#xe034;</span></span></button><button id="ptx-read-aloud-next" class="button" title="Next sentence"><span class="icon material-symbols-outlined" aria-hidden="true">&#xe044;</span></button><a id="ptx-read-aloud-continue" class="ptx-read-aloud-continue button" hidden="hidden">Continue<span class="icon material-symbols-outlined" aria-hidden="true">&#xe037;</span></a><button id="ptx-read-aloud-settings-button" class="ptx-read-aloud-settings-button button" title="Reading settings"><span class="icon material-symbols-outlined" aria-hidden="true">&#xe429;</span></button>
+</div>
+<dialog class="ptx-dialog ptx-read-aloud-settings-popup" id="ptx-read-aloud-settings-popup"><div class="ptx-readability-options-popup-controls">
+<h2 class="heading">Read aloud settings</h2>
+<button class="ptx-read-aloud-settings-close-button button" id="ptx-read-aloud-settings-close-button" title="Close"><span class="icon material-symbols-outlined" aria-hidden="true">&#xe5cd;</span></button>
+</div>
+<div class="ptx-readability-options-group">
+<label for="ptx-read-aloud-voice"><span class="icon material-symbols-outlined" aria-hidden="true">&#xe91f;</span><span>Voice</span></label><select id="ptx-read-aloud-voice"></select><label class="ptx-readability-slider-label" for="ptx-read-aloud-rate"><span class="icon material-symbols-outlined" aria-hidden="true">&#xe9e4;</span><span>Reading speed</span><output id="ptx-read-aloud-rate-value" for="ptx-read-aloud-rate">1×</output></label><input type="range" id="ptx-read-aloud-rate" min="0.5" max="2" step="0.1" value="1"><label for="ptx-read-aloud-asides"><span class="icon material-symbols-outlined" aria-hidden="true">&#xe5d7;</span><span>Collapsed content</span></label><select id="ptx-read-aloud-asides"><option value="skip">Announce, do not read</option>
+<option value="read">Read automatically</option></select><label for="ptx-read-aloud-autoscroll"><input type="checkbox" id="ptx-read-aloud-autoscroll" checked><span>Follow along (auto-scroll)</span></label><label for="ptx-read-aloud-autocontinue"><input type="checkbox" id="ptx-read-aloud-autocontinue"><span>Continue to the next page automatically</span></label>
+</div></dialog><button id="ptx-readability-options-button" class="ptx-readability-options-button button" title="Readability settings"><span class="icon material-symbols-outlined" aria-hidden="true">&#xf6f1;</span><span class="name">Readability settings</span></button><dialog class="ptx-dialog ptx-readability-options-popup" id="ptx-readability-options-popup"><div class="ptx-readability-options-popup-controls">
+<h2 class="heading">Readability settings</h2>
+<button class="ptx-readability-options-close-button button" id="ptx-readability-options-close-button" title="Close"><span class="icon material-symbols-outlined" aria-hidden="true">&#xe5cd;</span></button>
+</div>
+<div class="ptx-readability-options-group">
+<label class="ptx-readability-slider-label" for="ptx-readability-line-height"><span class="icon material-symbols-outlined" aria-hidden="true">&#xe240;</span><span>Line height</span><output id="ptx-readability-line-height-value" for="ptx-readability-line-height">1.35</output></label><input type="range" id="ptx-readability-line-height" min="1.10" max="3" step="0.05" value="1.35">
+</div>
+<div class="ptx-readability-options-group">
+<label class="ptx-readability-slider-label" for="ptx-readability-font-size"><span class="icon material-symbols-outlined" aria-hidden="true">&#xe245;</span><span>Content font size</span><output id="ptx-readability-font-size-value" for="ptx-readability-font-size">100%</output></label><input type="range" id="ptx-readability-font-size" min="0.8" max="1.5" step="0.05" value="1">
+</div>
+<fieldset class="ptx-readability-options-group ptx-readability-options-group-theme">
+<legend>Theme</legend>
+<label for="ptx-readability-theme-system"><input type="radio" name="ptx-readability-theme" id="ptx-readability-theme-system" value="system"><span class="icon material-symbols-outlined" aria-hidden="true">&#xe1ab;</span><span>System</span></label><label for="ptx-readability-theme-light"><input type="radio" name="ptx-readability-theme" id="ptx-readability-theme-light" value="light"><span class="icon material-symbols-outlined" aria-hidden="true">&#xe518;</span><span>Light</span></label><label for="ptx-readability-theme-dark"><input type="radio" name="ptx-readability-theme" id="ptx-readability-theme-dark" value="dark"><span class="icon material-symbols-outlined" aria-hidden="true">&#xe51c;</span><span>Dark</span></label>
+</fieldset>
+<fieldset class="ptx-readability-options-group">
+<legend>Assistive technologies</legend>
+<label for="ptx-readability-accessible-permalinks"><input type="checkbox" id="ptx-readability-accessible-permalinks"><span>🔗</span><span>Expose permalinks</span></label>
+</fieldset>
+<div class="ptx-readability-options-group"><button type="button" class="ptx-readability-reset-button button" id="ptx-readability-reset-button"><span class="icon material-symbols-outlined" aria-hidden="true">&#xf053;</span><span class="name">Reset All</span></button></div></dialog></span><span class="treebuttons"><a class="previous-button button" href="proj-counting-walks.html" title="Previous"><span class="icon material-symbols-outlined" aria-hidden="true">&#xe5cb;</span><span class="name">Prev</span></a><a class="up-button button" href="math53-projects.html" title="Up"><span class="icon material-symbols-outlined" aria-hidden="true">&#xe5ce;</span><span class="name">Up</span></a><a class="next-button button" href="proj-molecular-clocks.html" title="Next"><span class="name">Next</span><span class="icon material-symbols-outlined" aria-hidden="true">&#xe5cc;</span></a></span>
+</div></nav><div id="latex-macros" class="hidden-content process-math" style="display:none"><span class="process-math">\(\newcommand{\real}{\Bbb R}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\lt}{&lt;}
+\newcommand{\gt}{&gt;}
+\newcommand{\amp}{&amp;}
+\definecolor{fillinmathshade}{gray}{0.9}
+\newcommand{\fillinmath}[1]{\mathchoice{\colorbox{fillinmathshade}{$\displaystyle     \phantom{\,#1\,}$}}{\colorbox{fillinmathshade}{$\textstyle        \phantom{\,#1\,}$}}{\colorbox{fillinmathshade}{$\scriptstyle      \phantom{\,#1\,}$}}{\colorbox{fillinmathshade}{$\scriptscriptstyle\phantom{\,#1\,}$}}}
+\)</span></div>
+<div class="ptx-page">
+<div id="ptx-sidebar" role="complementary" class="ptx-sidebar"><nav id="ptx-toc" tabindex="-1" aria-label="Contents" class="ptx-toc depth2 focused" data-preexpanded-levels="0" data-max-levels="2"><ul class="structural toc-item-list contains-active">
+<li class="toc-item toc-introduction"><div class="toc-title-box"><a href="choose-a-project.html" class="internal"><span class="title">Introduction</span></a></div></li>
+<li class="toc-item toc-section">
+<div class="toc-title-box"><a href="proj-counting-walks.html" class="internal"><span class="codenumber">1</span> <span class="title">Counting Walks</span></a></div>
+<ul id="ptx-toc-group-proj-counting-walks" class="structural toc-item-list">
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="proj-counting-walks.html#cw-how" class="internal"><span class="title">How Your Group Works</span></a></div></li>
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="proj-counting-walks.html#cw-networks" class="internal"><span class="title">Networks as Matrices</span></a></div></li>
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="proj-counting-walks.html#cw-data" class="internal"><span class="title">The Karate Club</span></a></div></li>
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="proj-counting-walks.html#cw-start" class="internal"><span class="title">Start Together</span></a></div></li>
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="proj-counting-walks.html#cw-part-a" class="internal"><span class="title">Part A: Friends and Triangles</span></a></div></li>
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="proj-counting-walks.html#cw-part-b" class="internal"><span class="title">Part B: Friend Suggestions</span></a></div></li>
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="proj-counting-walks.html#cw-part-c" class="internal"><span class="title">Part C: Degrees of Separation</span></a></div></li>
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="proj-counting-walks.html#cw-part-d" class="internal"><span class="title">Part D: Influence</span></a></div></li>
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="proj-counting-walks.html#cw-part-e" class="internal"><span class="title">Part E: Followers Instead of Friends</span></a></div></li>
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="proj-counting-walks.html#cw-finish" class="internal"><span class="title">Finish Together: Predict the Split</span></a></div></li>
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="proj-counting-walks.html#cw-hand-in" class="internal"><span class="title">Hand In Your Work</span></a></div></li>
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="proj-counting-walks.html#cw-further" class="internal"><span class="title">Going Further (Not Graded)</span></a></div></li>
+<li class="toc-item toc-references"><div class="toc-title-box"><a href="proj-counting-walks.html#cw-references" class="internal"><span class="title">References</span></a></div></li>
+</ul>
+</li>
+<li class="toc-item toc-section contains-active">
+<div class="toc-title-box"><a href="proj-robot-arms.html" class="internal"><span class="codenumber">2</span> <span class="title">Robot Arms</span></a></div>
+<ul class="structural toc-item-list active" id="ptx-toc-group-proj-robot-arms">
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="proj-robot-arms.html#ra-how" class="internal"><span class="title">How Your Group Works</span></a></div></li>
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="proj-robot-arms.html#ra-arm" class="internal"><span class="title">The Arm</span></a></div></li>
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="proj-robot-arms.html#ra-speed" class="internal"><span class="title">How Fast Is the Hand Moving?</span></a></div></li>
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="proj-robot-arms.html#ra-start" class="internal"><span class="title">Start Together</span></a></div></li>
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="proj-robot-arms.html#ra-part-a" class="internal"><span class="title">Part A: One Matrix per Link</span></a></div></li>
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="proj-robot-arms.html#ra-part-b" class="internal"><span class="title">Part B: The Jacobian, Column by Column</span></a></div></li>
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="proj-robot-arms.html#ra-part-c" class="internal"><span class="title">Part C: Poses Where the Robot Gets Stuck</span></a></div></li>
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="proj-robot-arms.html#ra-part-d" class="internal"><span class="title">Part D: Fast or Agile?</span></a></div></li>
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="proj-robot-arms.html#ra-part-e" class="internal"><span class="title">Part E: Driving the Hand</span></a></div></li>
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="proj-robot-arms.html#ra-finish" class="internal"><span class="title">Finish Together: Can the Robot Do the Job?</span></a></div></li>
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="proj-robot-arms.html#ra-hand-in" class="internal"><span class="title">Hand In Your Work</span></a></div></li>
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="proj-robot-arms.html#ra-further" class="internal"><span class="title">Going Further (Not Graded)</span></a></div></li>
+<li class="toc-item toc-references"><div class="toc-title-box"><a href="proj-robot-arms.html#ra-references" class="internal"><span class="title">References</span></a></div></li>
+</ul>
+</li>
+<li class="toc-item toc-section">
+<div class="toc-title-box"><a href="proj-molecular-clocks.html" class="internal"><span class="codenumber">3</span> <span class="title">Molecular Clocks</span></a></div>
+<ul id="ptx-toc-group-proj-molecular-clocks" class="structural toc-item-list">
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="proj-molecular-clocks.html#mc-how" class="internal"><span class="title">How Your Group Works</span></a></div></li>
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="proj-molecular-clocks.html#mc-chain" class="internal"><span class="title">DNA as a Markov Chain</span></a></div></li>
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="proj-molecular-clocks.html#mc-clock" class="internal"><span class="title">The Clock</span></a></div></li>
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="proj-molecular-clocks.html#mc-start" class="internal"><span class="title">Start Together</span></a></div></li>
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="proj-molecular-clocks.html#mc-part-a" class="internal"><span class="title">Part A: The Eigenvectors of the DNA Matrix</span></a></div></li>
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="proj-molecular-clocks.html#mc-part-b" class="internal"><span class="title">Part B: After Many Copies</span></a></div></li>
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="proj-molecular-clocks.html#mc-part-c" class="internal"><span class="title">Part C: Where the Distance Comes From</span></a></div></li>
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="proj-molecular-clocks.html#mc-part-d" class="internal"><span class="title">Part D: Reading the Clock</span></a></div></li>
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="proj-molecular-clocks.html#mc-part-e" class="internal"><span class="title">Part E: Testing the Model</span></a></div></li>
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="proj-molecular-clocks.html#mc-finish" class="internal"><span class="title">Finish Together: How Good Is the Clock?</span></a></div></li>
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="proj-molecular-clocks.html#mc-hand-in" class="internal"><span class="title">Hand In Your Work</span></a></div></li>
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="proj-molecular-clocks.html#mc-further" class="internal"><span class="title">Going Further (Not Graded)</span></a></div></li>
+<li class="toc-item toc-references"><div class="toc-title-box"><a href="proj-molecular-clocks.html#mc-references" class="internal"><span class="title">References</span></a></div></li>
+</ul>
+</li>
+<li class="toc-item toc-section">
+<div class="toc-title-box"><a href="proj-finding-relatives.html" class="internal"><span class="codenumber">4</span> <span class="title">Finding Relatives</span></a></div>
+<ul id="ptx-toc-group-proj-finding-relatives" class="structural toc-item-list">
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="proj-finding-relatives.html#fr-how" class="internal"><span class="title">How Your Group Works</span></a></div></li>
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="proj-finding-relatives.html#fr-person" class="internal"><span class="title">A Person as a Vector</span></a></div></li>
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="proj-finding-relatives.html#fr-matrix" class="internal"><span class="title">The Relationship Matrix</span></a></div></li>
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="proj-finding-relatives.html#fr-start" class="internal"><span class="title">Start Together</span></a></div></li>
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="proj-finding-relatives.html#fr-part-a" class="internal"><span class="title">Part A: How Many SNPs Are Enough?</span></a></div></li>
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="proj-finding-relatives.html#fr-part-b" class="internal"><span class="title">Part B: Why a Parent and Child Score One Half</span></a></div></li>
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="proj-finding-relatives.html#fr-part-c" class="internal"><span class="title">Part C: Find the Families</span></a></div></li>
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="proj-finding-relatives.html#fr-part-d" class="internal"><span class="title">Part D: Checking the Rule of Inheritance</span></a></div></li>
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="proj-finding-relatives.html#fr-part-e" class="internal"><span class="title">Part E: Too Many Unknowns</span></a></div></li>
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="proj-finding-relatives.html#fr-finish" class="internal"><span class="title">Finish Together: What Your Relatives Reveal About You</span></a></div></li>
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="proj-finding-relatives.html#fr-hand-in" class="internal"><span class="title">Hand In Your Work</span></a></div></li>
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="proj-finding-relatives.html#fr-further" class="internal"><span class="title">Going Further (Not Graded)</span></a></div></li>
+<li class="toc-item toc-references"><div class="toc-title-box"><a href="proj-finding-relatives.html#fr-references" class="internal"><span class="title">References</span></a></div></li>
+</ul>
+</li>
+<li class="toc-item toc-section">
+<div class="toc-title-box"><a href="proj-seeing-inside.html" class="internal"><span class="codenumber">5</span> <span class="title">Seeing Inside</span></a></div>
+<ul id="ptx-toc-group-proj-seeing-inside" class="structural toc-item-list">
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="proj-seeing-inside.html#si-how" class="internal"><span class="title">How Your Group Works</span></a></div></li>
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="proj-seeing-inside.html#si-equations" class="internal"><span class="title">From X-Rays to Equations</span></a></div></li>
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="proj-seeing-inside.html#si-start" class="internal"><span class="title">Start Together</span></a></div></li>
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="proj-seeing-inside.html#si-part-a" class="internal"><span class="title">Part A: Solve a Small Scan</span></a></div></li>
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="proj-seeing-inside.html#si-part-b" class="internal"><span class="title">Part B: Ghosts</span></a></div></li>
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="proj-seeing-inside.html#si-part-c" class="internal"><span class="title">Part C: How Many Rays Are Enough?</span></a></div></li>
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="proj-seeing-inside.html#si-part-d" class="internal"><span class="title">Part D: Rebuild a Hidden Picture</span></a></div></li>
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="proj-seeing-inside.html#si-part-e" class="internal"><span class="title">Part E: Small Errors</span></a></div></li>
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="proj-seeing-inside.html#si-finish" class="internal"><span class="title">Finish Together: Advice for a Hospital</span></a></div></li>
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="proj-seeing-inside.html#si-hand-in" class="internal"><span class="title">Hand In Your Work</span></a></div></li>
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="proj-seeing-inside.html#si-further" class="internal"><span class="title">Going Further (Not Graded)</span></a></div></li>
+<li class="toc-item toc-references"><div class="toc-title-box"><a href="proj-seeing-inside.html#si-references" class="internal"><span class="title">References</span></a></div></li>
+</ul>
+</li>
+<li class="toc-item toc-section">
+<div class="toc-title-box"><a href="proj-ranking-teams.html" class="internal"><span class="codenumber">6</span> <span class="title">Ranking Teams</span></a></div>
+<ul id="ptx-toc-group-proj-ranking-teams" class="structural toc-item-list">
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="proj-ranking-teams.html#rt-how" class="internal"><span class="title">How Your Group Works</span></a></div></li>
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="proj-ranking-teams.html#rt-ratings" class="internal"><span class="title">Ratings from Margins</span></a></div></li>
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="proj-ranking-teams.html#rt-season" class="internal"><span class="title">The Season</span></a></div></li>
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="proj-ranking-teams.html#rt-start" class="internal"><span class="title">Start Together</span></a></div></li>
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="proj-ranking-teams.html#rt-part-a" class="internal"><span class="title">Part A: A Small League by Hand</span></a></div></li>
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="proj-ranking-teams.html#rt-part-b" class="internal"><span class="title">Part B: What Ratings Cannot Say</span></a></div></li>
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="proj-ranking-teams.html#rt-part-c" class="internal"><span class="title">Part C: The Full Season</span></a></div></li>
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="proj-ranking-teams.html#rt-part-d" class="internal"><span class="title">Part D: Predicting Games</span></a></div></li>
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="proj-ranking-teams.html#rt-part-e" class="internal"><span class="title">Part E: The Home Court</span></a></div></li>
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="proj-ranking-teams.html#rt-finish" class="internal"><span class="title">Finish Together: Who Is the Best?</span></a></div></li>
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="proj-ranking-teams.html#rt-hand-in" class="internal"><span class="title">Hand In Your Work</span></a></div></li>
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="proj-ranking-teams.html#rt-further" class="internal"><span class="title">Going Further (Not Graded)</span></a></div></li>
+<li class="toc-item toc-references"><div class="toc-title-box"><a href="proj-ranking-teams.html#rt-references" class="internal"><span class="title">References</span></a></div></li>
+</ul>
+</li>
+</ul></nav></div>
+<main class="ptx-main"><div id="ptx-content" class="ptx-content">
+<div class="print-preview-header">
+<h2 class="print-preview">Print preview</h2>
+<div class="print-controls">
+<button type="button" id="ptx-print-options-button" class="ptx-print-options-button button" title="Printing options"><span class="icon material-symbols-outlined" aria-hidden="true">&#xf6f1;</span><span class="name">Printing options</span></button><dialog class="ptx-dialog ptx-print-options-popup" id="ptx-print-options-popup"><div class="ptx-print-options-popup-controls">
+<h2 class="heading">Printing options</h2>
+<button type="button" class="ptx-print-options-close-button button" id="ptx-print-options-close-button" title="Close"><span class="icon material-symbols-outlined" aria-hidden="true">&#xe5cd;</span></button>
+</div>
+<div class="ptx-print-options-group">
+<div class="print-option-row papersize-select" id="papersize-select" role="radiogroup" aria-labelledby="ptx-print-papersize-label">
+<span class="print-option-label" id="ptx-print-papersize-label"><span class="icon material-symbols-outlined" aria-hidden="true">&#xe873;</span><span>Paper size</span></span><span class="papersize-choices"><label><input type="radio" name="papersize" value="a4"><span>A4</span></label><label><input type="radio" name="papersize" value="letter"><span>Letter</span></label></span>
+</div>
+<div class="print-option-row">
+<label for="ptx-print-font-size"><span class="icon material-symbols-outlined" aria-hidden="true">&#xe245;</span><span>Font size</span></label><select id="ptx-print-font-size"><option value="10">10 pt</option>
+<option value="" selected>11 pt (standard)</option>
+<option value="12">12 pt</option>
+<option value="14">14 pt</option>
+<option value="16">16 pt</option>
+<option value="18">18 pt</option>
+<option value="20">20 pt</option></select>
+</div>
+<div class="print-option-row">
+<label for="ptx-print-line-spacing"><span class="icon material-symbols-outlined" aria-hidden="true">&#xe240;</span><span>Line spacing</span></label><select id="ptx-print-line-spacing"><option value="1.15">1.15</option>
+<option value="" selected>1.35 (standard)</option>
+<option value="1.5">1.5</option>
+<option value="1.75">1.75</option>
+<option value="2">2</option>
+<option value="2.5">2.5</option></select>
+</div>
+<div class="print-option-row">
+<label for="ptx-print-letter-spacing"><span class="icon material-symbols-outlined" aria-hidden="true">&#xf773;</span><span>Letter spacing</span></label><select id="ptx-print-letter-spacing"><option value="" selected>Standard</option>
+<option value="wide">Wide</option>
+<option value="wider">Wider</option>
+<option value="widest">Widest</option></select>
+</div>
+<div class="print-option-row">
+<label for="ptx-print-font"><span class="icon material-symbols-outlined" aria-hidden="true">&#xe167;</span><span>Font</span></label><select id="ptx-print-font"><option value="" selected>Serif (standard)</option>
+<option value="sans-serif">Sans serif</option>
+<option value="hyperlegible">Atkinson Hyperlegible</option>
+<option value="lexend">Lexend</option>
+<option value="andika">Andika</option></select>
+</div>
+</div>
+<div class="ptx-print-options-group header-footer-options">
+<div class="header-option">
+<span class="title">Print headers</span><label><input type="checkbox" id="print-first-page-header-checkbox" checked><span>First page</span></label><label><input type="checkbox" id="print-running-header-checkbox" checked><span>Running</span></label>
+</div>
+<div class="footer-option">
+<span class="title">Print footers</span><label><input type="checkbox" id="print-first-page-footer-checkbox" checked><span>First page</span></label><label><input type="checkbox" id="print-running-footer-checkbox" checked><span>Running</span></label>
+</div>
+</div>
+<div class="ptx-print-options-group highlight-workspace-option"><label for="highlight-workspace-checkbox"><input type="checkbox" id="highlight-workspace-checkbox"><span>Highlight workspace</span></label></div>
+<div class="ptx-print-options-group"><button type="button" class="ptx-print-options-reset-button button" id="ptx-print-options-reset-button"><span class="icon material-symbols-outlined" aria-hidden="true">&#xf053;</span><span class="name">Reset All</span></button></div></dialog><button class="print-button" title="Print" onClick="window.print()"><span class="icon material-symbols-outlined" aria-hidden="true">&#xe8ad;</span><span class="name">Print</span></button>
+</div>
+</div>
+<section class="section" id="proj-robot-arms">
+<h1 class="heading hide-type">
+<span class="type">Section</span><span class="space heading-divison-mark heading-divison-mark__space"> </span><span class="codenumber">2</span><span class="space heading-divison-mark heading-divison-mark__space"> </span><span class="title">Robot Arms</span>
+</h1>
+<section class="introduction" id="proj-robot-arms-3">
+<div class="para" id="proj-robot-arms-3-1">An industrial robot puts small parts in place several times a second. Its motors turn the joints, but what matters is how the hand moves. In this project you translate one into the other with matrices, and you find the poses where a robot gets stuck.<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#proj-robot-arms-3-1" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<div class="para" id="ra-print">
+<a class="external" href="external/projects/robot-arms-packet.pdf" target="_blank">Print this project (PDF)</a><div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#ra-print" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div></section>
+<section class="subsection" id="ra-how">
+<h2 class="heading hide-type">
+<span class="type">Subsection</span><span class="space heading-divison-mark heading-divison-mark__space"> </span><span class="codenumber"></span><span class="space heading-divison-mark heading-divison-mark__space"> </span><span class="title">How Your Group Works</span>
+</h2>
+<div class="para" id="ra-need">You need <a class="external" href="https://mahmadi-ops.github.io/MATH-53/sec-special-transformations.html" target="_blank">Section 3.3</a> (rotations) and <a class="external" href="https://mahmadi-ops.github.io/MATH-53/sec-matrix-multiplication.html" target="_blank">Section 4.2</a> (matrix multiplication) for every part, <a class="external" href="https://mahmadi-ops.github.io/MATH-53/sec-column-null-space.html" target="_blank">Section 5.3</a> (column space, null space, rank) and <a class="external" href="https://mahmadi-ops.github.io/MATH-53/sec-cofactor-expansion.html" target="_blank">Section 6.1</a> (determinants) for Part C, <a class="external" href="https://mahmadi-ops.github.io/MATH-53/sec-determinant-volume.html" target="_blank">Section 6.4</a> (area) for Part D, and <a class="external" href="https://mahmadi-ops.github.io/MATH-53/sec-inverse.html" target="_blank">Section 4.4</a> (the inverse) for Part E. From calculus you need only the chain rule.<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#ra-need" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<div class="para logical" id="ra-how-3">
+<ol class="decimal" id="ra-steps">
+<li id="ra-steps-1">
+<div class="para" id="ra-steps-1-1">
+<em class="emphasis">Start Together</em> (10 minutes). Everyone reads “The Arm” and “How Fast Is the Hand Moving?” and then does the warm-up.<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#ra-steps-1-1" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<div class="autopermalink" aria-hidden="true" data-description="Item 1"><a tabindex="-1" href="#ra-steps-1" title="Copy heading and permalink for Item 1" aria-label="Copy heading and permalink for Item 1">🔗</a></div>
+</li>
+<li id="ra-steps-2">
+<div class="para" id="ra-steps-2-1">
+<em class="emphasis">Lead one part</em> (35 minutes). Each member leads one of Parts A to E. You can all work at the same time: no part waits for another.<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#ra-steps-2-1" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<div class="autopermalink" aria-hidden="true" data-description="Item 2"><a tabindex="-1" href="#ra-steps-2" title="Copy heading and permalink for Item 2" aria-label="Copy heading and permalink for Item 2">🔗</a></div>
+</li>
+<li id="ra-steps-3">
+<div class="para" id="ra-steps-3-1">
+<em class="emphasis">Check another part</em> (5 minutes). Swap parts. Redo one step, run the Sage cells, and ask about anything you could not explain yourself. Then initial the part.<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#ra-steps-3-1" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<div class="autopermalink" aria-hidden="true" data-description="Item 3"><a tabindex="-1" href="#ra-steps-3" title="Copy heading and permalink for Item 3" aria-label="Copy heading and permalink for Item 3">🔗</a></div>
+</li>
+<li id="ra-steps-4">
+<div class="para" id="ra-steps-4-1">
+<em class="emphasis">Finish Together</em> (10 minutes). Put the parts together and decide whether the robot can do a customer’s job.<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#ra-steps-4-1" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<div class="autopermalink" aria-hidden="true" data-description="Item 4"><a tabindex="-1" href="#ra-steps-4" title="Copy heading and permalink for Item 4" aria-label="Copy heading and permalink for Item 4">🔗</a></div>
+</li>
+</ol>
+<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#ra-how-3" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<div class="para" id="ra-write">Print the packet and write your answers in it. Use this page for reading and for Sage. If you use a screen reader, read the project here; the PDF is a print copy only.<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#ra-write" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<div class="para" id="ra-points">The project is worth 30 points: 2 for Start Together, 5 for each part, and 3 for Finish Together. In each part, 3 points are for correct work with reasons (for the part as a whole, not question by question), 1 is for the line you typed in Sage and what it returned, and 1 is for saying in words what a result means. The whole group gets one mark.<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#ra-points" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<div class="autopermalink" aria-hidden="true" data-description="Subsection: How Your Group Works"><a tabindex="-1" href="#ra-how" title="Copy heading and permalink for Subsection: How Your Group Works" aria-label="Copy heading and permalink for Subsection: How Your Group Works">🔗</a></div>
+</section>
+<section class="subsection" id="ra-arm">
+<h2 class="heading hide-type">
+<span class="type">Subsection</span><span class="space heading-divison-mark heading-divison-mark__space"> </span><span class="codenumber"></span><span class="space heading-divison-mark heading-divison-mark__space"> </span><span class="title">The Arm</span>
+</h2>
+<div class="para" id="ra-arm-2">The Mitsubishi RH-3CH40 is a small robot for fast work on assembly lines <a href="proj-robot-arms.html#ra-ref-spec" class="xref" data-knowl="./knowl/xref/ra-ref-spec.html" data-reveal-label="Reveal" data-close-label="Close" title="Bibliographic Entry 1: Industrial Robots RH-3CH40/6CH60/6CH70">[1]</a>. An upper arm of length <span class="process-math">\(\ell_1 = 225\)</span> mm turns about a fixed shoulder, and a forearm of length <span class="process-math">\(\ell_2 = 175\)</span> mm turns about the elbow. The shoulder angle <span class="process-math">\(\theta_1\)</span> can range over <span class="process-math">\(\pm 132^\circ\)</span> and the elbow angle <span class="process-math">\(\theta_2\)</span> over <span class="process-math">\(\pm 141^\circ\text{.}\)</span> Each joint turns at up to <span class="process-math">\(720^\circ\)</span> per second.<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#ra-arm-2" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<figure class="figure figure-like" id="ra-fig-arm"><div class="image-box" style="width: 56%; margin-left: 22%; margin-right: 22%;">
+<div class="ChemAccess-element" data-src="generated/prefigure/pf-ra-arm-diagcess.svg" data-cml="generated/prefigure/pf-ra-arm-annotations.xml"></div>
+<details class="instructions diagcess__instructions"><summary>Diagram Exploration Keyboard Controls</summary><div class="diagcess-navigation-controls"><table>
+<thead><tr>
+<th>Key</th>
+<th>Action</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>Enter, A</td>
+<td>Activate keyboard driven exploration</td>
+</tr>
+<tr>
+<td>B</td>
+<td>Activate menu driven exploration</td>
+</tr>
+<tr>
+<td>Escape</td>
+<td>Leave exploration mode</td>
+</tr>
+<tr>
+<td>Cursor down</td>
+<td>Explore next lower level</td>
+</tr>
+<tr>
+<td>Cursor up</td>
+<td>Explore next upper level</td>
+</tr>
+<tr>
+<td>Cursor right</td>
+<td>Explore next element on level</td>
+</tr>
+<tr>
+<td>Cursor left</td>
+<td>Explore previous element on level</td>
+</tr>
+<tr>
+<td>X</td>
+<td>Toggle expert mode</td>
+</tr>
+<tr>
+<td>W</td>
+<td>Extra details if available</td>
+</tr>
+<tr>
+<td>Space</td>
+<td>Repeat speech</td>
+</tr>
+<tr>
+<td>M</td>
+<td>Activate step magnification</td>
+</tr>
+<tr>
+<td>Comma</td>
+<td>Activate direct magnification</td>
+</tr>
+<tr>
+<td>N</td>
+<td>Deactivate magnification</td>
+</tr>
+<tr>
+<td>Z</td>
+<td>Toggle subtitles</td>
+</tr>
+<tr>
+<td>C</td>
+<td>Cycle contrast settings</td>
+</tr>
+<tr>
+<td>T</td>
+<td>Monochrome colours</td>
+</tr>
+<tr>
+<td>L</td>
+<td>Toggle language (if available)</td>
+</tr>
+<tr>
+<td>K</td>
+<td>Kill current sound</td>
+</tr>
+<tr>
+<td>Y</td>
+<td>Stop sound output</td>
+</tr>
+<tr>
+<td>O</td>
+<td>Start and stop sonification</td>
+</tr>
+<tr>
+<td>P</td>
+<td>Repeat sonification output</td>
+</tr>
+</tbody>
+</table></div></details>
+</div>
+<figcaption><span class="type">Figure</span><span class="space heading-divison-mark heading-divison-mark__space"> </span><span class="codenumber">2.1<span class="period heading-divison-mark heading-divison-mark__period">.</span></span><span class="space heading-divison-mark heading-divison-mark__space"> </span>The arm seen from above, at <span class="process-math">\(\theta_1 = 30^\circ\)</span> and <span class="process-math">\(\theta_2 = 60^\circ\text{.}\)</span><div class="autopermalink" aria-hidden="true" data-description="Figure 2.1"><a tabindex="-1" href="#ra-fig-arm" title="Copy heading and permalink for Figure 2.1" aria-label="Copy heading and permalink for Figure 2.1">🔗</a></div></figcaption>
+</figure>
+<div class="para logical" id="ra-arm-4">
+<div class="para">Let <span class="process-math">\(R(\theta)\)</span> be the matrix of the rotation by <span class="process-math">\(\theta\text{.}\)</span> The position of the hand is</div>
+<div class="displaymath process-math" id="ra-arm-4-3">
+\begin{equation*}
+\vec{h} = R(\theta_1)\left(\begin{bmatrix} \ell_1 \\ 0 \end{bmatrix} + R(\theta_2)\begin{bmatrix} \ell_2 \\ 0 \end{bmatrix}\right) = \begin{bmatrix} x \\ y \end{bmatrix},
+\end{equation*}
+</div>
+<div class="para">with <span class="process-math">\(x = \ell_1\cos\theta_1 + \ell_2\cos(\theta_1+\theta_2)\)</span> and <span class="process-math">\(y =
+\ell_1\sin\theta_1 + \ell_2\sin(\theta_1+\theta_2)\text{.}\)</span>
+</div>
+<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#ra-arm-4" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<div class="autopermalink" aria-hidden="true" data-description="Subsection: The Arm"><a tabindex="-1" href="#ra-arm" title="Copy heading and permalink for Subsection: The Arm" aria-label="Copy heading and permalink for Subsection: The Arm">🔗</a></div>
+</section>
+<section class="subsection" id="ra-speed">
+<h2 class="heading hide-type">
+<span class="type">Subsection</span><span class="space heading-divison-mark heading-divison-mark__space"> </span><span class="codenumber"></span><span class="space heading-divison-mark heading-divison-mark__space"> </span><span class="title">How Fast Is the Hand Moving?</span>
+</h2>
+<div class="para logical" id="ra-speed-2">
+<div class="para">Let the joints turn with angular speeds <span class="process-math">\(\omega_1 = d\theta_1/dt\)</span> and <span class="process-math">\(\omega_2 =
+d\theta_2/dt\text{,}\)</span> in radians per second, and let <span class="process-math">\(\vec{\omega} = (\omega_1,
+\omega_2)\text{.}\)</span> The velocity of the hand is <span class="process-math">\(\vec{v} = J\vec{\omega}\text{,}\)</span> where</div>
+<div class="displaymath process-math" id="ra-speed-2-5">
+\begin{equation*}
+J = \begin{bmatrix} -\ell_1\sin\theta_1 - \ell_2\sin(\theta_1+\theta_2) \amp  -\ell_2\sin(\theta_1+\theta_2) \\ \ell_1\cos\theta_1 + \ell_2\cos(\theta_1+\theta_2) \amp  \ell_2\cos(\theta_1+\theta_2) \end{bmatrix}.
+\end{equation*}
+</div>
+<div class="para">This matrix is the <dfn class="terminology">Jacobian</dfn> of the arm. It depends on the pose, that is, on the two angles.</div>
+<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#ra-speed-2" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<div class="para" id="ra-speed-3">Run Cell 1 before any other cell. If you reload the page, what you typed is gone and Cell 1 has to be run again, so copy your Sage lines into the packet as you go.<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#ra-speed-3" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<div id="ra-sage-setup" class="ptx-sagecell sagecell-sage"><script type="text/x-sage"># Cell 1: the robot. Run this first; the other cells use it.
+l1, l2 = 225, 175            # the two lengths, in millimeters
+
+def rad(t):                  # from degrees to radians
+    return RDF(t)*RDF.pi()/180
+
+def hand(t1, t2):            # the position of the hand; angles in degrees
+    a, b = rad(t1), rad(t1 + t2)
+    return vector(RDF, [l1*cos(a) + l2*cos(b), l1*sin(a) + l2*sin(b)])
+
+def J(t1, t2):               # the Jacobian; angles in degrees
+    a, b = rad(t1), rad(t1 + t2)
+    return matrix(RDF, [[-l1*sin(a) - l2*sin(b), -l2*sin(b)],
+                        [ l1*cos(a) + l2*cos(b),  l2*cos(b)]])
+
+print("With the arm straight, the hand is", hand(0, 0)[0], "mm from the shoulder.")
+</script></div>
+<div class="autopermalink" aria-hidden="true" data-description="Subsection: How Fast Is the Hand Moving?"><a tabindex="-1" href="#ra-speed" title="Copy heading and permalink for Subsection: How Fast Is the Hand Moving?" aria-label="Copy heading and permalink for Subsection: How Fast Is the Hand Moving?">🔗</a></div>
+</section>
+<section class="subsection" id="ra-start">
+<h2 class="heading hide-type">
+<span class="type">Subsection</span><span class="space heading-divison-mark heading-divison-mark__space"> </span><span class="codenumber"></span><span class="space heading-divison-mark heading-divison-mark__space"> </span><span class="title">Start Together</span>
+</h2>
+<div class="para" id="ra-start-2">Everyone works on these three questions.<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#ra-start-2" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<article class="activity project-like standalone-printout" id="ra-q-start" data-margins="0.75in 0.75in 0.75in 0.75in"><h3 class="heading">
+<span class="type">Activity</span><span class="space heading-divison-mark heading-divison-mark__space"> </span><span class="codenumber">2.2</span><span class="period heading-divison-mark heading-divison-mark__period">.</span>
+</h3>
+<div class="print-links"><a href="?printpreview=ra-q-start" class="print-link" title="Print preview"><span class="icon material-symbols-outlined" aria-hidden="true">&#xe8ad;</span></a></div>
+<article class="task exercise-like" id="ra-start-position"><h4 class="heading"><span class="codenumber">(a)</span></h4>
+<div class="para" id="ra-start-position-1">Use <span class="process-math">\(R(\alpha)R(\beta) = R(\alpha+\beta)\)</span> to multiply out the formula for <span class="process-math">\(\vec{h}\text{,}\)</span> and obtain the formulas for <span class="process-math">\(x\)</span> and <span class="process-math">\(y\text{.}\)</span><div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#ra-start-position-1" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<div class="workspace" data-space="2.4in"></div>
+<div class="autopermalink" aria-hidden="true" data-description="Task 2.2.a"><a tabindex="-1" href="#ra-start-position" title="Copy heading and permalink for Task 2.2.a" aria-label="Copy heading and permalink for Task 2.2.a">🔗</a></div>
+</article>
+<article class="task exercise-like" id="ra-start-jacobian"><h4 class="heading"><span class="codenumber">(b)</span></h4>
+<div class="para" id="ra-start-jacobian-1">Differentiate <span class="process-math">\(x\)</span> with respect to time, using the chain rule, and obtain the first row of <span class="process-math">\(J\text{.}\)</span><div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#ra-start-jacobian-1" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<div class="workspace" data-space="2in"></div>
+<div class="autopermalink" aria-hidden="true" data-description="Task 2.2.b"><a tabindex="-1" href="#ra-start-jacobian" title="Copy heading and permalink for Task 2.2.b" aria-label="Copy heading and permalink for Task 2.2.b">🔗</a></div>
+</article>
+<article class="task exercise-like" id="ra-start-linear"><h4 class="heading"><span class="codenumber">(c)</span></h4>
+<div class="para" id="ra-start-linear-1">Is the map that sends the angles <span class="process-math">\((\theta_1, \theta_2)\)</span> to the position <span class="process-math">\(\vec{h}\)</span> a linear transformation? Justify your answer.<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#ra-start-linear-1" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<div class="workspace" data-space="1.3in"></div>
+<div class="autopermalink" aria-hidden="true" data-description="Task 2.2.c"><a tabindex="-1" href="#ra-start-linear" title="Copy heading and permalink for Task 2.2.c" aria-label="Copy heading and permalink for Task 2.2.c">🔗</a></div>
+</article><div class="autopermalink" aria-hidden="true" data-description="Activity 2.2"><a tabindex="-1" href="#ra-q-start" title="Copy heading and permalink for Activity 2.2" aria-label="Copy heading and permalink for Activity 2.2">🔗</a></div>
+</article><div class="autopermalink" aria-hidden="true" data-description="Subsection: Start Together"><a tabindex="-1" href="#ra-start" title="Copy heading and permalink for Subsection: Start Together" aria-label="Copy heading and permalink for Subsection: Start Together">🔗</a></div>
+</section>
+<section class="subsection" id="ra-part-a">
+<h2 class="heading hide-type">
+<span class="type">Subsection</span><span class="space heading-divison-mark heading-divison-mark__space"> </span><span class="codenumber"></span><span class="space heading-divison-mark heading-divison-mark__space"> </span><span class="title">Part A: One Matrix per Link</span>
+</h2>
+<div class="para logical" id="ra-part-a-2">
+<div class="para">Robot software combines a rotation and a shift in one <span class="process-math">\(3 \times 3\)</span> matrix. For an angle <span class="process-math">\(\theta\)</span> and a length <span class="process-math">\(\ell\)</span> let</div>
+<div class="displaymath process-math" id="ra-part-a-2-4">
+\begin{equation*}
+T(\theta, \ell) = \begin{bmatrix} \cos\theta \amp  -\sin\theta \amp  \ell\cos\theta \\ \sin\theta \amp  \cos\theta \amp  \ell\sin\theta \\ 0 \amp  0 \amp  1 \end{bmatrix}.
+\end{equation*}
+</div>
+<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#ra-part-a-2" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<article class="activity project-like standalone-printout" id="ra-q-a" data-margins="0.75in 0.75in 0.75in 0.75in"><h3 class="heading">
+<span class="type">Activity</span><span class="space heading-divison-mark heading-divison-mark__space"> </span><span class="codenumber">2.3</span><span class="period heading-divison-mark heading-divison-mark__period">.</span>
+</h3>
+<div class="print-links"><a href="?printpreview=ra-q-a" class="print-link" title="Print preview"><span class="icon material-symbols-outlined" aria-hidden="true">&#xe8ad;</span></a></div>
+<article class="task exercise-like" id="ra-a-shift"><h4 class="heading"><span class="codenumber">(a)</span></h4>
+<div class="para" id="ra-a-shift-1">Show that <span class="process-math">\(T(\theta,\ell)\)</span> sends <span class="process-math">\((u, v, 1)\)</span> to <span class="process-math">\((u', v', 1)\text{,}\)</span> where <span class="process-math">\(\begin{bmatrix} u' \\ v' \end{bmatrix} = R(\theta)\begin{bmatrix} u + \ell \\ v
+\end{bmatrix}\text{.}\)</span><div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#ra-a-shift-1" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<div class="workspace" data-space="1.5in"></div>
+<div class="autopermalink" aria-hidden="true" data-description="Task 2.3.a"><a tabindex="-1" href="#ra-a-shift" title="Copy heading and permalink for Task 2.3.a" aria-label="Copy heading and permalink for Task 2.3.a">🔗</a></div>
+</article>
+<article class="task exercise-like" id="ra-a-product"><h4 class="heading"><span class="codenumber">(b)</span></h4>
+<div class="para" id="ra-a-product-1">Compute <span class="process-math">\(T(\theta_1,\ell_1)\,T(\theta_2,\ell_2)\text{.}\)</span> Show that its last column is <span class="process-math">\((x, y, 1)\)</span> and that its upper-left <span class="process-math">\(2 \times 2\)</span> block is <span class="process-math">\(R(\theta_1+\theta_2)\text{.}\)</span> What does that block tell you about the forearm?<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#ra-a-product-1" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<div class="workspace" data-space="2.4in"></div>
+<div class="autopermalink" aria-hidden="true" data-description="Task 2.3.b"><a tabindex="-1" href="#ra-a-product" title="Copy heading and permalink for Task 2.3.b" aria-label="Copy heading and permalink for Task 2.3.b">🔗</a></div>
+</article>
+<article class="task exercise-like" id="ra-a-compute"><h4 class="heading"><span class="codenumber">(c)</span></h4>
+<div class="para" id="ra-a-compute-1">Complete Cell A1 to find the hand when <span class="process-math">\(\theta_1 = 30^\circ\)</span> and <span class="process-math">\(\theta_2 =
+60^\circ\text{.}\)</span> Check the result by hand with the formulas for <span class="process-math">\(x\)</span> and <span class="process-math">\(y\text{.}\)</span><div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#ra-a-compute-1" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<div id="ra-sage-a" class="ptx-sagecell sagecell-sage"><script type="text/x-sage"># Cell A1: one matrix per link
+def T(t, length):            # t in degrees
+    c, s = cos(rad(t)), sin(rad(t))
+    return matrix(RDF, [[c, -s, length*c], [s, c, length*s], [0, 0, 1]])
+# your turn: complete the line P = with the product of T(30, l1) and T(60, l2).
+# How: the product of two matrices B and C is typed B*C.
+P =
+print(P.round(2))
+</script></div>
+<div class="workspace" data-space="0.9in"></div>
+<div class="autopermalink" aria-hidden="true" data-description="Task 2.3.c"><a tabindex="-1" href="#ra-a-compute" title="Copy heading and permalink for Task 2.3.c" aria-label="Copy heading and permalink for Task 2.3.c">🔗</a></div>
+</article>
+<article class="task exercise-like" id="ra-a-distance"><h4 class="heading"><span class="codenumber">(d)</span></h4>
+<div class="para" id="ra-a-distance-1">Show that <span class="process-math">\(x^2 + y^2 = \ell_1^2 + \ell_2^2 + 2\ell_1\ell_2\cos\theta_2\text{.}\)</span> So the distance from the shoulder to the hand depends only on the elbow.<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#ra-a-distance-1" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<div class="workspace" data-space="1.8in"></div>
+<div class="autopermalink" aria-hidden="true" data-description="Task 2.3.d"><a tabindex="-1" href="#ra-a-distance" title="Copy heading and permalink for Task 2.3.d" aria-label="Copy heading and permalink for Task 2.3.d">🔗</a></div>
+</article>
+<article class="task exercise-like" id="ra-a-reach"><h4 class="heading"><span class="codenumber">(e)</span></h4>
+<div class="para" id="ra-a-reach-1">If the elbow could turn freely, what would be the largest and the smallest distance from the shoulder to the hand? The real elbow stops at <span class="process-math">\(\pm 141^\circ\text{.}\)</span> How close to the shoulder can the hand get?<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#ra-a-reach-1" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<div class="workspace" data-space="1.4in"></div>
+<div class="autopermalink" aria-hidden="true" data-description="Task 2.3.e"><a tabindex="-1" href="#ra-a-reach" title="Copy heading and permalink for Task 2.3.e" aria-label="Copy heading and permalink for Task 2.3.e">🔗</a></div>
+</article>
+<article class="task exercise-like" id="ra-a-words"><h4 class="heading"><span class="codenumber">(f)</span></h4>
+<div class="para" id="ra-a-words-1">In words: describe the region that the hand can reach. Why does it have a hole in the middle?<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#ra-a-words-1" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<div class="workspace" data-space="1.1in"></div>
+<div class="autopermalink" aria-hidden="true" data-description="Task 2.3.f"><a tabindex="-1" href="#ra-a-words" title="Copy heading and permalink for Task 2.3.f" aria-label="Copy heading and permalink for Task 2.3.f">🔗</a></div>
+</article><div class="autopermalink" aria-hidden="true" data-description="Activity 2.3"><a tabindex="-1" href="#ra-q-a" title="Copy heading and permalink for Activity 2.3" aria-label="Copy heading and permalink for Activity 2.3">🔗</a></div>
+</article><div class="autopermalink" aria-hidden="true" data-description="Subsection: Part A: One Matrix per Link"><a tabindex="-1" href="#ra-part-a" title="Copy heading and permalink for Subsection: Part A: One Matrix per Link" aria-label="Copy heading and permalink for Subsection: Part A: One Matrix per Link">🔗</a></div>
+</section>
+<section class="subsection" id="ra-part-b">
+<h2 class="heading hide-type">
+<span class="type">Subsection</span><span class="space heading-divison-mark heading-divison-mark__space"> </span><span class="codenumber"></span><span class="space heading-divison-mark heading-divison-mark__space"> </span><span class="title">Part B: The Jacobian, Column by Column</span>
+</h2>
+<div class="para" id="ra-part-b-2">The columns of <span class="process-math">\(J\)</span> have a meaning that you can see on the arm.<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#ra-part-b-2" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<article class="activity project-like standalone-printout" id="ra-q-b" data-margins="0.75in 0.75in 0.75in 0.75in"><h3 class="heading">
+<span class="type">Activity</span><span class="space heading-divison-mark heading-divison-mark__space"> </span><span class="codenumber">2.4</span><span class="period heading-divison-mark heading-divison-mark__period">.</span>
+</h3>
+<div class="print-links"><a href="?printpreview=ra-q-b" class="print-link" title="Print preview"><span class="icon material-symbols-outlined" aria-hidden="true">&#xe8ad;</span></a></div>
+<article class="task exercise-like" id="ra-b-columns"><h4 class="heading"><span class="codenumber">(a)</span></h4>
+<div class="para" id="ra-b-columns-1">Take <span class="process-math">\(\vec{\omega} = (1, 0)\)</span> and then <span class="process-math">\(\vec{\omega} = (0, 1)\text{.}\)</span> What do the two columns of <span class="process-math">\(J\)</span> say about the motion of the hand?<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#ra-b-columns-1" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<div class="workspace" data-space="1.3in"></div>
+<div class="autopermalink" aria-hidden="true" data-description="Task 2.4.a"><a tabindex="-1" href="#ra-b-columns" title="Copy heading and permalink for Task 2.4.a" aria-label="Copy heading and permalink for Task 2.4.a">🔗</a></div>
+</article>
+<article class="task exercise-like" id="ra-b-quarter"><h4 class="heading"><span class="codenumber">(b)</span></h4>
+<div class="para" id="ra-b-quarter-1">Let <span class="process-math">\(\vec{e} = (\ell_1\cos\theta_1, \ell_1\sin\theta_1)\)</span> be the position of the elbow. Show that the first column of <span class="process-math">\(J\)</span> is <span class="process-math">\(R(90^\circ)\vec{h}\)</span> and that the second is <span class="process-math">\(R(90^\circ)(\vec{h} - \vec{e})\text{.}\)</span><div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#ra-b-quarter-1" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<div class="workspace" data-space="2.1in"></div>
+<div class="autopermalink" aria-hidden="true" data-description="Task 2.4.b"><a tabindex="-1" href="#ra-b-quarter" title="Copy heading and permalink for Task 2.4.b" aria-label="Copy heading and permalink for Task 2.4.b">🔗</a></div>
+</article>
+<article class="task exercise-like" id="ra-b-circle"><h4 class="heading"><span class="codenumber">(c)</span></h4>
+<div class="para" id="ra-b-circle-1">Why does this make sense? In which direction, and how fast, does the hand move when a single joint turns at <span class="process-math">\(1\)</span> radian per second?<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#ra-b-circle-1" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<div class="workspace" data-space="1.4in"></div>
+<div class="autopermalink" aria-hidden="true" data-description="Task 2.4.c"><a tabindex="-1" href="#ra-b-circle" title="Copy heading and permalink for Task 2.4.c" aria-label="Copy heading and permalink for Task 2.4.c">🔗</a></div>
+</article>
+<article class="task exercise-like" id="ra-b-velocity"><h4 class="heading"><span class="codenumber">(d)</span></h4>
+<div class="para" id="ra-b-velocity-1">Find <span class="process-math">\(J\)</span> by hand at <span class="process-math">\(\theta_1 = 30^\circ\text{,}\)</span> <span class="process-math">\(\theta_2 = 60^\circ\text{.}\)</span> Then find the velocity and the speed of the hand when the shoulder turns at <span class="process-math">\(1\)</span> radian per second and the elbow at <span class="process-math">\(-1\text{.}\)</span> Check with Cell B1.<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#ra-b-velocity-1" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<div id="ra-sage-b-velocity" class="ptx-sagecell sagecell-sage"><script type="text/x-sage"># Cell B1: the velocity of the hand
+w = vector(RDF, [1, -1])     # the joint speeds, in radians per second
+print(J(30, 60).round(1))
+# your turn: complete the line v = with the product of J(30, 60) and w.
+# How: the product of a matrix B and a vector u is typed B*u.
+v =
+print("velocity", [round(c, 1) for c in v], " speed", round(v.norm(), 1))
+</script></div>
+<div class="workspace" data-space="1.4in"></div>
+<div class="autopermalink" aria-hidden="true" data-description="Task 2.4.d"><a tabindex="-1" href="#ra-b-velocity" title="Copy heading and permalink for Task 2.4.d" aria-label="Copy heading and permalink for Task 2.4.d">🔗</a></div>
+</article>
+<article class="task exercise-like" id="ra-b-check"><h4 class="heading"><span class="codenumber">(e)</span></h4>
+<div class="para" id="ra-b-check-1">Cell B2 turns each joint by a tiny angle and divides the change in the position of the hand by that angle. Run it and compare with <span class="process-math">\(J\)</span> from (d). What does it confirm?<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#ra-b-check-1" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<div id="ra-sage-b-derivative" class="ptx-sagecell sagecell-sage"><script type="text/x-sage"># Cell B2: is J really the derivative? Run it as it is.
+h = 0.0001                   # a small angle, in radians
+small = h*180/RDF.pi()       # the same angle in degrees
+print("shoulder:", [round(c, 1) for c in (hand(30 + small, 60) - hand(30, 60))/h])
+print("elbow:   ", [round(c, 1) for c in (hand(30, 60 + small) - hand(30, 60))/h])
+</script></div>
+<div class="workspace" data-space="1.2in"></div>
+<div class="autopermalink" aria-hidden="true" data-description="Task 2.4.e"><a tabindex="-1" href="#ra-b-check" title="Copy heading and permalink for Task 2.4.e" aria-label="Copy heading and permalink for Task 2.4.e">🔗</a></div>
+</article>
+<article class="task exercise-like" id="ra-b-words"><h4 class="heading"><span class="codenumber">(f)</span></h4>
+<div class="para" id="ra-b-words-1">In words: in (d) the speed is exactly <span class="process-math">\(\ell_1\)</span> times <span class="process-math">\(1\)</span> radian per second. What does the forearm do while the joints turn this way?<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#ra-b-words-1" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<div class="workspace" data-space="1.2in"></div>
+<div class="autopermalink" aria-hidden="true" data-description="Task 2.4.f"><a tabindex="-1" href="#ra-b-words" title="Copy heading and permalink for Task 2.4.f" aria-label="Copy heading and permalink for Task 2.4.f">🔗</a></div>
+</article><div class="autopermalink" aria-hidden="true" data-description="Activity 2.4"><a tabindex="-1" href="#ra-q-b" title="Copy heading and permalink for Activity 2.4" aria-label="Copy heading and permalink for Activity 2.4">🔗</a></div>
+</article><div class="autopermalink" aria-hidden="true" data-description="Subsection: Part B: The Jacobian, Column by Column"><a tabindex="-1" href="#ra-part-b" title="Copy heading and permalink for Subsection: Part B: The Jacobian, Column by Column" aria-label="Copy heading and permalink for Subsection: Part B: The Jacobian, Column by Column">🔗</a></div>
+</section>
+<section class="subsection" id="ra-part-c">
+<h2 class="heading hide-type">
+<span class="type">Subsection</span><span class="space heading-divison-mark heading-divison-mark__space"> </span><span class="codenumber"></span><span class="space heading-divison-mark heading-divison-mark__space"> </span><span class="title">Part C: Poses Where the Robot Gets Stuck</span>
+</h2>
+<div class="para" id="ra-part-c-2">At most poses the hand can move in every direction. Here you look for the poses where it cannot.<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#ra-part-c-2" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<article class="activity project-like standalone-printout" id="ra-q-c" data-margins="0.75in 0.75in 0.75in 0.75in"><h3 class="heading">
+<span class="type">Activity</span><span class="space heading-divison-mark heading-divison-mark__space"> </span><span class="codenumber">2.5</span><span class="period heading-divison-mark heading-divison-mark__period">.</span>
+</h3>
+<div class="print-links"><a href="?printpreview=ra-q-c" class="print-link" title="Print preview"><span class="icon material-symbols-outlined" aria-hidden="true">&#xe8ad;</span></a></div>
+<article class="task exercise-like" id="ra-c-determinant"><h4 class="heading"><span class="codenumber">(a)</span></h4>
+<div class="para" id="ra-c-determinant-1">Show that <span class="process-math">\(\det J = \ell_1\ell_2\sin\theta_2\text{.}\)</span> Why is it reasonable that <span class="process-math">\(\theta_1\)</span> does not appear?<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#ra-c-determinant-1" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<div class="workspace" data-space="2in"></div>
+<div class="autopermalink" aria-hidden="true" data-description="Task 2.5.a"><a tabindex="-1" href="#ra-c-determinant" title="Copy heading and permalink for Task 2.5.a" aria-label="Copy heading and permalink for Task 2.5.a">🔗</a></div>
+</article>
+<article class="task exercise-like" id="ra-c-singular"><h4 class="heading"><span class="codenumber">(b)</span></h4>
+<div class="para" id="ra-c-singular-1">For which poses is <span class="process-math">\(J\)</span> not invertible? These are the <dfn class="terminology">singular poses</dfn>. What does the arm look like, and which of them can the real robot reach?<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#ra-c-singular-1" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<div class="workspace" data-space="1.4in"></div>
+<div class="autopermalink" aria-hidden="true" data-description="Task 2.5.b"><a tabindex="-1" href="#ra-c-singular" title="Copy heading and permalink for Task 2.5.b" aria-label="Copy heading and permalink for Task 2.5.b">🔗</a></div>
+</article>
+<article class="task exercise-like" id="ra-c-spaces"><h4 class="heading"><span class="codenumber">(c)</span></h4>
+<div class="para" id="ra-c-spaces-1">Write down <span class="process-math">\(J\)</span> for this robot at <span class="process-math">\(\theta_1 = \theta_2 = 0\text{.}\)</span> Find its rank, a basis for <span class="process-math">\(\operatorname{Col} J\)</span> and a basis for <span class="process-math">\(\operatorname{Nul} J\text{.}\)</span><div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#ra-c-spaces-1" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<div class="workspace" data-space="2in"></div>
+<div class="autopermalink" aria-hidden="true" data-description="Task 2.5.c"><a tabindex="-1" href="#ra-c-spaces" title="Copy heading and permalink for Task 2.5.c" aria-label="Copy heading and permalink for Task 2.5.c">🔗</a></div>
+</article>
+<article class="task exercise-like" id="ra-c-meaning"><h4 class="heading"><span class="codenumber">(d)</span></h4>
+<div class="para" id="ra-c-meaning-1">Interpret (c). Which hand velocities are possible at this pose, and which direction is impossible? What does the vector in <span class="process-math">\(\operatorname{Nul} J\)</span> tell the two motors to do, and what happens to the hand?<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#ra-c-meaning-1" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<div class="workspace" data-space="1.8in"></div>
+<div class="autopermalink" aria-hidden="true" data-description="Task 2.5.d"><a tabindex="-1" href="#ra-c-meaning" title="Copy heading and permalink for Task 2.5.d" aria-label="Copy heading and permalink for Task 2.5.d">🔗</a></div>
+</article>
+<article class="task exercise-like" id="ra-c-own"><h4 class="heading"><span class="codenumber">(e)</span></h4>
+<div class="para" id="ra-c-own-1">
+<em class="emphasis">Your choice.</em> Keep the arm straight (<span class="process-math">\(\theta_2 = 0\)</span>) and choose another multiple of <span class="process-math">\(30^\circ\)</span> for <span class="process-math">\(\theta_1\text{.}\)</span> Complete Cell C1 to find the two bases. Which space is the same as in (c), and which has changed? Why?<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#ra-c-own-1" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<div id="ra-sage-c" class="ptx-sagecell sagecell-sage"><script type="text/x-sage"># Cell C1: a straight arm, with exact arithmetic
+t = 30                       # your choice: a multiple of 30, in degrees
+c, s = AA(cos(pi*t/180)), AA(sin(pi*t/180))
+K = matrix(AA, [[-400*s, -175*s], [400*c, 175*c]])     # J at theta1 = t, theta2 = 0
+# your turn: print a basis of the column space of K, then of its null space.
+# How: for a matrix B the bases are
+#     B.column_space().basis()
+#     B.right_kernel().basis()
+</script></div>
+<div class="workspace" data-space="1.4in"></div>
+<div class="autopermalink" aria-hidden="true" data-description="Task 2.5.e"><a tabindex="-1" href="#ra-c-own" title="Copy heading and permalink for Task 2.5.e" aria-label="Copy heading and permalink for Task 2.5.e">🔗</a></div>
+</article>
+<article class="task exercise-like" id="ra-c-words"><h4 class="heading"><span class="codenumber">(f)</span></h4>
+<div class="para" id="ra-c-words-1">In words: hold your own arm out straight in front of you. Which motion of your hand can your shoulder and elbow not start at that moment? What has the robot lost at a singular pose?<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#ra-c-words-1" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<div class="workspace" data-space="1.4in"></div>
+<div class="autopermalink" aria-hidden="true" data-description="Task 2.5.f"><a tabindex="-1" href="#ra-c-words" title="Copy heading and permalink for Task 2.5.f" aria-label="Copy heading and permalink for Task 2.5.f">🔗</a></div>
+</article><div class="autopermalink" aria-hidden="true" data-description="Activity 2.5"><a tabindex="-1" href="#ra-q-c" title="Copy heading and permalink for Activity 2.5" aria-label="Copy heading and permalink for Activity 2.5">🔗</a></div>
+</article><div class="autopermalink" aria-hidden="true" data-description="Subsection: Part C: Poses Where the Robot Gets Stuck"><a tabindex="-1" href="#ra-part-c" title="Copy heading and permalink for Subsection: Part C: Poses Where the Robot Gets Stuck" aria-label="Copy heading and permalink for Subsection: Part C: Poses Where the Robot Gets Stuck">🔗</a></div>
+</section>
+<section class="subsection" id="ra-part-d">
+<h2 class="heading hide-type">
+<span class="type">Subsection</span><span class="space heading-divison-mark heading-divison-mark__space"> </span><span class="codenumber"></span><span class="space heading-divison-mark heading-divison-mark__space"> </span><span class="title">Part D: Fast or Agile?</span>
+</h2>
+<div class="para" id="ra-part-d-2">When the joint speeds range over the square <span class="process-math">\(0 \leq \omega_1 \leq 1\text{,}\)</span> <span class="process-math">\(0 \leq
+\omega_2 \leq 1\text{,}\)</span> the matrix <span class="process-math">\(J\)</span> sends the square to a parallelogram of hand velocities.<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#ra-part-d-2" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<figure class="figure figure-like" id="ra-fig-poses"><div class="image-box" style="width: 98%; margin-left: 1%; margin-right: 1%;">
+<div class="ChemAccess-element" data-src="generated/prefigure/pf-ra-poses-diagcess.svg" data-cml="generated/prefigure/pf-ra-poses-annotations.xml"></div>
+<details class="instructions diagcess__instructions"><summary>Diagram Exploration Keyboard Controls</summary><div class="diagcess-navigation-controls"><table>
+<thead><tr>
+<th>Key</th>
+<th>Action</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>Enter, A</td>
+<td>Activate keyboard driven exploration</td>
+</tr>
+<tr>
+<td>B</td>
+<td>Activate menu driven exploration</td>
+</tr>
+<tr>
+<td>Escape</td>
+<td>Leave exploration mode</td>
+</tr>
+<tr>
+<td>Cursor down</td>
+<td>Explore next lower level</td>
+</tr>
+<tr>
+<td>Cursor up</td>
+<td>Explore next upper level</td>
+</tr>
+<tr>
+<td>Cursor right</td>
+<td>Explore next element on level</td>
+</tr>
+<tr>
+<td>Cursor left</td>
+<td>Explore previous element on level</td>
+</tr>
+<tr>
+<td>X</td>
+<td>Toggle expert mode</td>
+</tr>
+<tr>
+<td>W</td>
+<td>Extra details if available</td>
+</tr>
+<tr>
+<td>Space</td>
+<td>Repeat speech</td>
+</tr>
+<tr>
+<td>M</td>
+<td>Activate step magnification</td>
+</tr>
+<tr>
+<td>Comma</td>
+<td>Activate direct magnification</td>
+</tr>
+<tr>
+<td>N</td>
+<td>Deactivate magnification</td>
+</tr>
+<tr>
+<td>Z</td>
+<td>Toggle subtitles</td>
+</tr>
+<tr>
+<td>C</td>
+<td>Cycle contrast settings</td>
+</tr>
+<tr>
+<td>T</td>
+<td>Monochrome colours</td>
+</tr>
+<tr>
+<td>L</td>
+<td>Toggle language (if available)</td>
+</tr>
+<tr>
+<td>K</td>
+<td>Kill current sound</td>
+</tr>
+<tr>
+<td>Y</td>
+<td>Stop sound output</td>
+</tr>
+<tr>
+<td>O</td>
+<td>Start and stop sonification</td>
+</tr>
+<tr>
+<td>P</td>
+<td>Repeat sonification output</td>
+</tr>
+</tbody>
+</table></div></details>
+</div>
+<figcaption><span class="type">Figure</span><span class="space heading-divison-mark heading-divison-mark__space"> </span><span class="codenumber">2.6<span class="period heading-divison-mark heading-divison-mark__period">.</span></span><span class="space heading-divison-mark heading-divison-mark__space"> </span>The parallelogram of hand velocities at three elbow angles. Its sides are the columns of <span class="process-math">\(J\text{:}\)</span> the velocity of the hand when only the shoulder turns (olive), and when only the elbow turns (wine).<div class="autopermalink" aria-hidden="true" data-description="Figure 2.6"><a tabindex="-1" href="#ra-fig-poses" title="Copy heading and permalink for Figure 2.6" aria-label="Copy heading and permalink for Figure 2.6">🔗</a></div></figcaption>
+</figure>
+<article class="activity project-like standalone-printout" id="ra-q-d" data-margins="0.75in 0.75in 0.75in 0.75in"><h3 class="heading">
+<span class="type">Activity</span><span class="space heading-divison-mark heading-divison-mark__space"> </span><span class="codenumber">2.7</span><span class="period heading-divison-mark heading-divison-mark__period">.</span>
+</h3>
+<div class="print-links"><a href="?printpreview=ra-q-d" class="print-link" title="Print preview"><span class="icon material-symbols-outlined" aria-hidden="true">&#xe8ad;</span></a></div>
+<article class="task exercise-like" id="ra-d-area"><h4 class="heading"><span class="codenumber">(a)</span></h4>
+<div class="para" id="ra-d-area-1">What is the area of this parallelogram? Use <span class="process-math">\(\det J = \ell_1\ell_2\sin\theta_2\text{,}\)</span> which Part C proves.<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#ra-d-area-1" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<div class="workspace" data-space="1in"></div>
+<div class="autopermalink" aria-hidden="true" data-description="Task 2.7.a"><a tabindex="-1" href="#ra-d-area" title="Copy heading and permalink for Task 2.7.a" aria-label="Copy heading and permalink for Task 2.7.a">🔗</a></div>
+</article>
+<article class="task exercise-like" id="ra-d-manipulability"><h4 class="heading"><span class="codenumber">(b)</span></h4>
+<div class="para" id="ra-d-manipulability-1">Engineers call <span class="process-math">\(|\det J|\)</span> the <dfn class="terminology">manipulability</dfn> of the pose <a href="proj-robot-arms.html#ra-ref-yoshikawa" class="xref" data-knowl="./knowl/xref/ra-ref-yoshikawa.html" data-reveal-label="Reveal" data-close-label="Close" title="Bibliographic Entry 2: Manipulability of robotic mechanisms">[2]</a>. At which elbow angles is it largest, and what is its largest value for this robot?<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#ra-d-manipulability-1" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<div class="workspace" data-space="1in"></div>
+<div class="autopermalink" aria-hidden="true" data-description="Task 2.7.b"><a tabindex="-1" href="#ra-d-manipulability" title="Copy heading and permalink for Task 2.7.b" aria-label="Copy heading and permalink for Task 2.7.b">🔗</a></div>
+</article>
+<article class="task exercise-like" id="ra-d-datasheet"><h4 class="heading"><span class="codenumber">(c)</span></h4>
+<div class="para" id="ra-d-datasheet-1">The data sheet says that the hand reaches <span class="process-math">\(7200\)</span> mm/s when both joints move. Convert <span class="process-math">\(720^\circ\)</span> per second to radians per second, and find the speed of the hand when the arm is straight and both joints turn at full speed in the same direction. Compare.<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#ra-d-datasheet-1" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<div class="workspace" data-space="1.5in"></div>
+<div class="autopermalink" aria-hidden="true" data-description="Task 2.7.c"><a tabindex="-1" href="#ra-d-datasheet" title="Copy heading and permalink for Task 2.7.c" aria-label="Copy heading and permalink for Task 2.7.c">🔗</a></div>
+</article>
+<article class="task exercise-like" id="ra-d-table"><h4 class="heading"><span class="codenumber">(d)</span></h4>
+<div class="para" id="ra-d-table-1">Complete Cell D1, which lets both joints turn at full speed at five elbow angles. At which angle is the hand fastest, and at which is <span class="process-math">\(|\det J|\)</span> largest?<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#ra-d-table-1" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<div id="ra-sage-d" class="ptx-sagecell sagecell-sage"><script type="text/x-sage"># Cell D1: speed and manipulability
+w = vector(RDF, [rad(720), rad(720)])        # both joints at full speed
+for t in [0, 30, 60, 90, 120]:
+    # your turn: complete the line v = with the product of J(0, t) and w.
+    # How: the product of a matrix B and a vector u is typed B*u.
+    v =
+    print("elbow", t, " speed", round(v.norm()), " |det J|", round(abs(J(0, t).det())))
+</script></div>
+<div class="workspace" data-space="0.7in"></div>
+<div class="autopermalink" aria-hidden="true" data-description="Task 2.7.d"><a tabindex="-1" href="#ra-d-table" title="Copy heading and permalink for Task 2.7.d" aria-label="Copy heading and permalink for Task 2.7.d">🔗</a></div>
+</article>
+<article class="task exercise-like" id="ra-d-why"><h4 class="heading"><span class="codenumber">(e)</span></h4>
+<div class="para" id="ra-d-why-1">The fastest pose is singular. Use the lengths and the directions of the columns of <span class="process-math">\(J\)</span> to explain why this is not a coincidence.<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#ra-d-why-1" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<div class="workspace" data-space="1.2in"></div>
+<div class="autopermalink" aria-hidden="true" data-description="Task 2.7.e"><a tabindex="-1" href="#ra-d-why" title="Copy heading and permalink for Task 2.7.e" aria-label="Copy heading and permalink for Task 2.7.e">🔗</a></div>
+</article>
+<article class="task exercise-like" id="ra-d-own"><h4 class="heading"><span class="codenumber">(f)</span></h4>
+<div class="para" id="ra-d-own-1">
+<em class="emphasis">Your choice.</em> The same data sheet lists two larger robots, each with a top speed of <span class="process-math">\(7800\)</span> mm/s. Choose one and test the claim as in (c): the RH-6CH60 has lengths <span class="process-math">\(325\)</span> and <span class="process-math">\(275\)</span> mm and joint speeds of <span class="process-math">\(420^\circ\)</span> and <span class="process-math">\(720^\circ\)</span> per second; the RH-6CH70 has lengths <span class="process-math">\(425\)</span> and <span class="process-math">\(275\)</span> mm and joint speeds of <span class="process-math">\(360^\circ\)</span> and <span class="process-math">\(720^\circ\)</span> per second.<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#ra-d-own-1" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<div class="workspace" data-space="1.5in"></div>
+<div class="autopermalink" aria-hidden="true" data-description="Task 2.7.f"><a tabindex="-1" href="#ra-d-own" title="Copy heading and permalink for Task 2.7.f" aria-label="Copy heading and permalink for Task 2.7.f">🔗</a></div>
+</article>
+<article class="task exercise-like" id="ra-d-words"><h4 class="heading"><span class="codenumber">(g)</span></h4>
+<div class="para" id="ra-d-words-1">In words: give one task for which you would want the fast pose, and one for which you would want the agile pose.<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#ra-d-words-1" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<div class="workspace" data-space="1in"></div>
+<div class="autopermalink" aria-hidden="true" data-description="Task 2.7.g"><a tabindex="-1" href="#ra-d-words" title="Copy heading and permalink for Task 2.7.g" aria-label="Copy heading and permalink for Task 2.7.g">🔗</a></div>
+</article><div class="autopermalink" aria-hidden="true" data-description="Activity 2.7"><a tabindex="-1" href="#ra-q-d" title="Copy heading and permalink for Activity 2.7" aria-label="Copy heading and permalink for Activity 2.7">🔗</a></div>
+</article><div class="autopermalink" aria-hidden="true" data-description="Subsection: Part D: Fast or Agile?"><a tabindex="-1" href="#ra-part-d" title="Copy heading and permalink for Subsection: Part D: Fast or Agile?" aria-label="Copy heading and permalink for Subsection: Part D: Fast or Agile?">🔗</a></div>
+</section>
+<section class="subsection" id="ra-part-e">
+<h2 class="heading hide-type">
+<span class="type">Subsection</span><span class="space heading-divison-mark heading-divison-mark__space"> </span><span class="codenumber"></span><span class="space heading-divison-mark heading-divison-mark__space"> </span><span class="title">Part E: Driving the Hand</span>
+</h2>
+<div class="para" id="ra-part-e-2">In practice we know the velocity <span class="process-math">\(\vec{v}\)</span> we want for the hand, and we must find the joint speeds. When <span class="process-math">\(J\)</span> is invertible, <span class="process-math">\(\vec{\omega} = J^{-1}\vec{v}\text{.}\)</span><div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#ra-part-e-2" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<article class="activity project-like standalone-printout" id="ra-q-e" data-margins="0.75in 0.75in 0.75in 0.75in"><h3 class="heading">
+<span class="type">Activity</span><span class="space heading-divison-mark heading-divison-mark__space"> </span><span class="codenumber">2.8</span><span class="period heading-divison-mark heading-divison-mark__period">.</span>
+</h3>
+<div class="print-links"><a href="?printpreview=ra-q-e" class="print-link" title="Print preview"><span class="icon material-symbols-outlined" aria-hidden="true">&#xe8ad;</span></a></div>
+<article class="task exercise-like" id="ra-e-inverse"><h4 class="heading"><span class="codenumber">(a)</span></h4>
+<div class="para" id="ra-e-inverse-1">For this robot at <span class="process-math">\(\theta_1 = 0\text{,}\)</span> <span class="process-math">\(\theta_2 = 90^\circ\text{,}\)</span> write down <span class="process-math">\(J\)</span> and find <span class="process-math">\(J^{-1}\)</span> with the formula for the inverse of a <span class="process-math">\(2 \times 2\)</span> matrix. Which joint speeds move the hand at <span class="process-math">\(500\)</span> mm/s in the positive <span class="process-math">\(x\)</span> direction? In the positive <span class="process-math">\(y\)</span> direction?<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#ra-e-inverse-1" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<div class="workspace" data-space="2.3in"></div>
+<div class="autopermalink" aria-hidden="true" data-description="Task 2.8.a"><a tabindex="-1" href="#ra-e-inverse" title="Copy heading and permalink for Task 2.8.a" aria-label="Copy heading and permalink for Task 2.8.a">🔗</a></div>
+</article>
+<article class="task exercise-like" id="ra-e-predict"><h4 class="heading"><span class="codenumber">(b)</span></h4>
+<div class="para" id="ra-e-predict-1">For a general pose, every entry of <span class="process-math">\(J^{-1}\)</span> contains the factor <span class="process-math">\(\frac{1}{\ell_1\ell_2\sin\theta_2}\text{.}\)</span> What does this predict about the joint speeds near the straight pose <span class="process-math">\(\theta_2 = 0\text{?}\)</span><div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#ra-e-predict-1" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<div class="workspace" data-space="1.1in"></div>
+<div class="autopermalink" aria-hidden="true" data-description="Task 2.8.b"><a tabindex="-1" href="#ra-e-predict" title="Copy heading and permalink for Task 2.8.b" aria-label="Copy heading and permalink for Task 2.8.b">🔗</a></div>
+</article>
+<article class="task exercise-like" id="ra-e-table"><h4 class="heading"><span class="codenumber">(c)</span></h4>
+<div class="para" id="ra-e-table-1">Complete Cell E1. It finds the joint speeds that move the hand straight away from the shoulder at <span class="process-math">\(500\)</span> mm/s, for six elbow angles. At which of them can the real robot do it? Its joints turn at up to <span class="process-math">\(720^\circ\)</span> per second.<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#ra-e-table-1" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<div id="ra-sage-e-table" class="ptx-sagecell sagecell-sage"><script type="text/x-sage"># Cell E1: joint speeds for a given hand velocity
+for t in [90, 60, 30, 10, 5, 1]:
+    h = hand(0, t)
+    v = 500*h/h.norm()       # 500 mm/s, directed away from the shoulder
+    # your turn: complete the line w = with the inverse of J(0, t) times v.
+    # How: the inverse of a matrix B times a vector u is typed B.inverse()*u.
+    w =
+    print("elbow", t, " det", round(J(0, t).det()), " joint speeds", [round(c*180/pi.n()) for c in w])
+</script></div>
+<div class="workspace" data-space="0.9in"></div>
+<div class="autopermalink" aria-hidden="true" data-description="Task 2.8.c"><a tabindex="-1" href="#ra-e-table" title="Copy heading and permalink for Task 2.8.c" aria-label="Copy heading and permalink for Task 2.8.c">🔗</a></div>
+</article>
+<article class="task exercise-like" id="ra-e-simulation"><h4 class="heading"><span class="codenumber">(d)</span></h4>
+<div class="para" id="ra-e-simulation-1">Cell E2 drives the hand along the <span class="process-math">\(x\)</span>-axis at a steady <span class="process-math">\(500\)</span> mm/s, from <span class="process-math">\(x
+= 250\)</span> toward the edge of its reach at <span class="process-math">\(x = 400\text{.}\)</span> Each line shows <span class="process-math">\(x\text{,}\)</span> the elbow angle, <span class="process-math">\(\det J\text{,}\)</span> and the two joint speeds in degrees per second. Describe what happens to the last three. At about which <span class="process-math">\(x\)</span> does the elbow first need more than <span class="process-math">\(720^\circ\)</span> per second?<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#ra-e-simulation-1" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<div id="ra-sage-e-simulation" class="ptx-sagecell sagecell-sage"><script type="text/x-sage"># Cell E2: a simulation. Run it as it is.
+def pose(x):                 # the angles that put the hand at (x, 0)
+    t2 = arccos(RDF(x^2 - l1^2 - l2^2)/(2*l1*l2))
+    t1 = -arctan2(l2*sin(t2), l1 + l2*cos(t2))
+    return t1*180/RDF.pi(), t2*180/RDF.pi()
+
+v = vector(RDF, [500, 0])
+dt = 0.0005                  # the time step, in seconds
+t1, t2 = pose(250)
+for step in range(597):
+    w = J(t1, t2).solve_right(v)*180/RDF.pi()
+    if step % 60 == 0 or step > 540 and step % 8 == 0:
+        print("x", round(hand(t1, t2)[0], 1), " elbow", round(t2, 1),
+              " det", round(J(t1, t2).det()), " speeds", [round(c) for c in w])
+    t1, t2 = t1 + w[0]*dt, t2 + w[1]*dt
+</script></div>
+<div class="workspace" data-space="1.9in"></div>
+<div class="autopermalink" aria-hidden="true" data-description="Task 2.8.d"><a tabindex="-1" href="#ra-e-simulation" title="Copy heading and permalink for Task 2.8.d" aria-label="Copy heading and permalink for Task 2.8.d">🔗</a></div>
+</article>
+<article class="task exercise-like" id="ra-e-edge"><h4 class="heading"><span class="codenumber">(e)</span></h4>
+<div class="para" id="ra-e-edge-1">The simulation stops just short of <span class="process-math">\(x = 400\text{.}\)</span> Use the matrix <span class="process-math">\(J\)</span> at <span class="process-math">\(\theta_1 = \theta_2 = 0\)</span> to explain why, at <span class="process-math">\(x = 400\text{,}\)</span> no choice of joint speeds keeps the hand moving outward.<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#ra-e-edge-1" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<div class="workspace" data-space="1.9in"></div>
+<div class="autopermalink" aria-hidden="true" data-description="Task 2.8.e"><a tabindex="-1" href="#ra-e-edge" title="Copy heading and permalink for Task 2.8.e" aria-label="Copy heading and permalink for Task 2.8.e">🔗</a></div>
+</article>
+<article class="task exercise-like" id="ra-e-words"><h4 class="heading"><span class="codenumber">(f)</span></h4>
+<div class="para" id="ra-e-words-1">In words: could better software solve this problem? What can a robot’s controller do about it?<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#ra-e-words-1" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<div class="workspace" data-space="1.3in"></div>
+<div class="autopermalink" aria-hidden="true" data-description="Task 2.8.f"><a tabindex="-1" href="#ra-e-words" title="Copy heading and permalink for Task 2.8.f" aria-label="Copy heading and permalink for Task 2.8.f">🔗</a></div>
+</article><div class="autopermalink" aria-hidden="true" data-description="Activity 2.8"><a tabindex="-1" href="#ra-q-e" title="Copy heading and permalink for Activity 2.8" aria-label="Copy heading and permalink for Activity 2.8">🔗</a></div>
+</article><div class="autopermalink" aria-hidden="true" data-description="Subsection: Part E: Driving the Hand"><a tabindex="-1" href="#ra-part-e" title="Copy heading and permalink for Subsection: Part E: Driving the Hand" aria-label="Copy heading and permalink for Subsection: Part E: Driving the Hand">🔗</a></div>
+</section>
+<section class="subsection" id="ra-finish">
+<h2 class="heading hide-type">
+<span class="type">Subsection</span><span class="space heading-divison-mark heading-divison-mark__space"> </span><span class="codenumber"></span><span class="space heading-divison-mark heading-divison-mark__space"> </span><span class="title">Finish Together: Can the Robot Do the Job?</span>
+</h2>
+<div class="para" id="ra-finish-2">A customer wants the hand to move straight away from the shoulder at <span class="process-math">\(500\)</span> mm/s as it passes a point <span class="process-math">\(395\)</span> mm from the shoulder, to drop parts into a tray. The joints turn at up to <span class="process-math">\(720^\circ\)</span> per second.<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#ra-finish-2" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<div id="ra-sage-f" class="ptx-sagecell sagecell-sage"><script type="text/x-sage"># Cell F1: run it as it is.
+for x in [300, 350, 380, 390, 395, 400]:
+    t1, t2 = pose(x) if x < 400 else (0, 0)
+    K = J(t1, t2)
+    if x < 400:
+        need = max(abs(c) for c in K.solve_right(vector(RDF, [500, 0])))*180/RDF.pi()
+        need = str(round(need)) + " degrees per second"
+    else:
+        need = "no joint speeds work"
+    print("distance", x, " rank", 2 if x < 400 else 1, " |det J|", round(abs(K.det())), " fastest joint:", need)
+</script></div>
+<article class="activity project-like standalone-printout" id="ra-q-finish" data-margins="0.75in 0.75in 0.75in 0.75in"><h3 class="heading">
+<span class="type">Activity</span><span class="space heading-divison-mark heading-divison-mark__space"> </span><span class="codenumber">2.9</span><span class="period heading-divison-mark heading-divison-mark__period">.</span>
+</h3>
+<div class="print-links"><a href="?printpreview=ra-q-finish" class="print-link" title="Print preview"><span class="icon material-symbols-outlined" aria-hidden="true">&#xe8ad;</span></a></div>
+<article class="task exercise-like" id="ra-f-decide"><h4 class="heading"><span class="codenumber">(a)</span></h4>
+<div class="para" id="ra-f-decide-1">Run Cell E2 and then Cell F1. Can the robot do this job? Which number in the table decides it?<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#ra-f-decide-1" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<div class="workspace" data-space="1in"></div>
+<div class="autopermalink" aria-hidden="true" data-description="Task 2.9.a"><a tabindex="-1" href="#ra-f-decide" title="Copy heading and permalink for Task 2.9.a" aria-label="Copy heading and permalink for Task 2.9.a">🔗</a></div>
+</article>
+<article class="task exercise-like" id="ra-f-change"><h4 class="heading"><span class="codenumber">(b)</span></h4>
+<div class="para" id="ra-f-change-1">Suggest two different changes that would make the job possible, and support one of them with a number.<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#ra-f-change-1" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<div class="workspace" data-space="1.5in"></div>
+<div class="autopermalink" aria-hidden="true" data-description="Task 2.9.b"><a tabindex="-1" href="#ra-f-change" title="Copy heading and permalink for Task 2.9.b" aria-label="Copy heading and permalink for Task 2.9.b">🔗</a></div>
+</article>
+<article class="task exercise-like" id="ra-f-report"><h4 class="heading"><span class="codenumber">(c)</span></h4>
+<div class="para" id="ra-f-report-1">Write one paragraph to the customer, who is an engineer but has not studied this robot. Use a result from at least two of Parts A to E, and say what the rank of <span class="process-math">\(J\text{,}\)</span> the space <span class="process-math">\(\operatorname{Col} J\)</span> and the number <span class="process-math">\(|\det J|\)</span> tell her about a pose.<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#ra-f-report-1" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<div class="workspace" data-space="2.6in"></div>
+<div class="autopermalink" aria-hidden="true" data-description="Task 2.9.c"><a tabindex="-1" href="#ra-f-report" title="Copy heading and permalink for Task 2.9.c" aria-label="Copy heading and permalink for Task 2.9.c">🔗</a></div>
+</article><div class="autopermalink" aria-hidden="true" data-description="Activity 2.9"><a tabindex="-1" href="#ra-q-finish" title="Copy heading and permalink for Activity 2.9" aria-label="Copy heading and permalink for Activity 2.9">🔗</a></div>
+</article><div class="autopermalink" aria-hidden="true" data-description="Subsection: Finish Together: Can the Robot Do the Job?"><a tabindex="-1" href="#ra-finish" title="Copy heading and permalink for Subsection: Finish Together: Can the Robot Do the Job?" aria-label="Copy heading and permalink for Subsection: Finish Together: Can the Robot Do the Job?">🔗</a></div>
+</section>
+<section class="subsection" id="ra-hand-in">
+<h2 class="heading hide-type">
+<span class="type">Subsection</span><span class="space heading-divison-mark heading-divison-mark__space"> </span><span class="codenumber"></span><span class="space heading-divison-mark heading-divison-mark__space"> </span><span class="title">Hand In Your Work</span>
+</h2>
+<div class="para logical" id="ra-hand-in-2">
+<ol class="decimal" id="ra-hand-in-steps">
+<li id="ra-hand-in-steps-1">
+<div class="para" id="ra-hand-in-steps-1-1">Check that every part has a second member’s initials, and that everyone has signed the cover.<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#ra-hand-in-steps-1-1" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<div class="autopermalink" aria-hidden="true" data-description="Item 1"><a tabindex="-1" href="#ra-hand-in-steps-1" title="Copy heading and permalink for Item 1" aria-label="Copy heading and permalink for Item 1">🔗</a></div>
+</li>
+<li id="ra-hand-in-steps-2">
+<div class="para" id="ra-hand-in-steps-2-1">Scan all the pages of the packet, in order, into one PDF.<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#ra-hand-in-steps-2-1" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<div class="autopermalink" aria-hidden="true" data-description="Item 2"><a tabindex="-1" href="#ra-hand-in-steps-2" title="Copy heading and permalink for Item 2" aria-label="Copy heading and permalink for Item 2">🔗</a></div>
+</li>
+<li id="ra-hand-in-steps-3">
+<div class="para" id="ra-hand-in-steps-3-1">One member uploads the PDF to Gradescope and adds the other members to the submission. Everyone in the group then sees the same mark and the same comments.<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#ra-hand-in-steps-3-1" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<div class="autopermalink" aria-hidden="true" data-description="Item 3"><a tabindex="-1" href="#ra-hand-in-steps-3" title="Copy heading and permalink for Item 3" aria-label="Copy heading and permalink for Item 3">🔗</a></div>
+</li>
+</ol>
+<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#ra-hand-in-2" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<div class="autopermalink" aria-hidden="true" data-description="Subsection: Hand In Your Work"><a tabindex="-1" href="#ra-hand-in" title="Copy heading and permalink for Subsection: Hand In Your Work" aria-label="Copy heading and permalink for Subsection: Hand In Your Work">🔗</a></div>
+</section>
+<section class="subsection" id="ra-further">
+<h2 class="heading hide-type">
+<span class="type">Subsection</span><span class="space heading-divison-mark heading-divison-mark__space"> </span><span class="codenumber"></span><span class="space heading-divison-mark heading-divison-mark__space"> </span><span class="title">Going Further (Not Graded)</span>
+</h2>
+<div class="para" id="ra-further-2">A picture you can move. Watch the parallelogram of hand velocities collapse as the elbow angle approaches <span class="process-math">\(0\text{.}\)</span><div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#ra-further-2" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<div id="ra-sage-picture" class="ptx-sagecell sagecell-sage"><script type="text/x-sage"># Cell G1: move the two sliders
+def picture(t1, t2):
+    e = vector(RDF, [l1*cos(rad(t1)), l1*sin(rad(t1))])
+    h = hand(t1, t2)
+    a, b = 0.25*J(t1, t2).column(0), 0.25*J(t1, t2).column(1)
+    G = circle((0, 0), l1 + l2, color='gray') + circle((0, 0), l1 - l2, color='gray')
+    G += polygon([h, h + a, h + a + b, h + b], color='#DDE2CF')
+    G += arrow(h, h + a, color='#4A5D23') + arrow(h, h + b, color='#5E011C')
+    G += line([(0, 0), e, h], thickness=4, color='black')
+    return G + point([(0, 0), e, h], size=50, color='black')
+
+@interact
+def _(theta1=slider(-132, 132, 1, default=30), theta2=slider(-141, 141, 1, default=60)):
+    print("det J =", round(J(theta1, theta2).det()))
+    picture(theta1, theta2).show(aspect_ratio=1, axes=False, figsize=5,
+                                 xmin=-560, xmax=560, ymin=-560, ymax=560)
+</script></div>
+<div class="para" id="ra-further-4">A third joint. Give the arm a third link of length <span class="process-math">\(\ell_3 = 100\)</span> mm with its own angle <span class="process-math">\(\theta_3\text{,}\)</span> like your shoulder, elbow and wrist. Now <span class="process-math">\(J\)</span> is a <span class="process-math">\(2 \times
+3\)</span> matrix. Why does <span class="process-math">\(\operatorname{Nul} J\)</span> contain nonzero vectors at every pose? Cell G2 moves the joints in many small steps, always in the direction of a vector in <span class="process-math">\(\operatorname{Nul} J\text{.}\)</span> What happens to the hand? Try it with your own arm, with your hand flat on a table.<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#ra-further-4" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<div id="ra-sage-third" class="ptx-sagecell sagecell-sage"><script type="text/x-sage"># Cell G2: the arm moves while the hand stays in place
+l3 = 100
+def joints(t):               # the elbow, the wrist and the hand; angles in radians
+    a1, a2, a3 = t[0], t[0] + t[1], t[0] + t[1] + t[2]
+    p1 = vector(RDF, [l1*cos(a1), l1*sin(a1)])
+    p2 = p1 + vector(RDF, [l2*cos(a2), l2*sin(a2)])
+    return p1, p2, p2 + vector(RDF, [l3*cos(a3), l3*sin(a3)])
+
+def J3(t):                   # column i is (hand - joint i), turned by 90 degrees
+    p1, p2, p3 = joints(t)
+    cols = [p3, p3 - p1, p3 - p2]
+    return matrix(RDF, [[-c[1] for c in cols], [c[0] for c in cols]])
+
+t = vector(RDF, [rad(20), rad(50), rad(40)])
+for step in range(1501):
+    A = J3(t)
+    n = A.row(0).cross_product(A.row(1))      # a vector in the null space of A
+    if step % 250 == 0:
+        print("angles", [round(c*180/pi.n()) for c in t], " hand", [round(c, 1) for c in joints(t)[2]])
+    t = t + 0.001*n/n.norm()
+</script></div>
+<div class="autopermalink" aria-hidden="true" data-description="Subsection: Going Further (Not Graded)"><a tabindex="-1" href="#ra-further" title="Copy heading and permalink for Subsection: Going Further (Not Graded)" aria-label="Copy heading and permalink for Subsection: Going Further (Not Graded)">🔗</a></div>
+</section>
+<section class="references" id="ra-references">
+<h2 class="heading hide-type">
+<span class="type">References</span><span class="space heading-divison-mark heading-divison-mark__space"> </span><span class="codenumber"></span><span class="space heading-divison-mark heading-divison-mark__space"> </span><span class="title">References</span>
+</h2>
+<article class="bib" id="ra-ref-spec"><div class="bibitem">[1]</div>
+<div class="bibentry">Mitsubishi Electric, <i>Industrial Robots RH-3CH40/6CH60/6CH70</i>, specification sheet L-VH-03034.</div>
+<div class="autopermalink" aria-hidden="true" data-description="Bibliographic Entry 1: Industrial Robots RH-3CH40/6CH60/6CH70"><a tabindex="-1" href="#ra-ref-spec" title="Copy heading and permalink for Bibliographic Entry 1: Industrial Robots RH-3CH40/6CH60/6CH70" aria-label="Copy heading and permalink for Bibliographic Entry 1: Industrial Robots RH-3CH40/6CH60/6CH70">🔗</a></div>
+</article>
+<article class="bib" id="ra-ref-yoshikawa"><div class="bibitem">[2]</div>
+<div class="bibentry">T. Yoshikawa, <i>Manipulability of robotic mechanisms</i>, The International Journal of Robotics Research 4 (1985), no. 2, 3–9.</div>
+<div class="autopermalink" aria-hidden="true" data-description="Bibliographic Entry 2: Manipulability of robotic mechanisms"><a tabindex="-1" href="#ra-ref-yoshikawa" title="Copy heading and permalink for Bibliographic Entry 2: Manipulability of robotic mechanisms" aria-label="Copy heading and permalink for Bibliographic Entry 2: Manipulability of robotic mechanisms">🔗</a></div>
+</article>
+<article class="bib" id="ra-ref-lynch"><div class="bibitem">[3]</div>
+<div class="bibentry">K. M. Lynch and F. C. Park, <i>Modern Robotics: Mechanics, Planning, and Control</i>, Cambridge University Press, 2017, Chapters 4 to 6. Free preprint at <a class="external" href="http://modernrobotics.org" target="_blank">modernrobotics.org</a>.</div>
+<div class="autopermalink" aria-hidden="true" data-description="Bibliographic Entry 3: Modern Robotics: Mechanics, Planning, and Control"><a tabindex="-1" href="#ra-ref-lynch" title="Copy heading and permalink for Bibliographic Entry 3: Modern Robotics: Mechanics, Planning, and Control" aria-label="Copy heading and permalink for Bibliographic Entry 3: Modern Robotics: Mechanics, Planning, and Control">🔗</a></div>
+</article><div class="autopermalink" aria-hidden="true" data-description="References: References"><a tabindex="-1" href="#ra-references" title="Copy heading and permalink for References: References" aria-label="Copy heading and permalink for References: References">🔗</a></div>
+</section><div class="autopermalink" aria-hidden="true" data-description="Section 2: Robot Arms"><a tabindex="-1" href="#proj-robot-arms" title="Copy heading and permalink for Section 2: Robot Arms" aria-label="Copy heading and permalink for Section 2: Robot Arms">🔗</a></div>
+</section>
+</div>
+<div id="ptx-content-footer" class="ptx-content-footer">
+<a class="previous-button button" href="proj-counting-walks.html" title="Previous"><span class="icon material-symbols-outlined" aria-hidden="true">&#xe5cb;</span><span class="name">Prev</span></a><a class="top-button button" href="#" title="Top"><span class="icon material-symbols-outlined" aria-hidden="true">&#xe5ce;</span><span class="name">Top</span></a><a class="next-button button" href="proj-molecular-clocks.html" title="Next"><span class="name">Next</span><span class="icon material-symbols-outlined" aria-hidden="true">&#xe5cc;</span></a>
+</div></main>
+</div>
+<div id="ptx-page-footer" class="ptx-page-footer">
+<a class="pretext-link" href="https://pretextbook.org" title="PreTeXt"><div class="logo"><svg xmlns="http://www.w3.org/2000/svg" height="100%" viewBox="338 3000 8772 6866" role="img"><title>PreTeXt logo</title><g style="stroke-width:.025in; stroke:currentColor; fill:none"><polyline points="472,3590 472,9732 " style="stroke-width:174; stroke-linejoin:miter; stroke-linecap:round; "></polyline><path style="stroke-width:126;stroke-linecap:butt;" d="M 4724,9448 A 4660 4660  0  0  1  8598  9259"></path><path style="stroke-width:174;stroke-linecap:butt;" d="M 4488,9685 A 4228 4228  0  0  0   472  9732"></path><path style="stroke-width:126;stroke-linecap:butt;" d="M 4724,3590 A 4241 4241  0  0  1  8598  3496"></path><path style="stroke-width:126;stroke-linecap:round;" d="M 850,3496  A 4241 4241  0  0  1  4724  3590"></path><path style="stroke-width:126;stroke-linecap:round;" d="M 850,9259  A 4507 4507  0  0  1  4724  9448"></path><polyline points="5385,4299 4062,8125" style="stroke-width:300; stroke-linejoin:miter; stroke-linecap:round;"></polyline><polyline points="8598,3496 8598,9259" style="stroke-width:126; stroke-linejoin:miter; stroke-linecap:round;"></polyline><polyline points="850,3496 850,9259" style="stroke-width:126; stroke-linejoin:miter; stroke-linecap:round;"></polyline><polyline points="4960,9685 4488,9685" style="stroke-width:174; stroke-linejoin:miter; stroke-linecap:round;"></polyline><polyline points="3070,4582 1889,6141 3070,7700" style="stroke-width:300; stroke-linejoin:miter; stroke-linecap:round;"></polyline><polyline points="6418,4582 7600,6141 6418,7700" style="stroke-width:300; stroke-linejoin:miter; stroke-linecap:round;"></polyline><polyline points="8976,3590 8976,9732" style="stroke-width:174; stroke-linejoin:miter; stroke-linecap:round;"></polyline><path style="stroke-width:174;stroke-linecap:butt;" d="M 4960,9685 A 4228 4228  0  0  1  8976  9732"></path></g></svg></div></a><a class="runestone-link" href="https://runestone.academy" title="Runestone Academy"><img class="logo" alt="Runestone Academy logo" src="data:image/png;base64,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"></a><a class="mathjax-link" href="https://www.mathjax.org" title="MathJax"><img class="logo" alt="MathJax logo" src="data:image/png;base64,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"></a>
+</div>
+<!--Start: Google Global Site Tag code--><!--*** DO NOT COPY ANOTHER PROJECT'S MAGIC NUMBERS/ID ***--><!--***           GET YOUR OWN FROM GOOGLE             ***-->
+<script async="" src="https://www.googletagmanager.com/gtag/js?id=G-HLPGGP7XJ2"></script><script>  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-HLPGGP7XJ2');
+</script><!--End: Google Global Site Tag code--><script>diagcess.Base.init()</script><script src="external/custom.js"></script>
+</body>
+</html>

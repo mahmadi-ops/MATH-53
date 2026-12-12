@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Build a counterexample: orthonormal columns</title>
+  <link rel="stylesheet" href="../custom.css">
+  <link rel="stylesheet" href="css/counterexample-diagonalization.css">
+  <link rel="stylesheet" href="css/counterexample-orthonormal-columns.css">
+  <script src="js/counterexample-orthonormal-columns.js" defer></script>
+</head>
+<body class="counterexample-builder orthonormal-builder">
+  <main class="builder">
+    <header class="intro">
+      <p class="eyebrow">Orthonormal columns</p>
+      <h1>Build a counterexample</h1>
+      <p class="claim"><span class="claim-label">The claim</span> “If <var>Q</var><sup>T</sup><var>Q</var> = <var>I</var>, then <var>QQ</var><sup>T</sup> = <var>I</var>.”</p>
+    </header>
+
+    <section class="challenge" aria-labelledby="goal-heading">
+      <h2 id="goal-heading">Your goal</h2>
+      <p>Construct a 3 × 2 matrix <var>Q</var> that meets all three conditions:</p>
+      <ul class="target-list">
+        <li>Each column of <var>Q</var> has <strong>length 1</strong>.</li>
+        <li>The two columns are <strong>orthogonal</strong>.</li>
+        <li><strong>At least three</strong> of the six entries are 0.</li>
+      </ul>
+      <p class="goal-note">The first two conditions say that <var>Q</var><sup>T</sup><var>Q</var> = <var>I</var><sub>2</sub>. The zeros keep the arithmetic short.</p>
+    </section>
+
+    <form id="matrix-form" novalidate>
+      <fieldset>
+        <legend>Enter your matrix <var>Q</var></legend>
+        <p id="entry-help" class="entry-help">Use whole numbers, fractions such as 3/5, or decimals such as 0.6. Tab moves through the entries; Enter checks your matrix.</p>
+        <div class="matrix-editor">
+          <span class="matrix-name" aria-hidden="true"><var>Q</var> =</span>
+          <div class="input-matrix">
+            <label><span class="visually-hidden">Row 1, column 1</span><input id="q11" name="q11" type="text" inputmode="text" autocomplete="off" spellcheck="false" aria-describedby="entry-help" data-matrix-entry></label>
+            <label><span class="visually-hidden">Row 1, column 2</span><input id="q12" name="q12" type="text" inputmode="text" autocomplete="off" spellcheck="false" aria-describedby="entry-help" data-matrix-entry></label>
+            <label><span class="visually-hidden">Row 2, column 1</span><input id="q21" name="q21" type="text" inputmode="text" autocomplete="off" spellcheck="false" aria-describedby="entry-help" data-matrix-entry></label>
+            <label><span class="visually-hidden">Row 2, column 2</span><input id="q22" name="q22" type="text" inputmode="text" autocomplete="off" spellcheck="false" aria-describedby="entry-help" data-matrix-entry></label>
+            <label><span class="visually-hidden">Row 3, column 1</span><input id="q31" name="q31" type="text" inputmode="text" autocomplete="off" spellcheck="false" aria-describedby="entry-help" data-matrix-entry></label>
+            <label><span class="visually-hidden">Row 3, column 2</span><input id="q32" name="q32" type="text" inputmode="text" autocomplete="off" spellcheck="false" aria-describedby="entry-help" data-matrix-entry></label>
+          </div>
+        </div>
+      </fieldset>
+      <div class="actions">
+        <button id="check-matrix" class="primary" type="submit">Check</button>
+        <button id="reset-matrix" type="reset">Reset</button>
+        <button id="toggle-hint" type="button" aria-expanded="false" aria-controls="hint">Hint</button>
+      </div>
+    </form>
+
+    <aside id="hint" class="hint" aria-labelledby="hint-heading" hidden>
+      <h2 id="hint-heading">A place to start</h2>
+      <p>A column with two zeros has length 1 only when its remaining entry is 1 or −1. Choose such a column first. The other column is orthogonal to it only if it has a 0 in that same row, so two of its entries are left to choose.</p>
+      <p>Those two entries need squares that add up to 1. The pairs 1 and 0, or 3/5 and 4/5, both work.</p>
+    </aside>
+
+    <p id="feedback-status" class="feedback-status" role="status" aria-live="polite" aria-atomic="true"></p>
+    <ul id="input-errors" class="input-errors" hidden></ul>
+
+    <section id="results" class="results" aria-labelledby="results-heading" hidden>
+      <h2 id="results-heading">Your matrix, checked</h2>
+      <div id="matrix-facts" class="matrix-facts"></div>
+      <ul id="condition-results" class="condition-results"></ul>
+      <button id="show-verification" type="button" aria-expanded="false" aria-controls="verification" hidden>Show verification</button>
+    </section>
+
+    <section id="verification" class="verification" aria-labelledby="verification-heading" hidden>
+      <h2 id="verification-heading">Why this is a counterexample</h2>
+      <div id="verification-content"></div>
+    </section>
+    <noscript><p class="no-script">Use the written problem to construct and verify your counterexample. Enable JavaScript to check a matrix here.</p></noscript>
+  </main>
+</body>
+</html>
