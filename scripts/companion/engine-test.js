@@ -6,6 +6,7 @@
 
 import * as E from "./site/engine.js";
 import { compile, fmt } from "./site/explore.js";
+import { masteryMap, topicState, weight } from "./site/mastery.js";
 
 let failed = 0, passed = 0;
 function ok(cond, name) {
@@ -148,6 +149,44 @@ throws(() => compile("sin(1"), "formula: missing parenthesis");
 throws(() => compile("2 $ 3"), "formula: unknown symbol");
 throws(() => at("k + 1", {}), "formula: a name that is not a slider");
 ok(fmt(-0.0004) === "0" && fmt(1.23456) === "1.235" && fmt(-2) === "\u22122", "number display");
+
+// the mastery map (mastery.js)
+{
+    const DAY = 864e5, now = Date.UTC(2027, 0, 20);
+    const content = {
+        topics: [{ key: "a", section: "s1", practice: ["special/rotation"] }, { key: "b", section: "s1" }, { key: "c", section: "s2" }],
+        quiz: [{ id: "a1", topic: "a", level: 1 }, { id: "a2", topic: "a", level: 2 }, { id: "a3", topic: "a", level: 1 },
+               { id: "b1", topic: "b", level: 1 }, { id: "b2", topic: "b", level: 2 }, { id: "c1", topic: "c", level: 1 }],
+        explore: [],
+    };
+    const q = (id, topic, lv, r, daysAgo) => ({ q: id, topic, lv, r, t: now - daysAgo * DAY });
+    const state = (log, extra = {}) => {
+        const m = masteryMap(Object.assign({ log, answered: {}, quiz: {}, practice: {} }, extra), content, { now });
+        return Object.fromEntries(m.rows.map((r) => [r.topic.key, r.state]));
+    };
+    ok(state([]).a === "new" && state([]).c === "new", "mastery: no answers, not started");
+    ok(state([q("a1", "a", 1, 1, 0)]).a === "developing", "mastery: one right answer, developing");
+    ok(state([q("a1", "a", 1, 1, 0), q("a3", "a", 1, 1, 0), q("a1", "a", 1, 1, 0)]).a === "developing", "mastery: no harder question right yet, developing");
+    ok(state([q("a1", "a", 1, 1, 0), q("a2", "a", 2, 1, 0)]).a === "demonstrated", "mastery: right at both levels, demonstrated");
+    ok(state([q("a1", "a", 1, 0, 0)]).a === "review", "mastery: one miss, review next");
+    ok(state([q("a1", "a", 1, 1, 1), q("a2", "a", 2, 1, 1), q("a3", "a", 1, 0, 0)]).a === "review", "mastery: the latest answer missed, review next");
+    ok(state([q("a1", "a", 1, 1, 1), q("a2", "a", 2, 1, 1), q("a3", "a", 1, 0, 0), { q: "a3", topic: "a", c: 1, t: now }]).a === "developing", "mastery: a miss put right takes the topic out of review");
+    ok(state([q("a1", "a", 1, 1, 90), q("a2", "a", 2, 1, 90)]).a === "developing", "mastery: right long ago, developing again");
+    const r = topicState(content.topics[0], [{ kind: "question", level: 1, right: true, t: now - 90 * DAY }, { kind: "question", level: 2, right: true, t: now - 90 * DAY }], content, now);
+    ok(r.notes.some((n) => /a while ago/.test(n)), "mastery: says when it is only the age");
+    ok(Math.abs(weight(now - 21 * DAY, now) - 0.5) < 1e-9 && weight(now - 400 * DAY, now) === 0.35 && weight(0, now) === 0.35, "mastery: the weight halves in 21 days, never below 0.35");
+    const imp = topicState(content.topics[0], [{ kind: "question", level: 1, right: false, t: now - 3 }, { kind: "question", level: 1, right: true, t: now - 2 }, { kind: "question", level: 2, right: true, t: now - 1 }], content, now);
+    ok(imp.notes.some((n) => /improving/.test(n)), "mastery: improving after a miss");
+    // practice problems: only those mapped to the topic, by family
+    ok(state([{ p: "special", f: "rotation", r: 1, t: now }]).a === "developing" && state([{ p: "special", f: "shear", r: 1, t: now }]).a === "new", "mastery: practice counts for its family's topic only");
+    // answers from before the log, dated by the topic's last answer
+    const old = state([], { answered: { b1: 0 }, quiz: { b: { right: 0, wrong: 1, last: now } } });
+    ok(old.b === "review", "mastery: answers recorded before the log still count");
+    const m = masteryMap({ log: [q("b1", "b", 1, 0, 0), q("a1", "a", 1, 1, 0)], answered: {}, quiz: {}, practice: {} }, content, { now });
+    ok(m.next.kind === "review" && m.next.row.topic.key === "b" && m.counts.review === 1 && m.counts.new === 1, "mastery: a topic to review comes first");
+    const m2 = masteryMap({ log: [], answered: {}, quiz: {}, practice: {} }, content, { now, section: "s2" });
+    ok(m2.next.kind === "start" && m2.next.row.topic.key === "c", "mastery: start in the section being read");
+}
 
 console.log(`engine: ${passed} passed, ${failed} failed`);
 process.exit(failed ? 1 : 0);

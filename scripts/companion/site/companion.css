@@ -431,3 +431,50 @@ iframe.explorer { display: block; width: 100%; height: 520px; border: 1px solid 
 :root.dark .matrix-grid input.cell[aria-invalid="true"] { border-color: #f3a3a3; }
 .editor-status { font-size: 0.88em; color: var(--muted); margin: 4px 0 0; }
 textarea.filled-by-editor, input.filled-by-editor { background: var(--grey-bg); border-style: dashed; }
+
+/* The mastery map (My study; mastery.js) */
+.mastery { --demonstrated: var(--olive); --developing: var(--mustard); --review: var(--wine); }
+.mastery-counts { list-style: none; padding: 0; margin: 6px 0 10px; display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 0.9em; }
+.mastery-counts li { display: inline-flex; align-items: center; gap: 6px; }
+.mastery-counts .swatch { width: 0.9em; height: 0.9em; border-radius: 2px; border: 1.5px solid var(--muted); }
+.state-demonstrated .swatch { background: var(--demonstrated); border-color: var(--demonstrated); }
+.state-developing .swatch { background: var(--developing); border-color: var(--developing); }
+.state-review .swatch { background: var(--review); border-color: var(--review); }
+.state-new .swatch { border-style: dashed; }
+.next-step { border: 1px solid var(--line); border-left: 5px solid var(--muted); border-radius: 6px; padding: 4px 12px 10px; margin: 8px 0 14px; background: var(--grey-bg); }
+.next-step.state-review { border-left-color: var(--review); }
+.next-step.state-developing { border-left-color: var(--developing); }
+.next-step.state-demonstrated { border-left-color: var(--demonstrated); }
+.next-step h4 { margin: 6px 0 2px; font-size: 0.95em; }
+.next-step p { margin: 4px 0; }
+.mastery-section { margin: 14px 0 4px; font-size: 0.95em; color: var(--muted); }
+.mastery-list { list-style: none; padding: 0; margin: 0; }
+.topic-row { border-bottom: 1px solid var(--line); padding: 8px 0; }
+.topic-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.topic-name { font-weight: 700; }
+.meter { display: inline-flex; gap: 3px; flex: none; }
+.meter .seg { width: 26px; height: 10px; border-radius: 2px; border: 1.5px solid var(--muted); box-sizing: border-box; }
+.state-new .meter .seg { border-style: dashed; }
+.state-review .meter .seg.on { background: var(--review); border-color: var(--review); }
+.state-developing .meter .seg.on { background: var(--developing); border-color: var(--developing); }
+.state-demonstrated .meter .seg.on { background: var(--demonstrated); border-color: var(--demonstrated); }
+.topic-state { margin: 2px 0 0; font-size: 0.92em; }
+.state-review .topic-state strong { color: var(--wine); }
+.state-developing .topic-state strong { color: var(--mustard-text); }
+.state-demonstrated .topic-state strong { color: var(--olive-dark); }
+.state-new .topic-state strong { color: var(--muted); }
+.topic-row .evidence { margin: 2px 0 0; font-size: 0.88em; color: var(--muted); }
+.topic-row .actions { margin-top: 4px; }
+.behind { margin: 14px 0; }
+.behind summary { cursor: pointer; font-weight: 700; color: var(--olive-dark); min-height: 32px; }
+
+/* The page opened on its own follows the device's dark mode (follow-system,
+   above): the same dark colours as :root.dark for the rules that need more
+   than the variables. */
+@media (prefers-color-scheme: dark) {
+    :root.follow-system button.danger { color: #f3a3a3; border-color: #f3a3a3; }
+    :root.follow-system .kind-misconception { --accent: #e0a07a; --accent-text: #f0b994; --tint: #2e231c; }
+    :root.follow-system .verdict.good, :root.follow-system .outcome.good h3 { color: #a8d08d; }
+    :root.follow-system .verdict.bad, :root.follow-system .outcome.bad h3 { color: #f3a3a3; }
+    :root.follow-system .matrix-grid input.cell[aria-invalid="true"] { border-color: #f3a3a3; }
+}

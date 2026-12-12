@@ -6,6 +6,7 @@
 
 import { predictExploreExplain } from "./explore.js";
 import { matrixEditor } from "./editor.js";
+import { masteryMap, evidenceText, ago, STATES } from "./mastery.js";
 
 // An example of the notes, and the kind of practice problem like it.
 export const PRACTICE_FOR = {
@@ -414,11 +415,11 @@ function practice(app, area, payload) {
                 return;
             }
             if (first) {
-                app.study.recordPractice(p.kind, verdict[0]);
+                app.study.recordPractice(p.kind, verdict[0], p.family);
                 first = false;
                 missed = !verdict[0];
             } else if (verdict[0] && missed && !corrected && !shown) {
-                app.study.recordPracticeCorrection(p.kind);
+                app.study.recordPracticeCorrection(p.kind, p.family);
                 corrected = true;
             }
             feedback.textContent = "";
@@ -855,6 +856,83 @@ const prereq = {
 //                                my study
 // ======================================================================
 
+const SEGMENTS = { new: 0, review: 1, developing: 2, demonstrated: 3 };
+const ACTION = { new: "Start", review: "Review", developing: "Continue", demonstrated: "Check again" };
+const plainText = (t) => String(t || "").replace(/\\\(\\R\^n\\\)/g, "Rⁿ").replace(/\\\(\\R\^2\\\)/g, "R²").replace(/\\\(|\\\)/g, "");
+
+// The mastery map (mastery.js): each topic's state, as a meter of three
+// segments and in words, grouped by section, with a suggested next step.
+function masteryView(app, s) {
+    const { el } = app;
+    const map = masteryMap(s, app.content, { section: app.ctx.sec });
+    const view = el("section", { class: "mastery", "aria-labelledby": "mastery-title" }, el("h3", { id: "mastery-title", class: "results-heading" }, "Mastery map"));
+    if (!map.rows.length) {
+        view.append(el("p", {}, "There are no topics yet for the chapters searched."));
+        return view;
+    }
+    view.append(el("p", { class: "help" }, "An estimate from your answers in this browser, not a grade. First attempts count most, harder questions a little more, an answer put right later counts as progress, and recent answers count more than old ones. Predictions do not count."));
+    view.append(el("ul", { class: "mastery-counts", "aria-label": "Topics by state" },
+        ...["demonstrated", "developing", "review", "new"].map((k) => el("li", { class: `state-${k}` }, el("span", { class: "swatch", "aria-hidden": "true" }), `${STATES[k]}: ${map.counts[k]}`))));
+    if (map.next) view.append(nextStep(app, s, map.next));
+
+    const sectionName = new Map();
+    for (const u of app.index.units) if (u.sec && !sectionName.has(u.sec)) sectionName.set(u.sec, u.section);
+    const groups = new Map();
+    for (const r of map.rows) {
+        if (!groups.has(r.topic.section)) groups.set(r.topic.section, []);
+        groups.get(r.topic.section).push(r);
+    }
+    for (const [sec, rows] of groups) {
+        const list = el("ul", { class: "mastery-list" });
+        for (const r of rows) {
+            const t = r.topic;
+            const meter = el("span", { class: "meter", "aria-hidden": "true" }, ...[0, 1, 2].map((i) => el("span", { class: i < SEGMENTS[r.state] ? "seg on" : "seg" })));
+            const go = el("button", { type: "button", class: "tiny", "aria-label": `${ACTION[r.state]}: concept questions on ${t.name}` }, ACTION[r.state]);
+            go.addEventListener("click", () => app.setMode("quiz", { topic: t.key }));
+            const li = el("li", { class: `topic-row state-${r.state}` },
+                el("div", { class: "topic-head" }, el("span", { class: "topic-name" }, t.name), meter),
+                el("p", { class: "topic-state" }, el("strong", {}, STATES[r.state]), r.notes && r.notes.length ? ` (${r.notes.join("; ")})` : ""),
+                el("p", { class: "evidence" }, evidenceText(r)),
+                el("div", { class: "actions" }, go));
+            list.append(li);
+        }
+        view.append(el("h4", { class: "mastery-section math" }, sectionName.get(sec) || sec), list);
+    }
+    return view;
+}
+
+function nextStep(app, s, next) {
+    const { el } = app;
+    const r = next.row, t = r.topic;
+    const unit = (t.units || []).map((id) => app.byId.get(id)).find(Boolean);
+    const read = unit ? app.noteLink(unit, (({ kind, rest }) => `${kind}${rest ? " " + rest : ""}`)(app.titleOf(unit)), { class: "math" }) : null;
+    const practice = (t.practice || [])[0];
+    const activity = (app.content.explore || []).find((a) => a.topic === t.key && !(s.explore || {})[a.id]);
+    const box = el("div", { class: `next-step state-${r.state}` }, el("h4", {}, "Suggested next step"));
+    const p = el("p", { class: "math" });
+    if (next.kind === "review") p.append(`Review `, el("strong", {}, t.name), read ? ": read " : ".", read || "", read ? ", then answer two concept questions on it." : " Then answer two concept questions on it.");
+    else if (next.kind === "strengthen") p.append(`Strengthen `, el("strong", {}, t.name), `: answer ${r.facts.harderRight ? "two more concept questions" : "a harder concept question"} on it${practice ? ", or try a practice problem" : ""}.`);
+    else if (next.kind === "start") p.append(`Start `, el("strong", {}, t.name), t.section === app.ctx.sec ? ", in the section you are reading" : "", read ? ": read " : ".", read || "", read ? ", then try a concept question." : "");
+    else p.append(`Every topic here is demonstrated. `, el("strong", {}, t.name), ` was answered longest ago (${ago(r.facts.last)}): check that it has stayed.`);
+    box.append(p);
+    const actions = el("div", { class: "actions" });
+    const q = el("button", { type: "button", class: "small" }, next.kind === "check" ? "Questions on it" : "Concept questions on it");
+    q.addEventListener("click", () => app.setMode("quiz", { topic: t.key }));
+    actions.append(q);
+    if (practice && next.kind !== "review") {
+        const b = el("button", { type: "button", class: "small" }, "A practice problem");
+        b.addEventListener("click", () => app.setMode("quiz", { practice: practice.split("/")[0] }));
+        actions.append(b);
+    }
+    if (activity) {
+        const b = el("button", { type: "button", class: "small" }, `Predict, explore, explain: ${plainText(activity.title)}`);
+        b.addEventListener("click", () => app.setMode("visualize", { explore: activity.id }));
+        actions.append(b);
+    }
+    box.append(actions);
+    return box;
+}
+
 const studyMode = {
     title: "My study",
     render(body, app) {
@@ -865,37 +943,28 @@ const studyMode = {
             const topics = app.content.topics;
             body.append(el("p", { class: "help" }, "Kept only in this browser, on this device. Nothing is sent anywhere, and you can clear it at any time."));
 
-            const weak = study.weakTopics(topics);
-            const rec = el("section", { "aria-labelledby": "rec-title" }, el("h3", { id: "rec-title", class: "results-heading" }, "Study guide: what to review next"));
-            if (weak.length) {
-                const ul = el("ul", { class: "study-list" });
-                for (const w of weak.slice(0, 4)) {
-                    const go = el("button", { type: "button", class: "small" }, "Practice this topic");
-                    go.addEventListener("click", () => app.setMode("quiz", { topic: w.topic.key }));
-                    ul.append(el("li", {}, el("p", {}, el("strong", {}, w.topic.name), ` — missed at the first attempt ${w.stats.wrong}, right at the first attempt ${w.stats.right}${w.stats.corrected ? `, corrected later ${w.stats.corrected}` : ""}`), app.refLinks(w.topic.units.slice(0, 2)), go));
-                }
-                rec.append(ul);
-            } else {
-                rec.append(el("p", {}, Object.keys(s.quiz).length ? "No topic needs extra work at the moment. Try a level 2 question in Test my understanding." : "Answer a few questions in Test my understanding, and this guide will suggest what to review."));
-            }
-            body.append(rec);
+            body.append(masteryView(app, s));
 
+            // The answers behind the map, for a student who wants the numbers.
             const tried = topics.filter((t) => s.quiz[t.key]);
-            if (tried.length) {
-                const table = el("table", { class: "progress-table" }, el("caption", {}, "Concept questions by topic"),
-                    el("thead", {}, el("tr", {}, el("th", { scope: "col" }, "Topic"), el("th", { scope: "col" }, "Right at first"), el("th", { scope: "col" }, "Missed at first"), el("th", { scope: "col" }, "Corrected later"))),
-                    el("tbody", {}, ...tried.map((t) => el("tr", {}, el("th", { scope: "row" }, t.name), el("td", {}, String(s.quiz[t.key].right)), el("td", {}, String(s.quiz[t.key].wrong)), el("td", {}, String(s.quiz[t.key].corrected || 0))))));
-                body.append(table);
-            }
             const practiced = Object.entries(s.practice);
-            if (practiced.length) {
-                body.append(el("h3", { class: "results-heading" }, "Practice problems"),
-                    el("ul", {}, ...practiced.map(([k, p]) => el("li", {}, `${app.E.PRACTICE_KINDS[k] || k}: ${p.right} right at the first attempt, ${p.wrong} missed${p.corrected ? ` (${p.corrected} corrected later)` : ""}`))));
+            if (tried.length || practiced.length) {
+                const behind = el("details", { class: "behind" }, el("summary", {}, "The answers behind the map"));
+                if (tried.length) {
+                    behind.append(el("table", { class: "progress-table" }, el("caption", {}, "Concept questions by topic"),
+                        el("thead", {}, el("tr", {}, el("th", { scope: "col" }, "Topic"), el("th", { scope: "col" }, "Right at first"), el("th", { scope: "col" }, "Missed at first"), el("th", { scope: "col" }, "Corrected later"))),
+                        el("tbody", {}, ...tried.map((t) => el("tr", {}, el("th", { scope: "row" }, t.name), el("td", {}, String(s.quiz[t.key].right)), el("td", {}, String(s.quiz[t.key].wrong)), el("td", {}, String(s.quiz[t.key].corrected || 0)))))));
+                }
+                if (practiced.length) {
+                    behind.append(el("h4", {}, "Practice problems"),
+                        el("ul", {}, ...practiced.map(([k, p]) => el("li", {}, `${app.E.PRACTICE_KINDS[k] || k}: ${p.right} right at the first attempt, ${p.wrong} missed${p.corrected ? ` (${p.corrected} corrected later)` : ""}`))));
+                }
+                body.append(behind);
             }
             const explored = (app.content.explore || []).filter((a) => s.explore[a.id]);
             if (explored.length) {
                 body.append(el("h3", { class: "results-heading" }, "Predict, explore, explain"),
-                    el("p", { class: "help" }, "A prediction is a guess made before looking, so it is not counted as right or wrong; the follow-up questions count with the concept questions above."),
+                    el("p", { class: "help" }, "A prediction is a guess made before looking, so it is not counted as right or wrong; the follow-up questions count in the mastery map."),
                     el("ul", {}, ...explored.map((a) => {
                         const e = s.explore[a.id];
                         const go = el("button", { type: "button", class: "tiny", "aria-label": `Do the activity ${a.title.replace(/\\\(|\\\)/g, "")} again` }, "Again");

@@ -868,6 +868,7 @@ export function makeProblem(kind, seed = Date.now()) {
             hshear: [`the horizontal shear with \\(T(\\vec{e}_1) = \\vec{e}_1\\), \\(T(\\vec{e}_2) = \\begin{bmatrix} ${k} \\\\ 1 \\end{bmatrix}\\)`, [[1, k], [0, 1]], "eg-horizontal-shear"],
         };
         const [name, ints, related] = table[which];
+        const family = which.startsWith("rot") ? "rotation" : which.startsWith("ref") ? "reflection" : which.startsWith("proj") ? "projection" : "shear";
         const A = fromInts(ints);
         const x = [Q.of(randInt(r, -3, 3) || 1), Q.of(randInt(r, -3, 3) || 2)];
         const y = mulVec(A, x);
@@ -881,7 +882,7 @@ export function makeProblem(kind, seed = Date.now()) {
             },
             solution: [`The columns are \\(T(\\vec{e}_1)\\) and \\(T(\\vec{e}_2)\\): \\(A = ${texMatrix(A)}\\), and \\(T${texVector(x)} = ${texVector(y)}\\).`],
             answer: { A: plainMatrix(A), y: y.join(", ") },
-            related,
+            related, family,
         };
     }
     if (kind === "in-range") {

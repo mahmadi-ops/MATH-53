@@ -30,7 +30,7 @@ model below); the others work without it.
 | **Connect the concepts** | For a definition, theorem or remark: the authored equivalences ("One-to-one, in five ways") and what it builds on, what uses it and which examples use it, from the cross-references of the notes. A small map shows the same, for sighted readers; the lists carry everything. |
 | **Check my work** | Exact checks, with fractions: a row reduction step by step (it checks that each matrix is row equivalent to the one before, so it finds the first arithmetic slip, and names the row operation of each step when it is a single elementary operation or several replacements using one unchanged row, as the book writes them; a step that combines operations is called correct but not elementary), a reduced row-echelon form, a solution of a system (particular solution and directions), a matrix–vector product, the matrix of a linear transformation from its formula (and whether the formula is linear at all), one-to-one and onto, an eigenvector, and a claim about every matrix of one size, refuted with a counterexample when it is false. |
 | **Review prerequisites** | For each section of the searched chapters: what it builds on, with why (authored), and the earlier parts it refers to (from its cross-references). |
-| **My study** | A study guide (the topics missed most often at the first attempt, what to read, a button to practise), results by topic (right at the first attempt, missed at the first attempt, corrected later), practice results, the Predict–Explore–Explain activities done (with a button to do one again), the problems hints were asked for, and saved results. Kept in the browser (`localStorage`) and cleared with one button. |
+| **My study** | The **mastery map** (below): every topic as not started, review next, developing or demonstrated, with the evidence in words and a suggested next step; the answers behind it (right at the first attempt, missed at the first attempt, corrected later; practice results), folded away; the Predict–Explore–Explain activities done (with a button to do one again); the problems hints were asked for; and saved results. Kept in the browser (`localStorage`) and cleared with one button. |
 
 ### Predict, explore, explain
 
@@ -63,6 +63,50 @@ under the activity's topic. Chapter 3 has five activities: where the unit
 square goes under any \(2 \times 2\) matrix (3.1), when
 \(\begin{bmatrix} 1 & k \\ 1 & 1 \end{bmatrix}\) flattens the square (3.2), and
 what a shear, a rotation and a reflection keep (3.3).
+
+### The mastery map
+
+My study opens with a map of the topics of the chapters that have teaching
+content, grouped by section. Each topic is in one of four states, shown as a
+meter of three segments, a word, and the evidence in a sentence ("3
+answers: 2 right at the first attempt (1 on a harder question); 1 missed at
+the first attempt, and put right later. Last answered 3 days ago."):
+
+| State | Meter | When |
+| --- | --- | --- |
+| Not started | empty, dashed | no answer on the topic yet |
+| Review next | 1 segment, wine | a missed first attempt, and either the latest answer was missed (and not put right) or the misses outweigh the rest |
+| Developing | 2 segments, mustard | answered, but not yet right on a harder (level 2) question, or not often enough |
+| Demonstrated | 3 segments, olive | enough right first attempts, a harder one among them, and the latest answer right |
+
+So a topic never tried is never confused with a weak one. Above the map: how
+many topics are in each state, and a **suggested next step**: the topic to
+review (with the part of the notes to read, then two concept questions),
+else the developing topic with the least evidence (a harder question, a
+practice problem, or a Predict–Explore–Explain activity not yet done), else
+a topic not started (in the section being read, if there is one), else the
+topic answered longest ago, to check that it has stayed. Notes on a topic
+say when it is *improving* (the last two answers right after a miss), when
+it was *shown before, but a while ago*, and when *a harder question* is
+what it needs next.
+
+**The estimate** (`site/mastery.js`) uses the evidence the review asked for:
+independent attempts, difficulty, improvement and recency. Each answer
+counts once, at its first attempt: right +1 (+1.5 for a harder question),
+missed −1 (−0.75 for a harder question), and +0.5 if a missed answer is put
+right later without revealing the answer. Each is weighted by its age: full
+weight today, half after 21 days, never below 0.35, so an old topic drifts
+back to developing until it is checked again. Demonstrated needs a weighted
+total of at least 2.5. The evidence comes from the concept questions, the
+follow-up questions of Predict–Explore–Explain (counted as harder) and the
+practice problems, mapped to topics by `practice` in the content file (a
+rotation problem counts for Rotations only). Predictions do not count, and
+neither do hints. Answers are logged with their time (the last 600, in the
+browser); answers recorded before the log existed still count, dated by
+their topic's last answer. **These weights are a first choice, not a
+validated model**, which is why the map shows states and evidence, never a
+percentage. They could be checked against students' later results before
+they are trusted further.
 
 ### Typing matrices: text or the matrix editor
 
@@ -158,8 +202,8 @@ At build time, `scripts/companion/build.py`
    (`embed.js`). The model files are downloaded from Hugging Face at a fixed
    revision and checked against their published hashes.
 4. writes `full/companion/`: the page (`index.html`, `companion.js`,
-   `modes.js`, `explore.js`, `editor.js`, `engine.js`, `core.js`,
-   `study.js`, `companion.css`), the
+   `modes.js`, `explore.js`, `editor.js`, `mastery.js`, `engine.js`,
+   `core.js`, `study.js`, `companion.css`), the
    index (`index.json`), the teaching content and the map of connections
    (`content.json`), the model, and the ONNX runtime's WebAssembly
    (`vendor/`). transformers.js itself is loaded from the jsdelivr CDN, as
@@ -185,10 +229,11 @@ that says so.
 `site/engine.js` is the exact arithmetic (fractions with `BigInt`): row
 reduction, products, solutions, the parser of formulas such as
 `T(x, y) = (x + 2y, 3x - y)`, the checks, the claims, and the practice
-problems. Text that cannot be read raises an `InputError`, which the page reports as a format problem rather than a wrong answer. `engine-test.js` tests it (83 tests, including each kind of
+problems. Text that cannot be read raises an `InputError`, which the page reports as a format problem rather than a wrong answer. `engine-test.js` tests it (98 tests, including each kind of
 practice problem with 60 random seeds: the stored answer passes its own
 check, and wrong answers fail; and the formulas of the Predict–Explore–
-Explain activities, which `site/explore.js` evaluates).
+Explain activities, which `site/explore.js` evaluates, and the states of
+the mastery map).
 
 ### What a student downloads
 
@@ -242,7 +287,7 @@ renamed id never breaks the build.
 
 | Table | What it holds |
 | --- | --- |
-| `[[topic]]` | A concept of the chapter (`key`, `name`, `section`, `units` to review, best first). The quiz, the misconceptions and the study guide are organized by topic. |
+| `[[topic]]` | A concept of the chapter (`key`, `name`, `section`, `units` to review, best first, and `practice`: the kinds of practice problem that count as evidence for it in the mastery map, as `special/rotation` for the rotations among the special transformations). The quiz, the misconceptions and the mastery map are organized by topic. |
 | `[[hint]]` | Two hints for one example (`example`, `hints = [first, second]`). The first points to the idea; the second to the first step. Neither gives the answer. |
 | `[[quiz]]` | A multiple-choice question: `topic`, `level` (1 or 2), `question`, `choices`, `answer` (index from 0), `feedback` (one per choice), `review` (ids), optional `followup` (the id of the next question after a right answer). |
 | `[[misconception]]` | A false belief (`claim`), what is true (`truth`), a `counterexample`, its `topic` and `refs`. Searched with the notes. |
@@ -343,6 +388,7 @@ an answer are shown from a score of 0.62.
 | `scripts/companion/site/modes.js` | Hints, tests, visualize, connections, checks, prerequisites, study |
 | `scripts/companion/site/explore.js` | Predict, explore, explain: the formulas, the picture, the readouts and the three steps |
 | `scripts/companion/site/editor.js` | The matrix editor |
-| `scripts/companion/site/study.js` | The study history and settings, in the browser only |
+| `scripts/companion/site/mastery.js` | The mastery map's estimate: states, evidence, next step |
+| `scripts/companion/site/study.js` | The study history (with a timestamped log of answers) and settings, in the browser only |
 | `scripts/companion/site/launcher.js` | The button, panel, selection actions and distraction-free reading on the book's pages |
 | `scripts/companion/package.json`, `package-lock.json` | transformers.js 4.3.2, pinned (the build uses it in Node; the browser gets the same version from the CDN) |

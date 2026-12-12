@@ -454,7 +454,7 @@ async function explain(app, act, stage, guess) {
 function followUp(app, act) {
     const { el } = app;
     const f = act.followup;
-    const q = { id: `${act.id}:followup`, topic: act.topic };
+    const q = { id: `${act.id}:followup`, topic: act.topic, level: 2 };
     const box = el("div", { class: "question-box pee-followup" }, el("h6", {}, "A follow-up question"));
     const fs = el("fieldset", { class: "question" }, el("legend", { class: "math" }, f.question));
     f.choices.forEach((c, i) => fs.append(el("label", { class: "choice math" }, el("input", { type: "radio", name: `${act.id}-follow`, value: String(i) }), " ", c)));
