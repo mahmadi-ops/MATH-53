@@ -120,13 +120,16 @@ async function findFinal(app, job, query, opts, howMany = 3) {
     return final;
 }
 
-// ok: true (right), false (wrong), "format" (the input could not be read)
-// or "info" (nothing to check: a result shown on request, or no answer).
+// ok: true (right), false (wrong), "format" (the input could not be read),
+// "problem" (the problem itself cannot be checked as given, or the companion
+// failed) or "info" (nothing to check: a result shown on request, or no
+// answer).  Only true shows a check mark.
+const NEUTRAL = ["format", "problem", "info"];
 function outcome(app, ok, title, lines) {
     const { el } = app;
-    const state = ok === "format" || ok === "info" ? ok : ok ? "good" : "bad";
+    const state = NEUTRAL.includes(ok) ? ok : ok === true ? "good" : "bad";
     const box = el("div", { class: `outcome ${state}`, tabindex: "-1" });
-    box.append(el("h3", { class: "math" }, (state === "format" || state === "info" ? "" : ok ? "\u2713 " : "\u2717 ") + title));
+    box.append(el("h3", { class: "math" }, (state === "good" ? "\u2713 " : state === "bad" ? "\u2717 " : "") + title));
     for (const line of lines || []) box.append(el("p", { class: "math" }, line));
     return box;
 }
@@ -480,11 +483,18 @@ function practice(app, area, payload) {
             try {
                 verdict = p.check(ans);
             } catch (error) {
+                const kind = error.name === "InputError" ? error.kind || "format" : "internal";
+                if (kind === "internal") console.error(error.cause || error);
                 feedback.textContent = "";
-                feedback.append(el("p", { class: "verdict format math" }, `I could not read your answer: ${error.message}`),
-                    el("p", { class: "help" }, "This is about the format, not the mathematics, and it was not counted. Matrices are typed as [1 2; 3 4], vectors as (1, 2), fractions as 3/4."));
+                if (kind === "format") {
+                    feedback.append(el("p", { class: "verdict format math" }, `I could not read your answer: ${error.message}`),
+                        el("p", { class: "help" }, "This is about the format, not the mathematics, and it was not counted. Matrices are typed as [1 2; 3 4], vectors as (1, 2), fractions as 3/4."));
+                } else {
+                    feedback.append(el("p", { class: "verdict problem math" }, `I could not check your answer: ${kind === "internal" ? "the companion ran into an error. The error is in the companion, not in your work." : error.message}`),
+                        el("p", { class: "help" }, "It was not counted. Try a new problem."));
+                }
                 await app.typeset(feedback);
-                app.say("Your answer could not be read; it was not counted.");
+                app.say(kind === "format" ? "Your answer could not be read; it was not counted." : "Your answer could not be checked; it was not counted.");
                 return;
             }
             if (first) {
@@ -766,6 +776,19 @@ const connect = {
 // ======================================================================
 
 const VECTORS = "One vector per line, as in <kbd>(1, 2, 3)</kbd>.";
+
+// Why a check gave no verdict: something typed could not be read (format),
+// the problem itself cannot be checked as given (sizes that do not fit, a
+// matrix that is not square or not stochastic, vectors that are not a
+// basis), or the companion failed.  None of these is about the answer's
+// mathematics, and none shows a check mark.
+function failure(error) {
+    const kind = error && error.name === "InputError" ? error.kind || "format" : "internal";
+    if (kind === "format") return { ok: "format", title: "I could not read that", lines: [error.message, "This is about the format of what you typed, not the mathematics."] };
+    if (kind === "problem") return { ok: "problem", title: "This problem cannot be checked as given", lines: [error.message, "This is about the problem you entered (the matrix or the vectors of the question), not about your answer; nothing was checked."] };
+    console.error((error && error.cause) || error);
+    return { ok: "problem", title: "Something went wrong while checking", lines: ["The error is in the companion, not in your work; nothing was checked. Try again, or check the computation by hand."] };
+}
 const CHECKS = {
     steps: {
         chapter: 1, name: "A row reduction, step by step",
@@ -939,7 +962,7 @@ const check = {
             go.addEventListener("click", async () => {
                 const v = Object.fromEntries(Object.entries(values).map(([k, f]) => [k, f()]));
                 let r;
-                try { r = c.run(E, v); } catch (error) { r = { ok: "format", title: "I could not read that", lines: [error.message, "This is about the format of what you typed, not the mathematics."] }; }
+                try { r = c.run(E, v); } catch (error) { r = failure(error); }
                 await show(app, result, outcome(app, r.ok, r.title, r.lines));
                 app.say(r.title + ".");
             });

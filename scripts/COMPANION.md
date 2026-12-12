@@ -273,15 +273,85 @@ that says so.
 `site/engine.js` is the exact arithmetic (fractions with `BigInt`): row
 reduction, products, solutions, the parser of formulas such as
 `T(x, y) = (x + 2y, 3x - y)`, the checks, the claims, and the practice
-problems. Text that cannot be read raises an `InputError`, which the page reports as a format problem rather than a wrong answer: a matrix whose rows are not all the same length, or an augmented matrix whose bar is missing from some rows, moves from row to row, or has no entry on one side of it (`[1 2 | 3; 4 5 6]`, `[| 1 2; | 3 4]`, `[1 2 |; 3 4 |]`, `[|; |]`). A check that has no answer to check says so, without a verdict: one-to-one and onto with neither question answered, a span or independence question with neither the yes/no nor weights, ask for an answer (without giving it away), and a result shown on request (the matrix of \(T\), a product, a determinant, coordinates, a projection or a least-squares solution with the answer left empty) is shown in a neutral box, not as "Correct". `engine-test.js` tests it (210 tests, including each kind of
-practice problem with 60 random seeds: the stored answer passes its own
-check, and wrong answers fail; and the formulas of the Predict–Explore–
-Explain activities, which `site/explore.js` evaluates, the states of the
-mastery map, the study history, the matrix editor's cells, and a test for
-each issue of the second review). `content-test.py` checks content wording
+problems. Text that cannot be read raises an `InputError`, which the page reports as a format problem rather than a wrong answer: a matrix whose rows are not all the same length, or an augmented matrix whose bar is missing from some rows, moves from row to row, or has no entry on one side of it (`[1 2 | 3; 4 5 6]`, `[| 1 2; | 3 4]`, `[1 2 |; 3 4 |]`, `[|; |]`). A check that has no answer to check says so, without a verdict: one-to-one and onto with neither question answered, a span or independence question with neither the yes/no nor weights, ask for an answer (without giving it away), and a result shown on request (the matrix of \(T\), a product, a determinant, coordinates, a projection or a least-squares solution with the answer left empty) is shown in a neutral box, not as "Correct".
+
+The checks never call a wrong answer right; that comes first (the third
+review). So:
+
+- **Sizes are checked everywhere.** The engine's operations (products,
+  dot products, sums, `solve`, `columns`, determinants, transposes, row
+  reduction, building a matrix) stop on sizes that do not fit, with a
+  message saying what does not fit; nothing is ever cut off, padded or
+  ignored, and a list of vectors with something outside its brackets
+  (`(1, 2)` then `3 4`) is not read as one vector. Every check validates
+  the sizes of the answer first, so that a wrong size is reported as a
+  mistake.
+- **Three kinds of error, none of them a verdict.** Text that cannot be read is an
+  `InputError` (a format problem). A problem that cannot be checked as
+  given is a `ProblemError`: sizes that do not fit (\(\vec{x}\) in
+  \(\mathbb{R}^3\) with a basis of \(\mathbb{R}^2\), \(\vec{b}\) with 3
+  entries for a 2-row \(A\)), a matrix that must be square and is not
+  (inverse, determinant, eigenvector, diagonalization), vectors that must
+  be independent and are not (the basis of a coordinates question, the
+  vectors given to Gram–Schmidt), a transition matrix
+  that is not stochastic (columns adding up to 1, no negative entry). The
+  page says "This problem cannot be checked as given", about the problem
+  and not the answer. An error in the companion itself is a
+  `CompanionError`, reported as that, never as a wrong answer. None of the
+  three is counted in the study history, and none shows a check mark.
+- **Every part of an answer is checked, whenever it is given.** Weights
+  for independence must be one for each vector, not all 0, and give
+  \(\vec{0}\); weights for a span must give \(\vec{b}\); in both cases
+  whether the set is independent or not, whether \(\vec{b}\) is in the
+  span or not. Answers that contradict each other are wrong: Yes
+  (independent) with the weights of a relation, No (not in the span) with
+  weights, and in practice problems an inconsistent system with a
+  solution, a matrix that is not invertible with an inverse, a vector not
+  in the range with an input, a transformation that is not linear with a
+  matrix. An empty answer that has a meaning is checked as that answer (an
+  empty inverse means "not invertible", an empty solution "no solution");
+  an unanswered Yes/No in a practice problem is asked for, never read as
+  No.
+- **Conditions are reported one by one.** A projection is right exactly
+  when \(\vec{p}\) is in \(W\) and \(\vec{b} - \vec{p}\) is orthogonal to
+  \(W\); each is checked and named. A steady state needs no negative
+  entry, entries adding up to 1, and \(T\vec{S} = \vec{S}\); each is
+  checked separately, and "divide by the sum" is advised only when that
+  fixes the vector (never for a sum of 0, never for entries of both
+  signs). Gram–Schmidt checks the sizes, then that the original vectors
+  are independent, then that the answer has as many vectors, nonzero,
+  orthogonal, each \(\vec{w}_k\) in
+  \(\operatorname{Span}\{\vec{v}_1, \ldots, \vec{v}_k\}\).
+
+`engine-test.js` tests it (273 tests, including each kind of practice
+problem with 60 random seeds: the stored answer passes its own check, and
+wrong answers fail; the formulas of the Predict–Explore–Explain
+activities, which `site/explore.js` evaluates, the states of the mastery
+map, the study history, the matrix editor's cells, and a test for each
+issue of the second and third reviews).
+
+`independent-test.js` checks the checks against arithmetic of its own,
+written independently of the engine: floating-point elimination,
+determinants as sums over permutations, eigenvalues by the quadratic
+formula, exact fractions of its own where floating point is not enough,
+its own reading of what a student types, and each practice problem read
+back from the TeX of its prompt (what the student sees), with the
+rotations, reflections, projections and shears computed from their
+geometry. For all 23 kinds of practice problem, with 120 random problems
+of each kind (`SEEDS=800` for more), it judges the stored answer and
+altered ones (an entry off by one, a multiple, an extra or a missing
+entry, a wrong size, a vector dropped, repeated or added, the Yes/No
+flipped, contradictory answers, empty and unreadable answers): the
+engine must call right exactly the answers the independent validator
+calls right. It also gives the "Check my work" checks random problems of
+random sizes, some of them sizes that do not fit, with answers built to
+be right and altered ones, and the engine's operations random sizes. With
+800 seeds that is about 320,000 practice answers and 1.3 million checks,
+in about 11 seconds; the build runs it with 120. `content-test.py` checks content wording
 that a slip could undo (the shear's follow-up assumes \(k \neq 0\); the
 reflection through the origin is told apart from a reflection across a
-line). The build runs both.
+line). The build runs all three: `engine-test.js`, `independent-test.js`
+and `content-test.py`.
 
 ### What a student downloads
 
@@ -415,6 +485,7 @@ To test the arithmetic, and to see how well the search finds things:
 
 ```sh
 node scripts/companion/engine-test.js
+SEEDS=800 node scripts/companion/independent-test.js
 python3 scripts/companion/content-test.py
 node scripts/companion/check.js output/full/companion
 ```
@@ -470,6 +541,7 @@ an answer are shown from a score of 0.62.
 | `scripts/companion/embed.js` | Embeds the units (Node) |
 | `scripts/companion/check.js` | Sample queries and expected results |
 | `scripts/companion/engine-test.js` | Tests of the arithmetic, the practice problems, the editor's cells, the study history and the mastery map |
+| `scripts/companion/independent-test.js` | The checks and the practice problems against independent arithmetic, at random |
 | `scripts/companion/content-test.py` | Checks of content wording |
 | `scripts/companion/site/core.js` | Text handling and ranking, shared by build and browser |
 | `scripts/companion/site/engine.js` | Exact arithmetic: checks, claims, practice problems |

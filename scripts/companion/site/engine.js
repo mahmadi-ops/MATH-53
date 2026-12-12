@@ -10,6 +10,30 @@ export class InputError extends Error {
     constructor(message) {
         super(message);
         this.name = "InputError";
+        this.kind = "format";
+    }
+}
+
+// The problem itself cannot be checked as given, whatever the answer: sizes
+// that do not fit (a matrix with 3 columns times a vector with 2 entries),
+// a matrix that must be square and is not, vectors that are not a basis, a
+// transition matrix that is not stochastic.  Not the student's answer, so
+// not a mathematical mistake, and not counted.  (It is an InputError, so
+// everything that does not count an InputError does not count it either.)
+export class ProblemError extends InputError {
+    constructor(message) {
+        super(message);
+        this.kind = "problem";
+    }
+}
+
+// An error in the companion itself (a bug), never shown as a verdict on the
+// student's work and never counted.
+export class CompanionError extends InputError {
+    constructor(message, cause) {
+        super(message);
+        this.kind = "internal";
+        this.cause = cause;
     }
 }
 
@@ -150,11 +174,51 @@ export function parseSteps(text) {
 
 export const shape = (A) => [A.length, A[0] ? A[0].length : 0];
 export const copy = (A) => A.map((row) => row.slice());
-export const fromInts = (rows) => rows.map((r) => r.map((x) => Q.of(x)));
+
+// Sizes are checked before any arithmetic: an operation on sizes that do
+// not fit stops with a ProblemError and a message saying what does not fit,
+// never truncates, pads, or ignores an entry, and never ends in a JavaScript
+// error.  Every check validates the sizes of the student's answer itself
+// first, so that a wrong size is reported as a mistake; these are the
+// safety net under them.
+const entries = (k) => `${k} entr${k === 1 ? "y" : "ies"}`;
+const isQ = (x) => x instanceof Q;
+
+// The size [m, n] of a matrix: at least one row, all rows of one length,
+// at least one entry, every entry a number.
+export function sizeOf(A, name = "The matrix") {
+    if (!Array.isArray(A) || !A.length) throw new ProblemError(`${name} has no rows.`);
+    const n = Array.isArray(A[0]) ? A[0].length : 0;
+    if (!n) throw new ProblemError(`${name} has an empty row.`);
+    A.forEach((row, i) => {
+        if (!Array.isArray(row) || row.length !== n) throw new ProblemError(`${name} is not rectangular: row ${i + 1} has ${entries(Array.isArray(row) ? row.length : 0)} and row 1 has ${entries(n)}.`);
+        if (!row.every(isQ)) throw new ProblemError(`${name} has an entry that is not a number (row ${i + 1}).`);
+    });
+    return [A.length, n];
+}
+
+// A vector: at least one entry, every entry a number.
+export function lengthOf(v, name = "The vector") {
+    if (!Array.isArray(v) || !v.length) throw new ProblemError(`${name} has no entries.`);
+    if (!v.every(isQ)) throw new ProblemError(`${name} has an entry that is not a number.`);
+    return v.length;
+}
+
+function sameLength(u, v, what) {
+    const p = lengthOf(u), q = lengthOf(v);
+    if (p !== q) throw new ProblemError(`${what} needs two vectors with the same number of entries; one has ${p} and the other ${q}.`);
+    return p;
+}
+
+export const fromInts = (rows) => {
+    const A = rows.map((r) => r.map((x) => Q.of(x)));
+    sizeOf(A);
+    return A;
+};
 
 export function rref(A) {
     const M = copy(A);
-    const [m, n] = shape(M);
+    const [m, n] = sizeOf(M);
     const pivots = [];
     let r = 0;
     for (let c = 0; c < n && r < m; c++) {
@@ -175,8 +239,11 @@ export function rref(A) {
     return { R: M, pivots, rank: pivots.length };
 }
 
+// Two matrices are equal when they have the same size and the same entries
+// (matrices of different sizes are never equal; nothing is compared past
+// the end of a row).
 export function equal(A, B) {
-    const [m, n] = shape(A), [p, q] = shape(B);
+    const [m, n] = sizeOf(A), [p, q] = sizeOf(B);
     if (m !== p || n !== q) return false;
     return A.every((row, i) => row.every((x, j) => x.eq(B[i][j])));
 }
@@ -210,21 +277,31 @@ export function isRREF(A) {
 }
 
 export function mulVec(A, x) {
+    const [, n] = sizeOf(A);
+    const k = lengthOf(x);
+    if (k !== n) throw new ProblemError(`The sizes do not fit: a matrix with ${n} column${n === 1 ? "" : "s"} multiplies vectors with ${entries(n)}, and this vector has ${entries(k)}.`);
     return A.map((row) => row.reduce((s, a, j) => s.add(a.mul(x[j])), ZERO));
 }
 
 export function mulMat(A, B) {
-    const [, n] = shape(A), [, q] = shape(B);
+    const [, n] = sizeOf(A), [p, q] = sizeOf(B);
+    if (n !== p) throw new ProblemError(`The sizes do not fit: a matrix with ${n} column${n === 1 ? "" : "s"} times a matrix with ${p} row${p === 1 ? "" : "s"} (the inner sizes must match).`);
     return A.map((row) => Array.from({ length: q }, (_, j) => row.reduce((s, a, k) => s.add(a.mul(B[k][j])), ZERO)));
 }
 
+// Vectors of different lengths are never equal.
 const vecEqual = (u, v) => u.length === v.length && u.every((x, i) => x.eq(v[i]));
-const isZeroVec = (v) => v.every((x) => x.isZero());
+const isZeroVec = (v) => lengthOf(v) > 0 && v.every((x) => x.isZero());
 
 // Solutions of A x = b: { consistent, particular, basis } (basis of the
-// solutions of A x = 0, one vector per free variable).
+// solutions of A x = 0, one vector per free variable).  b, when given, has
+// one entry for each row of A.
 export function solve(A, b) {
-    const [m, n] = shape(A);
+    const [m, n] = sizeOf(A);
+    if (b) {
+        const k = lengthOf(b, "The right-hand side");
+        if (k !== m) throw new ProblemError(`The sizes do not fit: the right-hand side needs ${entries(m)}, one for each row of the matrix; it has ${k}.`);
+    }
     const aug = A.map((row, i) => [...row, b ? b[i] : ZERO]);
     const { R, pivots } = rref(aug);
     if (pivots.includes(n)) return { consistent: false, pivots: pivots.filter((c) => c < n) };
@@ -561,34 +638,39 @@ export function checkRref(aText, rText) {
 }
 
 export function checkProduct(aText, xText, yText) {
-    const A = parseMatrix(aText), x = parseVector(xText), y = parseVector(yText);
+    const A = parseMatrix(aText), x = parseVector(xText);
     const [m, n] = shape(A);
-    if (x.length !== n) return { ok: false, title: "The sizes do not fit", lines: [`\\(A\\) has ${n} columns, so \\(\\vec{x}\\) needs ${n} entries; it has ${x.length}.`] };
+    if (x.length !== n) throw new ProblemError(`\\(A\\) has ${n} column${n === 1 ? "" : "s"}, so \\(\\vec{x}\\) needs ${entries(n)}; it has ${x.length}, and \\(A\\vec{x}\\) is not defined.`);
     const truth = mulVec(A, x);
-    if (y.length !== m) return { ok: false, title: "Your answer has the wrong number of entries", lines: [`\\(A\\vec{x}\\) has one entry for each of the ${m} rows of \\(A\\).`] };
+    if (!String(yText || "").trim()) return { ok: "info", title: "The product (you gave no answer, so nothing was checked)", lines: [`\\(A\\vec{x} = ${texVector(truth)}\\).`] };
+    const y = parseVector(yText);
+    if (y.length !== m) return { ok: false, title: "Your answer has the wrong number of entries", lines: [`\\(A\\vec{x}\\) has one entry for each of the ${m} rows of \\(A\\); yours has ${y.length}.`] };
     if (vecEqual(truth, y)) return { ok: true, title: "Correct", lines: [`\\(A\\vec{x} = ${texVector(truth)}\\).`] };
     const wrong = y.map((v, i) => (v.eq(truth[i]) ? -1 : i)).filter((i) => i >= 0);
     return { ok: false, title: "Not quite", lines: [`Entr${wrong.length > 1 ? "ies" : "y"} ${listWords(wrong.map((i) => String(i + 1)))} ${wrong.length > 1 ? "are" : "is"} off. Entry \\(i\\) of \\(A\\vec{x}\\) is row \\(i\\) of \\(A\\) times \\(\\vec{x}\\), entry by entry, added up; or use the columns (Definition 2.13).`] };
 }
 
 // The student's solution of A x = b: one vector, or a general solution
-// given as a particular vector and direction vectors.
+// given as a particular vector and direction vectors.  An empty solution
+// means "no solution" (the field says so).
 export function checkSolution(augText, pText, dirsText) {
     const M = parseMatrix(augText);
     const [, cols] = shape(M);
+    if (cols < 2) throw new ProblemError("An augmented matrix \\([A \\mid \\vec{b}]\\) has at least two columns: the coefficients and the right-hand side.");
     const bar = M.bar > 0 ? M.bar : cols - 1;
+    if (M.map((r) => r.length - bar).some((k) => k !== 1)) throw new ProblemError("Give the augmented matrix [A | b] with one column after the bar (or the last column is b).");
     const A = M.map((r) => r.slice(0, bar)), b = M.map((r) => r[bar]);
-    if (M.map((r) => r.length - bar).some((k) => k !== 1)) throw new InputError("Give the augmented matrix [A | b] with one column after the bar (or the last column is b).");
     const n = bar;
     const sol = solve(A, b);
     const lines = [];
     const dirs = String(dirsText || "").trim() ? String(dirsText).split(/\n|;\s*(?=[[(])/).map((t) => t.trim()).filter(Boolean).map(parseVector) : [];
     if (!String(pText || "").trim()) {
-        if (!sol.consistent) return { ok: true, title: "The system has no solution", lines: ["Row reduction gives a row \\(\\left[\\,0 \\cdots 0 \\mid d\\,\\right]\\) with \\(d \\neq 0\\) (Remark 1.44). If that is your answer, it is right."] };
-        throw new InputError("Give your solution vector (or leave it empty if you think there is no solution).");
+        if (dirs.length) throw new InputError("Give a particular solution \\(\\vec{p}\\) with your direction vectors (or leave both empty if you found that there is no solution).");
+        if (!sol.consistent) return { ok: true, title: "Correct: the system has no solution", lines: ["Row reduction gives a row \\(\\left[\\,0 \\cdots 0 \\mid d\\,\\right]\\) with \\(d \\neq 0\\) (Remark 1.44)."] };
+        return { ok: false, title: "The system has solutions", lines: ["You left the solution empty, which means no solution. But row reduction gives no row \\(\\left[\\,0 \\cdots 0 \\mid d\\,\\right]\\) with \\(d \\neq 0\\): the system is consistent (Remark 1.44). Check your row reduction, then give a solution."] };
     }
     const p = parseVector(pText);
-    if (p.length !== n) throw new InputError(`A solution needs ${n} entries, one for each column of \\(A\\).`);
+    if (p.length !== n) return { ok: false, title: "Wrong number of entries", lines: [`A solution has one entry for each of the ${n} columns of \\(A\\) (one for each variable); yours has ${p.length}.`] };
     if (!sol.consistent) return { ok: false, title: "This system has no solution", lines: ["Row reduction gives a row \\(\\left[\\,0 \\cdots 0 \\mid d\\,\\right]\\) with \\(d \\neq 0\\), so no vector solves it. Check your row reduction."] };
     const Ap = mulVec(A, p);
     if (!vecEqual(Ap, b)) {
@@ -603,10 +685,11 @@ export function checkSolution(augText, pText, dirsText) {
         return { ok: true, title: "A correct particular solution", lines };
     }
     for (const [i, v] of dirs.entries()) {
-        if (v.length !== n) throw new InputError(`Direction ${i + 1} needs ${n} entries.`);
+        if (v.length !== n) return { ok: false, title: "A direction vector has the wrong size", lines: [...lines, `Direction ${i + 1} has ${entries(v.length)}; directions, like solutions, have ${entries(n)}.`] };
         if (!isZeroVec(mulVec(A, v))) return { ok: false, title: "A direction vector is wrong", lines: [...lines, `Direction ${i + 1} is not a solution of \\(A\\vec{x} = \\vec{0}\\): \\(A${texVector(v)} = ${texVector(mulVec(A, v))}\\).`] };
     }
-    const rank = rref(dirs.map((v) => v.slice())).rank;
+    if (k === 0) return { ok: false, title: "There are no directions", lines: [...lines, "Every column of \\(A\\) has a pivot, so the solution is unique: \\(A\\vec{x} = \\vec{0}\\) has only \\(\\vec{0}\\), and the general solution has no direction vectors."] };
+    const rank = rankOf(dirs);
     if (dirs.length !== k || rank !== k) {
         return { ok: false, title: "Not the whole solution set", lines: [...lines, `Each direction solves \\(A\\vec{x} = \\vec{0}\\), but the general solution needs ${k} independent direction${k === 1 ? "" : "s"}, one for each free variable; you gave ${dirs.length}${rank < dirs.length ? " (and they are dependent)" : ""}.`] };
     }
@@ -632,7 +715,7 @@ export function checkMatrixOfT(formula, mText) {
     return { ok: false, title: "Not quite", lines: [`Column${wrongCols.length > 1 ? "s" : ""} ${listWords(wrongCols.map((j) => String(j + 1)))} should be \\(T(\\vec{e}_{${wrongCols[0] + 1}})${wrongCols.length > 1 ? ", \\ldots" : ""}\\): put \\(${T.vars[wrongCols[0]]} = 1\\) and the other variables \\(= 0\\) in the formula.`] };
 }
 
-export const transpose = (A) => A[0].map((_, j) => A.map((row) => row[j]));
+export const transpose = (A) => { sizeOf(A); return A[0].map((_, j) => A.map((row) => row[j])); };
 
 export function analyze(A) {
     const [m, n] = shape(A);
@@ -671,19 +754,18 @@ export function checkOneToOneOnto(aText, claimOneToOne, claimOnto) {
 }
 
 export function checkEigen(aText, vText, lText) {
-    const A = parseMatrix(aText), v = parseVector(vText), l = Q.parse(lText);
+    const A = parseMatrix(aText);
     const [m, n] = shape(A);
-    if (m !== n) return { ok: false, title: "A must be square", lines: ["Eigenvectors are defined for square matrices."] };
-    if (v.length !== n) throw new InputError(`\\(\\vec{v}\\) needs ${n} entries.`);
+    if (m !== n) throw new ProblemError(`Eigenvectors are defined for square matrices; \\(A\\) is ${m} × ${n}.`);
+    const v = parseVector(vText), l = Q.parse(lText);
+    if (v.length !== n) return { ok: false, title: "Your vector has the wrong number of entries", lines: [`\\(A\\) is ${n} × ${n}, so its eigenvectors have ${entries(n)}; yours has ${v.length}.`] };
     if (isZeroVec(v)) return { ok: false, title: "Not an eigenvector", lines: ["An eigenvector is nonzero by definition."] };
-    const Av = mulVec(A, v), lv = v.map((x) => x.mul(l));
+    const Av = mulVec(A, v), lv = scale(l, v);
     if (vecEqual(Av, lv)) return { ok: true, title: "Correct", lines: [`\\(A\\vec{v} = ${texVector(Av)} = ${l.tex()}\\,\\vec{v}\\).`] };
-    const ratio = Av.every((x, i) => (v[i].isZero() ? x.isZero() : true)) ? (() => {
-        const i = v.findIndex((x) => !x.isZero());
-        const r = Av[i].div(v[i]);
-        return vecEqual(Av, v.map((x) => x.mul(r))) ? r : null;
-    })() : null;
-    return { ok: false, title: "Not quite", lines: [`\\(A\\vec{v} = ${texVector(Av)}\\), which is not \\(${l.tex()}\\,\\vec{v}\\).${ratio ? ` It is \\(${ratio.tex()}\\,\\vec{v}\\): \\(\\vec{v}\\) is an eigenvector for \\(\\lambda = ${ratio.tex()}\\).` : " It is not a multiple of \\(\\vec{v}\\), so \\(\\vec{v}\\) is not an eigenvector."}`] };
+    const i = v.findIndex((x) => !x.isZero());
+    const ratio = Av[i].div(v[i]);
+    const multiple = vecEqual(Av, scale(ratio, v));
+    return { ok: false, title: "Not quite", lines: [`\\(A\\vec{v} = ${texVector(Av)}\\), which is not \\(${l.tex()}\\,\\vec{v}\\).${multiple ? ` It is \\(${ratio.tex()}\\,\\vec{v}\\): \\(\\vec{v}\\) is an eigenvector for \\(\\lambda = ${ratio.tex()}\\).` : " It is not a multiple of \\(\\vec{v}\\), so \\(\\vec{v}\\) is not an eigenvector."}`] };
 }
 
 // --------------------------------------------------- claims and counterexamples
@@ -810,6 +892,10 @@ export const PRACTICE_CHAPTER = {
 };
 
 export function makeProblem(kind, seed = Date.now()) {
+    return answered(makeProblemOf(kind, seed));
+}
+
+function makeProblemOf(kind, seed) {
     const r = rng(seed);
     if (kind === "matrix-of-T") {
         const m = randInt(r, 2, 3), n = randInt(r, 2, 3);
@@ -818,9 +904,10 @@ export function makeProblem(kind, seed = Date.now()) {
             kind, seed,
             prompt: `Let \\(T : \\mathbb{R}^${n} \\to \\mathbb{R}^${m}\\) be the linear transformation \\[${formulaTex(A)}.\\] Find the matrix \\(A\\) of \\(T\\).`,
             inputs: [{ name: "A", label: `Your matrix (${m} rows): rows separated by ; as in [1 2; 3 4]`, type: "matrix", rows: m, cols: n }],
-            check: (ans) => (sameMatrix(A, ans.A) ? [true, "Correct."] : [false, `Not quite. The columns are \\(T(\\vec{e}_1), \\ldots, T(\\vec{e}_${n})\\): put one variable equal to 1 and the others equal to 0.`]),
+            check: safe((ans) => (sameMatrix(A, ans.A) ? [true, "Correct."] : [false, `Not quite. The columns are \\(T(\\vec{e}_1), \\ldots, T(\\vec{e}_${n})\\): put one variable equal to 1 and the others equal to 0.`])),
             solution: [`\\(T(\\vec{e}_j)\\) is the \\(j\\)th column (Theorem 3.15): \\(A = ${texMatrix(A)}\\).`],
             answer: { A: plainMatrix(A) },
+            data: { A },
             related: "eg-matrix-of-linear-transformation",
         };
     }
@@ -832,9 +919,14 @@ export function makeProblem(kind, seed = Date.now()) {
             kind, seed,
             prompt: `Let \\(T(\\vec{x}) = A\\vec{x}\\) with \\(A = ${texMatrix(A)}\\). Compute \\(T${texVector(x)}\\).`,
             inputs: [{ name: "y", label: `Your vector (${m} entries), as in (1, 2${m === 3 ? ", 3" : ""})`, type: "vector" }],
-            check: (ans) => (vecEqual(parseVector(ans.y), y) ? [true, "Correct."] : [false, "Not quite. \\(A\\vec{x}\\) is the combination of the columns of \\(A\\) with the entries of \\(\\vec{x}\\) as weights (Definition 2.13)."]),
+            check: safe((ans) => {
+                const given = parseVector(ans.y);
+                if (given.length !== m) return [false, `\\(T(\\vec{x})\\) has ${m} entries, one for each row of \\(A\\); yours has ${given.length}.`];
+                return vecEqual(given, y) ? [true, "Correct."] : [false, "Not quite. \\(A\\vec{x}\\) is the combination of the columns of \\(A\\) with the entries of \\(\\vec{x}\\) as weights (Definition 2.13)."];
+            }),
             solution: [`\\(A\\vec{x} = ${x.map((xi, j) => `${xi.n < 0n ? "(" + xi.tex() + ")" : xi.tex()}${texVector(A.map((row) => row[j]))}`).join(" + ")} = ${texVector(y)}\\).`],
             answer: { y: y.join(", ") },
+            data: { A, x },
             related: "eg-transformation-by-multiplication",
         };
     }
@@ -847,13 +939,14 @@ export function makeProblem(kind, seed = Date.now()) {
             kind, seed,
             prompt: `Let \\(T(\\vec{x}) = A\\vec{x}\\) with \\(A = ${texMatrix(A)}\\). Is \\(T\\) one-to-one? Is it onto?`,
             inputs: [{ name: "one", label: "One-to-one?", type: "yesno" }, { name: "onto", label: "Onto?", type: "yesno" }],
-            check: (ans) => {
+            check: safe((ans) => {
                 const right1 = (ans.one === "yes") === a.oneToOne, right2 = (ans.onto === "yes") === a.onto;
                 return [right1 && right2, right1 && right2 ? "Correct." : `${right1 ? "One-to-one is right" : "Look again at one-to-one: count the columns with a pivot"}; ${right2 ? "onto is right" : "look again at onto: count the rows with a pivot"}.`];
-            },
+            }),
             solution: [`The reduced form is \\(${texMatrix(a.R)}\\), with ${a.rank} pivot${a.rank === 1 ? "" : "s"}.`,
                 `One-to-one: ${a.oneToOne ? "yes, a pivot in every column" : "no, a column without a pivot"}. Onto: ${a.onto ? "yes, a pivot in every row" : "no, a row without a pivot"}.`],
             answer: { one: a.oneToOne ? "yes" : "no", onto: a.onto ? "yes" : "no" },
+            data: { A },
             related: "eg-neither-injective-nor-surjective",
         };
     }
@@ -882,14 +975,16 @@ export function makeProblem(kind, seed = Date.now()) {
             kind, seed,
             prompt: `Is the transformation \\[${formula}\\] linear? If it is, give its matrix.`,
             inputs: [{ name: "lin", label: "Linear?", type: "yesno" }, { name: "A", label: "Its matrix, if linear (leave empty if not)", type: "matrix", optional: true, rows: 2, cols: 2 }],
-            check: (ans) => {
+            check: safe((ans) => {
                 if ((ans.lin === "yes") !== linear) return [false, linear ? "Not quite: every entry is a combination of x and y with constant coefficients, so T is a matrix transformation." : "Not quite: look for a constant term, a square or a product. Try T(0) or T(2x)."];
-                if (!linear) return [true, `Correct. ${twist === "constant" ? "T(0) ≠ 0" : "Doubling the input does not double the output"}, so T is not linear.`];
-                if (!String(ans.A || "").trim()) return [false, "Right, it is linear. Now give its matrix."];
+                const gaveA = String(ans.A || "").trim() !== "";
+                if (!linear) return gaveA ? [false, "Right, T is not linear, but you also gave a matrix, and the two contradict each other: a transformation with a matrix is linear (Theorem 3.14). Leave the matrix empty."] : [true, `Correct. ${twist === "constant" ? "T(0) ≠ 0" : "Doubling the input does not double the output"}, so T is not linear.`];
+                if (!gaveA) return [false, "Right, it is linear. Now give its matrix."];
                 return sameMatrix(A, ans.A) ? [true, "Correct."] : [false, "It is linear, but the matrix is not right: its columns are T(e₁) and T(e₂)."];
-            },
+            }),
             solution: [linear ? `Linear: \\(T(\\vec{x}) = ${texMatrix(A)}\\vec{x}\\) (Theorem 3.14).` : `Not linear: the ${twist === "constant" ? "constant term moves the origin, \\(T(\\vec{0}) \\neq \\vec{0}\\)" : "term of degree 2 breaks \\(T(2\\vec{x}) = 2T(\\vec{x})\\)"} (Theorem 3.12).`],
             answer: { lin: linear ? "yes" : "no", A: linear ? plainMatrix(A) : "" },
+            data: { A, twist, extra },
             related: "eg-linear-or-not",
         };
     }
@@ -918,12 +1013,14 @@ export function makeProblem(kind, seed = Date.now()) {
             kind, seed,
             prompt: `Let \\(T : \\mathbb{R}^2 \\to \\mathbb{R}^2\\) be ${name}. Find its matrix \\(A\\), and compute \\(T${texVector(x)}\\).`,
             inputs: [{ name: "A", label: "Your matrix, as in [1 2; 3 4]", type: "matrix", rows: 2, cols: 2 }, { name: "y", label: "The image, as in (1, 2)", type: "vector" }],
-            check: (ans) => {
-                const okA = sameMatrix(A, ans.A), okY = vecEqual(parseVector(ans.y), y);
-                return [okA && okY, okA && okY ? "Correct." : `${okA ? "The matrix is right" : "The matrix is not right: find where e₁ and e₂ go, and use them as columns"}; ${okY ? "the image is right" : "the image is not right"}.`];
-            },
+            check: safe((ans) => {
+                const given = parseVector(ans.y);
+                const okA = sameMatrix(A, ans.A), okY = given.length === 2 && vecEqual(given, y);
+                return [okA && okY, okA && okY ? "Correct." : `${okA ? "The matrix is right" : "The matrix is not right: find where e₁ and e₂ go, and use them as columns"}; ${okY ? "the image is right" : given.length === 2 ? "the image is not right" : `the image has 2 entries, and yours has ${given.length}`}.`];
+            }),
             solution: [`The columns are \\(T(\\vec{e}_1)\\) and \\(T(\\vec{e}_2)\\): \\(A = ${texMatrix(A)}\\), and \\(T${texVector(x)} = ${texVector(y)}\\).`],
             answer: { A: plainMatrix(A), y: y.join(", ") },
+            data: { which, k, x },
             related, family,
         };
     }
@@ -947,23 +1044,43 @@ export function makeProblem(kind, seed = Date.now()) {
             kind, seed,
             prompt: `Let \\(T(\\vec{x}) = A\\vec{x}\\) with \\(A = ${texMatrix(A)}\\). Is \\(\\vec{b} = ${texVector(b)}\\) in the range of \\(T\\)? If it is, give an \\(\\vec{x}\\) with \\(T(\\vec{x}) = \\vec{b}\\).`,
             inputs: [{ name: "inr", label: "In the range?", type: "yesno" }, { name: "x", label: `An input x (${n} entries), if it is`, type: "vector", optional: true }],
-            check: (ans) => {
+            check: safe((ans) => {
                 if ((ans.inr === "yes") !== sol.consistent) return [false, sol.consistent ? "Not quite: the system A x = b is consistent." : "Not quite: row reducing [A | b] gives a row [0 … 0 | d] with d ≠ 0."];
-                if (!sol.consistent) return [true, "Correct: A x = b is inconsistent."];
-                if (!String(ans.x || "").trim()) return [false, "Right, it is in the range. Now give an input x."];
+                const gaveX = String(ans.x || "").trim() !== "";
+                if (!sol.consistent) return gaveX ? [false, "Right, b is not in the range, but you also gave an input x, and the two contradict each other. Leave x empty when there is none."] : [true, "Correct: A x = b is inconsistent."];
+                if (!gaveX) return [false, "Right, it is in the range. Now give an input x."];
                 const x = parseVector(ans.x);
-                return x.length === n && vecEqual(mulVec(A, x), b) ? [true, "Correct."] : [false, "It is in the range, but your x does not give b: check A x."];
-            },
+                if (x.length !== n) return [false, `It is in the range, but an input of \\(T\\) has ${n} entries, one for each column of \\(A\\); yours has ${x.length}.`];
+                return vecEqual(mulVec(A, x), b) ? [true, "Correct."] : [false, "It is in the range, but your x does not give b: check A x."];
+            }),
             solution: sol.consistent
                 ? [`Row reducing \\(\\left[\\,A \\mid \\vec{b}\\,\\right]\\) gives a consistent system; one input is \\(${texVector(sol.particular)}\\)${sol.basis.length ? ", and adding any solution of \\(A\\vec{x} = \\vec{0}\\) gives others" : ""}.`]
                 : ["Row reducing \\(\\left[\\,A \\mid \\vec{b}\\,\\right]\\) gives a row \\(\\left[\\,0 \\cdots 0 \\mid d\\,\\right]\\) with \\(d \\neq 0\\), so \\(\\vec{b}\\) is not in the range."],
             answer: { inr: sol.consistent ? "yes" : "no", x: sol.consistent ? sol.particular.join(", ") : "" },
+            data: { A, b },
             related: "eg-attainable-outputs",
         };
     }
     const more = MORE[kind];
     if (more) return Object.assign({ kind, seed }, more(r));
     throw new Error(`unknown kind ${kind}`);
+}
+
+// Every practice check first makes sure each question was answered: a
+// Yes/No left unanswered, or a required answer left empty, is not a verdict
+// (the page asks for it before checking; this is the same rule in the
+// engine, so that an empty Yes/No is never read as No).
+function answered(p) {
+    const check = p.check;
+    p.check = (ans) => {
+        for (const inp of p.inputs) {
+            const v = String((ans || {})[inp.name] || "").trim();
+            if (inp.type === "yesno" && v !== "yes" && v !== "no") throw new InputError(`Choose Yes or No: ${inp.label}`);
+            if (inp.type !== "yesno" && !inp.optional && !v) throw new InputError(`Fill in: ${inp.label}.`);
+        }
+        return check(ans);
+    };
+    return p;
 }
 
 // A matrix as the explorer's address parameter: rows by ":", entries by ",".
@@ -993,18 +1110,34 @@ export function parseVectors(text) {
     const s = String(text || "").trim();
     if (!s) return [];
     const groups = s.match(/[[(][^[\]()]*[\])]/g);
-    const parts = groups && groups.length ? groups : s.split(/\n|;/);
-    return parts.map((t) => t.trim()).filter(Boolean).map(parseVector);
+    if (groups && groups.length) {
+        // Nothing may be left outside the brackets (it would be ignored).
+        if (/[^\s,;[\]()]/.test(s.replace(/[[(][^[\]()]*[\])]/g, " "))) throw new InputError("Write every vector in brackets, as in (1, 2, 3), one per line: part of what you typed is outside the brackets.");
+        return groups.map(parseVector);
+    }
+    return s.split(/\n|;/).map((t) => t.trim()).filter(Boolean).map(parseVector);
 }
 
-// The matrix with the given vectors as its columns.
-export const columns = (vs) => vs[0].map((_, i) => vs.map((v) => v[i]));
+// The matrix with the given vectors as its columns: at least one vector,
+// all with the same number of entries.
+export function columns(vs) {
+    if (!Array.isArray(vs) || !vs.length) throw new ProblemError("There are no vectors.");
+    const n = lengthOf(vs[0], "Vector 1");
+    vs.forEach((v, j) => {
+        const k = lengthOf(v, `Vector ${j + 1}`);
+        if (k !== n) throw new ProblemError(`The vectors must all have the same number of entries: vector ${j + 1} has ${entries(k)} and vector 1 has ${entries(n)}.`);
+    });
+    return vs[0].map((_, i) => vs.map((v) => v[i]));
+}
 const identity = (n) => Array.from({ length: n }, (_, i) => Array.from({ length: n }, (_, j) => (i === j ? ONE : ZERO)));
-const dot = (u, v) => u.reduce((s, x, i) => s.add(x.mul(v[i])), ZERO);
-const scale = (c, v) => v.map((x) => x.mul(c));
-const sub = (u, v) => u.map((x, i) => x.sub(v[i]));
+export const dot = (u, v) => { sameLength(u, v, "A dot product"); return u.reduce((s, x, i) => s.add(x.mul(v[i])), ZERO); };
+const scale = (c, v) => { lengthOf(v); return v.map((x) => x.mul(c)); };
+export const add = (u, v) => { sameLength(u, v, "A sum of vectors"); return u.map((x, i) => x.add(v[i])); };
+export const sub = (u, v) => { sameLength(u, v, "A difference of vectors"); return u.map((x, i) => x.sub(v[i])); };
 const isMultiple = (u, v) => {
-    // u = c v for some c != 0 (v nonzero)
+    // u = c v for some c != 0 (v nonzero); vectors of different lengths are
+    // not multiples of each other.
+    if (lengthOf(u) !== lengthOf(v)) return false;
     const i = v.findIndex((x) => !x.isZero());
     if (i < 0 || u[i].isZero()) return false;
     const c = u[i].div(v[i]);
@@ -1013,7 +1146,7 @@ const isMultiple = (u, v) => {
 const fmtVec = (v) => v.map(String).join(", ");
 
 export function inverse(A) {
-    const [m, n] = shape(A);
+    const [m, n] = sizeOf(A);
     if (m !== n) return null;
     const aug = A.map((row, i) => [...row, ...identity(n)[i]]);
     const { R } = rref(aug);
@@ -1024,7 +1157,8 @@ export function inverse(A) {
 
 export function det(A) {
     const M = copy(A);
-    const [n] = shape(M);
+    const [n, k] = sizeOf(M);
+    if (n !== k) throw new ProblemError(`Determinants are for square matrices; this one is ${n} × ${k}.`);
     let d = ONE;
     for (let c = 0; c < n; c++) {
         let p = c;
@@ -1047,16 +1181,17 @@ const rankOf = (vs) => (vs.length ? rref(columns(vs)).rank : 0);
 export function checkInverse(aText, bText) {
     const A = parseMatrix(aText);
     const [m, n] = shape(A);
-    if (m !== n) return { ok: false, title: "Only square matrices have inverses", lines: [`\\(A\\) is ${m} × ${n} (Remark 4.32).`] };
+    if (m !== n) throw new ProblemError(`Only square matrices have inverses; \\(A\\) is ${m} × ${n} (Remark 4.32).`);
     const truth = inverse(A);
+    // An empty answer means "A is not invertible" (the field says so).
     if (!String(bText || "").trim()) {
         return truth
-            ? { ok: true, title: "A is invertible", lines: [`\\(A^{-1} = ${texMatrix(truth)}\\) (Algorithm 4.40).`] }
-            : { ok: true, title: "A is not invertible", lines: ["Row reducing \\(A\\) does not give \\(I\\): a column has no pivot (Theorem 4.43). If that is your answer, it is right."] };
+            ? { ok: false, title: "A is invertible", lines: ["You left the inverse empty, which means not invertible. But \\(A\\) row reduces to \\(I\\), so it has an inverse (Theorem 4.43): row reduce \\(\\left[\\,A \\mid I\\,\\right]\\) to find it (Algorithm 4.40)."] }
+            : { ok: true, title: "Correct: A is not invertible", lines: ["Row reducing \\(A\\) does not give \\(I\\): a column has no pivot (Theorem 4.43)."] };
     }
     const B = parseMatrix(bText);
     if (!truth) return { ok: false, title: "A has no inverse", lines: ["The reduced row-echelon form of \\(A\\) is not \\(I\\), so no matrix \\(B\\) has \\(AB = I\\) (Theorem 4.43)."] };
-    if (shape(B).join() !== shape(A).join()) return { ok: false, title: "The size is wrong", lines: [`The inverse of an ${n} × ${n} matrix is ${n} × ${n}.`] };
+    if (shape(B).join() !== shape(A).join()) return { ok: false, title: "The size is wrong", lines: [`The inverse of an ${n} × ${n} matrix is ${n} × ${n}; yours is ${shape(B).join(" × ")}.`] };
     const AB = mulMat(A, B);
     if (equal(AB, identity(n))) return { ok: true, title: "Correct", lines: [`\\(AB = I\\), so \\(B = A^{-1}\\) (Theorem 4.68, condition 8).`] };
     const wrongCols = [];
@@ -1067,11 +1202,11 @@ export function checkInverse(aText, bText) {
 export function checkMatMul(aText, bText, cText) {
     const A = parseMatrix(aText), B = parseMatrix(bText);
     const [m, n] = shape(A), [p, q] = shape(B);
-    if (n !== p) return { ok: false, title: "AB is not defined", lines: [`\\(A\\) has ${n} columns and \\(B\\) has ${p} rows; they must match (Remark 4.14).`] };
+    if (n !== p) throw new ProblemError(`\\(AB\\) is not defined: \\(A\\) has ${n} column${n === 1 ? "" : "s"} and \\(B\\) has ${p} row${p === 1 ? "" : "s"}; they must match (Remark 4.14).`);
     const truth = mulMat(A, B);
     if (!String(cText || "").trim()) return { ok: "info", title: "The product (you gave no answer, so nothing was checked)", lines: [`\\(AB = ${texMatrix(truth)}\\), of size ${m} × ${q}.`] };
     const C = parseMatrix(cText);
-    if (shape(C).join() !== [m, q].join()) return { ok: false, title: "The size is wrong", lines: [`\\(AB\\) is ${m} × ${q}: the outer sizes of ${m} × ${n} and ${p} × ${q} (Remark 4.14).`] };
+    if (shape(C).join() !== [m, q].join()) return { ok: false, title: "The size is wrong", lines: [`\\(AB\\) is ${m} × ${q}: the outer sizes of ${m} × ${n} and ${p} × ${q} (Remark 4.14). Yours is ${shape(C).join(" × ")}.`] };
     if (equal(C, truth)) return { ok: true, title: "Correct", lines: [`\\(AB = ${texMatrix(truth)}\\).`] };
     const bad = [];
     C.forEach((row, i) => row.forEach((x, j) => { if (!x.eq(truth[i][j])) bad.push(`(${i + 1}, ${j + 1})`); }));
@@ -1081,7 +1216,7 @@ export function checkMatMul(aText, bText, cText) {
 export function checkDeterminant(aText, dText) {
     const A = parseMatrix(aText);
     const [m, n] = shape(A);
-    if (m !== n) return { ok: false, title: "Determinants are for square matrices", lines: [`\\(A\\) is ${m} × ${n}.`] };
+    if (m !== n) throw new ProblemError(`Determinants are for square matrices; \\(A\\) is ${m} × ${n}.`);
     const truth = det(A);
     if (!String(dText || "").trim()) return { ok: "info", title: "The determinant (you gave no answer, so nothing was checked)", lines: [`\\(\\det A = ${truth.tex()}\\).`] };
     const d = Q.parse(dText);
@@ -1090,62 +1225,95 @@ export function checkDeterminant(aText, dText) {
     return { ok: false, title: "Not quite", lines: [hint] };
 }
 
+// The weights a student gave for a combination of k vectors: exactly one
+// for each vector (none ignored, none added).
+function weightsProblem(w, k) {
+    return w.length === k ? null : `✗ Give ${k} weight${k === 1 ? "" : "s"}, one for each vector; you gave ${w.length}.`;
+}
+
+// Is the set independent?  The claim (Yes/No) and the weights of a relation
+// are checked separately, and each is checked whenever it is given: weights
+// must be one for each vector, not all 0, and give the zero vector, whether
+// the set is independent or not.  Weights given with the claim
+// "independent" contradict it.
 export function checkIndependence(vText, claim, relText) {
     const vs = parseVectors(vText);
     if (vs.length < 1) throw new InputError("Give the vectors, one per line, as in (1, 2, 3).");
     const n = vs[0].length;
-    if (vs.some((v) => v.length !== n)) throw new InputError("The vectors must all have the same number of entries.");
-    if ((claim === null || claim === undefined) && !String(relText || "").trim()) {
+    if (vs.some((v) => v.length !== n)) throw new ProblemError("The vectors must all have the same number of entries: they are vectors of one space \\(\\mathbb{R}^n\\).");
+    const asked = claim !== null && claim !== undefined;
+    const given = String(relText || "").trim() !== "";
+    if (!asked && !given) {
         return { ok: "info", title: "Answer the question first", lines: ["Choose Yes or No: are the vectors linearly independent? (If they are dependent, you can also give the weights of a nontrivial combination equal to \\(\\vec{0}\\).)"] };
     }
-    const r = rankOf(vs);
-    const independent = r === vs.length;
+    const k = vs.length;
+    const A = columns(vs);
+    const independent = rankOf(vs) === k;
     const lines = [];
-    const sol = solve(columns(vs), null);
     let ok = true;
-    if (claim !== null && claim !== undefined) {
+    if (asked) {
         ok = claim === independent;
         lines.push(`${ok ? "✓" : "✗"} The set is ${independent ? "linearly independent: only the trivial combination gives \\(\\vec{0}\\) (Theorem 2.44)" : "linearly dependent"}.`);
+        if (!independent && k > n) lines.push(`There are ${k} vectors in \\(\\mathbb{R}^${n}\\), more than ${n} (Theorem 2.47).`);
     }
-    if (!independent) {
-        if (vs.length > n) lines.push(`There are ${vs.length} vectors in \\(\\mathbb{R}^${n}\\), more than ${n} (Theorem 2.47).`);
-        const c = sol.basis[0];
-        if (String(relText || "").trim()) {
-            const w = parseVector(relText);
-            const combo = mulVec(columns(vs), w);
-            const good = w.length === vs.length && !isZeroVec(w) && isZeroVec(combo);
-            ok = ok && good;
-            lines.push(good ? "✓ Your weights give a nontrivial combination equal to \\(\\vec{0}\\)." : `✗ Your weights do not give \\(\\vec{0}\\)${w.length === vs.length ? `: the combination is \\(${texVector(combo)}\\)` : ` (give ${vs.length} weights)`}.`);
-        } else {
-            lines.push(`For example, the weights \\((${fmtVec(c)})\\) give \\(\\vec{0}\\).`);
+    if (given) {
+        const w = parseVector(relText);
+        let line = weightsProblem(w, k);
+        if (!line && isZeroVec(w)) line = "✗ Your weights are all 0. That is the trivial combination, which gives \\(\\vec{0}\\) for every set of vectors; a relation that shows dependence has at least one weight that is not 0.";
+        if (!line) {
+            const combo = mulVec(A, w);
+            line = isZeroVec(combo) ? "✓ Your weights give a nontrivial combination equal to \\(\\vec{0}\\), so the set is linearly dependent." : `✗ Your weights do not give \\(\\vec{0}\\): the combination is \\(${texVector(combo)}\\).`;
         }
+        ok = ok && line.startsWith("✓");
+        lines.push(line);
+        if (claim === true && !isZeroVec(w)) {
+            ok = false;
+            lines.push("✗ Your two answers contradict each other: you chose independent, but gave the weights of a relation. A nontrivial combination equal to \\(\\vec{0}\\) would make the set dependent; leave the weights empty for an independent set.");
+        }
+    } else if (asked && !independent) {
+        lines.push(`For example, the weights \\((${fmtVec(solve(A, null).basis[0])})\\) give \\(\\vec{0}\\).`);
     }
     return { ok, title: ok ? "Correct" : "Not quite", lines };
 }
 
+// Is b in the span?  The claim and the weights are checked separately, and
+// the weights whenever they are given: one for each vector, and their
+// combination must be b, whether b is in the span or not.  Weights given
+// with the claim "not in the span" contradict it.
 export function checkSpan(vText, bText, claim, wText) {
-    const vs = parseVectors(vText), b = parseVector(bText);
+    const vs = parseVectors(vText);
     if (!vs.length) throw new InputError("Give the vectors, one per line.");
-    if (vs.some((v) => v.length !== b.length)) throw new InputError("The vectors and b must have the same number of entries.");
-    if ((claim === null || claim === undefined) && !String(wText || "").trim()) {
+    const b = parseVector(bText);
+    if (vs.some((v) => v.length !== b.length)) throw new ProblemError(`The vectors and \\(\\vec{b}\\) must have the same number of entries; \\(\\vec{b}\\) has ${b.length}.`);
+    const asked = claim !== null && claim !== undefined;
+    const given = String(wText || "").trim() !== "";
+    if (!asked && !given) {
         return { ok: "info", title: "Answer the question first", lines: ["Choose Yes or No: is \\(\\vec{b}\\) in the span? (If it is, you can also give the weights.)"] };
     }
-    const sol = solve(columns(vs), b);
+    const k = vs.length;
+    const A = columns(vs);
+    const sol = solve(A, b);
     const lines = [];
     let ok = true;
-    if (claim !== null && claim !== undefined) {
+    if (asked) {
         ok = claim === sol.consistent;
         lines.push(`${ok ? "✓" : "✗"} \\(\\vec{b}\\) is ${sol.consistent ? "" : "not "}in the span: the system with augmented matrix \\(\\left[\\,\\vec{v}_1 \\cdots \\vec{v}_k \\mid \\vec{b}\\,\\right]\\) is ${sol.consistent ? "consistent" : "inconsistent"} (Remark 2.16).`);
     }
-    if (sol.consistent) {
-        if (String(wText || "").trim()) {
-            const w = parseVector(wText);
-            const good = w.length === vs.length && vecEqual(mulVec(columns(vs), w), b);
-            ok = ok && good;
-            lines.push(good ? "✓ Your weights give \\(\\vec{b}\\)." : "✗ Your weights do not give \\(\\vec{b}\\): check each entry of the combination.");
-        } else {
-            lines.push(`One choice of weights is \\((${fmtVec(sol.particular)})\\)${sol.basis.length ? "; there are infinitely many, since the vectors are dependent" : ""}.`);
+    if (given) {
+        const w = parseVector(wText);
+        let line = weightsProblem(w, k);
+        if (!line) {
+            const combo = mulVec(A, w);
+            line = vecEqual(combo, b) ? "✓ Your weights give \\(\\vec{b}\\)." : `✗ Your weights do not give \\(\\vec{b}\\): the combination is \\(${texVector(combo)}\\), not \\(${texVector(b)}\\).`;
         }
+        ok = ok && line.startsWith("✓");
+        lines.push(line);
+        if (claim === false) {
+            ok = false;
+            lines.push("✗ Your two answers contradict each other: you chose “not in the span”, but gave weights. Weights that give \\(\\vec{b}\\) would put it in the span; leave them empty when it is not.");
+        }
+    } else if (asked && sol.consistent) {
+        lines.push(`One choice of weights is \\((${fmtVec(sol.particular)})\\)${sol.basis.length ? "; there are infinitely many, since the vectors are dependent" : ""}.`);
     }
     return { ok, title: ok ? "Correct" : "Not quite", lines };
 }
@@ -1173,22 +1341,41 @@ export function checkBasis(aText, which, vText) {
     return { ok: true, title: "Correct", lines: [`Your ${dim} vector${dim === 1 ? " is" : "s are"} in ${name}, independent, and as many as its dimension, so they form a basis.`] };
 }
 
+// Coordinates relative to a basis: the basis vectors all of one size, the
+// vector x of the same size, the vectors independent (a basis of the space
+// they span) and x in their span; then [x]_B is one number for each basis
+// vector, and it is right exactly when the combination gives x.
 export function checkCoordinates(bText, xText, cText) {
-    const bs = parseVectors(bText), x = parseVector(xText);
+    const bs = parseVectors(bText);
+    if (!bs.length) throw new InputError("Give the basis vectors, one per line, as in (3, 1).");
+    const n = bs[0].length;
+    if (bs.some((v) => v.length !== n)) throw new ProblemError("The basis vectors must all have the same number of entries: a basis lives in one space \\(\\mathbb{R}^n\\).");
+    const x = parseVector(xText);
+    if (x.length !== n) throw new ProblemError(`\\(\\vec{x}\\) has ${entries(x.length)}, but the basis vectors have ${n}: \\(\\vec{x}\\) must be a vector of the same space \\(\\mathbb{R}^${n}\\).`);
+    const k = bs.length;
     const B = columns(bs);
-    const [m, n] = shape(B);
-    if (m !== n || rref(B).rank !== n) return { ok: false, title: "These vectors are not a basis", lines: [`A basis of \\(\\mathbb{R}^${m}\\) has ${m} independent vectors.`] };
-    const truth = solve(B, x).particular;
+    if (rankOf(bs) < k) throw new ProblemError(`These vectors are linearly dependent, so they are not a basis${k > n ? ` (there are ${k} of them in \\(\\mathbb{R}^${n}\\))` : ""}: coordinates relative to them would not be unique.`);
+    const sol = solve(B, x);
+    if (!sol.consistent) throw new ProblemError(`\\(\\vec{x}\\) is not in the span of these ${k} vectors (they span a subspace of \\(\\mathbb{R}^${n}\\), not all of it), so it has no coordinates relative to them.`);
+    const truth = sol.particular;
+    const combo = (c) => c.map((ci, i) => `${ci.n < 0n ? "(" + ci.tex() + ")" : ci.tex()}\\vec{b}_${i + 1}`).join(" + ");
     if (!String(cText || "").trim()) return { ok: "info", title: "The coordinates (you gave no answer, so nothing was checked)", lines: [`\\([\\vec{x}]_{\\mathcal{B}} = ${texVector(truth)}\\): solve \\(P_{\\mathcal{E} \\leftarrow \\mathcal{B}}\\,\\vec{c} = \\vec{x}\\) (Corollary 7.28).`] };
     const c = parseVector(cText);
-    if (vecEqual(c, truth)) return { ok: true, title: "Correct", lines: [`\\(${c.map((ci, i) => `${ci.n < 0n ? "(" + ci.tex() + ")" : ci.tex()}\\vec{b}_${i + 1}`).join(" + ")} = \\vec{x}\\).`] };
-    return { ok: false, title: "Not quite", lines: [c.length === n ? `\\(${c.map((ci, i) => `${ci.n < 0n ? "(" + ci.tex() + ")" : ci.tex()}\\vec{b}_${i + 1}`).join(" + ")} = ${texVector(mulVec(B, c))}\\), not \\(\\vec{x}\\).` : `Give ${n} coordinates, one for each basis vector.`] };
+    if (c.length !== k) return { ok: false, title: "Wrong number of coordinates", lines: [`Give ${k} coordinate${k === 1 ? "" : "s"}, one for each basis vector; you gave ${c.length}.`] };
+    const Bc = mulVec(B, c);
+    if (vecEqual(Bc, x)) return { ok: true, title: "Correct", lines: [`\\(${combo(c)} = \\vec{x}\\).`] };
+    return { ok: false, title: "Not quite", lines: [`\\(${combo(c)} = ${texVector(Bc)}\\), not \\(\\vec{x}\\).`] };
 }
 
 export function checkDiagonalization(aText, pText, dText) {
-    const A = parseMatrix(aText), P = parseMatrix(pText), D = parseMatrix(dText);
-    const [n] = shape(A);
-    if (shape(P).join() !== [n, n].join() || shape(D).join() !== [n, n].join()) return { ok: false, title: "The sizes are wrong", lines: [`\\(P\\) and \\(D\\) must be ${n} × ${n}.`] };
+    const A = parseMatrix(aText);
+    const [m, n] = shape(A);
+    if (m !== n) throw new ProblemError(`Only a square matrix can be diagonalized; \\(A\\) is ${m} × ${n}.`);
+    const hasP = String(pText || "").trim() !== "", hasD = String(dText || "").trim() !== "";
+    if (!hasP || !hasD) return { ok: "info", title: "Give both P and D (nothing was checked)", lines: ["A diagonalization is a pair: an invertible \\(P\\) whose columns are eigenvectors of \\(A\\), and a diagonal \\(D\\) with the matching eigenvalues, in the same order (Theorem 8.19)."] };
+    const P = parseMatrix(pText), D = parseMatrix(dText);
+    const sizes = [["P", P], ["D", D]].filter(([, X]) => shape(X).join() !== [n, n].join());
+    if (sizes.length) return { ok: false, title: "The sizes are wrong", lines: [`\\(A\\) is ${n} × ${n}, so \\(P\\) and \\(D\\) are ${n} × ${n} too; ${sizes.map(([name, X]) => `your \\(${name}\\) is ${shape(X).join(" × ")}`).join(" and ")}.`] };
     const offDiag = D.some((row, i) => row.some((x, j) => i !== j && !x.isZero()));
     if (offDiag) return { ok: false, title: "D is not diagonal", lines: ["Its entries off the main diagonal must be 0."] };
     if (det(P).isZero()) return { ok: false, title: "P is not invertible", lines: ["Its columns must be linearly independent eigenvectors (Theorem 8.19)."] };
@@ -1199,22 +1386,58 @@ export function checkDiagonalization(aText, pText, dText) {
     return { ok: false, title: "Not quite", lines: [`Column${bad.length > 1 ? "s" : ""} ${listWords(bad.map((j) => String(j + 1)))} of \\(P\\) ${bad.length > 1 ? "are not eigenvectors for the matching entries" : "is not an eigenvector for the matching entry"} of \\(D\\): check \\(A\\vec{p}_j = d_{jj}\\vec{p}_j\\).`] };
 }
 
+// A steady state of the Markov chain with transition matrix T.  The problem
+// is checked first: T square, and stochastic as in the notes (each column a
+// probability vector).  Then the three conditions on S are checked one by
+// one, and S is right exactly when all three hold: no negative entry,
+// entries adding up to 1, and TS = S.
 export function checkSteadyState(tText, sText) {
-    const T = parseMatrix(tText), S = parseVector(sText);
-    const [n] = shape(T);
-    const lines = [];
-    const colSums = T[0].map((_, j) => T.reduce((s, row) => s.add(row[j]), ZERO));
-    if (!colSums.every((x) => x.eq(ONE)) || T.some((row) => row.some((x) => x.n < 0n))) lines.push("Note: \\(T\\) is not stochastic (each column must have nonnegative entries adding up to 1, Definition 9.8).");
-    if (S.length !== n) return { ok: false, title: "Wrong number of entries", lines: [`\\(\\vec{S}\\) has one entry for each of the ${n} states.`] };
+    const T = parseMatrix(tText);
+    const [m, n] = shape(T);
+    if (m !== n) throw new ProblemError(`\\(T\\) must be square, with one row and one column for each state; it is ${m} × ${n}.`);
+    const negative = T.some((row) => row.some((x) => x.n < 0n));
+    const sums = T[0].map((_, j) => T.reduce((s, row) => s.add(row[j]), ZERO));
+    const off = sums.map((x, j) => (x.eq(ONE) ? -1 : j)).filter((j) => j >= 0);
+    if (negative || off.length) {
+        const why = [negative ? "it has a negative entry" : "", off.length ? `column${off.length > 1 ? "s" : ""} ${listWords(off.map((j) => String(j + 1)))} add${off.length > 1 ? "" : "s"} up to ${listWords(off.map((j) => `\\(${sums[j].tex()}\\)`))}, not 1` : ""].filter(Boolean).join(", and ");
+        throw new ProblemError(`\\(T\\) is not a stochastic matrix: ${why}. In the notes each column of a transition matrix is a probability vector, with nonnegative entries adding up to 1 (Definition 9.8), so steady states are checked only for such a \\(T\\).`);
+    }
+    if (!String(sText || "").trim()) {
+        // (T - I) S = 0 together with "the entries add up to 1".
+        const N = [...T.map((row, i) => row.map((x, j) => (i === j ? x.sub(ONE) : x))), T[0].map(() => ONE)];
+        const sol = solve(N, [...T.map(() => ZERO), ONE]);
+        const lines = sol.basis.length
+            ? ["\\(T\\) has more than one steady state (it is not regular): the solutions of \\((T - I)\\vec{S} = \\vec{0}\\) whose entries add up to 1 and are not negative are all steady states."]
+            : [`\\(\\vec{S} = ${texVector(sol.particular)}\\): the solution of \\((T - I)\\vec{S} = \\vec{0}\\) whose entries add up to 1 (Example 9.15).`];
+        return { ok: "info", title: "The steady state (you gave no answer, so nothing was checked)", lines };
+    }
+    const S = parseVector(sText);
+    if (S.length !== n) return { ok: false, title: "Wrong number of entries", lines: [`\\(\\vec{S}\\) has one entry for each of the ${n} states; yours has ${S.length}.`] };
+    const TS = mulVec(T, S);
+    const fixed = vecEqual(TS, S);
     const sum = S.reduce((s, x) => s.add(x), ZERO);
-    const fixed = vecEqual(mulVec(T, S), S);
-    if (fixed && sum.eq(ONE) && S.every((x) => x.n >= 0n)) return { ok: true, title: "Correct", lines: [...lines, "\\(T\\vec{S} = \\vec{S}\\), and \\(\\vec{S}\\) is a probability vector (Theorem 9.14)."] };
-    if (fixed) return { ok: false, title: "Almost", lines: [...lines, `\\(T\\vec{S} = \\vec{S}\\), but the entries add up to ${sum.tex ? "\\(" + sum.tex() + "\\)" : sum}, not 1: divide by their sum.`] };
-    return { ok: false, title: "Not a steady state", lines: [...lines, `\\(T\\vec{S} = ${texVector(mulVec(T, S))}\\), not \\(\\vec{S}\\): solve \\((T - I)\\vec{S} = \\vec{0}\\) (Example 9.15).`] };
+    const neg = S.map((x, i) => (x.n < 0n ? i : -1)).filter((i) => i >= 0);
+    const lines = [
+        neg.length ? `✗ Entr${neg.length > 1 ? "ies" : "y"} ${listWords(neg.map((i) => String(i + 1)))} ${neg.length > 1 ? "are" : "is"} negative; a probability vector has no negative entries.` : "✓ No entry is negative.",
+        sum.eq(ONE) ? "✓ The entries add up to 1." : `✗ The entries add up to \\(${sum.tex()}\\), not 1.`,
+        fixed ? "✓ \\(T\\vec{S} = \\vec{S}\\)." : `✗ \\(T\\vec{S} = ${texVector(TS)}\\), not \\(\\vec{S}\\): a steady state solves \\((T - I)\\vec{S} = \\vec{0}\\) (Example 9.15).`,
+    ];
+    if (fixed && sum.eq(ONE) && !neg.length) return { ok: true, title: "Correct", lines: [...lines, "\\(\\vec{S}\\) is a probability vector with \\(T\\vec{S} = \\vec{S}\\) (Theorem 9.14)."] };
+    // What to do next.  Never a division by 0, and never "divide by the sum"
+    // for a vector whose entries have both signs (that cannot fix it).
+    if (fixed) {
+        if (isZeroVec(S)) lines.push("The zero vector is fixed by every \\(T\\), but it is not a probability vector: take a nonzero solution of \\((T - I)\\vec{S} = \\vec{0}\\) and divide it by the sum of its entries.");
+        else if (!neg.length) lines.push(`Divide by the sum \\(${sum.tex()}\\): a multiple of a fixed vector is still fixed, and then the entries add up to 1.`);
+        else if (S.every((x) => x.n <= 0n)) lines.push("No entry is positive: change all the signs (a multiple of a fixed vector is still fixed), then divide by the sum of the entries.");
+        else lines.push("Your entries have both signs, and no multiple of such a vector is a probability vector: look for a solution of \\((T - I)\\vec{S} = \\vec{0}\\) with no negative entries, then divide it by the sum of its entries.");
+    }
+    return { ok: false, title: fixed ? "Not a probability vector" : "Not a steady state", lines };
 }
 
 // The projection of b onto Span{w1, ..., wk} (any spanning vectors).
 export function projectOnto(ws, b) {
+    const n = lengthOf(b);
+    ws.forEach((w, i) => { if (lengthOf(w) !== n) throw new ProblemError(`Vector ${i + 1} of W has ${entries(w.length)}; \\(\\vec{b}\\) has ${entries(n)}.`); });
     const basis = [];
     for (const w of ws) if (rankOf([...basis, w]) > basis.length) basis.push(w);
     if (!basis.length) return b.map(() => ZERO);
@@ -1224,44 +1447,89 @@ export function projectOnto(ws, b) {
     return mulVec(A, x);
 }
 
+// The projection of b onto W = Span{w1, ..., wk}: p is right exactly when p
+// is in W and b - p is orthogonal to W (Theorem 10.69).  The two conditions
+// are checked and reported separately.
 export function checkProjection(wText, bText, pText) {
-    const ws = parseVectors(wText), b = parseVector(bText);
-    if (!ws.length || ws.some((w) => w.length !== b.length)) throw new InputError("Give the spanning vectors of W, one per line, with as many entries as b.");
+    const ws = parseVectors(wText);
+    if (!ws.length) throw new InputError("Give the spanning vectors of W, one per line.");
+    const b = parseVector(bText);
+    if (ws.some((w) => w.length !== b.length)) throw new ProblemError(`The spanning vectors of \\(W\\) and \\(\\vec{b}\\) must have the same number of entries; \\(\\vec{b}\\) has ${b.length}.`);
     const truth = projectOnto(ws, b);
     const perp = sub(b, truth);
     if (!String(pText || "").trim()) return { ok: "info", title: "The projection (you gave no answer, so nothing was checked)", lines: [`\\(\\vec{b}_{\\parallel} = ${texVector(truth)}\\) and \\(\\vec{b}_{\\perp} = ${texVector(perp)}\\) (Theorem 10.69).`] };
     const p = parseVector(pText);
-    if (vecEqual(p, truth)) return { ok: true, title: "Correct", lines: [`\\(\\vec{b} - \\vec{b}_{\\parallel} = ${texVector(perp)}\\) is orthogonal to \\(W\\).`] };
+    if (p.length !== b.length) return { ok: false, title: "Wrong number of entries", lines: [`The projection of \\(\\vec{b}\\) is a vector of the same space as \\(\\vec{b}\\), with ${entries(b.length)}; yours has ${p.length}.`] };
+    const inW = solve(columns(ws), p).consistent;
+    const r = sub(b, p);
+    const notOrth = ws.map((w, i) => (dot(r, w).isZero() ? -1 : i)).filter((i) => i >= 0);
+    const ok = inW && !notOrth.length;
+    // The two conditions say exactly that p is the projection.
+    if (ok !== vecEqual(p, truth)) throw new CompanionError("The projection check disagrees with the projection it computed.");
+    const lines = [
+        inW ? "✓ \\(\\vec{p}\\) is in \\(W\\): it is a combination of the spanning vectors." : "✗ \\(\\vec{p}\\) is not in \\(W\\): it is not a combination of the spanning vectors.",
+        notOrth.length
+            ? `✗ \\(\\vec{b} - \\vec{p} = ${texVector(r)}\\) is not orthogonal to \\(W\\): its dot product with \\(\\vec{w}_${notOrth[0] + 1}\\) is \\(${dot(r, ws[notOrth[0]]).tex()}\\), not 0.`
+            : `✓ \\(\\vec{b} - \\vec{p} = ${texVector(r)}\\) is orthogonal to every spanning vector of \\(W\\).`,
+    ];
+    if (ok) return { ok: true, title: "Correct", lines: [...lines, "So \\(\\vec{p}\\) is the orthogonal projection of \\(\\vec{b}\\) onto \\(W\\) (Theorem 10.69)."] };
     const orthWs = ws.every((w, i) => ws.every((v, j) => i === j || dot(w, v).isZero()));
-    return { ok: false, title: "Not quite", lines: [`\\(\\vec{b} - \\vec{p}\\) should be orthogonal to every vector of \\(W\\), and it is not.${orthWs ? " With an orthogonal basis, add the projections onto each vector (Theorem 10.62)." : " The formula of Theorem 10.62 needs an orthogonal basis: run Gram–Schmidt first, or solve the normal equations."}`] };
+    lines.push(orthWs ? "With an orthogonal basis, add the projections onto each vector (Theorem 10.62)." : "The formula of Theorem 10.62 needs an orthogonal basis: run Gram–Schmidt first, or solve the normal equations.");
+    return { ok: false, title: "Not quite", lines };
 }
 
+// Gram–Schmidt with the projections subtracted one at a time (Algorithm 10.79).
+function gramSchmidt(vs) {
+    const ws = [];
+    for (const v of vs) {
+        let w = v;
+        for (const u of ws) w = sub(w, scale(dot(v, u).div(dot(u, u)), u));
+        ws.push(w);
+    }
+    return ws;
+}
+
+// The problem is checked first: original vectors of one size, linearly
+// independent.  Then the answer: as many vectors, of the same size, nonzero,
+// pairwise orthogonal, with each w_k in Span{v_1, ..., v_k}; for independent
+// v's these say exactly that Span{w_1..w_k} = Span{v_1..v_k} for every k.
 export function checkGramSchmidt(vText, wText) {
-    const vs = parseVectors(vText), ws = parseVectors(wText);
+    const vs = parseVectors(vText);
     if (!vs.length) throw new InputError("Give the original vectors, one per line.");
-    const lines = [];
-    if (ws.length !== vs.length) return { ok: false, title: "Wrong number of vectors", lines: [`Gram–Schmidt turns ${vs.length} independent vectors into ${vs.length} orthogonal ones.`] };
-    if (ws.some((w) => isZeroVec(w))) return { ok: false, title: "A zero vector", lines: ["An orthogonal set has no zero vector (Definition 10.45); if one appears, the original vectors were dependent."] };
-    for (let i = 0; i < ws.length; i++) for (let j = i + 1; j < ws.length; j++) {
+    const n = vs[0].length;
+    if (vs.some((v) => v.length !== n)) throw new ProblemError("The original vectors must all have the same number of entries: they are vectors of one space \\(\\mathbb{R}^n\\).");
+    if (rankOf(vs) < vs.length) throw new ProblemError("The original vectors are linearly dependent. Gram–Schmidt starts from linearly independent vectors (Algorithm 10.79); with dependent ones some \\(\\vec{w}_k\\) would be \\(\\vec{0}\\).");
+    if (!String(wText || "").trim()) return { ok: "info", title: "Gram–Schmidt (you gave no answer, so nothing was checked)", lines: [`${gramSchmidt(vs).map((w, i) => `\\(\\vec{w}_${i + 1} = ${texVector(w)}\\)`).join(", ")} (Algorithm 10.79); nonzero multiples of them are fine too (Remark 10.87).`] };
+    const ws = parseVectors(wText);
+    const k = vs.length;
+    const sized = ws.map((w, i) => (w.length === n ? -1 : i)).filter((i) => i >= 0);
+    if (sized.length) return { ok: false, title: "Your vectors have the wrong size", lines: [`The original vectors are in \\(\\mathbb{R}^${n}\\), so the \\(\\vec{w}\\)'s have ${entries(n)} too; vector${sized.length > 1 ? "s" : ""} ${listWords(sized.map((i) => String(i + 1)))} of yours ${sized.length > 1 ? "do" : "does"} not.`] };
+    if (ws.length !== k) return { ok: false, title: "Wrong number of vectors", lines: [`Gram–Schmidt turns ${k} independent vectors into ${k} orthogonal ones; you gave ${ws.length}.`] };
+    const zero = ws.findIndex((w) => isZeroVec(w));
+    if (zero >= 0) return { ok: false, title: "A zero vector", lines: [`\\(\\vec{w}_${zero + 1} = \\vec{0}\\). An orthogonal set has no zero vector (Definition 10.45), and Gram–Schmidt on independent vectors never gives one: check that step.`] };
+    for (let i = 0; i < k; i++) for (let j = i + 1; j < k; j++) {
         const d = dot(ws[i], ws[j]);
         if (!d.isZero()) return { ok: false, title: "Not orthogonal", lines: [`\\(\\vec{w}_${i + 1} \\cdot \\vec{w}_${j + 1} = ${d.tex()}\\), not 0.`] };
     }
-    for (let k = 0; k < ws.length; k++) {
-        if (rankOf([...vs.slice(0, k + 1), ws[k]]) > rankOf(vs.slice(0, k + 1))) return { ok: false, title: "Not the same span", lines: [`\\(\\vec{w}_${k + 1}\\) is not in \\(\\operatorname{Span}\\{\\vec{v}_1, \\ldots, \\vec{v}_${k + 1}\\}\\) (Theorem 10.84): subtract projections of \\(\\vec{v}_${k + 1}\\), do not replace it.`] };
+    for (let j = 0; j < k; j++) {
+        if (rankOf([...vs.slice(0, j + 1), ws[j]]) > j + 1) return { ok: false, title: "Not the same span", lines: [`\\(\\vec{w}_${j + 1}\\) is not in \\(\\operatorname{Span}\\{\\vec{v}_1, \\ldots, \\vec{v}_${j + 1}\\}\\) (Theorem 10.84): subtract projections of \\(\\vec{v}_${j + 1}\\), do not replace it.`] };
     }
-    lines.push("Your vectors are orthogonal, nonzero, and each \\(\\vec{w}_k\\) lies in \\(\\operatorname{Span}\\{\\vec{v}_1, \\ldots, \\vec{v}_k\\}\\) (Theorem 10.84). Multiples of the vectors of Algorithm 10.79 are fine (Remark 10.87).");
-    return { ok: true, title: "Correct", lines };
+    return { ok: true, title: "Correct", lines: ["Your vectors are orthogonal, nonzero, and each \\(\\vec{w}_k\\) lies in \\(\\operatorname{Span}\\{\\vec{v}_1, \\ldots, \\vec{v}_k\\}\\), so they span the same subspaces as the \\(\\vec{v}\\)'s (Theorem 10.84). Multiples of the vectors of Algorithm 10.79 are fine (Remark 10.87)."] };
 }
 
 export function checkLeastSquares(aText, bText, xText) {
-    const A = parseMatrix(aText), b = parseVector(bText);
+    const A = parseMatrix(aText);
+    const [m, n] = shape(A);
+    const b = parseVector(bText);
+    if (b.length !== m) throw new ProblemError(`\\(\\vec{b}\\) needs ${entries(m)}, one for each row of \\(A\\); it has ${b.length}.`);
     const At = transpose(A);
     const N = mulMat(At, A), r = mulVec(At, b);
     const sol = solve(N, r);
     if (!String(xText || "").trim()) return { ok: "info", title: "A least-squares solution (you gave no answer, so nothing was checked)", lines: [`The normal equations \\(A^TA\\vec{x} = A^T\\vec{b}\\) (Definition 10.105) give \\(\\vec{x}_* = ${texVector(sol.particular)}\\)${sol.basis.length ? ", plus any solution of \\(A\\vec{x} = \\vec{0}\\) (the columns are dependent)" : ""}.`] };
     const x = parseVector(xText);
-    if (x.length !== shape(A)[1]) return { ok: false, title: "Wrong number of entries", lines: [`\\(\\vec{x}_*\\) has one entry for each column of \\(A\\).`] };
-    if (vecEqual(mulVec(N, x), r)) return { ok: true, title: "Correct", lines: [`\\(A^TA\\vec{x}_* = A^T\\vec{b}\\): the residual \\(${texVector(sub(b, mulVec(A, x)))}\\) is orthogonal to the columns of \\(A\\).`] };
+    if (x.length !== n) return { ok: false, title: "Wrong number of entries", lines: [`\\(\\vec{x}_*\\) has one entry for each of the ${n} columns of \\(A\\); yours has ${x.length}.`] };
+    const residual = sub(b, mulVec(A, x));
+    if (isZeroVec(mulVec(At, residual))) return { ok: true, title: "Correct", lines: [`\\(A^TA\\vec{x}_* = A^T\\vec{b}\\): the residual \\(${texVector(residual)}\\) is orthogonal to the columns of \\(A\\).`] };
     return { ok: false, title: "Not quite", lines: [`\\(A^TA\\vec{x} = ${texVector(mulVec(N, x))}\\), but \\(A^T\\vec{b} = ${texVector(r)}\\). Here \\(A^TA = ${texMatrix(N)}\\).`] };
 }
 
@@ -1291,14 +1559,28 @@ const nonzeroVec = (r, n, lo = -3, hi = 3) => { for (;;) { const v = randVec(r, 
 const texVecs = (vs, name = "v") => vs.map((v, i) => `\\(\\vec{${name}}_${i + 1} = ${texVector(v)}\\)`).join(", ");
 const VECTORS_HELP = "one vector per line, as in (1, 2, 3)";
 // A check that cannot read the answer lets the InputError through (so the
-// page reports a format problem and does not count it); any other failure
-// is a wrong answer.
-const safe = (f) => (ans) => {
-    try { return f(ans); } catch (error) {
+// page reports a format problem and does not count it).  Any other failure
+// is an error in the companion: it is reported as one, never as a verdict on
+// the student's work, and not counted.  A verdict is always [true or false,
+// a message].
+export const safe = (f) => (ans) => {
+    let verdict;
+    try { verdict = f(ans); } catch (error) {
         if (error.name === "InputError") throw error;
-        return [false, error.message];
+        throw new CompanionError("The companion could not check this answer. The error is in the companion, not in your work, and the attempt was not counted.", error);
     }
+    if (!Array.isArray(verdict) || typeof verdict[0] !== "boolean" || typeof verdict[1] !== "string") throw new CompanionError("The companion could not check this answer (it gave no verdict); the attempt was not counted.");
+    return verdict;
 };
+
+// The verdict of a "Check my work" check used for a practice problem: right
+// only when the check says ok === true.  A check that checked nothing (no
+// answer) is not a verdict, so it is not counted.
+function verdictOf(res) {
+    if (res.ok === true) return [true, "Correct."];
+    if (res.ok === false) return [false, res.lines.join(" ")];
+    throw new InputError(`${res.title}.`);
+}
 
 const MORE = {
     rref(r) {
@@ -1311,12 +1593,14 @@ const MORE = {
             inputs: [{ name: "R", label: `Your reduced row-echelon form (${m} rows)`, type: "matrix", rows: m, cols: n }],
             check: safe((ans) => {
                 const M = parseMatrix(ans.R);
+                if (shape(M).join() !== [m, n].join()) return [false, `Your matrix is ${shape(M).join(" × ")}; the reduced row-echelon form of \\(A\\) has the size of \\(A\\), ${m} × ${n}.`];
                 if (equal(M, R)) return [true, "Correct."];
                 if (!isRREF(M)) return [false, isREF(M) ? "Your matrix is in row-echelon form but not reduced: make each leading entry 1 and clear the entries above it (Algorithm 1.38, step 5)." : "Your matrix is not in row-echelon form yet (Definition 1.30)."];
                 return [false, "Your matrix is in reduced form but not row equivalent to A: there is an arithmetic slip (Theorem 1.34: the reduced form is unique)."];
             }),
             solution: [`\\(A \\sim ${texMatrix(R)}\\), with pivots in column${rref(A).pivots.length > 1 ? "s" : ""} ${listWords(rref(A).pivots.map((c) => String(c + 1)))}.`],
             answer: { R: plainMatrix(R) },
+            data: { A },
             related: "eg-infinitely-many-rr",
         };
     },
@@ -1341,11 +1625,13 @@ const MORE = {
                 { name: "dirs", label: `Direction vectors, if there are free variables: ${VECTORS_HELP}`, type: "vectors", optional: true },
             ],
             check: safe((ans) => {
+                const gaveP = String(ans.p || "").trim() !== "", gaveDirs = String(ans.dirs || "").trim() !== "";
                 if ((ans.cons === "yes") !== sol.consistent) return [false, sol.consistent ? "Not quite: the reduced form has no row [0 0 0 | d] with d ≠ 0." : "Not quite: row reduction gives a row [0 0 0 | d] with d ≠ 0 (Remark 1.44)."];
-                if (!sol.consistent) return [true, "Correct: the system is inconsistent."];
-                const res = checkSolution(texMatrix(aug).includes("array") ? plainAug(aug) : plainMatrix(aug), ans.p, ans.dirs);
-                if (!res.ok) return [false, res.lines.join(" ")];
-                if (sol.basis.length && !String(ans.dirs || "").trim()) return [false, "Your vector is a solution, but there are free variables: give the direction vectors too."];
+                if (!sol.consistent) return gaveP || gaveDirs ? [false, "Right, the system is inconsistent, but you also gave a solution, and the two contradict each other. Leave the solution empty when there is none."] : [true, "Correct: the system is inconsistent."];
+                if (!gaveP) return [false, "Right, it is consistent. Now give a solution."];
+                const res = checkSolution(plainAug(aug), ans.p, ans.dirs);
+                if (res.ok !== true) return verdictOf(res);
+                if (sol.basis.length && !gaveDirs) return [false, "Your vector is a solution, but there are free variables: give the direction vectors too."];
                 return [true, "Correct."];
             }),
             solution: sol.consistent
@@ -1353,6 +1639,7 @@ const MORE = {
                    sol.basis.length ? `\\(\\vec{x} = ${texVector(sol.particular)} + ${sol.basis.map((v, i) => `t_${i + 1}${texVector(v)}`).join(" + ")}\\) (Theorem 1.52, one parameter for each free variable).` : `The unique solution is \\(${texVector(sol.particular)}\\).`]
                 : [`The reduced form \\(${texMatrix(Object.assign(rref(aug).R, { bar: n }))}\\) has a row \\(\\left[\\,0\;0\;0 \\mid 1\\,\\right]\\): no solution.`],
             answer: { cons: sol.consistent ? "yes" : "no", p: sol.consistent ? fmtVec(sol.particular) : "", dirs: sol.consistent ? sol.basis.map((v) => `(${fmtVec(v)})`).join("\n") : "" },
+            data: { A, b },
             related: sol.consistent ? (sol.basis.length ? "eg-infinitely-many-rr" : "eg-unique-solution") : "eg-no-solution-rr",
         };
     },
@@ -1371,7 +1658,7 @@ const MORE = {
             inputs: [{ name: "ins", label: "In the span?", type: "yesno" }, { name: "w", label: `The weights (${k} numbers), if it is`, type: "vector", optional: true }],
             check: safe((ans) => {
                 const res = checkSpan(vs.map((v) => `(${fmtVec(v)})`).join("\n"), fmtVec(b), ans.ins === "yes", ans.w);
-                if (!res.ok) return [false, res.lines.join(" ")];
+                if (res.ok !== true) return verdictOf(res);
                 if (sol.consistent && !String(ans.w || "").trim()) return [false, "Right, it is in the span. Now give the weights."];
                 return [true, "Correct."];
             }),
@@ -1379,6 +1666,7 @@ const MORE = {
                 ? [`Row reducing \\(\\left[\\,${vs.map((_, i) => `\\vec{v}_${i + 1}`).join("\;")} \\mid \\vec{b}\\,\\right]\\) gives a consistent system; one solution is \\(${sol.particular.map((c, i) => `${c.n < 0n ? "(" + c.tex() + ")" : c.tex()}\\vec{v}_${i + 1}`).join(" + ")} = \\vec{b}\\)${sol.basis.length ? " (there are others, since the vectors are dependent)" : ""}.`]
                 : ["Row reducing the augmented matrix gives a row \\(\\left[\\,0 \\cdots 0 \\mid d\\,\\right]\\) with \\(d \\neq 0\\), so \\(\\vec{b}\\) is not in the span (Remark 2.16)."],
             answer: { ins: sol.consistent ? "yes" : "no", w: sol.consistent ? fmtVec(sol.particular) : "" },
+            data: { vs, b },
             related: "eg-same-span-more-ways",
         };
     },
@@ -1401,7 +1689,7 @@ const MORE = {
             inputs: [{ name: "ind", label: "Linearly independent?", type: "yesno" }, { name: "w", label: `Weights (${k} numbers), if dependent`, type: "vector", optional: true }],
             check: safe((ans) => {
                 const res = checkIndependence(vs.map((v) => `(${fmtVec(v)})`).join("\n"), ans.ind === "yes", ans.w);
-                if (!res.ok) return [false, res.lines.join(" ")];
+                if (res.ok !== true) return verdictOf(res);
                 if (!(ans.ind === "yes") && !String(ans.w || "").trim()) return [false, "Right, it is dependent. Now give a nontrivial relation."];
                 return [true, "Correct."];
             }),
@@ -1409,6 +1697,7 @@ const MORE = {
                 ? [`The matrix \\(\\left[\\,${vs.map((_, i) => `\\vec{v}_${i + 1}`).join("\;")}\\,\\right]\\) has a pivot in every column, so \\(A\\vec{x} = \\vec{0}\\) has only the trivial solution (Theorem 2.44).`]
                 : [`${k > n ? `There are ${k} vectors in \\(\\mathbb{R}^${n}\\) (Theorem 2.47). ` : ""}A column without a pivot gives a nontrivial solution, such as the weights \\((${fmtVec(sol.basis[0])})\\).`],
             answer: { ind: rankOf(vs) === k ? "yes" : "no", w: rankOf(vs) === k ? "" : fmtVec(sol.basis[0]) },
+            data: { vs },
             related: "eg-independence-by-definition",
         };
     },
@@ -1419,9 +1708,10 @@ const MORE = {
         return {
             prompt: `Compute \\(AB\\) for \\(A = ${texMatrix(A)}\\) and \\(B = ${texMatrix(B)}\\).`,
             inputs: [{ name: "C", label: `Your product (${m} × ${q})`, type: "matrix", rows: m, cols: q }],
-            check: safe((ans) => { const res = checkMatMul(plainMatrix(A), plainMatrix(B), ans.C); return [res.ok, res.ok ? "Correct." : res.lines.join(" ")]; }),
+            check: safe((ans) => verdictOf(checkMatMul(plainMatrix(A), plainMatrix(B), ans.C))),
             solution: [`\\(AB = ${texMatrix(C)}\\): column \\(j\\) of \\(AB\\) is \\(A\\) times column \\(j\\) of \\(B\\) (Definition 4.13).`],
             answer: { C: plainMatrix(C) },
+            data: { A, B },
             related: "eg-product-by-columns",
         };
     },
@@ -1435,13 +1725,14 @@ const MORE = {
             inputs: [{ name: "inv", label: "Invertible?", type: "yesno" }, { name: "B", label: "A⁻¹, if invertible", type: "matrix", optional: true, rows: n, cols: n }],
             check: safe((ans) => {
                 if ((ans.inv === "yes") !== !!inv) return [false, inv ? "Not quite: A row reduces to I." : "Not quite: row reducing A leaves a row of zeros, so A is not invertible (Theorem 4.43)."];
-                if (!inv) return [true, "Correct: A is not invertible."];
-                if (!String(ans.B || "").trim()) return [false, "Right, it is invertible. Now give its inverse."];
-                const res = checkInverse(plainMatrix(A), ans.B);
-                return [res.ok, res.ok ? "Correct." : res.lines.join(" ")];
+                const gaveB = String(ans.B || "").trim() !== "";
+                if (!inv) return gaveB ? [false, "Right, A is not invertible, but you also gave an inverse, and the two contradict each other. Leave the inverse empty when there is none."] : [true, "Correct: A is not invertible."];
+                if (!gaveB) return [false, "Right, it is invertible. Now give its inverse."];
+                return verdictOf(checkInverse(plainMatrix(A), ans.B));
             }),
             solution: inv ? [`Row reducing \\(\\left[\\,A \\mid I\\,\\right]\\) gives \\(\\left[\\,I \\mid A^{-1}\\,\\right]\\) with \\(A^{-1} = ${texMatrix(inv)}\\) (Algorithm 4.40).`] : [`The reduced form of \\(A\\) is \\(${texMatrix(rref(A).R)}\\), not \\(I\\), so \\(A\\) is not invertible (Theorem 4.43).`],
             answer: { inv: inv ? "yes" : "no", B: inv ? plainMatrix(inv) : "" },
+            data: { A },
             related: n === 2 ? "eg-inversion-algorithm-2x2" : "eg-inversion-algorithm-3x3",
         };
     },
@@ -1462,14 +1753,15 @@ const MORE = {
                 const rk = Q.parse(ans.rank);
                 if (!rk.eq(Q.of(a.rank))) return [false, "The rank is the number of pivots (Observation 5.28)."];
                 const c = checkBasis(plainMatrix(A), "col", ans.col), nn = checkBasis(plainMatrix(A), "nul", ans.nul);
-                if (!c.ok) return [false, "Col A: " + c.lines.join(" ")];
-                if (!nn.ok) return [false, "Nul A: " + nn.lines.join(" ")];
+                if (c.ok !== true) return [false, "Col A: " + c.lines.join(" ")];
+                if (nn.ok !== true) return [false, "Nul A: " + nn.lines.join(" ")];
                 return [true, `Correct: rank ${a.rank} + dim Nul A ${n - a.rank} = ${n} (Theorem 5.37).`];
             }),
             solution: [`\\(A \\sim ${texMatrix(a.R)}\\): rank ${a.rank}.`,
                 `Col A: the pivot columns of \\(A\\) itself, ${colBasis.map((v) => `\\(${texVector(v)}\\)`).join(", ")} (Observation 5.28).`,
                 `Nul A: the basic solutions of \\(A\\vec{x} = \\vec{0}\\), ${a.nullBasis.map((v) => `\\(${texVector(v)}\\)`).join(", ")}.`],
             answer: { rank: String(a.rank), col: colBasis.map((v) => `(${fmtVec(v)})`).join("\n"), nul: a.nullBasis.map((v) => `(${fmtVec(v)})`).join("\n") },
+            data: { A },
             related: "eg-rank-column-space",
         };
     },
@@ -1481,9 +1773,10 @@ const MORE = {
         return {
             prompt: `Compute \\(\\det A\\) for \\(A = ${texMatrix(A)}\\).`,
             inputs: [{ name: "d", label: "det A", type: "number" }],
-            check: safe((ans) => { const res = checkDeterminant(plainMatrix(A), ans.d); return [res.ok, res.ok ? "Correct." : res.lines.join(" ")]; }),
+            check: safe((ans) => verdictOf(checkDeterminant(plainMatrix(A), ans.d))),
             solution: [`\\(\\det A = ${d.tex()}\\). Expand along a row or column with zeros (Definition 6.4), or reduce to triangular form (Theorem 6.11).`],
             answer: { d: String(d) },
+            data: { A },
             related: n === 4 ? "eg-four-by-four-det" : "eg-cofactor-expansion",
         };
     },
@@ -1491,20 +1784,26 @@ const MORE = {
         const n = pick(r, [2, 3, 4]);
         const dA = Q.of(pick(r, [-3, -2, -1, 2, 3])), dB = Q.of(pick(r, [-2, -1, 2, 3, 4]));
         const c = Q.of(pick(r, [-2, -1, 2, 3]));
+        // -1 times A is written -A; a negative factor raised to a power is
+        // written in parentheses, (-2)^3, not -2^3 (which is -(2^3)).
+        const k = c.eq(Q.of(-1)) ? "-" : c.tex();
+        const power = `${c.n < 0n ? `(${c.tex()})` : c.tex()}^${n}`;
         const forms = [
-            [`\\det(${c.tex()}A)`, c.n ** BigInt(n) !== 0n ? new Q(c.n ** BigInt(n)).mul(dA) : ZERO, `Theorem 6.14: \\(\\det(kA) = k^${n}\\det A\\).`],
+            [`\\det(${k}A)`, new Q(c.n ** BigInt(n)).mul(dA), `Theorem 6.14: \\(\\det(kA) = k^${n}\\det A\\), so the factor is \\(${power}\\).`],
             [`\\det(A^TB)`, dA.mul(dB), "Theorems 6.19 and 6.21."],
             [`\\det(AB^{-1})`, dA.div(dB), "Theorem 6.19 and Corollary 6.20."],
             [`\\det(A^2B^T)`, dA.mul(dA).mul(dB), "Theorems 6.19 and 6.21."],
-            [`\\det(${c.tex()}A^{-1}B)`, new Q(c.n ** BigInt(n)).mul(dB).div(dA), `Theorem 6.14 (the factor \\(${c.tex()}^${n}\\)), Corollary 6.20 and Theorem 6.19.`],
+            [`\\det(${k}A^{-1}B)`, new Q(c.n ** BigInt(n)).mul(dB).div(dA), `Theorem 6.14 (the factor \\(${power}\\)), Corollary 6.20 and Theorem 6.19.`],
         ];
-        const [expr, val, why] = pick(r, forms);
+        const form = pick(r, forms);
+        const [expr, val, why] = form;
         return {
             prompt: `\\(A\\) and \\(B\\) are \\(${n} \\times ${n}\\) matrices with \\(\\det A = ${dA.tex()}\\) and \\(\\det B = ${dB.tex()}\\). Find \\(${expr}\\).`,
             inputs: [{ name: "d", label: "Its value (a fraction is fine)", type: "number" }],
             check: safe((ans) => (Q.parse(ans.d).eq(val) ? [true, "Correct."] : [false, `Not quite. Split the product and use the rules: ${why}`])),
             solution: [`\\(${expr} = ${val.tex()}\\). ${why}`],
             answer: { d: String(val) },
+            data: { n, dA, dB, c, form: forms.indexOf(form) },
             related: "eg-det-big-expression",
         };
     },
@@ -1517,9 +1816,10 @@ const MORE = {
         return {
             prompt: `Let \\(\\mathcal{B} = \\{${bs.map((_, i) => `\\vec{b}_${i + 1}`).join(", ")}\\}\\) with ${texVecs(bs, "b")}, a basis of \\(\\mathbb{R}^${n}\\). Find \\([\\vec{x}]_{\\mathcal{B}}\\) for \\(\\vec{x} = ${texVector(x)}\\).`,
             inputs: [{ name: "c", label: `The coordinates (${n} numbers)`, type: "vector" }],
-            check: safe((ans) => { const res = checkCoordinates(bs.map((v) => `(${fmtVec(v)})`).join("\n"), fmtVec(x), ans.c); return [res.ok, res.ok ? "Correct." : res.lines.join(" ")]; }),
+            check: safe((ans) => verdictOf(checkCoordinates(bs.map((v) => `(${fmtVec(v)})`).join("\n"), fmtVec(x), ans.c))),
             solution: [`Solve \\(${bs.map((_, i) => `c_${i + 1}\\vec{b}_${i + 1}`).join(" + ")} = \\vec{x}\\), that is, row reduce \\(\\left[\\,${bs.map((_, i) => `\\vec{b}_${i + 1}`).join("\;")} \\mid \\vec{x}\\,\\right]\\) (Corollary 7.28): \\([\\vec{x}]_{\\mathcal{B}} = ${texVector(c)}\\).`],
             answer: { c: fmtVec(c) },
+            data: { bs, x },
             related: "eg-change-of-basis-three-ways",
         };
     },
@@ -1532,12 +1832,14 @@ const MORE = {
             inputs: [{ name: "P", label: "Your 2 × 2 matrix", type: "matrix", rows: 2, cols: 2 }],
             check: safe((ans) => {
                 const M = parseMatrix(ans.P);
+                if (shape(M).join() !== "2,2") return [false, `Your matrix is ${shape(M).join(" × ")}; a change of basis matrix of \\(\\mathbb{R}^2\\) is 2 × 2.`];
                 if (equal(M, P)) return [true, "Correct."];
                 if (equal(M, inverse(P) || [[ZERO]])) return [false, "That is \\(P_{\\mathcal{B}_1 \\leftarrow \\mathcal{B}_2}\\), the other direction (Theorem 7.32). The columns of \\(P_{\\mathcal{B}_2 \\leftarrow \\mathcal{B}_1}\\) are the \\(\\mathcal{B}_2\\)-coordinates of \\(\\vec{u}_1, \\vec{u}_2\\)."];
                 return [false, "Not quite. Row reduce \\(\\left[\\,\\vec{v}_1\;\\vec{v}_2 \\mid \\vec{u}_1\;\\vec{u}_2\\,\\right]\\), new basis on the left (Algorithm 7.31)."];
             }),
             solution: [`\\(\\left[\\,\\vec{v}_1\;\\vec{v}_2 \\mid \\vec{u}_1\;\\vec{u}_2\\,\\right] \\sim \\left[\\,I \\mid P\\,\\right]\\) with \\(P_{\\mathcal{B}_2 \\leftarrow \\mathcal{B}_1} = ${texMatrix(P)}\\) (Algorithm 7.31).`],
             answer: { P: plainMatrix(P) },
+            data: { u, v },
             related: "eg-change-of-basis-three-ways",
         };
     },
@@ -1556,6 +1858,7 @@ const MORE = {
             }),
             solution: [`\\(\\det(\\lambda I - A) = \\lambda^2 - (${tr.tex()})\\lambda + (${dt.tex()}) = (\\lambda - ${l1 < 0 ? "(" + l1 + ")" : l1})(\\lambda - ${l2 < 0 ? "(" + l2 + ")" : l2})\\), so \\(\\lambda = ${l1}\\) and \\(\\lambda = ${l2}\\).`],
             answer: { l: `${l1}, ${l2}` },
+            data: { A },
             related: "eg-characteristic-polynomial",
         };
     },
@@ -1568,9 +1871,10 @@ const MORE = {
         return {
             prompt: `Diagonalize \\(A = ${texMatrix(A)}\\): find an invertible \\(P\\) and a diagonal \\(D\\) with \\(A = PDP^{-1}\\).`,
             inputs: [{ name: "P", label: "P (its columns are eigenvectors)", type: "matrix", rows: 2, cols: 2 }, { name: "D", label: "D (the matching eigenvalues on the diagonal)", type: "matrix", rows: 2, cols: 2 }],
-            check: safe((ans) => { const res = checkDiagonalization(plainMatrix(A), ans.P, ans.D); return [res.ok, res.ok ? "Correct." : res.lines.join(" ")]; }),
+            check: safe((ans) => verdictOf(checkDiagonalization(plainMatrix(A), ans.P, ans.D))),
             solution: [`The eigenvalues are ${l1} and ${l2}, with eigenvectors \\(${texVector(P.map((row) => row[0]))}\\) and \\(${texVector(P.map((row) => row[1]))}\\): \\(P = ${texMatrix(P)}\\), \\(D = ${texMatrix(D)}\\). Any nonzero multiples of the eigenvectors, in either order (with \\(D\\) in the same order), work too.`],
             answer: { P: plainMatrix(P), D: plainMatrix(D) },
+            data: { A },
             related: "eg-power-motivation",
         };
     },
@@ -1583,9 +1887,10 @@ const MORE = {
         return {
             prompt: `A Markov chain has transition matrix \\(T = ${texMatrix(T)}\\). Find its steady state vector.`,
             inputs: [{ name: "S", label: "The steady state (2 entries, fractions are fine)", type: "vector" }],
-            check: safe((ans) => { const res = checkSteadyState(plainMatrix(T), ans.S); return [res.ok, res.ok ? "Correct." : res.lines.join(" ")]; }),
+            check: safe((ans) => verdictOf(checkSteadyState(plainMatrix(T), ans.S))),
             solution: [`\\(T\\) is regular and stochastic, so it has a unique steady state (Theorem 9.13). Solving \\((T - I)\\vec{S} = \\vec{0}\\) and scaling so that the entries add up to 1 gives \\(\\vec{S} = ${texVector(S)}\\) (Theorem 9.14).`],
             answer: { S: fmtVec(S) },
+            data: { T },
             related: "eg-steady-state-alice",
         };
     },
@@ -1597,9 +1902,14 @@ const MORE = {
         return {
             prompt: `Let \\(\\vec{w} = ${texVector(w)}\\) and \\(\\vec{b} = ${texVector(b)}\\). Find \\(\\vec{b}_{\\parallel}\\), the orthogonal projection of \\(\\vec{b}\\) onto the line spanned by \\(\\vec{w}\\).`,
             inputs: [{ name: "p", label: `The projection (${n} entries, fractions are fine)`, type: "vector" }],
-            check: safe((ans) => (vecEqual(parseVector(ans.p), p) ? [true, "Correct."] : [false, "Not quite: \\(\\vec{b}_{\\parallel} = \\dfrac{\\vec{b} \\cdot \\vec{w}}{\\vec{w} \\cdot \\vec{w}}\\,\\vec{w}\\), and \\(\\vec{b} - \\vec{b}_{\\parallel}\\) must be orthogonal to \\(\\vec{w}\\) (Example 10.59)."])),
+            check: safe((ans) => {
+                const res = checkProjection(`(${fmtVec(w)})`, fmtVec(b), ans.p);
+                if (res.ok !== false) return verdictOf(res);
+                return [false, `${res.lines.slice(0, 2).join(" ")} \\(\\vec{b}_{\\parallel} = \\dfrac{\\vec{b} \\cdot \\vec{w}}{\\vec{w} \\cdot \\vec{w}}\\,\\vec{w}\\) (Example 10.59).`];
+            }),
             solution: [`\\(\\vec{b} \\cdot \\vec{w} = ${dot(b, w).tex()}\\) and \\(\\vec{w} \\cdot \\vec{w} = ${dot(w, w).tex()}\\), so \\(\\vec{b}_{\\parallel} = ${c.tex()}\\,\\vec{w} = ${texVector(p)}\\).`],
             answer: { p: fmtVec(p) },
+            data: { w, b },
             related: "eg-projecting-onto-line-r3",
         };
     },
@@ -1612,13 +1922,14 @@ const MORE = {
             inputs: [{ name: "w", label: `w₁ and w₂: ${VECTORS_HELP} (a multiple of w₂ is fine)`, type: "vectors" }],
             check: safe((ans) => {
                 const ws = parseVectors(ans.w);
-                if (ws.length !== 2) return [false, "Give two vectors, one per line."];
+                if (ws.length !== 2) return [false, `Give two vectors, one per line; you gave ${ws.length}.`];
+                if (ws.some((u) => u.length !== 3)) return [false, "Each of your vectors needs 3 entries, like \\(\\vec{v}_1\\) and \\(\\vec{v}_2\\)."];
                 if (!isMultiple(ws[0], v1)) return [false, "Gram–Schmidt keeps the first vector: \\(\\vec{w}_1 = \\vec{v}_1\\) (Algorithm 10.79)."];
-                const res = checkGramSchmidt(`(${fmtVec(v1)})\n(${fmtVec(v2)})`, ans.w);
-                return [res.ok, res.ok ? "Correct." : res.lines.join(" ")];
+                return verdictOf(checkGramSchmidt(`(${fmtVec(v1)})\n(${fmtVec(v2)})`, ans.w));
             }),
             solution: [`\\(\\vec{w}_1 = \\vec{v}_1\\), and \\(\\vec{w}_2 = \\vec{v}_2 - \\dfrac{\\vec{v}_2 \\cdot \\vec{w}_1}{\\vec{w}_1 \\cdot \\vec{w}_1}\\vec{w}_1 = \\vec{v}_2 - ${dot(v2, v1).div(dot(v1, v1)).tex()}\\,\\vec{w}_1 = ${texVector(w2)}\\) (Algorithm 10.79).`],
             answer: { w: `(${fmtVec(v1)})\n(${fmtVec(w2)})` },
+            data: { v1, v2 },
             related: "eg-gram-schmidt-r3",
         };
     },
@@ -1632,9 +1943,10 @@ const MORE = {
         return {
             prompt: `The system \\(A\\vec{x} = \\vec{b}\\) with \\(A = ${texMatrix(A)}\\) and \\(\\vec{b} = ${texVector(b)}\\) is inconsistent. Find its least-squares solution \\(\\vec{x}_*\\).`,
             inputs: [{ name: "x", label: "x* (2 entries, fractions are fine)", type: "vector" }],
-            check: safe((ans) => { const res = checkLeastSquares(plainMatrix(A), fmtVec(b), ans.x); return [res.ok, res.ok ? "Correct." : res.lines.join(" ")]; }),
+            check: safe((ans) => verdictOf(checkLeastSquares(plainMatrix(A), fmtVec(b), ans.x))),
             solution: [`\\(A^TA = ${texMatrix(mulMat(At, A))}\\) and \\(A^T\\vec{b} = ${texVector(mulVec(At, b))}\\); the normal equations give \\(\\vec{x}_* = ${texVector(x)}\\) (Theorem 10.106).`],
             answer: { x: fmtVec(x) },
+            data: { A, b },
             related: "eg-least-squares-second",
         };
     },

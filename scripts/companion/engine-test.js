@@ -316,5 +316,114 @@ try { E.checkSolution("[1 2 | 3; 4 5 6]", "(1, 1)", ""); ok(false, "bad augmente
     }
 }
 
+// third review: never "Correct" for a wrong answer; sizes checked everywhere;
+// a problem that cannot be checked is told apart from a format problem and
+// from a mathematical mistake.  (independent-test.js checks the same things
+// at random, against independent arithmetic.)
+{
+    const errKind = (f) => { try { f(); return "none"; } catch (error) { return error.name === "InputError" ? error.kind : `crash: ${error.message}`; } };
+    const v = (...xs) => xs.map((x) => E.Q.of(x));
+    const say = (r) => `${r.title} ${r.lines.join(" ")}`;
+
+    // Issue 1: independence checks the weights whenever they are given.
+    const i1 = E.checkIndependence("(1, 0)\n(0, 1)", null, "(1, 1)");
+    ok(i1.ok === false && /do not give/.test(say(i1)), "third review 1: weights (1, 1) for an independent set are rejected (no Yes/No)");
+    ok(E.checkIndependence("(1, 0)\n(0, 1)", true, "(1, 1)").ok === false, "1: Yes with weights is rejected");
+    ok(E.checkIndependence("(1, 2)\n(2, 4)", true, "(2, -1)").ok === false, "1: Yes with a true relation is a contradiction");
+    ok(E.checkIndependence("(1, 2)\n(2, 4)", null, "(0, 0)").ok === false && /all 0/.test(say(E.checkIndependence("(1, 2)\n(2, 4)", null, "(0, 0)"))), "1: all-zero weights are rejected");
+    ok(E.checkIndependence("(1, 2)\n(2, 4)", false, "(2, -1, 0)").ok === false && E.checkIndependence("(1, 2)\n(2, 4)\n(0, 1)", false, "(2, -1)").ok === false, "1: one weight for each vector, no more, no fewer");
+    ok(E.checkIndependence("(1, 2)\n(2, 4)", false, "(1, 1)").ok === false, "1: No with wrong weights is rejected");
+    ok(E.checkIndependence("(1, 2)\n(2, 4)", false, "(2, -1)").ok === true && E.checkIndependence("(1, 2)\n(2, 4)", false, "(-4, 2)").ok === true && E.checkIndependence("(1, 2)\n(2, 4)", null, "(2, -1)").ok === true, "1: a true relation (or a multiple) is right");
+    ok(E.checkIndependence("(1, 0)\n(0, 1)", true, "").ok === true && E.checkIndependence("(1, 0)\n(0, 1)", false, "").ok === false, "1: the claim alone is still checked");
+    ok(errKind(() => E.checkIndependence("(1, 2)\n(2, 4, 1)", false, "")) === "problem" && errKind(() => E.checkIndependence("(1, 2)\n(2, 4)", false, "(2, x)")) === "format", "1: vectors of different sizes are a problem error, unreadable weights a format error");
+
+    // Issue 2: span checks the weights whenever they are given.
+    const i2 = E.checkSpan("(1, 0)", "(0, 1)", null, "(2)");
+    ok(i2.ok === false && /do not give/.test(say(i2)), "third review 2: weight 2 for b outside the span is rejected (no Yes/No)");
+    ok(E.checkSpan("(1, 0)", "(0, 1)", false, "(2)").ok === false && /contradict/.test(say(E.checkSpan("(1, 0)", "(0, 1)", false, "(2)"))), "2: No with weights is a contradiction");
+    ok(E.checkSpan("(1, 0)\n(0, 1)", "(2, 3)", true, "(2, 3, 0)").ok === false && E.checkSpan("(1, 0)\n(0, 1)", "(2, 3)", true, "(2)").ok === false, "2: one weight for each vector");
+    ok(E.checkSpan("(1, 0)\n(0, 1)", "(2, 3)", true, "(3, 2)").ok === false && E.checkSpan("(1, 0)\n(0, 1)", "(2, 3)", true, "(2, 3)").ok === true, "2: wrong weights rejected, right ones accepted");
+    ok(E.checkSpan("(1, 0)", "(0, 1)", false, "").ok === true && E.checkSpan("(1, 0)", "(0, 1)", true, "").ok === false, "2: the claim alone is still checked");
+    ok(errKind(() => E.checkSpan("(1, 0)\n(0, 1)", "(2, 3, 4)", true, "")) === "problem", "2: b of another size is a problem error");
+
+    // Issue 3: coordinates check every size.
+    ok(errKind(() => E.checkCoordinates("(1, 0)\n(0, 1)", "(2, 3, 4)", "(2, 3)")) === "problem", "third review 3: x in R^3 with a basis of R^2 is a problem error, not Correct");
+    ok(errKind(() => E.checkCoordinates("(1, 0)\n(0, 1, 5)", "(2, 3)", "(2, 3)")) === "problem", "3: basis vectors of different sizes are a problem error");
+    ok(errKind(() => E.checkCoordinates("(1, 2)\n(2, 4)", "(1, 2)", "(1, 0)")) === "problem", "3: dependent vectors are not a basis");
+    ok(errKind(() => E.checkCoordinates("(1, 0, 0)\n(0, 1, 0)", "(1, 2, 3)", "(1, 2)")) === "problem", "3: x outside the span has no coordinates");
+    ok(E.checkCoordinates("(3,1)\n(2,1)", "(7,3)", "(1, 2, 0)").ok === false && E.checkCoordinates("(3,1)\n(2,1)", "(7,3)", "(1)").ok === false, "3: extra or missing coordinates are never discarded or filled in");
+    ok(E.checkCoordinates("(1, 0, 0)\n(0, 1, 0)", "(1, 2, 0)", "(1, 2)").ok === true, "3: coordinates relative to a basis of a subspace");
+
+    // Issue 4: Gram-Schmidt validates sizes first, then independence.
+    const i4 = E.checkGramSchmidt("(1, 0)\n(0, 1)", "(1, 0, 0)\n(0, 1, 0)");
+    ok(i4.ok === false && /wrong size/.test(i4.title), "third review 4: w's in R^3 for v's in R^2 are rejected");
+    ok(E.checkGramSchmidt("(1, 0, 0)\n(0, 1, 0)", "(1, 0)\n(0, 1)").ok === false, "4: w's in R^2 for v's in R^3 are rejected, with no JavaScript error");
+    ok(E.checkGramSchmidt("(1, 1, 0)\n(1, 0, 1)", "(1, 1, 0)\n(1, -1, 2, 0)").ok === false, "4: one w of the wrong size is rejected");
+    ok(errKind(() => E.checkGramSchmidt("(1, 2)\n(2, 4)", "(1, 2)\n(0, 0)")) === "problem" && errKind(() => E.checkGramSchmidt("(1, 2)\n(2, 4, 1)", "(1, 2)")) === "problem", "4: dependent or mismatched original vectors are a problem error");
+    ok(E.checkGramSchmidt("(1, 1, 0)\n(1, 0, 1)", "(1, 1, 0)\n(1, -1, 2)").ok === true && E.checkGramSchmidt("(1, 1, 0)\n(1, 0, 1)", "(1, 1, 0)\n(1, 0, 1)").ok === false, "4: orthogonality and the spans are still checked");
+    ok(E.checkGramSchmidt("(1, 1, 0)\n(1, 0, 1)", "").ok === "info", "4: no answer, no verdict");
+
+    // Issue 5: projection names the condition that fails.
+    const i5 = E.checkProjection("(1, 0)", "(1, 1)", "(1, 1)");
+    ok(i5.ok === false && /✗ \\\(\\vec\{p\}\\\) is not in/.test(say(i5)) && /✓ \\\(\\vec\{b\} - \\vec\{p\}/.test(say(i5)), "third review 5: p not in W is named as the failure; the residual 0 is orthogonal");
+    const i5b = E.checkProjection("(1, 0)", "(1, 1)", "(2, 0)");
+    ok(i5b.ok === false && /✓ \\\(\\vec\{p\}\\\) is in/.test(say(i5b)) && /✗ \\\(\\vec\{b\} - \\vec\{p\}/.test(say(i5b)), "5: p in W with b - p not orthogonal is named as that");
+    ok(E.checkProjection("(1, 0)", "(1, 1)", "(1, 0, 0)").ok === false && E.checkProjection("(1, 0)", "(1, 1)", "(1, 0)").ok === true, "5: p of the wrong size is rejected; the projection is right");
+
+    // Issue 6: steady states.
+    const i6a = E.checkSteadyState("[1 0; 0 1]", "(2, -1)");
+    ok(i6a.ok === false && /add up to 1\./.test(say(i6a)) && !/not 1/.test(say(i6a)) && /negative/.test(say(i6a)) && !/[Dd]ivide by the sum/.test(say(i6a)), "third review 6: (2, -1) for I: the sum is 1, an entry is negative, no advice to divide");
+    const i6b = E.checkSteadyState("[1 0; 0 1]", "(0, 0)");
+    ok(i6b.ok === false && !/[Dd]ivide by the sum \\\(0/.test(say(i6b)) && /zero vector/.test(say(i6b)), "6: (0, 0) is never told to divide by its sum 0");
+    ok(errKind(() => E.checkSteadyState("[1 0; 0 2]", "(1, 0)")) === "problem" && errKind(() => E.checkSteadyState("[1/2 1/2 0; 1/2 1/2 1]", "(1/2, 1/2)")) === "problem" && errKind(() => E.checkSteadyState("[2 0; -1 1]", "(0, 1)")) === "problem", "6: a T that is not square or not stochastic is a problem error, never Correct");
+    ok(E.checkSteadyState("[0 1/4; 1 3/4]", "(1/5, 4/5, 0)").ok === false, "6: a vector of the wrong size is rejected");
+    ok(/Divide by the sum/.test(say(E.checkSteadyState("[0 1/4; 1 3/4]", "(1, 4)"))) && /change all the signs/.test(say(E.checkSteadyState("[0 1/4; 1 3/4]", "(-1, -4)"))), "6: dividing by the sum is advised only when it fixes the vector");
+    ok(E.checkSteadyState("[1 0; 0 1]", "(1/3, 2/3)").ok === true && E.checkSteadyState("[0 1/4; 1 3/4]", "").ok === "info", "6: every probability vector is a steady state of I; no answer, no verdict");
+
+    // Issue 7: least squares.
+    ok(errKind(() => E.checkLeastSquares("[1; 1]", "(1, 2, 9)", "")) === "problem" && errKind(() => E.checkLeastSquares("[1; 1]", "(1, 2, 9)", "(3/2)")) === "problem", "third review 7: b with 3 entries for a 2-row A is a problem error");
+    ok(E.checkLeastSquares("[1; 1]", "(1, 2)", "(3/2, 0)").ok === false && E.checkLeastSquares("[1; 1]", "(1, 2)", "(3/2)").ok === true, "7: x of the wrong size is rejected");
+
+    // Issue 8: diagonalization of a rectangular matrix.
+    ok(errKind(() => E.checkDiagonalization("[1 0 7; 0 2 8]", "[1 0; 0 1]", "[1 0; 0 2]")) === "problem", "third review 8: a 2 x 3 A is a problem error, not a TypeError");
+    ok(E.checkDiagonalization("[1 2; 3 -4]", "[2 -1 0; 1 3 0]", "[2 0; 0 -5]").ok === false && E.checkDiagonalization("[1 2; 3 -4]", "[2 -1; 1 3]", "").ok === "info", "8: P of the wrong size is rejected; a missing D is not a verdict");
+
+    // Issue 9: the foundations reject sizes that do not fit.
+    const A = M("[1 2; 3 4]");
+    ok(errKind(() => E.mulVec(A, v(1))) === "problem" && errKind(() => E.mulVec(A, v(1, 2, 3))) === "problem", "third review 9: mulVec rejects short and long vectors (no truncation)");
+    ok(errKind(() => E.mulMat(A, M("[1 2 3]"))) === "problem", "9: mulMat rejects inner sizes that do not match");
+    ok(errKind(() => E.dot(v(1, 2), v(1, 2, 3))) === "problem" && errKind(() => E.add(v(1), v(1, 2))) === "problem" && errKind(() => E.sub(v(1, 2), v(1))) === "problem", "9: dot, add and sub reject vectors of different sizes");
+    ok(errKind(() => E.solve(A, v(1, 2, 3))) === "problem" && errKind(() => E.columns([v(1, 2), v(1, 2, 3)])) === "problem" && errKind(() => E.columns([])) === "problem", "9: solve and columns check sizes");
+    ok(errKind(() => E.det(M("[1 2 3; 4 5 6]"))) === "problem" && errKind(() => E.rref([v(1, 2), v(1)])) === "problem" && errKind(() => E.fromInts([[1, 2], [3]])) === "problem", "9: det, rref and matrix construction check shapes");
+    ok(!E.equal(A, M("[1 2 0; 3 4 0]")) && errKind(() => E.mulVec([[E.Q.of(1), 2]], v(1, 1))) === "problem", "9: matrices of different sizes are not equal; an entry that is not a number is rejected");
+    ok(E.mulVec(A, v(1, 1)).map(String).join() === "3,7" && E.dot(v(1, 2), v(3, 4)).toString() === "11", "9: sizes that fit still compute");
+
+    // The audit: the other checks.
+    ok(E.checkInverse("[2 -7; 5 -18]", "").ok === false && E.checkInverse("[1 2; 2 4]", "").ok === true, "audit: an empty inverse means not invertible, and is checked as that claim");
+    ok(errKind(() => E.checkInverse("[1 2 3; 4 5 6]", "")) === "problem" && errKind(() => E.checkDeterminant("[1 2 3; 4 5 6]", "1")) === "problem" && errKind(() => E.checkEigen("[1 2 3; 4 5 6]", "(1, 1)", "1")) === "problem", "audit: non-square matrices are problem errors");
+    ok(errKind(() => E.checkMatMul("[1 2; 3 4]", "[1 2 3]", "")) === "problem" && errKind(() => E.checkProduct("[1 2; 3 4]", "(1, 2, 3)", "(1, 1)")) === "problem", "audit: products of sizes that do not fit are problem errors");
+    ok(E.checkProduct("[1 2; 3 4]", "(1, 1)", "").ok === "info" && E.checkProduct("[1 2; 3 4]", "(1, 1)", "(3, 7, 0)").ok === false, "audit: matrix-vector product: no answer, no verdict; an extra entry is wrong");
+    ok(E.checkEigen("[2 1; 1 2]", "(1, 1, 0)", "3").ok === false, "audit: an eigenvector of the wrong size is wrong, not a format error");
+    ok(E.checkSolution("[1 0 1 | 2; 0 1 1 | 3]", "(2, 3, 0, 0)", "").ok === false && E.checkSolution("[1 0 1 | 2; 0 1 1 | 3]", "", "").ok === false, "audit: a solution of the wrong size, or no solution claimed for a consistent system, is wrong");
+    ok(E.checkSolution("[1 0 | 2; 0 1 | 3]", "(2, 3)", "(1, 0)").ok === false, "audit: directions for a unique solution are wrong");
+    ok(errKind(() => E.parseVectors("(1, 2)\n3 4")) === "format", "audit: nothing typed is silently ignored (a vector outside brackets)");
+
+    // Practice problems: contradictions, unanswered questions, internal errors.
+    const find = (kind, test) => { for (let s = 1; s < 400; s++) { const p = E.makeProblem(kind, s); if (test(p)) return p; } return null; };
+    const noSol = find("solve", (p) => p.answer.cons === "no");
+    ok(noSol && noSol.check({ cons: "no", p: "1, 2, 3", dirs: "" })[0] === false, "practice: no solution with a solution given is a contradiction");
+    const notInv = find("inverse", (p) => p.answer.inv === "no");
+    ok(notInv && notInv.check({ inv: "no", B: "[1 0 0; 0 1 0; 0 0 1]" })[0] === false, "practice: not invertible with an inverse given is a contradiction");
+    const ind = find("independence", (p) => p.answer.ind === "yes");
+    ok(ind && ind.check({ ind: "yes", w: "1, 1" + ", 1".repeat(Math.max(0, ind.inputs[1].label.match(/\d+/)[0] - 2)) })[0] === false, "practice: independent with weights given is a contradiction");
+    const notIn = find("in-range", (p) => p.answer.inr === "no");
+    ok(notIn && notIn.check({ inr: "no", x: "1, 1" })[0] === false, "practice: not in the range with an x given is a contradiction");
+    const nonlinear = find("linear-or-not", (p) => p.answer.lin === "no");
+    ok(nonlinear && nonlinear.check({ lin: "no", A: "[1 0; 0 1]" })[0] === false, "practice: not linear with a matrix given is a contradiction");
+    ok(errKind(() => find("span", () => true).check({ ins: "", w: "1, 1" })) === "format", "practice: an unanswered Yes/No is never read as No");
+    ok(errKind(() => E.makeProblem("product", 3).check({ C: "" })) === "format", "practice: an empty answer is not a verdict");
+    ok(errKind(() => E.safe(() => { throw new TypeError("x is undefined"); })({})) === "internal" && errKind(() => E.safe(() => [1, "?"])({})) === "internal", "practice: an error in the companion is reported as one, not as a wrong answer");
+}
+
 console.log(`engine: ${passed} passed, ${failed} failed`);
 process.exit(failed ? 1 : 0);
