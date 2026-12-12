@@ -26,6 +26,8 @@ jobs:
           set +e +o pipefail
           year="$(tlmgr --version | sed -n 's/.*version \([0-9]\{4\}\).*/\1/p' | head -1)"
           echo "TeX Live year: $year"
+          tlmgr option repository "https://ftp.math.utah.edu/pub/tex/historic/systems/texlive/$year/tlnet-final"
+          echo "--- raw search:"; tlmgr search --global --file /footnotehyper.sty 2>&1 | tail -8; echo "---"
           installed=()
           inst() {
             out="$(tlmgr install "$@" 2>&1)"; echo "$out" | tail -5
@@ -48,13 +50,13 @@ jobs:
               font="$(grep -o -m1 'The font "[^"]*"' "output-$target.log" | sed 's/The font "\(.*\)"/\1/')"
               pkg=""
               if [ -n "$file" ]; then
-                pkg="$(tlmgr search --global --file "/$file" 2>/dev/null | grep -E '^[A-Za-z0-9._-]+:$' | head -1 | tr -d ':')"
+                pkg="$(tlmgr search --global --file "/$file" 2>&1 | grep -E '^[A-Za-z0-9._-]+:$' | head -1 | tr -d ':')"
                 echo "round $round: missing file $file -> package '$pkg'"
               elif [ -n "$font" ]; then
                 case "$font" in
                   *Inconsolata*) pkg=inconsolata ;;
                   *Pagella*|*pagella*) pkg=tex-gyre ;;
-                  *) pkg="$(tlmgr search --global --file "/$font" 2>/dev/null | grep -E '^[A-Za-z0-9._-]+:$' | head -1 | tr -d ':')" ;;
+                  *) pkg="$(tlmgr search --global --file "/$font" 2>&1 | grep -E '^[A-Za-z0-9._-]+:$' | head -1 | tr -d ':')" ;;
                 esac
                 echo "round $round: missing font $font -> package '$pkg'"
               fi
