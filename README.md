@@ -21,6 +21,10 @@ For the lecture handouts, the release of the book section by section, and the
 three build targets (`web`, `handouts`, `full`), see
 [the handout and release notes](scripts/HANDOUTS.md).
 
+For the "Search the notes" companion in the complete book (find where the notes
+answer a question, or the examples like a problem), see
+[the companion notes](scripts/COMPANION.md).
+
 To deploy your output to GitHub pages, run `pretext deploy`.
 
 To compile a pdf, run `pretext build print`.

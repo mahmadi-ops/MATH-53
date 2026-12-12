@@ -466,6 +466,10 @@ is not released yet can be read there.
   this public repository. It keeps unreleased sections out of sight; it does
   not keep them secret.
 
+- **It has the search companion.** A "Search the notes" button on every page,
+  added after the build by `scripts/companion/build.py` (see
+  [COMPANION.md](COMPANION.md)); the student notes do not have it.
+
 To move it, change `deploy-dir="full"` on the `full` target in `project.ptx`;
 the script reads the name from there. To stop publishing it, take the
 `deploy-dir` away: the folder leaves the site at the next push.

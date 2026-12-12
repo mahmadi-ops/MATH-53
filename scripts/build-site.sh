@@ -79,3 +79,11 @@ place() {
 
 place print-student output/web math53-linear-algebra.pdf "MATH 53 Linear Algebra"
 place print output/full math53-linear-algebra-full.pdf "MATH 53 Linear Algebra (complete book)"
+
+# The search companion, in the complete book only (scripts/COMPANION.md):
+# a "Search the notes" button on every page of full/, which finds the parts
+# of the notes that answer a question and the examples like a problem.  Like
+# the PDFs it is an extra: if it cannot be built, full/ deploys without it.
+echo "== search companion -> output/full/companion"
+python3 scripts/companion/build.py --site output/full ||
+    echo "WARNING: the search companion was not built; full/ deploys without it" >&2
