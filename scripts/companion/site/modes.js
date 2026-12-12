@@ -1,0 +1,892 @@
+// The modes of the companion other than the two searches: hints, tests,
+// pictures, connections, checks, prerequisites and the study history.
+// Each mode is { title, render(body, app, payload) }; `app` (companion.js)
+// supplies search, cards, typesetting, the engine (app.E) and the history.
+// See scripts/COMPANION.md.
+
+// An example of the notes, and the kind of practice problem like it.
+export const PRACTICE_FOR = {
+    "eg-matrix-transformation": "matrix-of-T",
+    "eg-matrix-of-linear-transformation": "matrix-of-T",
+    "eg-transformation-from-values": "matrix-of-T",
+    "eg-transformation-by-multiplication": "image",
+    "eg-attainable-outputs": "in-range",
+    "eg-recovering-the-input": "in-range",
+    "eg-surjective-geometric": "in-range",
+    "eg-not-surjective-geometric": "in-range",
+    "eg-linear-or-not": "linear-or-not",
+    "eg-not-a-matrix-transformation": "linear-or-not",
+    "eg-incomplete-linearity-test": "linear-or-not",
+    "eg-which-are-injections": "one-to-one-onto",
+    "eg-injective-geometric": "one-to-one-onto",
+    "eg-not-injective-geometric": "one-to-one-onto",
+    "eg-surjection-simple": "one-to-one-onto",
+    "eg-which-are-surjections": "one-to-one-onto",
+    "eg-neither-injective-nor-surjective": "one-to-one-onto",
+    "eg-projection-xy-plane": "one-to-one-onto",
+    "eg-both-injective-and-surjective": "one-to-one-onto",
+    "eg-rotation-quarter-turn": "special",
+    "eg-half-turn-twice": "special",
+    "eg-reflection-y-mx": "special",
+    "eg-reflection-x-axis": "special",
+    "eg-reflection-origin": "special",
+    "eg-projection-x-axis": "special",
+    "eg-vertical-shear": "special",
+    "eg-horizontal-shear": "special",
+};
+
+const HINT_WAIT = 300;   // seconds between the two hints
+const HINTS = "m53-companion-hints";
+
+const pad = (n) => String(n).padStart(2, "0");
+function hashText(s) {
+    let h = 2166136261;
+    for (const c of s.replace(/\s+/g, " ").trim().toLowerCase()) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
+    return (h >>> 0).toString(36);
+}
+function readJSON(key, store = localStorage) {
+    try { return JSON.parse(store.getItem(key) || "{}") || {}; } catch (e) { return {}; }
+}
+function writeJSON(key, value, store = localStorage) {
+    try { store.setItem(key, JSON.stringify(value)); } catch (e) {}
+}
+
+// A labelled field.  kind: "textarea" | "input"
+function field(app, id, label, help, kind = "textarea", rows = 2) {
+    const { el } = app;
+    const box = el("div", { class: "field" });
+    box.append(el("label", { for: id, class: "field-label" }, label));
+    if (help) box.append(el("p", { id: `${id}-help`, class: "help", html: help }));
+    const input = kind === "textarea"
+        ? el("textarea", { id, rows: String(rows), autocomplete: "off", spellcheck: "false", "aria-describedby": help ? `${id}-help` : null })
+        : el("input", { id, type: "text", autocomplete: "off", spellcheck: "false", "aria-describedby": help ? `${id}-help` : null });
+    box.append(input);
+    return [box, input];
+}
+
+const MATRIX_HELP = "Rows separated by <kbd>;</kbd> or new lines, entries by spaces or commas; fractions like <kbd>3/4</kbd>; a bar <kbd>|</kbd> before the last column of an augmented matrix. Example: <kbd>[1 2 | 3; 0 1 | 4]</kbd>";
+
+// Wait for the final (meaning-ranked) search result.
+async function findFinal(app, job, query, opts, howMany = 3) {
+    let final = null;
+    await app.find(job, query, opts, (res, info) => { if (info.final) final = res; }, howMany);
+    return final;
+}
+
+function outcome(app, ok, title, lines) {
+    const { el } = app;
+    const box = el("div", { class: `outcome ${ok ? "good" : "bad"}`, tabindex: "-1" });
+    box.append(el("h3", { class: "math" }, (ok ? "✓ " : "✗ ") + title));
+    for (const line of lines || []) box.append(el("p", { class: "math" }, line));
+    return box;
+}
+
+async function show(app, container, node, focus = true) {
+    container.textContent = "";
+    container.append(node);
+    await app.typeset(container);
+    if (focus && node.focus) node.focus();
+}
+
+// ======================================================================
+//                                 hints
+// ======================================================================
+
+const hint = {
+    title: "Give me a hint",
+    render(body, app, payload) {
+        const { el } = app;
+        const wait = Number(app.params.get("wait") ?? HINT_WAIT);
+        const form = el("form", { class: "query-form", novalidate: true });
+        const [box, area] = field(app, "hint-q", "The problem you are working on",
+            "The companion finds the worked example closest to your problem and gives two hints, one at a time, with five minutes to think between them. The worked example comes after the hints.", "textarea", 3);
+        area.value = payload.query || app.loadState().query_hint || "";
+        area.addEventListener("focus", app.warmUp, { once: true });
+        area.addEventListener("input", () => app.saveState({ query_hint: area.value }));
+        const go = el("button", { type: "submit", class: "primary" }, "Get a hint");
+        form.append(box, el("div", { class: "actions" }, go));
+        const out = el("section", { class: "hint-area", "aria-label": "Hints" });
+        body.append(form, out);
+
+        let timer = null;
+        // `asked`: the student pressed the button (move the focus to the hint);
+        // otherwise hints already given for this problem are shown again.
+        const run = async (asked = true) => {
+            const q = area.value.trim();
+            if (!q) { app.say("Paste or type your problem first."); area.focus(); return; }
+            go.disabled = true;
+            app.say("Looking for the closest worked example…");
+            try {
+                const res = await findFinal(app, "similar", q, { section: app.ctx.sec }, 1);
+                const best = res && res.results[0] && res.results[0].unit;
+                if (!best) { app.say("No example was found."); return; }
+                const key = hashText(q);
+                const all = readJSON(HINTS);
+                const st = all[key] && all[key].example === best.id ? all[key] : { example: best.id, t1: Date.now(), shown: 1 };
+                all[key] = st;
+                writeJSON(HINTS, all);
+                app.study.recordHint(best.id, 1);
+                await draw(res, best, st, key, asked);
+            } finally {
+                go.disabled = false;
+            }
+        };
+
+        const hintsFor = (u) => {
+            const authored = app.content.hints[u.id];
+            if (authored) return authored;
+            const ideas = (u.refs || []).map((id) => app.byId.get(id)).filter((r) => r && ["definition", "theorem", "remark"].includes(r.kind));
+            const h1 = ideas.length
+                ? `Start from these ideas: ${ideas.slice(0, 3).map((r) => `${r.label} (${r.title})`).join("; ")}. Write down what the problem gives you and what it asks for.`
+                : `Write down what the problem gives you and what it asks for. The method you need is in ${u.where || u.section}.`;
+            const h2 = `A worked example in ${u.where || u.section} is close to your problem. Read only its statement and compare it with yours: what is the same, and what is different? That tells you where to start.`;
+            return [h1, h2];
+        };
+
+        async function draw(res, u, st, key, asked) {
+            clearInterval(timer);
+            out.textContent = "";
+            const [h1, h2] = hintsFor(u);
+            if (res.weak) out.append(el("p", { class: "weak" }, "Your problem is not very close to any worked example in " + app.scopeText + ", so these hints may not fit it."));
+            out.append(el("div", { class: "hint-card", tabindex: "-1", id: "hint-1" }, el("h3", {}, "Hint 1"), el("p", { class: "math" }, h1)));
+            const second = el("div", { class: "hint-slot" });
+            out.append(second);
+            await app.typeset(out);
+            if (asked) out.querySelector("#hint-1").focus();
+
+            const showSecond = async (focus = true) => {
+                st.shown = 2;
+                const all = readJSON(HINTS); all[key] = st; writeJSON(HINTS, all);
+                app.study.recordHint(u.id, 2);
+                second.textContent = "";
+                const card2 = el("div", { class: "hint-card", tabindex: "-1" }, el("h3", {}, "Hint 2"), el("p", { class: "math" }, h2));
+                const reveal = el("button", { type: "button", class: "small" }, "Show the worked example");
+                reveal.addEventListener("click", async () => {
+                    reveal.remove();
+                    const list = el("ol", { class: "list" });
+                    second.append(el("h3", { class: "results-heading" }, "The worked example"), list);
+                    await app.showCards(list, [u], { openLabel: "Open the example (with its solution)", actions: (x) => app.resultActions(x) });
+                    list.querySelector("h3").setAttribute("tabindex", "-1");
+                    list.querySelector("h3").focus();
+                });
+                second.append(card2, el("div", { class: "actions" }, reveal));
+                await app.typeset(second);
+                if (focus) card2.focus();
+            };
+            if (st.shown >= 2) {
+                await showSecond(asked);
+                app.say("Both hints for this problem are shown.");
+                return;
+            }
+            const countdown = el("p", { class: "countdown", role: "timer", "aria-live": "off" });
+            const next = el("button", { type: "button", class: "small", disabled: true }, "Show hint 2");
+            next.addEventListener("click", () => showSecond(true));
+            second.append(el("div", { class: "reflect" }, el("p", {}, "Take time to try the first hint. The second hint opens after five minutes of thinking."), countdown, next));
+            const tick = () => {
+                const left = Math.max(0, Math.ceil(wait - (Date.now() - st.t1) / 1000));
+                countdown.textContent = left > 0 ? `Hint 2 is ready in ${Math.floor(left / 60)}:${pad(left % 60)}.` : "Hint 2 is ready.";
+                if (left === 0) {
+                    clearInterval(timer);
+                    next.disabled = false;
+                    app.say("Hint 2 is ready.");
+                }
+            };
+            tick();
+            if (next.disabled) {
+                app.say("Here is hint 1. Hint 2 opens when the countdown below ends.");
+                timer = setInterval(tick, 1000);
+            }
+        }
+
+        form.addEventListener("submit", (e) => { e.preventDefault(); run(true); });
+        area.addEventListener("keydown", (e) => {
+            if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); form.requestSubmit(); }
+        });
+        if (payload.run) run(true);
+        else if (area.value.trim() && readJSON(HINTS)[hashText(area.value)]) run(false);
+    },
+};
+
+// ======================================================================
+//                         test my understanding
+// ======================================================================
+
+const QUIZ_STATE = "m53-companion-quiz";
+
+const quiz = {
+    title: "Test my understanding",
+    render(body, app, payload) {
+        const { el, E } = app;
+        const tabs = el("fieldset", { class: "tabs" }, el("legend", { class: "sr-only" }, "Kind of practice"),
+            el("label", {}, el("input", { type: "radio", name: "quiz-kind", value: "concept" }), " Concept questions"),
+            el("label", {}, el("input", { type: "radio", name: "quiz-kind", value: "practice" }), " Practice problems"));
+        const area = el("div", { class: "quiz-area" });
+        body.append(tabs, area);
+        const pickTab = (kind) => {
+            tabs.querySelector(`input[value="${kind}"]`).checked = true;
+            area.textContent = "";
+            if (kind === "concept") concept(app, area, payload);
+            else practice(app, area, payload);
+        };
+        tabs.querySelectorAll("input").forEach((r) => r.addEventListener("change", () => pickTab(r.value)));
+        pickTab(payload.practice ? "practice" : "concept");
+    },
+};
+
+function concept(app, area, payload) {
+    const { el } = app;
+    const topics = app.content.topics;
+    if (!app.content.quiz.length) {
+        area.append(el("p", {}, "There are no questions yet for the chapters searched."));
+        return;
+    }
+    const sel = el("select", { id: "quiz-topic" }, el("option", { value: "" }, "All topics"),
+        ...topics.map((t) => el("option", { value: t.key }, t.name)));
+    const here = topics.filter((t) => t.section === app.ctx.sec).map((t) => t.key);
+    sel.value = payload.topic || "";
+    area.append(el("div", { class: "field" }, el("label", { for: "quiz-topic", class: "field-label" }, "Topic"), sel));
+    if (!payload.topic && here.length) area.append(el("p", { class: "help" }, "Questions on the section you are reading come first."));
+    const qbox = el("div", { class: "question-box" });
+    const score = el("p", { class: "score" });
+    area.append(qbox, score);
+
+    const state = readJSON(QUIZ_STATE, sessionStorage);
+    state.asked = state.asked || [];
+    state.right = state.right || 0;
+    state.total = state.total || 0;
+    const save = () => writeJSON(QUIZ_STATE, state, sessionStorage);
+
+    const choose = () => {
+        const keys = sel.value ? [sel.value] : (here.length && !state.total ? here : topics.map((t) => t.key));
+        const pool = app.content.quiz.filter((q) => keys.includes(q.topic));
+        const fresh = pool.filter((q) => !state.asked.includes(q.id));
+        if (!fresh.length) return null;
+        if (state.last && state.last.right) {
+            const prev = app.content.quiz.find((q) => q.id === state.last.id);
+            if (prev && prev.followup && fresh.some((q) => q.id === prev.followup)) return fresh.find((q) => q.id === prev.followup);
+        }
+        if (state.last && !state.last.right) {
+            const same = fresh.filter((q) => q.topic === state.last.topic);
+            if (same.length) return same.sort((a, b) => a.level - b.level)[0];
+        }
+        const hist = app.study.load().quiz;
+        const rank = (q) => {
+            const s = hist[q.topic] || { right: 0, wrong: 0 };
+            return (s.right - s.wrong) * 10 + (s.right + s.wrong) + q.level * 0.5 + (here.includes(q.topic) ? -100 : 0);
+        };
+        return fresh.sort((a, b) => rank(a) - rank(b))[0];
+    };
+
+    const ask = async () => {
+        qbox.textContent = "";
+        const q = choose();
+        score.textContent = state.total ? `This session: ${state.right} of ${state.total} right.` : "";
+        if (!q) {
+            const again = el("button", { type: "button", class: "small" }, "Start again");
+            again.addEventListener("click", () => { state.asked = []; state.last = null; save(); ask(); });
+            qbox.append(el("p", {}, `You have answered every question ${sel.value ? "on this topic" : "here"} this session.`), again);
+            return;
+        }
+        const topic = topics.find((t) => t.key === q.topic);
+        const fs = el("fieldset", { class: "question" }, el("legend", { class: "math" }, q.question));
+        q.choices.forEach((c, i) => {
+            fs.append(el("label", { class: "choice math" }, el("input", { type: "radio", name: "answer", value: String(i) }), " ", c));
+        });
+        const check = el("button", { type: "button", class: "primary" }, "Check");
+        const feedback = el("div", { class: "feedback", "aria-live": "polite" });
+        qbox.append(el("p", { class: "topic-line" }, `${topic ? topic.name : ""} · level ${q.level}`), fs, el("div", { class: "actions" }, check), feedback);
+        await app.typeset(qbox);
+        let first = true;
+        check.addEventListener("click", async () => {
+            const chosen = fs.querySelector("input:checked");
+            if (!chosen) { app.say("Choose an answer first."); return; }
+            const i = Number(chosen.value), right = i === q.answer;
+            if (first) {
+                app.study.recordQuiz(q, right);
+                state.total++;
+                if (right) state.right++;
+                state.asked.push(q.id);
+                state.last = { id: q.id, topic: q.topic, right };
+                save();
+                first = false;
+            }
+            feedback.textContent = "";
+            feedback.append(el("p", { class: `verdict ${right ? "good" : "bad"}` }, right ? "✓ Right." : "✗ Not this one."),
+                el("p", { class: "math" }, q.feedback[i]));
+            const buttons = el("div", { class: "actions" });
+            if (!right) {
+                feedback.append(el("p", { class: "ref-title" }, "Review first:"), app.refLinks(q.review));
+                const retry = el("button", { type: "button", class: "small" }, "Try again");
+                retry.addEventListener("click", () => { feedback.textContent = ""; chosen.checked = false; fs.querySelector("input").focus(); });
+                const reveal = el("button", { type: "button", class: "small" }, "Show the right answer");
+                reveal.addEventListener("click", async () => {
+                    fs.querySelectorAll("label")[q.answer].classList.add("correct");
+                    feedback.append(el("p", { class: "math" }, q.feedback[q.answer]));
+                    reveal.remove();
+                    await app.typeset(feedback);
+                });
+                buttons.append(retry, reveal);
+            }
+            const next = el("button", { type: "button", class: right ? "primary" : "small" }, right && q.followup ? "A follow-up question" : "Next question");
+            next.addEventListener("click", () => { ask().then(() => { const lg = qbox.querySelector("legend"); if (lg) { lg.setAttribute("tabindex", "-1"); lg.focus(); } }); });
+            buttons.append(next);
+            feedback.append(buttons);
+            score.textContent = `This session: ${state.right} of ${state.total} right.`;
+            await app.typeset(feedback);
+            app.say(right ? "Right." : "Not this one. See the feedback below.");
+        });
+    };
+    sel.addEventListener("change", () => { state.last = null; save(); ask(); });
+    ask();
+}
+
+function practice(app, area, payload) {
+    const { el, E } = app;
+    const sel = el("select", { id: "practice-kind" }, ...Object.entries(E.PRACTICE_KINDS).map(([k, v]) => el("option", { value: k }, v)));
+    sel.value = payload.practice || "matrix-of-T";
+    const fresh = el("button", { type: "button", class: "primary" }, "New problem");
+    area.append(el("div", { class: "field" }, el("label", { for: "practice-kind", class: "field-label" }, "Kind of problem"), sel),
+        el("p", { class: "help" }, "Problems are made up at random and checked exactly by the companion's own arithmetic."),
+        el("div", { class: "actions" }, fresh));
+    const box = el("div", { class: "practice-box" });
+    area.append(box);
+
+    const make = async () => {
+        const p = E.makeProblem(sel.value, (Date.now() ^ Math.floor(Math.random() * 1e9)) >>> 0);
+        box.textContent = "";
+        const prompt = el("div", { class: "prompt math", tabindex: "-1" }, el("h3", {}, "Problem"), el("p", {}, p.prompt));
+        box.append(prompt);
+        const inputs = {};
+        p.inputs.forEach((inp, k) => {
+            const id = `pr-${k}`;
+            if (inp.type === "yesno") {
+                const fs = el("fieldset", { class: "yesno" }, el("legend", {}, inp.label),
+                    el("label", {}, el("input", { type: "radio", name: id, value: "yes" }), " Yes"),
+                    el("label", {}, el("input", { type: "radio", name: id, value: "no" }), " No"));
+                box.append(fs);
+                inputs[inp.name] = () => (fs.querySelector("input:checked") || {}).value || "";
+            } else {
+                const [f, input] = field(app, id, inp.label, null, inp.type === "matrix" ? "textarea" : "input", 2);
+                box.append(f);
+                inputs[inp.name] = () => input.value;
+            }
+        });
+        const check = el("button", { type: "button", class: "primary" }, "Check my answer");
+        const answer = el("button", { type: "button", class: "small", hidden: true }, "Show the answer");
+        const feedback = el("div", { class: "feedback", "aria-live": "polite" });
+        const related = app.byId.get(p.related);
+        box.append(el("div", { class: "actions" }, check, answer, related ? app.noteLink(related, `A worked example like it (${related.label})`, { class: "small-link" }) : null), feedback);
+        let first = true;
+        check.addEventListener("click", async () => {
+            const ans = Object.fromEntries(Object.entries(inputs).map(([k, f]) => [k, f()]));
+            const missing = p.inputs.filter((i) => !i.optional && !String(ans[i.name] || "").trim());
+            if (missing.length) { app.say(`Fill in: ${missing.map((i) => i.label.replace(/[,:(].*/, "")).join("; ")}.`); return; }
+            let verdict;
+            try { verdict = p.check(ans); } catch (error) { verdict = [false, error.message]; }
+            if (first) { app.study.recordPractice(p.kind, verdict[0]); first = false; }
+            feedback.textContent = "";
+            feedback.append(el("p", { class: `verdict ${verdict[0] ? "good" : "bad"} math` }, (verdict[0] ? "✓ " : "✗ ") + verdict[1]));
+            answer.hidden = false;
+            await app.typeset(feedback);
+            app.say(verdict[0] ? "Correct." : "Not yet. See the feedback below.");
+        });
+        answer.addEventListener("click", async () => {
+            const sol = el("div", { class: "solution" }, el("h3", {}, "Answer"), ...p.solution.map((line) => el("p", { class: "math" }, line)));
+            feedback.append(sol);
+            answer.hidden = true;
+            await app.typeset(sol);
+        });
+        await app.typeset(box);
+        prompt.focus();
+    };
+    fresh.addEventListener("click", make);
+    sel.addEventListener("change", make);
+    make();
+}
+
+// ======================================================================
+//                              visualize
+// ======================================================================
+
+// The first matrix written in LaTeX in a text (bmatrix, pmatrix or array).
+function matrixInText(E, text) {
+    const re = /\\begin\{(bmatrix|pmatrix|smallmatrix)\}([\s\S]*?)\\end\{\1\}/g;
+    let m;
+    while ((m = re.exec(text || ""))) {
+        try {
+            const A = E.parseMatrix(m[2]);
+            const [rows, cols] = E.shape(A);
+            if (rows <= 3 && cols >= 2 && cols <= 3) return A;
+        } catch (e) { /* letters in it */ }
+    }
+    return null;
+}
+
+const visualize = {
+    title: "Help me visualize",
+    render(body, app, payload) {
+        const { el, E } = app;
+        const form = el("form", { class: "query-form", novalidate: true });
+        const [box, area] = field(app, "vis-q", "What would you like to see?",
+            "For example: <em>what a one-to-one transformation looks like</em>, <em>a shear</em>, <em>the range of T</em>.", "textarea", 2);
+        area.value = payload.query || "";
+        area.addEventListener("focus", app.warmUp, { once: true });
+        const go = el("button", { type: "submit", class: "primary" }, "Find figures");
+        form.append(box, el("div", { class: "actions" }, go));
+        const results = el("section", { class: "results", hidden: true, "aria-labelledby": "vis-results" },
+            el("h3", { id: "vis-results", class: "results-heading" }, "Figures in the notes"), el("p", { class: "weak", hidden: true }), el("ol", { class: "list" }));
+
+        const own = el("section", { class: "explore-own", "aria-labelledby": "own-title" }, el("h3", { id: "own-title" }, "Explore your own matrix"));
+        const [mBox, mInput] = field(app, "own-a", "A matrix with at most 3 rows and 3 columns", "As in <kbd>[1 0; 1 1; 0 1]</kbd>. The explorer shows \\(T(\\vec{x}) = A\\vec{x}\\): an input and its output, the range, and the solutions of \\(T(\\vec{x}) = \\vec{b}\\).", "input");
+        const [xBox, xInput] = field(app, "own-x", "An input vector (optional)", "As in <kbd>(1, 2)</kbd>.", "input");
+        const exploreBtn = el("button", { type: "button", class: "primary" }, "Explore");
+        const stage = el("div", { class: "own-stage", "aria-live": "polite" });
+        own.append(mBox, xBox, el("div", { class: "actions" }, exploreBtn), stage);
+        body.append(form, results, own);
+
+        const fromBlock = payload.block ? matrixInText(E, payload.block.text) : null;
+        if (fromBlock) mInput.value = E.plainMatrix(fromBlock);
+
+        const run = async () => {
+            const q = area.value.trim();
+            if (!q) { app.say("Type what you would like to see."); area.focus(); return; }
+            go.disabled = true;
+            try {
+                await app.find("visualize", q, { section: app.ctx.sec }, async (res, info) => {
+                    const weak = results.querySelector(".weak");
+                    weak.hidden = !res.weak;
+                    weak.textContent = res.weak ? app.weakMessage("visualize", res.later) : "";
+                    results.hidden = false;
+                    await app.showCards(results.querySelector(".list"), res.results.map((r) => r.unit), { openLabel: "Show it in the notes" });
+                    app.say(`${res.results.length} figures${info.final ? "" : " (matching words for now)"}.`);
+                });
+            } finally {
+                go.disabled = false;
+            }
+        };
+        form.addEventListener("submit", (e) => { e.preventDefault(); run(); });
+        area.addEventListener("keydown", (e) => {
+            if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); form.requestSubmit(); }
+        });
+        for (const input of [mInput, xInput]) {
+            input.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); exploreBtn.click(); } });
+        }
+
+        exploreBtn.addEventListener("click", async () => {
+            stage.textContent = "";
+            let A, x = null;
+            try {
+                A = E.parseMatrix(mInput.value);
+                const [r, c] = E.shape(A);
+                if (r > 3 || c > 3) throw new Error("The explorer draws matrices with at most 3 rows and 3 columns.");
+                if (A.bar > 0) throw new Error("Give the matrix A without a bar.");
+                if (xInput.value.trim()) {
+                    x = E.parseVector(xInput.value);
+                    if (x.length !== c) throw new Error(`The input needs ${c} entries, one for each column of A.`);
+                }
+            } catch (error) {
+                stage.append(el("p", { class: "verdict bad" }, error.message));
+                app.say(error.message);
+                return;
+            }
+            const q = `mat=${E.explorerParam(A)}${x ? `&x=${x.map((v) => (v.d === 1n ? String(v.n) : String(+v.toNumber().toFixed(4)))).join(",")}` : ""}&show=true`;
+            const src = `../external/demos-manim/axb.html?${q}`;
+            const words = el("div", { class: "describe-now" }, el("h4", {}, "In words"), ...E.describeTransformation(A).map((line) => el("p", { class: "math" }, line)));
+            stage.append(
+                el("iframe", { class: "explorer", title: "Explorer of T(x) = Ax for your matrix", src }),
+                el("p", {}, el("a", { href: src, target: "_blank", rel: "noopener" }, "Open the explorer in a new tab")),
+                words,
+            );
+            await app.typeset(words);
+            app.say("The explorer is open below, with a description in words.");
+        });
+
+        if (payload.run && area.value.trim()) run();
+        if (fromBlock) app.say("The matrix of this passage is ready to explore below.");
+    },
+};
+
+// ======================================================================
+//                         connect the concepts
+// ======================================================================
+
+const connect = {
+    title: "Connect the concepts",
+    render(body, app, payload) {
+        const { el } = app;
+        const graph = app.content.graph;
+        const pickable = app.index.units.filter((u) => ["definition", "theorem", "remark"].includes(u.kind) && graph.nodes[u.id] && !u.facet);
+        const bySection = new Map();
+        for (const u of pickable) {
+            if (!bySection.has(u.section)) bySection.set(u.section, []);
+            if (!bySection.get(u.section).some((x) => x.id === u.id)) bySection.get(u.section).push(u);
+        }
+        const sel = el("select", { id: "connect-pick" });
+        for (const [section, units] of bySection) {
+            const g = el("optgroup", { label: section.replace(/\\\(\\R\^n\\\)/g, "Rⁿ").replace(/\\\(|\\\)/g, "") });
+            for (const u of units) g.append(el("option", { value: u.id }, `${u.label} ${u.title}`.replace(/\\\(\\R\^n\\\)/g, "Rⁿ").replace(/\\\(|\\\)/g, "")));
+            sel.append(g);
+        }
+        const [qBox, qInput] = field(app, "connect-q", "Or type a concept", "For example: <em>one-to-one</em>, <em>span</em>, <em>matrix of a linear transformation</em>.", "input");
+        qInput.addEventListener("focus", app.warmUp, { once: true });
+        const findBtn = el("button", { type: "button", class: "small" }, "Find it");
+        const view = el("div", { class: "concept-view" });
+        body.append(el("div", { class: "field" }, el("label", { for: "connect-pick", class: "field-label" }, "A definition, theorem or remark"), sel),
+            qBox, el("div", { class: "actions" }, findBtn), view);
+
+        const showNode = async (id, focus) => {
+            const u = app.byId.get(id);
+            if (!u) return;
+            sel.value = id;
+            view.textContent = "";
+            const head = el("h3", { class: "results-heading", tabindex: "-1" }, "Connections of");
+            view.append(head, app.card(u, { actions: (x) => app.resultActions(x).filter((b) => b.textContent !== "How it connects") }));
+
+            const rels = app.content.relations.filter((r) => r.items.some((i) => i.id === id));
+            for (const r of rels) {
+                const list = el("ul", { class: "relation-items" });
+                for (const item of r.items) {
+                    const target = item.id && app.byId.get(item.id);
+                    const li = el("li", { class: item.id === id ? "this-one math" : "math" }, item.text, " ");
+                    if (target && item.id !== id) li.append(goButton(item.id, target));
+                    if (item.id === id) li.append(el("span", { class: "this-label" }, "(this one)"));
+                    list.append(li);
+                }
+                view.append(el("section", { class: "relation" }, el("h4", { class: "math" }, (r.kind === "equivalent" ? "Equivalent: " : "Leads to: ") + r.title), el("p", { class: "math" }, r.statement), list));
+            }
+            const out = graph.edges.filter((e) => e[0] === id && e[2] === "uses").map((e) => e[1]);
+            const inc = graph.edges.filter((e) => e[1] === id && e[2] === "uses").map((e) => e[0]);
+            const usedBy = inc.filter((x) => graph.nodes[x] && graph.nodes[x].kind !== "example");
+            const examples = inc.filter((x) => graph.nodes[x] && graph.nodes[x].kind === "example");
+            const lists = [["It builds on", out], ["Used by", usedBy], ["Examples that use it", examples]];
+            for (const [title, ids] of lists) {
+                const uniq = [...new Set(ids)].filter((x) => app.byId.get(x));
+                if (!uniq.length) continue;
+                const ul = el("ul", { class: "neighbors" });
+                for (const x of uniq) {
+                    const t = app.byId.get(x);
+                    ul.append(el("li", { class: "math" }, app.noteLink(t, `${t.label}${t.title ? " " + t.title : ""}`), " ", ["definition", "theorem", "remark"].includes(t.kind) ? goButton(x, t) : null));
+                }
+                view.append(el("section", {}, el("h4", {}, title), ul));
+            }
+            if (!rels.length && !out.length && !inc.length) view.append(el("p", {}, "The notes do not link this to other parts by cross-references yet."));
+            const neighbors = [...new Set([...rels.flatMap((r) => r.items.map((i) => i.id)).filter((x) => x && x !== id), ...out, ...inc])].filter((x) => graph.nodes[x]).slice(0, 10);
+            if (neighbors.length) view.append(miniMap(id, neighbors));
+            await app.typeset(view);
+            app.fitPreviews(view);
+            if (focus) head.focus();
+        };
+
+        function goButton(id, t) {
+            const b = el("button", { type: "button", class: "tiny", "aria-label": `Show the connections of ${t.label}` }, "Connections");
+            b.addEventListener("click", () => showNode(id, true));
+            return b;
+        }
+
+        function miniMap(center, neighbors) {
+            const ns = "http://www.w3.org/2000/svg";
+            const W = 380, H = 260, cx = W / 2, cy = H / 2, R = 100;
+            const svg = document.createElementNS(ns, "svg");
+            svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+            svg.setAttribute("class", "mini-map");
+            svg.setAttribute("aria-hidden", "true");
+            const pos = neighbors.map((_, i) => {
+                const a = (2 * Math.PI * i) / neighbors.length - Math.PI / 2;
+                return [cx + R * 1.45 * Math.cos(a), cy + R * Math.sin(a)];
+            });
+            const short = (id) => {
+                const n = graph.nodes[id];
+                return n ? n.label.replace(/^(Definition|Theorem|Remark|Example|Figure|Algorithm|Principle)/, (m) => ({ Definition: "Def.", Theorem: "Thm.", Remark: "Rem.", Example: "Ex.", Figure: "Fig.", Algorithm: "Alg.", Principle: "Prin." })[m]) : id;
+            };
+            neighbors.forEach((nid, i) => {
+                const line = document.createElementNS(ns, "line");
+                line.setAttribute("x1", cx); line.setAttribute("y1", cy);
+                line.setAttribute("x2", pos[i][0]); line.setAttribute("y2", pos[i][1]);
+                line.setAttribute("class", "edge");
+                svg.append(line);
+            });
+            const nodeG = (id, x, y, main) => {
+                const g = document.createElementNS(ns, "g");
+                g.setAttribute("class", `node kind-${graph.nodes[id].kind}${main ? " main" : ""}`);
+                const c = document.createElementNS(ns, "circle");
+                c.setAttribute("cx", x); c.setAttribute("cy", y); c.setAttribute("r", main ? 30 : 22);
+                const t = document.createElementNS(ns, "text");
+                t.setAttribute("x", x); t.setAttribute("y", y + 4);
+                t.textContent = short(id);
+                g.append(c, t);
+                if (!main) {
+                    g.addEventListener("click", () => {
+                        const n = graph.nodes[id];
+                        if (["definition", "theorem", "remark"].includes(n.kind)) showNode(id, true);
+                        else app.openInNotes(n.page, id);
+                    });
+                }
+                return g;
+            };
+            neighbors.forEach((nid, i) => svg.append(nodeG(nid, pos[i][0], pos[i][1], false)));
+            svg.append(nodeG(center, cx, cy, true));
+            return el("figure", { class: "map-figure" }, svg, el("figcaption", {}, "A map of these connections (the lists above give them in words). Click a circle to move to it."));
+        }
+
+        sel.addEventListener("change", () => showNode(sel.value, false));
+        const doFind = async () => {
+            const q = qInput.value.trim();
+            if (!q) { app.say("Type a concept first."); qInput.focus(); return; }
+            const res = await findFinal(app, "concept", q, { section: app.ctx.sec }, 1);
+            const top = res && res.results[0];
+            if (top) { await showNode(top.unit.id, true); app.say(`Showing ${top.unit.label}.`); }
+        };
+        findBtn.addEventListener("click", doFind);
+        qInput.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); doFind(); } });
+
+        const first = payload.node
+            || (pickable.find((u) => u.sec === app.ctx.sec && u.kind === "definition") || {}).id
+            || (graph.nodes["def-linear-transformation"] ? "def-linear-transformation" : pickable[0] && pickable[0].id);
+        if (first) showNode(first, !!payload.node);
+    },
+};
+
+// ======================================================================
+//                              check my work
+// ======================================================================
+
+const CHECKS = {
+    steps: {
+        name: "A row reduction, step by step",
+        fields: [["steps", "Your matrices, from the one you started with to your last step", "One matrix per line group, separated by a blank line or <kbd>-&gt;</kbd>. Example: <kbd>[1 2 | 3; 2 1 | 0] -&gt; [1 2 | 3; 0 -3 | -6]</kbd>", 5]],
+        run: (E, v) => E.checkSteps(v.steps),
+    },
+    rref: {
+        name: "A reduced row-echelon form",
+        fields: [["a", "The matrix A", MATRIX_HELP, 2], ["r", "Your reduced row-echelon form of A", null, 2]],
+        run: (E, v) => E.checkRref(v.a, v.r),
+    },
+    solution: {
+        name: "A solution of a system",
+        fields: [["aug", "The augmented matrix [A | b]", MATRIX_HELP, 2], ["p", "Your solution (or one particular solution)", "As in <kbd>(2, 3, 0)</kbd>. Leave it empty if you found that there is no solution.", 1], ["dirs", "Your direction vectors, if the solution has free variables (optional)", "One per line, as in <kbd>(-1, -1, 1)</kbd>, for \\(\\vec{x} = \\vec{p} + s\\vec{v}_1 + t\\vec{v}_2\\).", 2]],
+        run: (E, v) => E.checkSolution(v.aug, v.p, v.dirs),
+    },
+    product: {
+        name: "A matrix–vector product",
+        fields: [["a", "The matrix A", MATRIX_HELP, 2], ["x", "The vector x", "As in <kbd>(1, -1, 2)</kbd>.", 1], ["y", "Your answer for Ax", null, 1]],
+        run: (E, v) => E.checkProduct(v.a, v.x, v.y),
+    },
+    matrix: {
+        name: "The matrix of a linear transformation",
+        fields: [["t", "The formula of T", "As in <kbd>T(x, y) = (x + 2y, x - y)</kbd>; products like <kbd>xy</kbd> and powers like <kbd>x^2</kbd> are understood.", 1], ["m", "Your matrix (leave empty to see it)", MATRIX_HELP, 2]],
+        run: (E, v) => E.checkMatrixOfT(v.t, v.m),
+    },
+    oneonto: {
+        name: "One-to-one and onto",
+        fields: [["a", "The matrix A of T(x) = Ax", MATRIX_HELP, 2]],
+        yesno: [["one", "Is T one-to-one, in your answer?"], ["onto", "Is T onto, in your answer?"]],
+        run: (E, v) => E.checkOneToOneOnto(v.a, v.one ? v.one === "yes" : null, v.onto ? v.onto === "yes" : null),
+    },
+    eigen: {
+        name: "An eigenvector",
+        fields: [["a", "The square matrix A", MATRIX_HELP, 2], ["v", "Your vector v", "As in <kbd>(1, 1)</kbd>.", 1], ["l", "Your eigenvalue λ", "A number, as in <kbd>3</kbd> or <kbd>1/2</kbd>.", 1]],
+        run: (E, v) => E.checkEigen(v.a, v.v, v.l),
+    },
+    claim: {
+        name: "A claim about every matrix of one size (find a counterexample)",
+        special: true,
+    },
+};
+
+const check = {
+    title: "Check my work",
+    render(body, app, payload) {
+        const { el, E } = app;
+        const sel = el("select", { id: "check-kind" }, ...Object.entries(CHECKS).map(([k, c]) => el("option", { value: k }, c.name)));
+        sel.value = payload.kind || app.loadState().check_kind || "steps";
+        const form = el("div", { class: "check-form" });
+        const result = el("div", { class: "check-result", "aria-live": "polite" });
+        body.append(el("div", { class: "field" }, el("label", { for: "check-kind", class: "field-label" }, "What would you like to check?"), sel),
+            el("p", { class: "help" }, "Checked exactly, with fractions, by the companion's own arithmetic in this browser."), form, result);
+
+        const build = async () => {
+            app.saveState({ check_kind: sel.value });
+            const c = CHECKS[sel.value];
+            form.textContent = "";
+            result.textContent = "";
+            const values = {};
+            if (c.special) {
+                const m = el("select", { id: "cl-m" }, ...[1, 2, 3, 4].map((k) => el("option", { value: String(k) }, String(k))));
+                const n = el("select", { id: "cl-n" }, ...[1, 2, 3, 4].map((k) => el("option", { value: String(k) }, String(k))));
+                m.value = "2"; n.value = "3";
+                const neg = el("select", { id: "cl-neg" }, el("option", { value: "is" }, "is"), el("option", { value: "isnot" }, "is not"));
+                const prop = el("select", { id: "cl-p" }, el("option", { value: "one-to-one" }, "one-to-one"), el("option", { value: "onto" }, "onto"), el("option", { value: "both" }, "one-to-one and onto"));
+                const sentence = el("p", { class: "claim-builder" }, "Every ", el("label", { for: "cl-m", class: "sr-only" }, "rows"), m, " × ", el("label", { for: "cl-n", class: "sr-only" }, "columns"), n,
+                    " matrix A gives a transformation T(x) = Ax that ", el("label", { for: "cl-neg", class: "sr-only" }, "is or is not"), neg, " ", el("label", { for: "cl-p", class: "sr-only" }, "property"), prop, ".");
+                const go = el("button", { type: "button", class: "primary" }, "Test the claim");
+                go.addEventListener("click", async () => {
+                    const r = E.testClaim(m.value, n.value, prop.value, neg.value === "isnot");
+                    const lines = [r.claim, r.why];
+                    if (r.counterexample) lines.push(`Counterexample: \\(A = ${E.texMatrix(r.counterexample)}\\).`);
+                    const box = outcome(app, r.holds, r.holds ? "The claim is true" : "The claim is false", lines);
+                    await show(app, result, box);
+                    app.say(r.holds ? "The claim is true." : "The claim is false; a counterexample is shown.");
+                });
+                form.append(sentence, el("div", { class: "actions" }, go));
+                return;
+            }
+            c.fields.forEach(([key, label, help, rows]) => {
+                const [f, input] = field(app, `ck-${key}`, label, help, rows > 1 ? "textarea" : "input", rows);
+                form.append(f);
+                values[key] = () => input.value;
+            });
+            (c.yesno || []).forEach(([key, label]) => {
+                const fs = el("fieldset", { class: "yesno" }, el("legend", {}, label),
+                    el("label", {}, el("input", { type: "radio", name: `ck-${key}`, value: "yes" }), " Yes"),
+                    el("label", {}, el("input", { type: "radio", name: `ck-${key}`, value: "no" }), " No"));
+                form.append(fs);
+                values[key] = () => (fs.querySelector("input:checked") || {}).value || "";
+            });
+            const go = el("button", { type: "button", class: "primary" }, "Check");
+            go.addEventListener("click", async () => {
+                const v = Object.fromEntries(Object.entries(values).map(([k, f]) => [k, f()]));
+                let r;
+                try { r = c.run(E, v); } catch (error) { r = { ok: false, title: "I could not read that", lines: [error.message] }; }
+                await show(app, result, outcome(app, r.ok, r.title, r.lines));
+                app.say(r.title + ".");
+            });
+            form.append(el("div", { class: "actions" }, go));
+            await app.typeset(form);
+        };
+        sel.addEventListener("change", build);
+        build();
+    },
+};
+
+// ======================================================================
+//                             prerequisites
+// ======================================================================
+
+const prereq = {
+    title: "Review prerequisites",
+    render(body, app, payload) {
+        const { el } = app;
+        const authored = app.content.prerequisites;
+        const auto = app.content.prerequisites_auto || {};
+        const sections = [];
+        for (const u of app.index.units) if (u.sec && !sections.some((s) => s.sec === u.sec)) sections.push({ sec: u.sec, name: u.section });
+        const sel = el("select", { id: "pre-sec" }, ...sections.map((s) => el("option", { value: s.sec }, s.name.replace(/\\\(\\R\^n\\\)/g, "Rⁿ").replace(/\\\(\\R\^2\\\)/g, "R²").replace(/\\\(|\\\)/g, ""))));
+        sel.value = payload.sec || (sections.some((s) => s.sec === app.ctx.sec) ? app.ctx.sec : (Object.keys(authored)[0] || sections[0].sec));
+        const view = el("div", { class: "prereq-view" });
+        body.append(el("div", { class: "field" }, el("label", { for: "pre-sec", class: "field-label" }, "The section you want to be ready for"), sel), view);
+
+        const draw = async () => {
+            view.textContent = "";
+            const needs = authored[sel.value] || [];
+            const listed = new Set(needs.map((n) => n.id).filter(Boolean));
+            if (needs.length) {
+                const ul = el("ul", { class: "prereq-list" });
+                for (const n of needs) {
+                    const u = n.id && app.byId.get(n.id);
+                    const li = el("li", {});
+                    if (u) li.append(el("p", { class: "math" }, app.noteLink(u, `${u.label} ${u.title}`)));
+                    li.append(el("p", { class: "math why" }, n.why || n.text));
+                    ul.append(li);
+                }
+                view.append(el("h3", { class: "results-heading" }, "What this section builds on"), ul);
+            }
+            const more = (auto[sel.value] || []).filter((id) => !listed.has(id) && app.byId.get(id));
+            if (more.length) view.append(el("h3", { class: "results-heading" }, needs.length ? "Also referred to in this section" : "Earlier parts this section refers to"), app.refLinks(more));
+            if (!needs.length && !more.length) view.append(el("p", {}, "This section refers to nothing earlier in the searched chapters."));
+            const topics = app.content.topics.filter((t) => t.section === sel.value);
+            if (topics.length) {
+                const b = el("button", { type: "button", class: "small" }, "Test my understanding of this section");
+                b.addEventListener("click", () => app.setMode("quiz", { topic: topics[0].key }));
+                view.append(el("div", { class: "actions" }, b));
+            }
+            await app.typeset(view);
+        };
+        sel.addEventListener("change", draw);
+        draw();
+    },
+};
+
+// ======================================================================
+//                                my study
+// ======================================================================
+
+const studyMode = {
+    title: "My study",
+    render(body, app) {
+        const { el, study } = app;
+        const draw = async () => {
+            body.textContent = "";
+            const s = study.load();
+            const topics = app.content.topics;
+            body.append(el("p", { class: "help" }, "Kept only in this browser, on this device. Nothing is sent anywhere, and you can clear it at any time."));
+
+            const weak = study.weakTopics(topics);
+            const rec = el("section", { "aria-labelledby": "rec-title" }, el("h3", { id: "rec-title", class: "results-heading" }, "Study guide: what to review next"));
+            if (weak.length) {
+                const ul = el("ul", { class: "study-list" });
+                for (const w of weak.slice(0, 4)) {
+                    const go = el("button", { type: "button", class: "small" }, "Practice this topic");
+                    go.addEventListener("click", () => app.setMode("quiz", { topic: w.topic.key }));
+                    ul.append(el("li", {}, el("p", {}, el("strong", {}, w.topic.name), ` — ${w.stats.wrong} wrong, ${w.stats.right} right`), app.refLinks(w.topic.units.slice(0, 2)), go));
+                }
+                rec.append(ul);
+            } else {
+                rec.append(el("p", {}, Object.keys(s.quiz).length ? "No topic needs extra work at the moment. Try a level 2 question in Test my understanding." : "Answer a few questions in Test my understanding, and this guide will suggest what to review."));
+            }
+            body.append(rec);
+
+            const tried = topics.filter((t) => s.quiz[t.key]);
+            if (tried.length) {
+                const table = el("table", { class: "progress-table" }, el("caption", {}, "Concept questions by topic"),
+                    el("thead", {}, el("tr", {}, el("th", { scope: "col" }, "Topic"), el("th", { scope: "col" }, "Right"), el("th", { scope: "col" }, "Wrong"))),
+                    el("tbody", {}, ...tried.map((t) => el("tr", {}, el("th", { scope: "row" }, t.name), el("td", {}, String(s.quiz[t.key].right)), el("td", {}, String(s.quiz[t.key].wrong))))));
+                body.append(table);
+            }
+            const practiced = Object.entries(s.practice);
+            if (practiced.length) {
+                body.append(el("h3", { class: "results-heading" }, "Practice problems"),
+                    el("ul", {}, ...practiced.map(([k, p]) => el("li", {}, `${app.E.PRACTICE_KINDS[k] || k}: ${p.right} right, ${p.wrong} not yet`))));
+            }
+            const hinted = Object.entries(s.hints).map(([id, level]) => [app.byId.get(id), level]).filter(([u]) => u);
+            if (hinted.length) {
+                body.append(el("h3", { class: "results-heading" }, "Problems you asked hints for (by the example they resembled)"),
+                    el("ul", {}, ...hinted.map(([u, level]) => el("li", { class: "math" }, app.noteLink(u, `${u.label} ${u.title}`), ` — ${level === 2 ? "both hints" : "hint 1"}`))));
+            }
+            const saved = el("section", { "aria-labelledby": "saved-title" }, el("h3", { id: "saved-title", class: "results-heading" }, "Saved"));
+            if (s.bookmarks.length) {
+                const ul = el("ul", { class: "study-list" });
+                for (const b of s.bookmarks) {
+                    const u = app.byId.get(b.id) || b;
+                    const rm = el("button", { type: "button", class: "tiny", "aria-label": `Remove ${b.label} from Saved` }, "Remove");
+                    rm.addEventListener("click", () => { study.toggleBookmark(b); draw(); app.say("Removed."); });
+                    ul.append(el("li", { class: "math" }, u.page ? app.noteLink(u, `${b.label}${b.title ? " " + b.title : ""}`) : b.label, " ", rm));
+                }
+                saved.append(ul);
+            } else {
+                saved.append(el("p", {}, "Use Save on any result to keep it here."));
+            }
+            body.append(saved);
+
+            const clear = el("button", { type: "button", class: "small danger" }, "Clear my study history");
+            let armed = false;
+            clear.addEventListener("click", () => {
+                if (!armed) {
+                    armed = true;
+                    clear.textContent = "Yes, clear everything";
+                    app.say("Press again to clear your study history.");
+                    setTimeout(() => { armed = false; clear.textContent = "Clear my study history"; }, 6000);
+                    return;
+                }
+                study.clear();
+                try { localStorage.removeItem(HINTS); sessionStorage.removeItem(QUIZ_STATE); } catch (e) {}
+                app.say("Your study history is cleared.");
+                draw();
+            });
+            body.append(el("div", { class: "actions" }, clear));
+            await app.typeset(body);
+        };
+        draw();
+    },
+};
+
+export const MODES = { hint, quiz, visualize, connect, check, prereq, study: studyMode };

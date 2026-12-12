@@ -16,9 +16,21 @@ export const MODEL = "Xenova/bge-small-en-v1.5";
 export const QUERY_PREFIX = "Represent this sentence for searching relevant passages: ";
 
 export const JOBS = {
-    ask: ["definition", "theorem", "remark", "proof", "passage"],
+    ask: ["definition", "theorem", "remark", "proof", "passage", "misconception", "application"],
     similar: ["example"],
+    visualize: ["figure"],
+    theorem: ["theorem"],
+    why: ["proof", "theorem", "remark"],
+    concept: ["definition", "theorem", "remark"],
 };
+
+// Each job ranks like one of the two tuned ones.
+const TUNED = { ask: "ask", similar: "similar", visualize: "ask", theorem: "ask", why: "ask", concept: "ask" };
+
+// Nudges: a unit of the section being read, or in the explanation style the
+// student chose, moves up a little (cosine scores of close matches differ by
+// a few hundredths).
+export const BOOST = { section: 0.02, style: 0.025 };
 
 // How much the shared words count next to the meaning (0 = meaning only).
 // The blended score is  meaning + weight * words,  where meaning is the
@@ -32,9 +44,14 @@ export const KEYWORD_WEIGHT = { ask: 0.1, similar: 0.03 };
 // not searched (a sign that it is about something else, such as the inverse
 // of a matrix when Chapters 1 and 2 are searched).
 // Tuned on the queries in check.js; the results are shown either way.
+// Under an answer (Ask), worked examples are shown when their meaning score
+// is at least this.  Questions match examples less closely than problems do,
+// so this is below WEAK.similar.low; the answer itself must not be weak.
+export const EXAMPLES_UNDER_ANSWER = 0.62;
+
 export const WEAK = {
     ask: { low: 0.58, unknown: 0.8 },
-    similar: { low: 0.7, unknown: 0.74 },
+    similar: { low: 0.7, unknown: 0.76 },
 };
 
 // ------------------------------------------------------------------ text
@@ -261,20 +278,27 @@ export class Keywords {
 // index: { units: [...], vectors: [Float32Array, ...], later: [...] }
 // qvec:  the query's embedding (normalized), or null if the model is not
 //        available (then the words alone decide).
-export function search(index, keywords, job, query, qvec, howMany = 3) {
-    const kinds = new Set(JOBS[job]);
-    const keep = (i) => kinds.has(index.units[i].kind);
+// opts: { section: id of the section being read, style: "geometric" | ...,
+//         styles: { unitId: style }, exclude: [unit ids], kinds: [...] }
+export function search(index, keywords, job, query, qvec, howMany = 3, opts = {}) {
+    const tuned = TUNED[job] || "ask";
+    const kinds = new Set(opts.kinds || JOBS[job]);
+    const exclude = new Set(opts.exclude || []);
+    const keep = (i) => kinds.has(index.units[i].kind) && !exclude.has(index.units[i].id)
+        && !(opts.onlySection && index.units[i].sec !== opts.section);
     const kw = keywords.scores(query, keep);
     let kwMax = 0;
     index.units.forEach((u, i) => { if (keep(i)) kwMax = Math.max(kwMax, kw[i]); });
 
-    const weight = qvec ? KEYWORD_WEIGHT[job] : 1;
+    const weight = qvec ? KEYWORD_WEIGHT[tuned] : 1;
     const scored = [];
     index.units.forEach((u, i) => {
         if (!keep(i)) return;
         const meaning = qvec ? dot(qvec, index.vectors[i]) : 0;
         const shared = kwMax > 0 ? kw[i] / kwMax : 0;
-        const score = qvec ? meaning + weight * shared : shared;
+        let score = qvec ? meaning + weight * shared : shared;
+        if (opts.section && u.sec === opts.section) score += BOOST.section;
+        if (opts.style && opts.style !== "any" && opts.styles && opts.styles[u.id] === opts.style) score += BOOST.style;
         scored.push({ i, unit: u, score, meaning, shared });
     });
     scored.sort((a, b) => b.score - a.score);
@@ -298,7 +322,7 @@ export function search(index, keywords, job, query, qvec, howMany = 3) {
         weak = true;
     } else if (qvec) {
         const best = out[0].meaning;
-        weak = best < WEAK[job].low || (elsewhere && best < WEAK[job].unknown);
+        weak = best < WEAK[tuned].low || (elsewhere && best < WEAK[tuned].unknown);
     } else {
         weak = kwMax === 0 || elsewhere;
     }

@@ -1,0 +1,875 @@
+# Teaching content of the search companion for Chapter 3 (scripts/COMPANION.md).
+#
+# DRAFT for review: written by Claude in December 2026 from the text of
+# Chapter 3, not yet checked by the author of the notes.  Change anything.
+#
+# Math is written as in the book, between \( \) (inline) or \[ \] (display),
+# with the book's macros (\R, \vec, ...).  Strings in ''' ''' are taken
+# literally, so a backslash needs no escaping.  Ids are the book's xml:ids;
+# the build checks that every id exists and leaves out an entry that names
+# one that does not.
+
+chapter = 3
+
+# ---------------------------------------------------------------- topics
+#
+# The concepts of the chapter.  Quiz questions, misconceptions and the study
+# guide are organized by topic; "units" are the places in the notes to
+# review for it, best first.
+
+[[topic]]
+key = "transformation"
+name = "Transformations, images and range"
+section = "sec-transformations"
+units = ["def-transformation", "def-matrix-transformation", "eg-transformation-by-multiplication", "eg-attainable-outputs"]
+
+[[topic]]
+key = "linear"
+name = "Linear transformations"
+section = "sec-transformations"
+units = ["def-linear-transformation", "thm-linear-transformation-properties", "eg-linear-or-not", "eg-incomplete-linearity-test"]
+
+[[topic]]
+key = "standard-matrix"
+name = "The matrix of a linear transformation"
+section = "sec-transformations"
+units = ["thm-linear-is-matrix-transformation", "eg-matrix-of-linear-transformation", "eg-transformation-from-values"]
+
+[[topic]]
+key = "one-to-one"
+name = "One-to-one transformations"
+section = "sec-injections-surjections"
+units = ["def-injective", "thm-injective-iff-trivial", "eg-injective-geometric", "rem-wide-never-injective"]
+
+[[topic]]
+key = "onto"
+name = "Onto transformations"
+section = "sec-injections-surjections"
+units = ["def-surjective", "eg-surjection-simple", "eg-not-surjective-geometric", "rem-tall-never-surjective"]
+
+[[topic]]
+key = "pivots"
+name = "Reading one-to-one and onto from the pivots"
+section = "sec-injections-surjections"
+units = ["subsec-injective-surjective-together-2", "rem-square-injective-iff-surjective", "eg-neither-injective-nor-surjective", "eg-both-injective-and-surjective"]
+
+[[topic]]
+key = "rotation"
+name = "Rotations"
+section = "sec-special-transformations"
+units = ["def-rotation", "p-rotation-images", "eg-rotation-quarter-turn", "eg-half-turn-twice"]
+
+[[topic]]
+key = "reflection"
+name = "Reflections"
+section = "sec-special-transformations"
+units = ["eg-reflection-x-axis", "eg-reflection-y-mx", "eg-mirror-from-pair", "eg-reflection-origin"]
+
+[[topic]]
+key = "projection-shear"
+name = "Projections and shears"
+section = "sec-special-transformations"
+units = ["eg-projection-x-axis", "eg-projection-from-directions", "eg-vertical-shear", "eg-horizontal-shear"]
+
+# ------------------------------------------------------------------ hints
+#
+# Two hints for each example of the chapter, for "Give me a hint".  The
+# companion finds the example most like the student's problem and gives
+# hint 1; hint 2 comes after a five-minute pause; then the worked example.
+# A hint points the way without doing the problem.
+
+[[hint]]
+example = "eg-matrix-transformation"
+hints = [
+'''To find an image, put the entries of the input into the formula for \(T\). To show that \(T\) is a matrix transformation, look for a matrix \(A\) with \(T(\vec{x}) = A\vec{x}\) for every \(\vec{x}\).''',
+'''Split the output into \(x(\ldots) + y(\ldots) + z(\ldots)\), one column for each variable. By Definition 2.13 those columns, in order, are the columns of \(A\).''',
+]
+
+[[hint]]
+example = "eg-attainable-outputs"
+hints = [
+'''Asking whether \(T(\vec{x}) = \vec{b}\) has a solution is asking whether the system \(A\vec{x} = \vec{b}\) is consistent. Keep the entries of \(\vec{b}\) as letters.''',
+'''Row reduce the augmented matrix \(\left[\,A \mid \vec{b}\,\right]\). A row of zeros on the left turns its right-hand entry into a condition on \(\vec{b}\) (Remark 1.44).''',
+]
+
+[[hint]]
+example = "eg-transformation-by-multiplication"
+hints = [
+'''Multiplying by an \(m \times n\) matrix turns a vector with \(n\) entries into one with \(m\) entries. Start from a general input with letters for its entries.''',
+'''Use Definition 2.13: \(A\vec{x}\) is the combination of the columns of \(A\) with the entries of \(\vec{x}\) as weights. Then put in the numbers of the given vector.''',
+]
+
+[[hint]]
+example = "eg-recovering-the-input"
+hints = [
+'''"Find every input with this output" is the system \(A\vec{x} = \vec{b}\) with letters on the right. A coordinate that cannot be recovered shows up as a free variable.''',
+'''Row reduce \(\left[\,A \mid \vec{b}\,\right]\). For a new measurement, add its row and ask whether every column now has a pivot. A row that is a combination of the old ones adds nothing.''',
+]
+
+[[hint]]
+example = "eg-transformation-from-values"
+hints = [
+'''You know \(T\) at only a few vectors, but \(T\) is linear: it preserves linear combinations (Theorem 3.12).''',
+'''First write the new input as a combination of the inputs you know, by solving a system. Then apply \(T\) to that combination, term by term.''',
+]
+
+[[hint]]
+example = "eg-matrix-of-linear-transformation"
+hints = [
+'''The matrix of a linear transformation is determined by what \(T\) does to the standard basis vectors (Theorem 3.15).''',
+'''Compute \(T(\vec{e}_1), T(\vec{e}_2), \ldots\) from the formula and use them as the columns of \(A\), in order. Check: \(A\vec{x}\) should give back the formula.''',
+]
+
+[[hint]]
+example = "eg-linear-or-not"
+hints = [
+'''To show that a transformation is not linear, one failing instance is enough: try \(T(\vec{0})\), \(T(-\vec{x})\) or \(T(2\vec{x})\) (Theorem 3.12). To show that it is linear, write it as \(A\vec{x}\).''',
+'''Products of variables, powers and constant terms cannot come from \(A\vec{x}\). If each output entry is a combination of the variables with constant coefficients, read off the matrix column by column.''',
+]
+
+[[hint]]
+example = "eg-not-a-matrix-transformation"
+hints = [
+'''Every matrix transformation is linear (Theorem 3.14), so a transformation that fails a property of linear transformations cannot be a matrix transformation.''',
+'''Look at what your transformation does to \(\vec{0}\), or whether doubling the input doubles the output. One failure is all you need.''',
+]
+
+[[hint]]
+example = "eg-incomplete-linearity-test"
+hints = [
+'''Start with the zero vector: a linear transformation must send \(\vec{0}\) to \(\vec{0}\). Then test scalar multiplication on a vector where the extra term does not vanish.''',
+'''Agreeing with a linear transformation at a few vectors proves nothing: the two properties must hold for all vectors and all scalars. Look for a vector, such as \(2\vec{e}_2\), where they fail.''',
+]
+
+[[hint]]
+example = "eg-injective-true-false"
+hints = [
+'''One-to-one means that no two inputs share an output. It says that \(T(\vec{x}) = \vec{b}\) has at most one solution. It does not say that a solution exists.''',
+'''Use Theorem 3.22 (one-to-one exactly when \(A\vec{x} = \vec{0}\) has only the trivial solution) and Theorem 2.44 (independent columns, the same condition).''',
+]
+
+[[hint]]
+example = "eg-which-are-injections"
+hints = [
+'''For each transformation, first find its matrix from the images of \(\vec{e}_1, \vec{e}_2, \ldots\) (Theorem 3.15).''',
+'''Then decide whether \(A\vec{x} = \vec{0}\) has only the trivial solution, that is, whether there is a pivot in every column (Theorem 3.22).''',
+]
+
+[[hint]]
+example = "eg-injective-geometric"
+hints = [
+'''Whether \(T(\vec{x}) = A\vec{x}\) is one-to-one is a question about \(A\vec{x} = \vec{0}\) (Theorem 3.22).''',
+'''Row reduce \(A\) and look for a pivot in every column. A column without a pivot gives a free variable, and so a nonzero input with output \(\vec{0}\).''',
+]
+
+[[hint]]
+example = "eg-not-injective-geometric"
+hints = [
+'''Count: can a matrix with more columns than rows have a pivot in every column (Remark 3.30)?''',
+'''To show the failure concretely, solve \(A\vec{x} = \vec{0}\), give the free variable a nonzero value, and compare that input with \(\vec{0}\).''',
+]
+
+[[hint]]
+example = "eg-surjection-simple"
+hints = [
+'''Onto means that every vector of the codomain is an output. Look at the form of every output: is some entry always restricted?''',
+'''To show that \(T\) is not onto, one vector that is never an output is enough. Pick one that breaks the pattern you found.''',
+]
+
+[[hint]]
+example = "eg-which-are-surjections"
+hints = [
+'''For each transformation, write its matrix and ask whether \(A\vec{x} = \vec{b}\) is consistent for every \(\vec{b}\).''',
+'''Consistency for every \(\vec{b}\) is the same as a pivot in every row of \(A\). A row of zeros in the echelon form of \(A\) means some \(\vec{b}\) is missed.''',
+]
+
+[[hint]]
+example = "eg-surjective-geometric"
+hints = [
+'''Write \(T(\vec{x}) = \vec{b}\) with letters for the entries of \(\vec{b}\) and row reduce. A pivot in every row means a solution for every \(\vec{b}\).''',
+'''An extra reading adds a row to the matrix. The input is determined exactly when every column then has a pivot, so look at the new entry in the column that had no pivot.''',
+]
+
+[[hint]]
+example = "eg-not-surjective-geometric"
+hints = [
+'''Row reduce \(\left[\,A \mid \vec{b}\,\right]\) with letters on the right. A zero row on the left gives the condition a vector must meet to be an output.''',
+'''For a lost entry, delete that row and ask again whether every column has a pivot. One-to-one is about inputs (columns); onto is about the codomain (rows).''',
+]
+
+[[hint]]
+example = "eg-neither-injective-nor-surjective"
+hints = [
+'''Both questions are answered by the pivots of \(A\): every column for one-to-one, every row for onto.''',
+'''Row reduce \(A\) once and count. To make each failure concrete, give a nonzero solution of \(A\vec{x} = \vec{0}\) and a vector \(\vec{b}\) that is not an output.''',
+]
+
+[[hint]]
+example = "eg-projection-xy-plane"
+hints = [
+'''Find the matrix from the images of \(\vec{e}_1, \vec{e}_2, \vec{e}_3\) (Theorem 3.15).''',
+'''The projection forgets one coordinate: two inputs that differ only there have the same output. And no output has a nonzero entry in that coordinate.''',
+]
+
+[[hint]]
+example = "eg-both-injective-and-surjective"
+hints = [
+'''For a square matrix, one-to-one and onto stand or fall together (Remark 3.46), so it is enough to count pivots.''',
+'''Row reduce \(A\). With a pivot in every column there is also one in every row, and \(T(\vec{x}) = \vec{b}\) has exactly one solution for each \(\vec{b}\).''',
+]
+
+[[hint]]
+example = "eg-rotation-quarter-turn"
+hints = [
+'''The columns of the matrix are the images of \(\vec{e}_1\) and \(\vec{e}_2\). Where does each land after the turn?''',
+'''Use \(R_\theta(\vec{e}_1) = (\cos\theta, \sin\theta)\) and \(R_\theta(\vec{e}_2) = (-\sin\theta, \cos\theta)\), the matrix (3.1), with the given angle.''',
+]
+
+[[hint]]
+example = "eg-half-turn-twice"
+hints = [
+'''Compute \(T(T(\vec{x}))\) from the formula. Then ask what more a rotation must do than this: what does a rotation do to lengths?''',
+'''Look at the images of \(\vec{e}_1\) and \(\vec{e}_2\): for a rotation they must have length \(1\). That decides which values of the parameter give a rotation.''',
+]
+
+[[hint]]
+example = "eg-reflection-x-axis"
+hints = [
+'''Read off where the reflection sends \(\vec{e}_1\) and \(\vec{e}_2\).''',
+'''Those two images, in order, are the columns of the matrix (Theorem 3.15).''',
+]
+
+[[hint]]
+example = "eg-reflection-y-mx"
+hints = [
+'''Let \(\theta\) be the angle the mirror line makes with the \(x\)-axis. Reflecting \(\vec{e}_1\) in that line turns it through \(2\theta\).''',
+'''Express \(\cos\theta\) and \(\sin\theta\) through the slope, using the point \((1, m)\) on the line, then use the double-angle formulas.''',
+]
+
+[[hint]]
+example = "eg-mirror-from-pair"
+hints = [
+'''Reflecting twice gives back the start, so the reflection interchanges the vector and its image. What does it do to their sum, and to their difference?''',
+'''The sum is fixed (it lies on the mirror) and the difference is reversed. Write a general vector as a combination of these two and use linearity.''',
+]
+
+[[hint]]
+example = "eg-reflection-origin"
+hints = [
+'''Find the images of \(\vec{e}_1\) and \(\vec{e}_2\) and use them as columns.''',
+'''Compare with the rotation matrix (3.1) for an angle that sends every vector to its negative.''',
+]
+
+[[hint]]
+example = "eg-projection-x-axis"
+hints = [
+'''Find the images of \(\vec{e}_1\) and \(\vec{e}_2\): which one survives and which one is flattened?''',
+'''For one-to-one, look for two different inputs with the same output, or count the pivots of the matrix (Theorem 3.22).''',
+]
+
+[[hint]]
+example = "eg-projection-from-directions"
+hints = [
+'''A linear transformation is determined by its values on two independent vectors. When are the two given vectors independent?''',
+'''Write a general vector as a combination of the two given ones (solve a \(2 \times 2\) system), then use linearity to get the formula and the matrix.''',
+]
+
+[[hint]]
+example = "eg-vertical-shear"
+hints = [
+'''The images of \(\vec{e}_1\) and \(\vec{e}_2\) are given: they are the columns of the matrix.''',
+'''To describe the effect, compute \(A\begin{bmatrix} x \\ y \end{bmatrix}\). Which coordinate changes, and by how much?''',
+]
+
+[[hint]]
+example = "eg-horizontal-shear"
+hints = [
+'''The columns of the matrix are the given images of \(\vec{e}_1\) and \(\vec{e}_2\).''',
+'''Compute \(A\begin{bmatrix} x \\ y \end{bmatrix}\) and compare with the vertical shear of Example 3.67: which direction is left alone this time?''',
+]
+
+# ------------------------------------------------------------ quiz bank
+#
+# "Test my understanding".  Each question has one correct choice (answer,
+# counted from 0) and feedback for every choice.  "review" is where to go
+# after a wrong answer.  The companion starts each topic at level 1, moves
+# to level 2 after a right answer, and comes back to a topic that went
+# wrong.  "followup" names the question to ask next after a right answer.
+
+[[quiz]]
+id = "q3-dims"
+topic = "transformation"
+level = 1
+question = '''Let \(A\) be a \(3 \times 4\) matrix. The matrix transformation \(T(\vec{x}) = A\vec{x}\) goes'''
+choices = ['''from \(\R^3\) to \(\R^4\)''', '''from \(\R^4\) to \(\R^3\)''', '''from \(\R^3\) to \(\R^3\)''', '''from \(\R^4\) to \(\R^4\)''']
+answer = 1
+feedback = [
+'''Not quite. \(A\vec{x}\) is defined when \(\vec{x}\) has as many entries as \(A\) has columns, so the inputs live in \(\R^4\).''',
+'''Right. Inputs need 4 entries (one for each column), and \(A\vec{x}\) has 3 entries (one for each row).''',
+'''Not quite. The inputs must have as many entries as \(A\) has columns, and there are 4 columns.''',
+'''Not quite. The output \(A\vec{x}\) has one entry for each row of \(A\), so it lives in \(\R^3\).''',
+]
+review = ["def-matrix-transformation", "def-matrix-vector-product"]
+followup = "q3-range"
+
+[[quiz]]
+id = "q3-range"
+topic = "transformation"
+level = 2
+question = '''Let \(T(\vec{x}) = A\vec{x}\) with \(A = \begin{bmatrix} 1 & 2 \\ 2 & 4 \end{bmatrix}\). The range of \(T\) is'''
+choices = ['''all of \(\R^2\)''', '''the line spanned by \(\begin{bmatrix} 1 \\ 2 \end{bmatrix}\)''', '''the line spanned by \(\begin{bmatrix} 2 \\ -1 \end{bmatrix}\)''', '''only the zero vector''']
+answer = 1
+feedback = [
+'''Not quite. Both columns are multiples of \(\begin{bmatrix} 1 \\ 2 \end{bmatrix}\), so every output \(A\vec{x}\), a combination of the columns, is too.''',
+'''Right. Every output is a combination of the columns, and both columns are multiples of \(\begin{bmatrix} 1 \\ 2 \end{bmatrix}\).''',
+'''Not quite. \(\begin{bmatrix} 2 \\ -1 \end{bmatrix}\) spans the inputs sent to \(\vec{0}\), not the outputs. The outputs are combinations of the columns.''',
+'''Not quite. For instance \(A\vec{e}_1 = \begin{bmatrix} 1 \\ 2 \end{bmatrix} \neq \vec{0}\).''',
+]
+review = ["def-matrix-transformation", "eg-neither-injective-nor-surjective"]
+
+[[quiz]]
+id = "q3-linear-which"
+topic = "linear"
+level = 1
+question = '''Which of these transformations \(T : \R^2 \to \R^2\) is linear?'''
+choices = ['''\(T(x, y) = (x + 1,\ y)\)''', '''\(T(x, y) = (xy,\ x)\)''', '''\(T(x, y) = (2x - y,\ 3y)\)''', '''\(T(x, y) = (x^2,\ y)\)''']
+answer = 2
+feedback = [
+'''Not quite. \(T(0, 0) = (1, 0) \neq \vec{0}\), and a linear transformation sends \(\vec{0}\) to \(\vec{0}\) (Theorem 3.12).''',
+'''Not quite. Doubling the input multiplies \(xy\) by 4, not 2, so scalar multiplication is not preserved.''',
+'''Right. \(T(\vec{x}) = \begin{bmatrix} 2 & -1 \\ 0 & 3 \end{bmatrix}\vec{x}\), a matrix transformation, so it is linear (Theorem 3.14).''',
+'''Not quite. \(T(-\vec{x})\) has first entry \(x^2\), while \(-T(\vec{x})\) has \(-x^2\).''',
+]
+review = ["def-linear-transformation", "thm-linear-transformation-properties", "eg-linear-or-not"]
+followup = "q3-zero-not-enough"
+
+[[quiz]]
+id = "q3-zero-not-enough"
+topic = "linear"
+level = 2
+question = '''A transformation \(T : \R^2 \to \R^2\) satisfies \(T(\vec{0}) = \vec{0}\). What can you conclude?'''
+choices = ['''\(T\) is linear.''', '''\(T\) is not linear.''', '''Nothing yet: \(T(\vec{0}) = \vec{0}\) is needed for linearity but does not prove it.''', '''\(T\) is a matrix transformation.''']
+answer = 2
+feedback = [
+'''Not quite. \(T(x, y) = (x^2, y)\) sends \(\vec{0}\) to \(\vec{0}\) and is not linear.''',
+'''Not quite. Every linear transformation sends \(\vec{0}\) to \(\vec{0}\), so this fact cannot show that \(T\) is not linear.''',
+'''Right. It is a necessary condition only. Example 3.19 passes this test and more, and is still not linear.''',
+'''Not quite. Matrix transformations are exactly the linear ones, and \(T(\vec{0}) = \vec{0}\) does not make \(T\) linear.''',
+]
+review = ["eg-incomplete-linearity-test", "thm-linear-transformation-properties"]
+
+[[quiz]]
+id = "q3-columns"
+topic = "standard-matrix"
+level = 1
+question = '''\(T : \R^2 \to \R^3\) is linear, with \(T(\vec{e}_1) = \begin{bmatrix} 1 \\ 0 \\ 2 \end{bmatrix}\) and \(T(\vec{e}_2) = \begin{bmatrix} -1 \\ 3 \\ 0 \end{bmatrix}\). The matrix of \(T\) is'''
+choices = ['''\(\begin{bmatrix} 1 & 0 & 2 \\ -1 & 3 & 0 \end{bmatrix}\)''', '''\(\begin{bmatrix} 1 & -1 \\ 0 & 3 \\ 2 & 0 \end{bmatrix}\)''', '''\(\begin{bmatrix} -1 & 1 \\ 3 & 0 \\ 0 & 2 \end{bmatrix}\)''', '''It cannot be found from two values.''']
+answer = 1
+feedback = [
+'''Not quite. These are the images written as rows. A \(2 \times 3\) matrix would send \(\R^3\) to \(\R^2\), the wrong way round.''',
+'''Right. The images of \(\vec{e}_1\) and \(\vec{e}_2\) are the first and second columns (Theorem 3.15).''',
+'''Not quite. The columns are in the wrong order: the first column must be \(T(\vec{e}_1)\).''',
+'''Not quite. Because \(T\) is linear, the images of \(\vec{e}_1\) and \(\vec{e}_2\) determine it completely (Theorem 3.15).''',
+]
+review = ["thm-linear-is-matrix-transformation", "eg-matrix-of-linear-transformation"]
+followup = "q3-from-values"
+
+[[quiz]]
+id = "q3-from-values"
+topic = "standard-matrix"
+level = 2
+question = '''\(T : \R^2 \to \R^2\) is linear, with \(T\begin{bmatrix} 1 \\ 1 \end{bmatrix} = \begin{bmatrix} 3 \\ 1 \end{bmatrix}\) and \(T\begin{bmatrix} 1 \\ -1 \end{bmatrix} = \begin{bmatrix} 1 \\ -1 \end{bmatrix}\). What is \(T(\vec{e}_1)\)?'''
+choices = ['''\(\begin{bmatrix} 2 \\ 0 \end{bmatrix}\)''', '''\(\begin{bmatrix} 3 \\ 1 \end{bmatrix}\)''', '''\(\begin{bmatrix} 4 \\ 0 \end{bmatrix}\)''', '''\(\begin{bmatrix} 1 \\ 1 \end{bmatrix}\)''']
+answer = 0
+feedback = [
+'''Right. \(\vec{e}_1 = \frac{1}{2}\begin{bmatrix} 1 \\ 1 \end{bmatrix} + \frac{1}{2}\begin{bmatrix} 1 \\ -1 \end{bmatrix}\), so \(T(\vec{e}_1) = \frac{1}{2}\begin{bmatrix} 3 \\ 1 \end{bmatrix} + \frac{1}{2}\begin{bmatrix} 1 \\ -1 \end{bmatrix} = \begin{bmatrix} 2 \\ 0 \end{bmatrix}\).''',
+'''Not quite. That is the image of \(\begin{bmatrix} 1 \\ 1 \end{bmatrix}\), not of \(\vec{e}_1\). Write \(\vec{e}_1\) as a combination of the two known inputs first.''',
+'''Not quite. That is the sum of the two images, the image of \(\begin{bmatrix} 2 \\ 0 \end{bmatrix} = 2\vec{e}_1\). Halve it.''',
+'''Not quite. Write \(\vec{e}_1\) as a combination of the known inputs and use Theorem 3.12, as in Example 3.13.''',
+]
+review = ["eg-transformation-from-values", "thm-linear-transformation-properties"]
+
+[[quiz]]
+id = "q3-1to1-test"
+topic = "one-to-one"
+level = 1
+question = '''Let \(A\) be an \(m \times n\) matrix. The transformation \(T(\vec{x}) = A\vec{x}\) is one-to-one exactly when'''
+choices = ['''\(A\vec{x} = \vec{b}\) has a solution for every \(\vec{b}\)''', '''\(A\vec{x} = \vec{0}\) has only the trivial solution''', '''\(A\) is square''', '''\(A\) has a pivot in every row''']
+answer = 1
+feedback = [
+'''Not quite. That describes an onto transformation (Definition 3.31).''',
+'''Right. This is Theorem 3.22; equivalently, \(A\) has a pivot in every column.''',
+'''Not quite. A square matrix can fail (the zero matrix), and a tall matrix can succeed (Example 3.25).''',
+'''Not quite. A pivot in every row is the test for onto. For one-to-one, look at the columns.''',
+]
+review = ["thm-injective-iff-trivial", "def-injective"]
+followup = "q3-1to1-meaning"
+
+[[quiz]]
+id = "q3-1to1-meaning"
+topic = "one-to-one"
+level = 2
+question = '''\(T : \R^2 \to \R^3\) is one-to-one. Which statement must be true?'''
+choices = ['''For every \(\vec{b} \in \R^3\), \(T(\vec{x}) = \vec{b}\) has exactly one solution.''', '''For every \(\vec{b} \in \R^3\), \(T(\vec{x}) = \vec{b}\) has at most one solution.''', '''\(T\) is onto.''', '''The columns of its matrix span \(\R^3\).''']
+answer = 1
+feedback = [
+'''Not quite. One-to-one rules out two solutions; it does not promise one. Vectors outside the range have none (Example 3.37).''',
+'''Right. No two inputs share an output, so each \(\vec{b}\) comes from at most one input.''',
+'''Not quite. A \(3 \times 2\) matrix has at most 2 pivots, so it cannot have one in each of its 3 rows (Remark 3.39).''',
+'''Not quite. Two vectors cannot span \(\R^3\); this would say that \(T\) is onto.''',
+]
+review = ["eg-not-surjective-geometric", "eg-injective-true-false", "def-injective"]
+
+[[quiz]]
+id = "q3-wide"
+topic = "one-to-one"
+level = 2
+question = '''\(A\) is a \(3 \times 5\) matrix. Can \(T(\vec{x}) = A\vec{x}\) be one-to-one?'''
+choices = ['''Yes, if its columns are linearly independent.''', '''No: \(A\) has at most 3 pivots, so some of its 5 columns has none.''', '''Yes, if \(A\) has 3 pivots.''', '''It depends on \(\vec{b}\).''']
+answer = 1
+feedback = [
+'''Not quite. Five vectors in \(\R^3\) can never be independent (Theorem 2.47).''',
+'''Right. There is at most one pivot per row, so a column without a pivot gives a free variable (Remark 3.30).''',
+'''Not quite. Three pivots make \(T\) onto; two of the five columns still have no pivot.''',
+'''Not quite. One-to-one is a property of \(T\) alone; no \(\vec{b}\) is involved.''',
+]
+review = ["rem-wide-never-injective", "thm-too-many-vectors"]
+
+[[quiz]]
+id = "q3-onto-test"
+topic = "onto"
+level = 1
+question = '''Let \(A\) be an \(m \times n\) matrix. The transformation \(T(\vec{x}) = A\vec{x}\) is onto exactly when'''
+choices = ['''\(A\) has a pivot in every row''', '''\(A\) has a pivot in every column''', '''\(m \le n\)''', '''\(A\vec{x} = \vec{0}\) has only the trivial solution''']
+answer = 0
+feedback = [
+'''Right. Then no row \(\left[\,0 \cdots 0 \mid d\,\right]\) with \(d \neq 0\) can appear, so \(A\vec{x} = \vec{b}\) is consistent for every \(\vec{b}\).''',
+'''Not quite. That is the test for one-to-one.''',
+'''Not quite. \(m \le n\) is needed for onto, but not enough: the \(2 \times 3\) matrix of Example 3.40 is not onto.''',
+'''Not quite. That is the test for one-to-one (Theorem 3.22).''',
+]
+review = ["def-surjective", "subsec-injective-surjective-together-2"]
+followup = "q3-tall"
+
+[[quiz]]
+id = "q3-tall"
+topic = "onto"
+level = 2
+question = '''\(A\) is a \(4 \times 3\) matrix. Can \(T(\vec{x}) = A\vec{x}\) be onto \(\R^4\)?'''
+choices = ['''Yes, if its columns are independent.''', '''Yes, if \(A\) has 3 pivots.''', '''No: \(A\) has at most 3 pivots, so some of its 4 rows has none.''', '''Only if \(A\vec{x} = \vec{0}\) has a nontrivial solution.''']
+answer = 2
+feedback = [
+'''Not quite. Independent columns make \(T\) one-to-one, not onto. Three vectors cannot span \(\R^4\).''',
+'''Not quite. Three pivots in four rows leave a row without a pivot, so some \(\vec{b}\) is missed.''',
+'''Right. There is at most one pivot per column (Remark 3.39).''',
+'''Not quite. That is about one-to-one, and it does not help with onto here.''',
+]
+review = ["rem-tall-never-surjective", "def-surjective"]
+
+[[quiz]]
+id = "q3-not-onto-witness"
+topic = "onto"
+level = 1
+question = '''Let \(T(a, b) = (a + b,\ 0)\). Which vector shows that \(T\) is not onto?'''
+choices = ['''\(\begin{bmatrix} 1 \\ 0 \end{bmatrix}\)''', '''\(\begin{bmatrix} 0 \\ 1 \end{bmatrix}\)''', '''\(\begin{bmatrix} 0 \\ 0 \end{bmatrix}\)''', '''\(\begin{bmatrix} 2 \\ 0 \end{bmatrix}\)''']
+answer = 1
+feedback = [
+'''Not quite. \(T(1, 0) = (1, 0)\), so this vector is an output.''',
+'''Right. Every output has second entry \(0\), so \((0, 1)\) is never an output (Example 3.33).''',
+'''Not quite. \(T(0, 0) = (0, 0)\); the zero vector is always an output of a linear transformation.''',
+'''Not quite. \(T(2, 0) = (2, 0)\), so this vector is an output.''',
+]
+review = ["eg-surjection-simple", "def-surjective"]
+
+[[quiz]]
+id = "q3-pivots-read"
+topic = "pivots"
+level = 1
+question = '''The reduced row-echelon form of \(A\) is \(\begin{bmatrix} 1 & 0 & 2 \\ 0 & 1 & -1 \end{bmatrix}\). The transformation \(T(\vec{x}) = A\vec{x}\) is'''
+choices = ['''one-to-one and onto''', '''onto but not one-to-one''', '''one-to-one but not onto''', '''neither one-to-one nor onto''']
+answer = 1
+feedback = [
+'''Not quite. The third column has no pivot, so \(A\vec{x} = \vec{0}\) has a free variable.''',
+'''Right. Both rows have a pivot (onto), and the third column has none (not one-to-one).''',
+'''Not quite. It is the other way round: every row has a pivot, but not every column.''',
+'''Not quite. Every row has a pivot, so \(A\vec{x} = \vec{b}\) is consistent for every \(\vec{b}\).''',
+]
+review = ["subsec-injective-surjective-together-2", "eg-surjective-geometric"]
+followup = "q3-square"
+
+[[quiz]]
+id = "q3-square"
+topic = "pivots"
+level = 2
+question = '''\(A\) is a \(3 \times 3\) matrix and \(T(\vec{x}) = A\vec{x}\) is one-to-one. Which must be true?'''
+choices = ['''\(T\) is onto.''', '''\(T\) is not onto.''', '''Nothing follows about onto.''', '''\(A\) has a row of zeros.''']
+answer = 0
+feedback = [
+'''Right. One-to-one gives 3 pivots, one in each column, and so one in each of the 3 rows (Remark 3.46).''',
+'''Not quite. For a square matrix the two properties stand or fall together (Remark 3.46).''',
+'''Not quite. For a square matrix, a pivot in every column means 3 pivots, which is a pivot in every row.''',
+'''Not quite. With a pivot in every column there are 3 pivots in 3 rows, so no row of the echelon form is zero.''',
+]
+review = ["rem-square-injective-iff-surjective"]
+
+[[quiz]]
+id = "q3-rotation-matrix"
+topic = "rotation"
+level = 1
+question = '''The matrix of the counterclockwise rotation \(R_\theta\) is'''
+choices = ['''\(\begin{bmatrix} \cos\theta & -\sin\theta \\ \sin\theta & \cos\theta \end{bmatrix}\)''', '''\(\begin{bmatrix} \cos\theta & \sin\theta \\ -\sin\theta & \cos\theta \end{bmatrix}\)''', '''\(\begin{bmatrix} \sin\theta & \cos\theta \\ \cos\theta & -\sin\theta \end{bmatrix}\)''', '''\(\begin{bmatrix} \cos\theta & -\sin\theta \\ -\sin\theta & \cos\theta \end{bmatrix}\)''']
+answer = 0
+feedback = [
+'''Right. Its columns are \(R_\theta(\vec{e}_1) = (\cos\theta, \sin\theta)\) and \(R_\theta(\vec{e}_2) = (-\sin\theta, \cos\theta)\).''',
+'''Not quite. This turns clockwise: it is \(R_{-\theta}\). Check where \(\vec{e}_1\) goes for a small positive \(\theta\).''',
+'''Not quite. The first column should be \(R_\theta(\vec{e}_1)\), the point at angle \(\theta\) on the unit circle.''',
+'''Not quite. The first column must be \(R_\theta(\vec{e}_1) = (\cos\theta, \sin\theta)\); here its second entry has the wrong sign.''',
+]
+review = ["p-rotation-images", "fig-rotation-basis"]
+followup = "q3-quarter-turn"
+
+[[quiz]]
+id = "q3-quarter-turn"
+topic = "rotation"
+level = 1
+question = '''The quarter turn \(R_{\pi/2}\) sends \(\begin{bmatrix} 3 \\ 1 \end{bmatrix}\) to'''
+choices = ['''\(\begin{bmatrix} -1 \\ 3 \end{bmatrix}\)''', '''\(\begin{bmatrix} 1 \\ -3 \end{bmatrix}\)''', '''\(\begin{bmatrix} -3 \\ -1 \end{bmatrix}\)''', '''\(\begin{bmatrix} 1 \\ 3 \end{bmatrix}\)''']
+answer = 0
+feedback = [
+'''Right. \(R_{\pi/2}(x, y) = (-y, x)\), as in Example 3.50.''',
+'''Not quite. That is a clockwise quarter turn.''',
+'''Not quite. That is a half turn, the vector's negative.''',
+'''Not quite. That swaps the entries, a reflection in the line \(y = x\).''',
+]
+review = ["eg-rotation-quarter-turn"]
+followup = "q3-twice-half-turn"
+
+[[quiz]]
+id = "q3-twice-half-turn"
+topic = "rotation"
+level = 2
+question = '''A linear transformation \(T : \R^2 \to \R^2\) satisfies \(T(T(\vec{x})) = -\vec{x}\) for every \(\vec{x}\). Must \(T\) be a quarter turn?'''
+choices = ['''Yes, since applying it twice gives a half turn.''', '''No. For instance \(T(x, y) = (-2y,\ x/2)\) satisfies this and is not a rotation.''', '''Yes, but it could turn either way.''', '''No such \(T\) exists.''']
+answer = 1
+feedback = [
+'''Not quite. Example 3.52 gives many such \(T\) that change lengths, so they are not rotations.''',
+'''Right. It sends \(\vec{e}_1\) to a vector of length \(\frac{1}{2}\), which no rotation does (Example 3.52).''',
+'''Not quite. Both quarter turns satisfy it, but so do many transformations that are not rotations.''',
+'''Not quite. The quarter turn \(R_{\pi/2}\) is one example.''',
+]
+review = ["eg-half-turn-twice"]
+
+[[quiz]]
+id = "q3-reflection-yx"
+topic = "reflection"
+level = 1
+question = '''Reflection in the line \(y = x\) has matrix'''
+choices = ['''\(\begin{bmatrix} 0 & 1 \\ 1 & 0 \end{bmatrix}\)''', '''\(\begin{bmatrix} 1 & 0 \\ 0 & -1 \end{bmatrix}\)''', '''\(\begin{bmatrix} -1 & 0 \\ 0 & 1 \end{bmatrix}\)''', '''\(\begin{bmatrix} 0 & -1 \\ -1 & 0 \end{bmatrix}\)''']
+answer = 0
+feedback = [
+'''Right. It swaps \(\vec{e}_1\) and \(\vec{e}_2\), and those images are the columns (Example 3.54).''',
+'''Not quite. That is reflection in the \(x\)-axis.''',
+'''Not quite. That is reflection in the \(y\)-axis.''',
+'''Not quite. That is reflection in the line \(y = -x\).''',
+]
+review = ["eg-reflection-x-axis"]
+followup = "q3-reflect-twice"
+
+[[quiz]]
+id = "q3-reflect-twice"
+topic = "reflection"
+level = 2
+question = '''\(Q\) is a reflection in a line through the origin. Then \(Q(Q(\vec{x}))\) equals'''
+choices = ['''\(\vec{x}\)''', '''\(-\vec{x}\)''', '''\(\vec{0}\)''', '''\(Q(\vec{x})\)''']
+answer = 0
+feedback = [
+'''Right. Reflecting twice in the same mirror brings every vector back (Example 3.58).''',
+'''Not quite. That is what a half turn does; a reflection fixes the vectors on its mirror.''',
+'''Not quite. A reflection is one-to-one; it sends no nonzero vector to \(\vec{0}\).''',
+'''Not quite. \(Q(Q(\vec{x})) = Q(\vec{x})\) describes a projection (Example 3.65).''',
+]
+review = ["eg-mirror-from-pair", "eg-projection-from-directions"]
+
+[[quiz]]
+id = "q3-projection"
+topic = "projection-shear"
+level = 1
+question = '''Projection into the \(x\)-axis, \(T(x, y) = (x, 0)\), is'''
+choices = ['''one-to-one but not onto''', '''onto but not one-to-one''', '''neither one-to-one nor onto''', '''both one-to-one and onto''']
+answer = 2
+feedback = [
+'''Not quite. \((1, 0)\) and \((1, 5)\) have the same image, so it is not one-to-one.''',
+'''Not quite. No output has a nonzero second entry, so it is not onto.''',
+'''Right. Its matrix \(\begin{bmatrix} 1 & 0 \\ 0 & 0 \end{bmatrix}\) has one pivot: none in the second column or the second row.''',
+'''Not quite. Its matrix has only one pivot.''',
+]
+review = ["eg-projection-x-axis", "rem-square-injective-iff-surjective"]
+followup = "q3-shear"
+
+[[quiz]]
+id = "q3-shear"
+topic = "projection-shear"
+level = 2
+question = '''The horizontal shear with matrix \(\begin{bmatrix} 1 & k \\ 0 & 1 \end{bmatrix}\), \(k \neq 0\), is'''
+choices = ['''one-to-one and onto''', '''neither one-to-one nor onto''', '''one-to-one but not onto''', '''onto but not one-to-one''']
+answer = 0
+feedback = [
+'''Right. The matrix has a pivot in both columns and both rows. A shear can be undone by the shear with \(-k\).''',
+'''Not quite. The matrix is already in row-echelon form with two pivots.''',
+'''Not quite. For a square matrix one-to-one and onto come together (Remark 3.46).''',
+'''Not quite. For a square matrix one-to-one and onto come together (Remark 3.46).''',
+]
+review = ["eg-horizontal-shear", "rem-square-injective-iff-surjective"]
+
+# -------------------------------------------- misconceptions, counterexamples
+#
+# Searched with the rest of the notes ("Ask a question"), and shown with
+# their counterexample.  "claim" is the mistaken belief, as a student might
+# say it; "truth" corrects it; "counterexample" refutes it.
+
+[[misconception]]
+id = "mc3-zero-enough"
+topic = "linear"
+claim = '''If \(T(\vec{0}) = \vec{0}\), then \(T\) is linear.'''
+truth = '''Every linear transformation sends \(\vec{0}\) to \(\vec{0}\), but the converse fails: this test can only show that a transformation is not linear.'''
+counterexample = '''\(T(x, y) = (x^2, y)\) sends \(\vec{0}\) to \(\vec{0}\), but \(T(2, 0) = (4, 0) \neq 2\,T(1, 0) = (2, 0)\).'''
+refs = ["eg-incomplete-linearity-test", "thm-linear-transformation-properties"]
+
+[[misconception]]
+id = "mc3-few-checks"
+topic = "linear"
+claim = '''If the two properties of a linear transformation hold for the vectors I tried, the transformation is linear.'''
+truth = '''The properties must hold for all vectors and all scalars. Checking examples can disprove linearity (one failure is enough) but cannot prove it. To prove it, write \(T(\vec{x}) = A\vec{x}\), or argue with general vectors.'''
+counterexample = '''In Example 3.19, \(F(x, y) = (x + a\,y(y - 1),\ y)\) with \(a \neq 0\) agrees with \(\vec{x} \mapsto \vec{x}\) at \(\vec{0}\), \(\vec{e}_1\) and \(\vec{e}_2\), yet \(F(2\vec{e}_2) = (2a, 2) \neq 2F(\vec{e}_2)\).'''
+refs = ["eg-incomplete-linearity-test", "eg-not-a-matrix-transformation"]
+
+[[misconception]]
+id = "mc3-translation"
+topic = "linear"
+claim = '''A translation \(T(\vec{x}) = \vec{x} + \vec{c}\) is linear, because it moves every point the same way.'''
+truth = '''Unless \(\vec{c} = \vec{0}\), a translation moves the origin, and a linear transformation never does (Theorem 3.12). Translations are not matrix transformations.'''
+counterexample = '''\(T(\vec{x}) = \vec{x} + \begin{bmatrix} 0 \\ 1 \end{bmatrix}\) has \(T(\vec{0}) = \begin{bmatrix} 0 \\ 1 \end{bmatrix} \neq \vec{0}\) (Example 3.18).'''
+refs = ["eg-not-a-matrix-transformation", "thm-linear-transformation-properties"]
+
+[[misconception]]
+id = "mc3-rows"
+topic = "standard-matrix"
+claim = '''The images \(T(\vec{e}_1), T(\vec{e}_2), \ldots\) are the rows of the matrix of \(T\).'''
+truth = '''They are the columns (Theorem 3.15): \(A\vec{e}_j\) is the \(j\)th column of \(A\).'''
+counterexample = '''For \(T(x, y) = (x + 2y,\ x - y)\), \(T(\vec{e}_1) = (1, 1)\) and \(T(\vec{e}_2) = (2, -1)\). With these as rows, \(\begin{bmatrix} 1 & 1 \\ 2 & -1 \end{bmatrix}\begin{bmatrix} 1 \\ 0 \end{bmatrix} = \begin{bmatrix} 1 \\ 2 \end{bmatrix} \neq T(\vec{e}_1)\).'''
+refs = ["thm-linear-is-matrix-transformation", "eg-matrix-of-linear-transformation"]
+
+[[misconception]]
+id = "mc3-1to1-is-onto"
+topic = "one-to-one"
+claim = '''One-to-one means that every output comes from some input.'''
+truth = '''That is onto. One-to-one means that no two different inputs share an output (Definition 3.20). The first is a question about the codomain (rows of \(A\)), the second about the inputs (columns of \(A\)).'''
+counterexample = '''\(T(x, y) = (x,\ x + y,\ y)\) is one-to-one, but \((1, 1, 1)\) is not an output (Example 3.37).'''
+refs = ["def-injective", "def-surjective", "eg-not-surjective-geometric"]
+
+[[misconception]]
+id = "mc3-exactly-one"
+topic = "one-to-one"
+claim = '''If \(T\) is one-to-one, then \(T(\vec{x}) = \vec{b}\) has exactly one solution for every \(\vec{b}\).'''
+truth = '''It has at most one. A solution exists only when \(\vec{b}\) is in the range, and exactly one for every \(\vec{b}\) needs \(T\) to be onto as well.'''
+counterexample = '''For \(A = \begin{bmatrix} 1 & 0 \\ 1 & 1 \\ 0 & 1 \end{bmatrix}\), \(T\) is one-to-one, but \(T(\vec{x}) = \begin{bmatrix} 1 \\ 1 \\ 1 \end{bmatrix}\) has no solution (Example 3.37).'''
+refs = ["eg-injective-true-false", "eg-not-surjective-geometric"]
+
+[[misconception]]
+id = "mc3-both-together"
+topic = "pivots"
+claim = '''A one-to-one transformation is always onto, and an onto transformation is always one-to-one.'''
+truth = '''That holds for square matrices (Remark 3.46), not in general. A transformation can be either without the other.'''
+counterexample = '''\(T(x, y, z) = (x + z,\ y + z)\) is onto but not one-to-one (Example 3.35); \(T(x, y) = (x,\ x + y,\ y)\) is one-to-one but not onto (Example 3.37).'''
+refs = ["rem-square-injective-iff-surjective", "eg-surjective-geometric", "eg-not-surjective-geometric"]
+
+[[misconception]]
+id = "mc3-rows-columns"
+topic = "pivots"
+claim = '''A pivot in every row means that \(T(\vec{x}) = A\vec{x}\) is one-to-one.'''
+truth = '''A pivot in every row means onto. One-to-one needs a pivot in every column (Theorem 3.22).'''
+counterexample = '''\(A = \begin{bmatrix} 1 & 0 & 1 \\ 0 & 1 & 1 \end{bmatrix}\) has a pivot in each row, but \(A\begin{bmatrix} -1 \\ -1 \\ 1 \end{bmatrix} = \vec{0}\) (Example 3.28).'''
+refs = ["subsec-injective-surjective-together-2", "eg-not-injective-geometric"]
+
+[[misconception]]
+id = "mc3-wide-injective"
+topic = "one-to-one"
+claim = '''A transformation from \(\R^3\) to \(\R^2\) is one-to-one when its matrix has two pivots.'''
+truth = '''Two pivots make it onto. Three columns and at most two pivots always leave a free variable, so a transformation from a bigger space to a smaller one is never one-to-one (Remark 3.30).'''
+counterexample = '''\(A = \begin{bmatrix} 1 & 0 & 1 \\ 0 & 1 & 1 \end{bmatrix}\) has two pivots and sends \((-1, -1, 1)\) and \(\vec{0}\) to the same output (Example 3.28).'''
+refs = ["rem-wide-never-injective", "eg-not-injective-geometric"]
+
+[[misconception]]
+id = "mc3-half-turn"
+topic = "rotation"
+claim = '''If applying a linear transformation twice gives the half turn, the transformation is a quarter turn.'''
+truth = '''Many transformations square to the half turn. A rotation must also keep lengths, which picks out exactly the two quarter turns (Example 3.52).'''
+counterexample = '''\(T(x, y) = (-2y,\ x/2)\) satisfies \(T(T(\vec{x})) = -\vec{x}\), but \(T(\vec{e}_1)\) has length \(\frac{1}{2}\).'''
+refs = ["eg-half-turn-twice"]
+
+[[misconception]]
+id = "mc3-projection-reflection"
+topic = "projection-shear"
+claim = '''A projection onto a line is one-to-one, like a reflection in that line.'''
+truth = '''A reflection can be undone (doing it twice gives back every vector), but a projection collapses a whole direction to \(\vec{0}\), so it is not one-to-one.'''
+counterexample = '''Projection into the \(x\)-axis sends \((2, 1)\) and \((2, -3)\) to the same point \((2, 0)\) (Example 3.62).'''
+refs = ["eg-projection-x-axis", "eg-reflection-x-axis"]
+
+# --------------------------------------------------------- prerequisites
+#
+# "Review prerequisites": what a section builds on, with why.  Earlier
+# cross-references of the section are added by the build.
+
+[[prerequisite]]
+section = "sec-transformations"
+needs = [
+  { id = "def-matrix-vector-product", why = '''\(A\vec{x}\) as a combination of the columns of \(A\): every matrix transformation is computed this way.''' },
+  { id = "def-linear-combination", why = '''Linear transformations are exactly the ones that preserve linear combinations.''' },
+  { id = "thm-vector-addition-properties", why = '''The two properties of a linear transformation are stated with vector addition and scalar multiplication.''' },
+  { id = "alg-row-reduction", why = '''Finding the inputs with a given output means solving \(A\vec{x} = \vec{b}\) (Examples 3.5 and 3.9).''' },
+  { id = "rem-inconsistency-test", why = '''Which outputs occur is decided by whether \(A\vec{x} = \vec{b}\) is consistent.''' },
+]
+
+[[prerequisite]]
+section = "sec-injections-surjections"
+needs = [
+  { id = "def-pivot", why = '''Both properties are read off from the pivots: columns for one-to-one, rows for onto.''' },
+  { id = "rem-trivial-solution", why = '''One-to-one means that \(A\vec{x} = \vec{0}\) has only the trivial solution (Theorem 3.22).''' },
+  { id = "thm-independence-trivial-solution", why = '''One-to-one is the same as independent columns.''' },
+  { id = "def-span", why = '''Onto is the same as the columns spanning \(\R^m\).''' },
+  { id = "rem-free-variables-count", why = '''Existence and uniqueness of solutions are the two questions behind onto and one-to-one.''' },
+  { id = "thm-particular-plus-homogeneous", why = '''The inputs with a given output are one input plus the solutions of \(A\vec{x} = \vec{0}\) (Example 3.35).''' },
+  { id = "def-linear-transformation", why = '''The definitions in this section are about linear transformations (Section 3.1).''' },
+]
+
+[[prerequisite]]
+section = "sec-special-transformations"
+needs = [
+  { id = "thm-linear-is-matrix-transformation", why = '''Every matrix in this section is found from the images of \(\vec{e}_1\) and \(\vec{e}_2\).''' },
+  { id = "thm-linear-transformation-properties", why = '''Linearity lets a transformation be built from its values on two independent vectors (Examples 3.58 and 3.65).''' },
+  { id = "def-injective", why = '''Reflections are one-to-one and projections are not.''' },
+  { text = '''Trigonometry: the point at angle \(\theta\) on the unit circle is \((\cos\theta, \sin\theta)\); the double-angle formulas are used in Example 3.56.''' },
+]
+
+# ------------------------------------------------------------ connections
+#
+# "Connect the concepts": relations the cross-references alone do not show.
+# kind = "equivalent" (all the statements say the same thing) or "leads-to".
+
+[[relation]]
+kind = "equivalent"
+title = '''One-to-one, in five ways'''
+statement = '''For an \(m \times n\) matrix \(A\), these say the same thing:'''
+items = [
+  { id = "def-injective", text = '''\(T(\vec{x}) = A\vec{x}\) is one-to-one;''' },
+  { id = "thm-injective-iff-trivial", text = '''\(A\vec{x} = \vec{0}\) has only the trivial solution;''' },
+  { id = "def-pivot", text = '''\(A\) has a pivot in every column;''' },
+  { id = "thm-independence-trivial-solution", text = '''the columns of \(A\) are linearly independent;''' },
+  { id = "eg-not-surjective-geometric", text = '''every output of \(T\) comes from exactly one input.''' },
+]
+
+[[relation]]
+kind = "equivalent"
+title = '''Onto, in four ways'''
+statement = '''For an \(m \times n\) matrix \(A\), these say the same thing:'''
+items = [
+  { id = "def-surjective", text = '''\(T(\vec{x}) = A\vec{x}\) is onto \(\R^m\);''' },
+  { id = "rem-free-variables-count", text = '''\(A\vec{x} = \vec{b}\) is consistent for every \(\vec{b}\) in \(\R^m\);''' },
+  { id = "def-pivot", text = '''\(A\) has a pivot in every row;''' },
+  { id = "def-span", text = '''the columns of \(A\) span \(\R^m\).''' },
+]
+
+[[relation]]
+kind = "equivalent"
+title = '''Linear transformations are matrix transformations'''
+statement = '''For a transformation \(T : \R^n \to \R^m\), these say the same thing:'''
+items = [
+  { id = "def-linear-transformation", text = '''\(T\) preserves addition and scalar multiplication;''' },
+  { id = "thm-linear-transformation-properties", text = '''\(T\) preserves linear combinations;''' },
+  { id = "thm-linear-is-matrix-transformation", text = '''\(T(\vec{x}) = A\vec{x}\) with \(A = \left[\, T(\vec{e}_1) \cdots T(\vec{e}_n) \,\right]\).''' },
+]
+
+[[relation]]
+kind = "equivalent"
+title = '''Square matrices: one-to-one equals onto'''
+statement = '''For an \(n \times n\) matrix \(A\), these say the same thing:'''
+items = [
+  { id = "def-injective", text = '''\(T(\vec{x}) = A\vec{x}\) is one-to-one;''' },
+  { id = "def-surjective", text = '''\(T\) is onto;''' },
+  { id = "rem-square-injective-iff-surjective", text = '''\(A\) has \(n\) pivots.''' },
+]
+
+[[relation]]
+kind = "leads-to"
+title = '''Counting pivots'''
+statement = '''There is at most one pivot in each row and in each column, so:'''
+items = [
+  { id = "thm-too-many-vectors", text = '''more vectors than entries are dependent (Chapter 2);''' },
+  { id = "rem-wide-never-injective", text = '''a wide matrix (\(n > m\)) is never one-to-one;''' },
+  { id = "rem-tall-never-surjective", text = '''a tall matrix (\(m > n\)) is never onto.''' },
+]
+
+[[relation]]
+kind = "leads-to"
+title = '''From basis images to the geometric transformations'''
+statement = '''Theorem 3.15 builds each matrix of Section 3.3 from \(T(\vec{e}_1)\) and \(T(\vec{e}_2)\):'''
+items = [
+  { id = "thm-linear-is-matrix-transformation", text = '''the columns of \(A\) are \(T(\vec{e}_1), \ldots, T(\vec{e}_n)\);''' },
+  { id = "p-rotation-images", text = '''rotations (3.1);''' },
+  { id = "eg-reflection-x-axis", text = '''reflections;''' },
+  { id = "eg-projection-x-axis", text = '''projections;''' },
+  { id = "eg-vertical-shear", text = '''shears.''' },
+]
+
+# ----------------------------------------------------------- applications
+#
+# Searched with the notes; each names the places in the book it rests on.
+
+[[application]]
+id = "app3-graphics"
+title = '''Computer graphics: moving pictures with \(2 \times 2\) matrices'''
+text = '''Programs that draw on a screen rotate, reflect, shear and flatten pictures by multiplying the coordinates of every point by one matrix: the matrices of Section 3.3. Because the transformations are linear, it is enough to know where \(\vec{e}_1\) and \(\vec{e}_2\) go. Section 4.5 shows how a rotation can even be carried out by three shears.'''
+refs = ["p-matrix-from-basis-images", "def-rotation", "eg-vertical-shear", "eg-reflection-x-axis"]
+
+[[application]]
+id = "app3-measurement"
+title = '''Measuring instruments: what a measurement can and cannot tell'''
+text = '''An instrument that records linear combinations of unknown quantities is a linear transformation from the unknowns to the readings. It determines the unknowns exactly when it is one-to-one; a reading that is a combination of the others adds nothing. Examples 3.9 and 3.35 decide which extra instrument repairs the loss of information.'''
+refs = ["eg-recovering-the-input", "eg-surjective-geometric", "eg-not-surjective-geometric"]
+
+[[application]]
+id = "app3-shadows"
+title = '''Shadows and 3D drawings: projections'''
+text = '''Drawing a three-dimensional scene on a flat page or screen projects it onto a plane, as the projection into the \(xy\)-plane does. A projection forgets a direction, so it is never one-to-one: different points can have the same shadow.'''
+refs = ["eg-projection-xy-plane", "eg-projection-x-axis", "eg-projection-from-directions"]
+
+[[application]]
+id = "app3-information"
+title = '''Losing information: compression'''
+text = '''A transformation that is not one-to-one sends different inputs to the same output, so the input cannot be recovered from the output. The transformation of Example 3.7 discards the \(z\)-coordinate. Whether information is lost is read off from the pivots of the matrix: a column without a pivot means a direction that is lost.'''
+refs = ["eg-transformation-by-multiplication", "eg-recovering-the-input", "rem-wide-never-injective"]
+
+# ------------------------------------------------------- explanation styles
+#
+# Which kind of explanation a part of the notes gives, for students who ask
+# for intuitive, geometric, algebraic or rigorous explanations.  The build
+# guesses the style from the kind of block (proofs and theorems: rigorous;
+# figures: geometric; remarks and passages: intuitive; definitions and
+# examples: algebraic); these entries correct the guess.
+
+[styles]
+geometric = [
+  "eg-injective-geometric", "eg-not-injective-geometric", "eg-surjective-geometric",
+  "eg-not-surjective-geometric", "rem-rotation-is-linear", "p-rotation-images",
+  "eg-rotation-quarter-turn", "eg-reflection-x-axis", "eg-reflection-y-mx", "eg-mirror-from-pair",
+  "eg-reflection-origin", "eg-projection-x-axis", "eg-projection-from-directions",
+  "eg-vertical-shear", "eg-horizontal-shear", "eg-projection-xy-plane", "subsec-linear-transformations-3",
+  "subsec-transformations-4", "sec-injections-surjections-2-2",
+]
+intuitive = [
+  "rem-what-is-a-function", "rem-wide-never-injective", "rem-tall-never-surjective",
+  "rem-square-injective-iff-surjective", "sec-injections-surjections-2-1",
+]
+rigorous = [
+  "eg-incomplete-linearity-test", "eg-half-turn-twice",
+]

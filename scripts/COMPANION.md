@@ -1,25 +1,80 @@
-# The search companion
+# The learning companion
 
-A "Search the notes" button in the lower-right corner of every page of the
-complete book (`full/`). It opens a panel beside the text that does two
-things and nothing else:
+A "Learning companion" button in the lower-right corner of every page of the
+complete book (`full/`). It opens a panel beside the text. Nothing typed is
+sent anywhere, and there is no account, key or sign-in: everything runs in
+the reader's browser. The companion never composes an answer of its own. It
+shows the notes, the hints and questions written for the notes, and the
+results of exact arithmetic.
 
-- **Ask a question.** A student types a question ("What is a free
-  variable?", "Can a system have exactly two solutions?") and gets the three
-  parts of the notes that answer it best: definitions, theorems, remarks,
-  proofs and paragraphs of the text.
-- **Find a similar example.** A student pastes the problem they are working
-  on and gets the three examples of the notes most like it.
+**Status (December 2026): a prototype.** It is in the complete book only. The
+search covers Chapters 1 to 3. The teaching content (hints, quiz,
+misconceptions, connections, prerequisites, applications) exists for
+Chapter 3 only, as a **draft for the author to review**
+(`scripts/companion/content/ch3.toml`). The student notes, the handouts and
+the projects do not have the companion.
 
-Each result is shown as it is in the notes (title, number, the statement
-with its mathematics typeset) with a link that opens it in place, unfolded.
-The companion never writes an answer: it only finds and shows the notes.
-Nothing typed is sent anywhere and there is no account, key or sign-in: the
-search runs in the reader's browser.
+## What it does
 
-**Status (December 2026): a prototype.** It is in the complete book only, and
-it searches Chapters 1 and 2. The student notes, the handouts and the projects
-do not have it.
+The panel has nine modes. The first two need the search by meaning (the
+model below); the others work without it.
+
+| Mode | What the student gets |
+| --- | --- |
+| **Ask a question** | The three parts of the notes that answer it best (definitions, theorems, remarks, proofs, paragraphs, and the authored misconceptions and applications), then up to two worked examples on the same idea. |
+| **Find a similar example** | The three examples of the notes most like the pasted problem. |
+| **Give me a hint** | Finds the closest worked example and gives its two hints, one at a time, with five minutes to think between them; then the worked example itself. Hints already given for a problem come back when the student returns to it. Examples without authored hints get two hints built from the ideas they refer to. |
+| **Test my understanding** | *Concept questions* (multiple choice, with feedback on every choice and the parts of the notes to review after a wrong answer). The next question depends on the last answer: a right answer leads to its follow-up, a wrong one to an easier question on the same topic; questions on the section being read come first. *Practice problems*: made up at random (six kinds: matrix of \(T\), images, one-to-one and onto, linear or not, rotations/reflections/projections/shears, is \(\vec b\) in the range) and checked exactly, with the answer on request. |
+| **Help me visualize** | The figures of the notes that match (with their text descriptions, and the interactive ones playable in the panel), and an explorer of \(T(\vec x) = A\vec x\) for the student's own matrix (up to \(3 \times 3\)), with a description in words of its range, pivots, and whether it is one-to-one or onto. |
+| **Connect the concepts** | For a definition, theorem or remark: the authored equivalences ("One-to-one, in five ways") and what it builds on, what uses it and which examples use it, from the cross-references of the notes. A small map shows the same, for sighted readers; the lists carry everything. |
+| **Check my work** | Exact checks, with fractions: a row reduction step by step (finds the first wrong step), a reduced row-echelon form, a solution of a system (particular solution and directions), a matrix–vector product, the matrix of a linear transformation from its formula (and whether the formula is linear at all), one-to-one and onto, an eigenvector, and a claim about every matrix of one size, refuted with a counterexample when it is false. |
+| **Review prerequisites** | For each section of the searched chapters: what it builds on, with why (authored), and the earlier parts it refers to (from its cross-references). |
+| **My study** | A study guide (the topics with the most wrong answers, what to read, a button to practise), results by topic, practice results, the problems hints were asked for, and saved results. Kept in the browser (`localStorage`) and cleared with one button. |
+
+In the book, selecting text shows four actions: **Explain this**, **Why is
+this true?**, **Show geometrically** and **Find a related theorem**. They
+open the panel on that question, with the block the selection is in
+(example, theorem, figure, paragraph) as context. The panel shows which
+section is being read, with the same requests for the whole section, so the
+actions do not depend on a mouse.
+
+Results carry **Save**, **Why is this true?** (the proof, shown under the
+theorem), **How it connects**, **Practice one like this** (for examples with
+a matching practice kind) and, when the device has an on-device voice,
+**Read aloud**.
+
+**Settings:** the kind of explanation preferred (intuitive, geometric,
+algebraic, rigorous; results of that kind move up a little), how much of
+each result to show (brief, standard, everything), distraction-free reading
+(hides the book's header, contents and footer; a button on the page brings
+them back), and reading results aloud.
+
+### Accessibility
+
+Everything works from the keyboard (the modes are a radio group; Enter
+searches; Escape closes the panel and the selection actions). Results,
+hints and feedback are announced through a status line; focus moves to the
+new content after an action the student takes, and not otherwise. Math is
+typeset by MathJax with its speech and braille output, as in the book.
+Every figure has a text description (PreFigure's own, or the image's alt
+text); the map of connections and the explorer have their content in text
+beside them. Colours meet WCAG AA in light and dark mode; the panel follows
+the book's dark mode and the reader's reduced-motion setting. axe-core finds
+no violations in any mode (December 12, 2026).
+
+### What is not there, and why
+
+- **Handwritten input** and **voice input**: no recognizer of either runs on
+  the device in every browser (Chrome's speech recognition sends audio to a
+  server). Typing math in plain text (`[1 2; 3 4]`, `T(x, y) = (x + 2y, y)`)
+  is accepted everywhere instead.
+- **Reading aloud** uses only voices that the browser marks as on-device
+  (`localService`), so nothing leaves the computer; the option is hidden
+  where there is none.
+- **A generative model** (to explain in its own words): left out, as the
+  proposal ranks it last. A small model that runs in the browser would be a
+  download of several hundred megabytes, and its answers could not be
+  checked.
 
 ## How it works
 
@@ -27,60 +82,118 @@ At build time, `scripts/companion/build.py`
 
 1. cuts the built pages of the chosen chapters into *units*
    (`extract.py`): every example (its statement), definition, theorem
-   (statement), proof, remark, and runs of the section's own paragraphs of up
-   to about 120 words. A definition of several terms in a list (Definition
-   1.33: pivots, basic variables, free variables) is also searched item by
-   item. Figures, interactive pages, Sage cells and checkpoints are left out,
-   and so are the answers and feedback of the true/false problems. It also
-   collects the defined terms and the chapter and section titles of the whole
-   book (see "Questions about other chapters" below).
-2. embeds every unit with a small sentence-embedding model,
+   (statement), proof, remark, figure (caption, text description, and the
+   address of its interactive page), and runs of the section's own
+   paragraphs of up to about 120 words. A definition of several terms in a
+   list (Definition 1.33) is also searched item by item. It records the
+   cross-references of each unit, and it collects the defined terms and the
+   chapter and section titles of the whole book (see "Questions about other
+   chapters" below).
+2. reads the teaching content of the searched chapters (`content.py`,
+   `content/chN.toml`; see below), checks every id in it against the book,
+   and adds the misconceptions and applications to the units.
+3. embeds every unit with a small sentence-embedding model,
    [bge-small-en-v1.5](https://huggingface.co/BAAI/bge-small-en-v1.5)
-   (the 8-bit ONNX build `Xenova/bge-small-en-v1.5`, about 34 MB), using
+   (the 8-bit ONNX build `Xenova/bge-small-en-v1.5`), using
    [transformers.js](https://github.com/huggingface/transformers.js) in Node
    (`embed.js`). The model files are downloaded from Hugging Face at a fixed
    revision and checked against their published hashes.
-3. writes `full/companion/`: the page (`index.html`, `companion.js`,
-   `companion.css`, `core.js`), the index (`index.json`, about 180 KB for
-   Chapters 1 and 2), the model, and the ONNX runtime's WebAssembly (`vendor/`,
-   about 14 MB). About 50 MB in all. transformers.js itself (0.6 MB) is
-   loaded from the jsdelivr CDN, as MathJax is, at the version pinned in
-   `package-lock.json`: served from the site, its minified bundle trips
-   GitHub's secret scanning (a false "Mistral AI API key"), which then
-   refuses the push to `gh-pages`.
-4. adds one line, `<script data-companion="search"
+4. writes `full/companion/`: the page (`index.html`, `companion.js`,
+   `modes.js`, `engine.js`, `core.js`, `study.js`, `companion.css`), the
+   index (`index.json`), the teaching content and the map of connections
+   (`content.json`), the model, and the ONNX runtime's WebAssembly
+   (`vendor/`). transformers.js itself is loaded from the jsdelivr CDN, as
+   MathJax is, at the version pinned in `package-lock.json`: served from the
+   site, its minified bundle trips GitHub's secret scanning (a false
+   "Mistral AI API key"), which then refuses the push to `gh-pages`.
+5. adds one line, `<script data-companion="search"
    src="companion/launcher.js" defer>`, to every page of `full/`.
-   `launcher.js` draws the button and the panel.
+   `launcher.js` draws the button, the panel and the selection actions, and
+   applies distraction-free reading.
 
-In the browser, the first search downloads the model and the runtime (about
-50 MB, once; the browser keeps them). The question is embedded by the same
-model, and the units are ranked by how close their meaning is, blended with
-the words they share (BM25; weight 0.1 for questions, 0.03 for problems). The same file,
-`site/core.js`, does the text handling and the ranking at build time and in
-the browser, so both sides treat text alike. If the model cannot start on a
-device, the companion falls back to matching words.
+The units are ranked by how close their meaning is to the question (the
+cosine of the two embeddings), blended with the words they share (BM25;
+weight 0.1 for questions, 0.03 for problems), with a small nudge for the
+section being read and for the preferred kind of explanation. The same
+file, `site/core.js`, does the text handling and the ranking at build time
+and in the browser, so both sides treat text alike. If the model cannot
+start on a device, the companion falls back to matching words.
 
 When the best match is weak, the results are still shown, under a line
 that says so.
 
+`site/engine.js` is the exact arithmetic (fractions with `BigInt`): row
+reduction, products, solutions, the parser of formulas such as
+`T(x, y) = (x + 2y, 3x - y)`, the checks, the claims, and the practice
+problems. `engine-test.js` tests it (61 tests, including each kind of
+practice problem with 60 random seeds: the stored answer passes its own
+check, and wrong answers fail).
+
+### What a student downloads
+
+| | Size | When |
+| --- | --- | --- |
+| The companion page, its scripts and styles | 0.2 MB (60 KB compressed) | when the panel first opens |
+| `index.json` (Chapters 1–3, 294 units) and `content.json` | 0.6 MB (0.2 MB compressed) | when the panel first opens |
+| `launcher.js` | 18 KB (6 KB compressed) | on every page of the book |
+| The model and its tokenizer | 33 MB (25 MB compressed) | the first search by meaning |
+| The ONNX runtime (WebAssembly) | 13.6 MB (3.7 MB compressed) | the first search by meaning |
+| transformers.js, from jsdelivr | 0.6 MB (0.2 MB compressed) | the first search by meaning |
+
+About 47 MB for the first search, once: the browser keeps the files. To make
+the wait short or invisible:
+
+- nothing is downloaded until the panel is opened;
+- the model starts downloading when the student clicks into a question box
+  (unless the device asks to save data), so it is often ready before the
+  question is finished;
+- the first results come at once from matching words, and are reranked by
+  meaning when the model is ready, with a progress bar meanwhile;
+- the quiz, practice problems, checks, connections, prerequisites, study
+  history and the explorer need no model at all.
+
 ### Questions about other chapters
 
 A question about a later chapter ("How do I find the inverse of a matrix?")
-still finds something in Chapters 1 and 2, so the companion also checks the
-question against the terms of the chapters it does not search: the defined
-terms (`<dfn>`) and the chapter and section titles of the whole book. If the
-question uses one of them and the best match is not strong, the companion
-says where the topic is: *This looks like a question about a topic of Chapter
-4 ("inverse of a matrix"). The search covers Chapters 1 and 2 only for now.*
-A term is left out if a searched chapter defines it or uses it three times or
-more, or if it is too common a word to point anywhere (the list `GENERIC` in
-`site/core.js`). The list is rebuilt at every build, so it shrinks by itself
-as chapters are added.
+still finds something in the searched chapters, so the companion also checks
+the question against the terms of the chapters it does not search: the
+defined terms (`<dfn>`) and the chapter and section titles of the whole
+book. If the question uses one of them and the best match is not strong, the
+companion says where the topic is: *This looks like a question about a topic
+of Chapter 4 ("inverse of a matrix"). The search covers Chapters 1–3 only
+for now.* A term is left out if a searched chapter defines it or uses it
+three times or more, or if it is too common a word to point anywhere (the
+list `GENERIC` in `site/core.js`). The list is rebuilt at every build, so it
+shrinks by itself as chapters are added.
 
 Opening a result unfolds the example or proof it points to and scrolls to it.
 If the panel would hide part of the text (on screens narrower than about
 1800 px, so on most laptops), it steps aside; the button brings it back with
 its results.
+
+## The teaching content: `content/chN.toml`
+
+One file per chapter, read when that chapter is searched. Math is written
+as in the book (`\( \)`, `\[ \]`, the book's macros); strings in `'''` are
+literal, so backslashes need no escaping. Ids are the book's `xml:id`s; an
+entry naming an id the book does not have is left out with a warning, so a
+renamed id never breaks the build.
+
+| Table | What it holds |
+| --- | --- |
+| `[[topic]]` | A concept of the chapter (`key`, `name`, `section`, `units` to review, best first). The quiz, the misconceptions and the study guide are organized by topic. |
+| `[[hint]]` | Two hints for one example (`example`, `hints = [first, second]`). The first points to the idea; the second to the first step. Neither gives the answer. |
+| `[[quiz]]` | A multiple-choice question: `topic`, `level` (1 or 2), `question`, `choices`, `answer` (index from 0), `feedback` (one per choice), `review` (ids), optional `followup` (the id of the next question after a right answer). |
+| `[[misconception]]` | A false belief (`claim`), what is true (`truth`), a `counterexample`, its `topic` and `refs`. Searched with the notes. |
+| `[[prerequisite]]` | For a `section`: `needs`, each with an `id` and `why`, or a `text` for knowledge outside the notes (trigonometry). |
+| `[[relation]]` | Statements that are `equivalent` or that `leads-to` one another, with the ids that state each part. |
+| `[[application]]` | A short real-world use (`title`, `body`, `refs`). Searched with the notes. |
+| `[styles]` | Ids whose kind of explanation differs from the default for their kind (proofs and theorems rigorous, figures geometric, remarks and paragraphs intuitive, definitions algebraic, examples algebraic). |
+
+The Chapter 3 file (9 topics, 60 hints for its 30 examples, 21 questions,
+11 misconceptions, 6 relations, 4 applications, prerequisites for its three
+sections) was written by Claude from the text of the chapter in December
+2026 and has not been checked: it is marked as a draft at its top.
 
 ## Building it
 
@@ -92,8 +205,7 @@ be reached), the book deploys without it and the log says why. It needs Node
 
 ```sh
 pretext build full --no-generate
-python3 scripts/companion/build.py                     # Chapter 1, model from Hugging Face
-python3 scripts/companion/build.py --chapters 1 2 3    # more chapters
+python3 scripts/companion/build.py --chapters 1 2 3    # model from Hugging Face
 python3 scripts/companion/build.py --model-dir DIR     # model files already on disk
 python3 scripts/companion/build.py --remove            # take it out of the build
 ```
@@ -105,47 +217,67 @@ not load from a page opened straight off disk):
 cd output && python3 -m http.server 8000     # http://localhost:8000/full/
 ```
 
-To see how well it finds things, run the sample questions and problems of
-`check.js` against a build:
+The companion page also opens on its own, at `full/companion/index.html`.
+Adding `?wait=5` to its address shortens the five minutes between hints to
+five seconds, for trying the hints out.
+
+To test the arithmetic, and to see how well the search finds things:
 
 ```sh
+node scripts/companion/engine-test.js
 node scripts/companion/check.js output/full/companion
 ```
 
-It prints, for each query, where the expected unit landed. On Chapters 1
-and 2, with the published model (December 12, 2026): 34 of 35 questions and
-31 of 35 problems have an expected unit in the top three (29 and 27 in first
-place), and all 10 off-topic queries come out weak, the ones about later
-chapters with the right chapter named. Add queries for each new chapter;
-while a chapter is not searched, its questions belong with the off-topic
-ones.
+`check.js` prints, for each sample question and problem, where the expected
+unit landed. On Chapters 1 to 3, with the published model (December 12,
+2026): 43 of 48 questions and 41 of 47 problems have an expected unit in the
+top three (34 and 33 in first place), and all 10 off-topic queries come out
+weak, the ones about later chapters with the right chapter named. On the
+Chapter 3 queries alone: 10 of 13 questions and 10 of 12 problems. Two
+known misses: "What is a shear?" (the notes treat shears only in examples,
+which Ask shows under the answer, not among the three results), and "How do
+you test if T is injective using the homogeneous equation?" (Theorem 3.22
+says \(A\vec x = \vec 0\) and not "homogeneous"). Add queries for each new
+chapter; while a chapter is not searched, its questions belong with the
+off-topic ones.
 
-Two choices were made on these queries when Chapter 2 was added: the start
-of an example's solution is no longer embedded with it (it helped on Chapter
-1 alone, and hurt on Chapters 1 and 2), and the search prefix of the bge
-model is put in front of problems as well as questions.
+Choices made on these queries: the start of an example's solution is not
+embedded with it (it helped on Chapter 1 alone, and hurt on Chapters 1 and
+2); the search prefix of the bge model is put in front of every query; with
+Chapter 3, a problem that uses a term of a later chapter is called weak
+below a meaning score of 0.76 (it was 0.74), and the worked examples under
+an answer are shown from a score of 0.62.
 
 ## Adding chapters, and opening it to students
 
-- **More chapters:** add them to `--chapters` in `scripts/build-site.sh`
-  (the panel's label, "Chapters 1 and 2", follows), and add their queries to
-  `check.js`. Nothing else is tied to particular chapters.
+- **More chapters to search:** add them to `--chapters` in
+  `scripts/build-site.sh` (the panel's label follows), and add their queries
+  to `check.js`.
+- **Teaching content for a chapter:** add `content/chN.toml` (copy the
+  structure of `ch3.toml`). The modes pick it up; the panel's footer lists
+  the chapters that have it. `PRACTICE_FOR` in `site/modes.js` lists the
+  examples that get "Practice one like this".
 - **The student notes:** run `build.py` on `output/web` as well (it takes
   `--site`). It reads only the pages that are built, so it follows the
   release list by itself. Two things to settle first: the first search costs
-  each student a 50 MB download, and the panel's button would then sit beside
-  the Socratic tutor's on the problems pages (`launcher.js` moves it up when
-  that button is there).
+  each student about 47 MB once, and the panel's button would then sit
+  beside the Socratic tutor's on the problems pages (`launcher.js` moves it
+  up when that button is there).
 
 ## Files
 
 | File | What it does |
 | --- | --- |
 | `scripts/companion/build.py` | Builds the companion into a book (see above) |
-| `scripts/companion/extract.py` | Cuts built pages into units |
+| `scripts/companion/extract.py` | Cuts built pages into units, with their cross-references |
+| `scripts/companion/content.py`, `content/ch3.toml` | The teaching content, checked against the book |
 | `scripts/companion/embed.js` | Embeds the units (Node) |
 | `scripts/companion/check.js` | Sample queries and expected results |
+| `scripts/companion/engine-test.js` | Tests of the arithmetic and the practice problems |
 | `scripts/companion/site/core.js` | Text handling and ranking, shared by build and browser |
-| `scripts/companion/site/index.html`, `companion.js`, `companion.css` | The companion page |
-| `scripts/companion/site/launcher.js` | The button and panel on the book's pages |
+| `scripts/companion/site/engine.js` | Exact arithmetic: checks, claims, practice problems |
+| `scripts/companion/site/index.html`, `companion.js`, `companion.css` | The companion page, the two searches, results and settings |
+| `scripts/companion/site/modes.js` | Hints, tests, visualize, connections, checks, prerequisites, study |
+| `scripts/companion/site/study.js` | The study history and settings, in the browser only |
+| `scripts/companion/site/launcher.js` | The button, panel, selection actions and distraction-free reading on the book's pages |
 | `scripts/companion/package.json`, `package-lock.json` | transformers.js 4.3.2, pinned (the build uses it in Node; the browser gets the same version from the CDN) |

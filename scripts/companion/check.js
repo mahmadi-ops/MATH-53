@@ -12,7 +12,7 @@
 // should be shown; more than one is often acceptable.  Questions about
 // chapters that are not searched yet count as off-topic; move them to ASK
 // and SIMILAR (with their expected units) as chapters are added.  Chapters
-// 1 and 2 are searched (December 2026).  Exit status 1 if fewer than 80% of the queries find
+// 1 to 3 are searched (December 2026).  Exit status 1 if fewer than 80% of the queries find
 // an expected unit in their top 3, or if an off-topic query is not weak.
 
 import { readFileSync } from "node:fs";
@@ -57,6 +57,20 @@ const ASK = [
     ["what is the geometric meaning of adding two vectors", ["subsec-geometry-of-addition-2"]],
     ["Is vector addition commutative?", ["thm-vector-addition-properties"]],
     ["Does a homogeneous system always have a solution?", ["sec-homogeneous-systems-2-1", "rem-trivial-solution", "def-homogeneous"]],
+    // Chapter 3
+    ["what is a linear transformation", ["def-linear-transformation"]],
+    ["what does it mean for a transformation to be one-to-one", ["def-injective", "thm-injective-iff-trivial"]],
+    ["what does onto mean", ["def-surjective"]],
+    ["how do I find the standard matrix of a linear transformation", ["thm-linear-is-matrix-transformation", "eg-matrix-of-linear-transformation"]],
+    ["why is every matrix transformation linear", ["thm-matrix-transformations-linear", "thm-matrix-transformations-linear-3"]],
+    ["Does a linear transformation send zero to zero?", ["thm-linear-transformation-properties", "eg-incomplete-linearity-test"]],
+    ["can a 2 by 3 matrix give a one-to-one transformation", ["rem-wide-never-injective"]],
+    ["why can't a tall matrix be onto", ["rem-tall-never-surjective"]],
+    ["for a square matrix is one-to-one the same as onto", ["rem-square-injective-iff-surjective"]],
+    ["what is the matrix of a rotation by an angle theta", ["def-rotation", "rem-rotation-is-linear"]],
+    ["how do you test if T is injective using the homogeneous equation", ["thm-injective-iff-trivial"]],
+    ["what is a shear", ["eg-vertical-shear", "eg-horizontal-shear", "fig-shear-interactive"]],
+    ["what is the codomain and range of a transformation", ["def-transformation", "rem-what-is-a-function"]],
 ];
 
 const SIMILAR = [
@@ -96,6 +110,19 @@ const SIMILAR = [
     ["For which right-hand sides b1, b2, b3 is the system consistent?", ["eg-compatible-right-hand-sides", "eg-parameters-abc"]],
     ["Given u + v = p and u - v = q, find the vectors u and v", ["eg-recovering-two-vectors"]],
     ["Does adding a third vector change the span of two vectors?", ["eg-span-adding-vector", "eg-span-parameter"]],
+    // Chapter 3
+    ["Find the standard matrix of T(x, y) = (x + 2y, 3x - y, y)", ["eg-matrix-of-linear-transformation", "eg-matrix-transformation"]],
+    ["Is T(x, y) = (x + 1, y) a linear transformation?", ["eg-linear-or-not", "eg-not-a-matrix-transformation", "eg-incomplete-linearity-test"]],
+    ["Determine whether T(x) = Ax is one-to-one where A = [1 2; 2 4]", ["eg-which-are-injections", "eg-not-injective-geometric", "eg-neither-injective-nor-surjective"]],
+    ["Is the transformation with matrix [1 0 2; 0 1 3] onto R2?", ["eg-which-are-surjections", "eg-surjection-simple", "eg-surjective-geometric"]],
+    ["Find the matrix that rotates vectors in the plane by 90 degrees counterclockwise", ["eg-rotation-quarter-turn"]],
+    ["Find the matrix of the reflection across the line y = x", ["eg-reflection-x-axis", "eg-reflection-y-mx"]],
+    ["T(e1) = (1, 2) and T(e2) = (3, 4). Find T(5, -1).", ["eg-transformation-from-values", "eg-matrix-of-linear-transformation"]],
+    ["Is b = (1, 2, 3) in the range of T(x) = Ax? Find an x with T(x) = b.", ["eg-attainable-outputs", "eg-recovering-the-input"]],
+    ["Compute T(u) for the matrix transformation T(x) = Ax with A = [1 2 0; 0 1 -1]", ["eg-transformation-by-multiplication", "eg-matrix-transformation"]],
+    ["Find the matrix of the projection onto the x-axis", ["eg-projection-x-axis", "eg-projection-from-directions"]],
+    ["What is the matrix of a horizontal shear by a factor of 2?", ["eg-horizontal-shear", "eg-vertical-shear"]],
+    ["Find the matrix of the reflection in the line y = 2x", ["eg-reflection-y-mx", "eg-mirror-from-pair"]],
 ];
 
 const OFF_TOPIC = [

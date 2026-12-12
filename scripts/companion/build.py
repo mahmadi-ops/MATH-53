@@ -1,24 +1,27 @@
 #!/usr/bin/env python3
-"""Add the search companion to the build of the complete book.
+"""Add the learning companion to the build of the complete book.
 
-The companion is a panel with two jobs and nothing else: answer a student's
-question by showing the parts of the notes that answer it, and find the
-example most like the problem a student is working on.  It searches; it never
-writes an answer.  Everything runs in the reader's browser: a small embedding
-model (bge-small-en-v1.5, about 34 MB) is served from the site itself, no
-account and no key are needed, and nothing typed leaves the device.
+The companion is a panel beside the book.  It searches the notes (the parts
+that answer a question, the examples like a problem), and it gives the hints,
+quiz questions and other teaching content written for the notes
+(content/chN.toml), practice problems and exact checks of computations.  It
+never composes an answer of its own.  Everything runs in the reader's
+browser: a small embedding model (bge-small-en-v1.5, about 34 MB) is served
+from the site itself, no account and no key are needed, and nothing typed
+leaves the device.
 
-For now it is added to the complete book only (full/), and it searches
-Chapter 1.  See scripts/COMPANION.md.
+For now it is added to the complete book only (full/).  See
+scripts/COMPANION.md.
 
-    python3 scripts/companion/build.py                    # output/full, Chapter 1
-    python3 scripts/companion/build.py --chapters 1 2     # more chapters
+    python3 scripts/companion/build.py --chapters 1 2 3   # output/full
     python3 scripts/companion/build.py --model-dir DIR    # model already on disk
+    python3 scripts/companion/build.py --remove           # take it out
 
 Run it after `pretext build --deploys` and before
 scripts/unlist-full-book.py; scripts/build-site.sh does.  It
 
-  1. cuts the chapters' pages into search units (extract.py),
+  1. cuts the chapters' pages into search units (extract.py) and reads the
+     teaching content of those chapters (content.py),
   2. gets the model files (Hugging Face, at a fixed revision, checked against
      their published hashes) unless --model-dir gives them,
   3. embeds every unit with that model (embed.js, Node),
@@ -48,6 +51,7 @@ ROOT = HERE.parent.parent
 sys.path.insert(0, str(HERE))
 sys.dont_write_bytecode = True   # no __pycache__ in the repository
 import extract  # noqa: E402
+import content as teaching  # noqa: E402
 
 MODEL = "Xenova/bge-small-en-v1.5"
 REVISION = "ea104dacec62c0de699686887e3f920caeb4f3e3"
@@ -63,7 +67,8 @@ MODEL_FILES = {
 }
 DTYPE_FILE = {"q8": "onnx/model_quantized.onnx", "fp32": "onnx/model.onnx"}
 
-SITE_FILES = ["index.html", "companion.js", "companion.css", "core.js", "launcher.js"]
+SITE_FILES = ["index.html", "companion.js", "companion.css", "core.js", "engine.js", "study.js",
+              "modes.js", "launcher.js"]
 # The ONNX runtime's WebAssembly is served with the book.  transformers.js
 # itself is loaded from the jsdelivr CDN (as MathJax is), at the version in
 # package-lock.json: GitHub's secret scanning mistakes a string in its
@@ -193,7 +198,7 @@ def remove(site):
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--site", help="the build of the complete book (default: the `full` target's output folder)")
-    parser.add_argument("--chapters", nargs="+", default=["1"], help="chapter numbers to search (default: 1)")
+    parser.add_argument("--chapters", nargs="+", default=["1", "2", "3"], help="chapter numbers to search (default: 1 2 3)")
     parser.add_argument("--model-dir", help="take the model files from this folder instead of downloading them")
     parser.add_argument("--dtype", default=DTYPE, choices=sorted(DTYPE_FILE), help="model precision (default: q8)")
     parser.add_argument("--remove", action="store_true", help="take the companion out of the build and stop")
@@ -219,10 +224,20 @@ def main():
             if found:
                 units += found["units"]
                 titles.append(f"{found['number']} {found['title']}")
+        # The authored teaching content (content/ch*.toml): its
+        # misconceptions and applications are searched with the notes.
+        problems = []
+        extra, taught = teaching.load(args.chapters, units, problems.append)
+        for problem in problems:
+            say(f"content: {problem}")
+        units += extra
         kinds = {}
         for u in units:
             kinds[u["kind"]] = kinds.get(u["kind"], 0) + 1
         say(f"{len(pages)} sections, {len(units)} units ({', '.join(f'{n} {k}' for k, n in sorted(kinds.items()))})")
+        say(f"teaching content: {len(taught['quiz'])} quiz questions, {len(taught['hints'])} hinted examples, "
+            f"{len(taught['misconceptions'])} misconceptions, {len(taught['relations'])} relations, "
+            f"{len(taught['graph']['edges'])} connections")
 
         remove(site)
         out.mkdir(parents=True)
@@ -236,6 +251,9 @@ def main():
             say(f"downloading {MODEL} at {REVISION[:7]}")
             fetch_model(model_dir)
 
+        # The exact arithmetic behind the checks and practice problems must
+        # pass its tests before it is published.
+        subprocess.run(["node", str(HERE / "engine-test.js")], check=True, stdout=subprocess.DEVNULL)
         ensure_node_modules()
         with tempfile.TemporaryDirectory() as tmp:
             units_path = Path(tmp) / "units.json"
@@ -252,6 +270,7 @@ def main():
             subprocess.run(["node", str(HERE / "embed.js"), str(units_path), str(out / "index.json"),
                             str(out / "model"), args.dtype], check=True)
 
+        (out / "content.json").write_text(json.dumps(taught), encoding="utf-8")
         for name in SITE_FILES:
             shutil.copyfile(HERE / "site" / name, out / name)
         launcher = out / "launcher.js"

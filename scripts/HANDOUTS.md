@@ -466,7 +466,7 @@ is not released yet can be read there.
   this public repository. It keeps unreleased sections out of sight; it does
   not keep them secret.
 
-- **It has the search companion.** A "Search the notes" button on every page,
+- **It has the learning companion.** A "Learning companion" button on every page,
   added after the build by `scripts/companion/build.py` (see
   [COMPANION.md](COMPANION.md)); the student notes do not have it.
 

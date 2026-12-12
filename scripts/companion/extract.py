@@ -14,6 +14,11 @@ A unit is one of
   remark      a remark or note
   passage     a run of the section's own paragraphs, about 120 words at most,
               never across a subsection boundary
+  figure      a figure: its caption, its text description (from PreFigure's
+              annotations), and for an interactive one the explorer's address
+
+Every unit also keeps the ids its cross-references point to ("refs"), for
+the map of connections and the prerequisites.
 
 Figures, interactive pages and Sage cells are left out.  The answers and the
 feedback of the true/false problems are left out too: they would give the
@@ -159,6 +164,51 @@ def preview_html(elements):
     return text.strip()
 
 
+# ------------------------------------------------------- cross-references
+
+def refs_of(elements):
+    """The ids that a block's cross-references point to, in order, once each."""
+    out = []
+    for el in elements:
+        for href in el.xpath(".//a[contains(concat(' ',@class,' '),' xref ')]/@href"):
+            target = href.split("#", 1)[1] if "#" in href else Path(href).stem
+            if target and target not in out:
+                out.append(target)
+    return out
+
+
+# --------------------------------------------------------------- figures
+#
+# A figure is searched by its caption.  Its text description (the nonvisual
+# alternative) comes from the PreFigure annotation file when there is one:
+# the spoken description of the whole diagram and of its parts.
+
+def prefigure_description(site, cml):
+    path = Path(site) / cml
+    if not path.exists():
+        return ""
+    try:
+        root = LH.etree.parse(str(path)).getroot()
+    except Exception:
+        return ""
+    notes = root.findall(".//annotation")
+    if not notes:
+        return ""
+    by_id = {n.get("id"): n for n in notes}
+    top = notes[0]
+    parts = [top.get("speech2") or top.get("speech") or ""]
+    for child in top.findall("./children/active"):
+        n = by_id.get((child.text or "").strip())
+        if n is not None:
+            parts.append(n.get("speech2") or n.get("speech") or "")
+            for grand in n.findall("./children/active"):
+                g = by_id.get((grand.text or "").strip())
+                if g is not None and (g.get("speech2") or g.get("speech")):
+                    parts.append(g.get("speech2") or g.get("speech"))
+    text = ". ".join(p.strip().rstrip(".") for p in parts if p and p.strip())
+    return (text + ".") if text else ""
+
+
 # ------------------------------------------------------------------- the units
 
 def section_heading(section):
@@ -216,18 +266,20 @@ def page_units(page_path):
         sub = el.xpath("ancestor::section[contains(concat(' ',@class,' '),' subsection ')][1]")
         return subsection_label(sub[0]) if sub else section_label
 
-    def add(kind, el, label, title, html_parts, text, extra=""):
+    def add(kind, el, label, title, html_parts, text, extra="", refs=None):
         units.append({
             "id": el.get("id"),
             "kind": kind,
             "label": label,
             "title": title,
             "page": page,
+            "sec": section.get("id") or Path(page).stem,
             "section": section_label,
             "where": where_of(el),
             "html": preview_html(html_parts),
             "text": text,
             "extra": extra,
+            "refs": refs if refs is not None else refs_of([el]),
         })
 
     # Examples.
@@ -307,6 +359,8 @@ def page_units(page_path):
                 "text": " ".join(proof_texts),
                 "extra": "",
                 "anchor_parent": art.get("id"),
+                "sec": section.get("id") or Path(page).stem,
+                "refs": [art.get("id")] + [r for r in refs_of(proofs) if r != art.get("id")],
             })
 
     # Passages: the section's own paragraphs (and lists), in runs.
@@ -334,7 +388,8 @@ def page_units(page_path):
         nonlocal run, run_words
         if run:
             first = run[0][0]
-            add("passage", first, "", "", [b[0] for b in run], " ".join(b[2] for b in run))
+            add("passage", first, "", "", [b[0] for b in run], " ".join(b[2] for b in run),
+                refs=refs_of([b[0] for b in run]))
             units[-1]["label"] = run_where
         run, run_words = [], 0
 
@@ -346,6 +401,29 @@ def page_units(page_path):
         run.append((el, where, text))
         run_words += n
     flush()
+
+    # Figures: searched by caption; described in words for a reader who
+    # cannot see them; an interactive one keeps the address of its explorer.
+    site_dir = Path(page_path).parent
+    for fig in section.xpath(".//figure[@id]"):
+        caption = fig.xpath("./figcaption")
+        if not caption:
+            continue
+        cap = clean_copy(caption[0])
+        number = cap.xpath(".//span[contains(@class,'codenumber')]")
+        number = words(number[0].text_content()).rstrip(".") if number else ""
+        for head in cap.xpath(".//span[contains(@class,'type')] | .//span[contains(@class,'codenumber')]"):
+            head.drop_tree()
+        frame = fig.xpath(".//iframe/@src")
+        cml = fig.xpath(".//*[@data-cml]/@data-cml")
+        alt = fig.xpath(".//img/@alt")
+        description = prefigure_description(site_dir, cml[0]) if cml else ""
+        if not description and alt:
+            description = words(alt[0])
+        add("figure", fig, f"Figure {number}".strip(), "", [cap], words(cap.text_content()))
+        units[-1]["interactive"] = frame[0] if frame else ""
+        units[-1]["opener"] = (fig.xpath(".//*[contains(@class,'interactive-iframe-container__opener')]//a/@href") or [""])[0]
+        units[-1]["description"] = description
 
     # Book order.
     order = {el.get("id"): i for i, el in enumerate(section.iter()) if isinstance(el.tag, str) and el.get("id")}

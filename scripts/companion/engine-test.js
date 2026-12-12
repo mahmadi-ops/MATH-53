@@ -1,0 +1,117 @@
+// Tests of the companion's math engine (site/engine.js).
+//
+//   node scripts/companion/engine-test.js
+//
+// Exit status 1 if a test fails.  build.py runs it before building.
+
+import * as E from "./site/engine.js";
+
+let failed = 0, passed = 0;
+function ok(cond, name) {
+    if (cond) passed++;
+    else { failed++; console.log("FAIL:", name); }
+}
+function throws(f, name) {
+    try { f(); ok(false, name + " (did not throw)"); } catch { ok(true, name); }
+}
+const M = E.parseMatrix;
+const str = (A) => E.plainMatrix(A);
+
+// fractions
+ok(E.Q.parse("-2/4").toString() === "-1/2", "fraction reduces");
+ok(E.Q.parse("0.25").eq(E.Q.parse("1/4")), "decimal");
+ok(E.Q.parse("3").add("1/2").toString() === "7/2", "add");
+throws(() => E.Q.parse("x"), "bad number");
+
+// parsing
+ok(str(M("[1 2; 3 4]")) === "[1 2; 3 4]", "matrix ;");
+ok(str(M("1 2\n3 4")) === "[1 2; 3 4]", "matrix lines");
+ok(str(M("[[1,2],[3,4]]")) === "[1 2; 3 4]", "matrix nested");
+ok(str(M("[1 2]\n[3 4]")) === "[1 2; 3 4]", "matrix bracket rows");
+ok(M("[1 2 | 5; 3 4 | 6]").bar === 2, "augmented bar");
+ok(str(M("\\begin{bmatrix} 1 & 0 \\\\ 0 & 1 \\end{bmatrix}")) === "[1 0; 0 1]", "LaTeX matrix");
+throws(() => M("[1 2; 3]"), "ragged rows");
+ok(E.parseVector("(1, -2, 3/2)").map(String).join() === "1,-2,3/2", "vector");
+
+// row reduction
+const r = E.rref(M("[1 2 -1; 2 4 -2]"));
+ok(r.rank === 1 && r.pivots.join() === "0", "rank 1");
+ok(str(E.rref(M("[2 1; 1 1]")).R) === "[1 0; 0 1]", "rref identity");
+ok(E.isRREF(M("[1 0 2; 0 1 -1]")) && !E.isRREF(M("[1 2; 0 2]")) && E.isREF(M("[1 2; 0 2]")), "echelon tests");
+ok(!E.isREF(M("[0 1; 1 0]")), "not REF");
+
+// steps
+ok(E.checkSteps("[1 2 | 3; 2 1 | 0]\n\n[1 2 | 3; 0 -3 | -6]\n\n[1 0 | -1; 0 1 | 2]").ok, "good steps");
+const bad = E.checkSteps("[1 2 | 3; 2 1 | 0] -> [1 2 | 3; 0 -3 | -5] -> [1 0 | 1; 0 1 | 2]");
+ok(!bad.ok && /step 1\b/i.test(bad.title) && /started with/.test(bad.lines.join(" ")), "bad first step found (step 1, after the starting matrix)");
+const bad2 = E.checkSteps("[1 2 | 3; 2 1 | 0] -> [1 2 | 3; 0 -3 | -6] -> [1 2 | 3; 0 1 | 3]");
+ok(!bad2.ok && /step 2/i.test(bad2.title) && /Step 1 is right/.test(bad2.lines.join(" ")), "bad second step found");
+ok(!E.checkSteps("[1 2; 3 4] -> [1 2 3; 4 5 6]").ok, "size change caught");
+
+// rref check
+ok(E.checkRref("[2 1; 1 1]", "[1 0; 0 1]").ok, "rref right");
+ok(!E.checkRref("[2 1; 1 1]", "[1 1; 0 -1]").ok, "rref not reduced");
+
+// product
+ok(E.checkProduct("[1 2 0; 2 1 0]", "(1,-1,2)", "(-1, 1)").ok, "product (Example 3.7)");
+ok(!E.checkProduct("[1 2 0; 2 1 0]", "(1,-1,2)", "(-1, 2)").ok, "product wrong");
+
+// solutions
+ok(E.checkSolution("[1 0 1 | 2; 0 1 1 | 3]", "(2, 3, 0)", "(-1, -1, 1)").ok, "general solution right");
+ok(!E.checkSolution("[1 0 1 | 2; 0 1 1 | 3]", "(2, 3, 0)", "(1, 1, 1)").ok, "bad direction");
+ok(!E.checkSolution("[1 0 1 | 2; 0 1 1 | 3]", "(2, 3, 1)", "").ok, "not a solution");
+ok(E.checkSolution("[1 1 | 1; 1 1 | 2]", "", "").ok, "no solution claimed");
+
+// transformations
+let T = E.parseTransformation("T(x, y) = (x + 2y, x - y)");
+ok(T.linear && str(T.matrix) === "[1 2; 1 -1]", "Example 3.16 matrix");
+T = E.parseTransformation("(x+y, y, y-z, -y+z)");
+ok(T.linear && T.vars.join() === "x,y,z" && str(T.matrix) === "[1 1 0; 0 1 0; 0 1 -1; 0 -1 1]", "Example 3.4 matrix");
+T = E.parseTransformation("T(x,y) = (xy, x + y)");
+ok(!T.linear && /degree 2/.test(T.problems.join()), "xy not linear");
+T = E.parseTransformation("(x + 1, y)");
+ok(!T.linear && /constant/.test(T.problems.join()), "constant not linear");
+T = E.parseTransformation("T(x1, x2) = (2x1, x2, -x1 + 2x2)");
+ok(T.linear && str(T.matrix) === "[2 0; 0 1; -1 2]", "x1 x2 variables");
+T = E.parseTransformation("(x/2 - 3(y - x), 0)");
+ok(T.linear && str(T.matrix) === "[7/2 -3; 0 0]", "parentheses and fractions");
+ok(E.checkMatrixOfT("T(x, y) = (x + 2y, x - y)", "[1 2; 1 -1]").ok, "matrix of T right");
+ok(/switched/.test(E.checkMatrixOfT("T(x, y) = (x + 2y, x - y, 0)", "[1 1 0; 2 -1 0]").title), "rows and columns switched");
+ok(!E.checkMatrixOfT("T(x,y) = (x^2, y)", "").ok, "nonlinear has no matrix");
+
+// one-to-one / onto
+ok(E.checkOneToOneOnto("[1 0; 1 1; 0 1]", true, false).ok, "Example 3.25/3.37");
+ok(!E.checkOneToOneOnto("[1 0 1; 0 1 1]", true, true).ok, "Example 3.28 not 1-1");
+const a = E.analyze(M("[1 2 -1; 2 4 -2]"));
+ok(!a.oneToOne && !a.onto && a.nullBasis.length === 2, "Example 3.40");
+
+// eigen
+ok(E.checkEigen("[2 1; 1 2]", "(1, 1)", "3").ok, "eigenvector");
+ok(!E.checkEigen("[2 1; 1 2]", "(1, -1)", "3").ok, "wrong eigenvalue");
+
+// claims
+ok(E.testClaim(2, 3, "one-to-one", true).holds, "wide never 1-1");
+ok(!E.testClaim(3, 2, "one-to-one", true).holds, "tall can be 1-1");
+ok(E.testClaim(4, 3, "onto", true).holds, "tall never onto");
+ok(!E.testClaim(3, 3, "both", false).holds, "not every square is both");
+ok(E.testClaim(2, 3, "both", true).holds && !E.testClaim(2, 2, "both", true).holds, "both");
+
+// practice problems: the stored answer passes, a wrong one fails
+for (const kind of Object.keys(E.PRACTICE_KINDS)) {
+    let good = 0, rejected = 0;
+    for (let seed = 1; seed <= 60; seed++) {
+        const p = E.makeProblem(kind, seed * 7919);
+        if (p.check(p.answer)[0]) good++;
+        const wrong = Object.fromEntries(Object.entries(p.answer).map(([k, v]) => [k, v === "yes" ? "no" : v === "no" ? "yes" : k === "A" && v ? "[9 9; 9 9]" : v ? "9, 9, 9" : "1"]));
+        if (!p.check(wrong)[0]) rejected++;
+    }
+    ok(good === 60, `${kind}: stored answers pass (${good}/60)`);
+    ok(rejected === 60, `${kind}: wrong answers fail (${rejected}/60)`);
+}
+
+// description
+ok(/plane through the origin/.test(E.describeTransformation(M("[1 0; 1 1; 0 1]")).join(" ")), "describe range");
+ok(E.explorerParam(M("[1 0; 1 1; 0 1]")) === "1,0:1,1:0,1", "explorer parameter");
+
+console.log(`engine: ${passed} passed, ${failed} failed`);
+process.exit(failed ? 1 : 0);
