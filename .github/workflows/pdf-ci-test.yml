@@ -23,7 +23,7 @@ jobs:
       - name: discover missing packages
         shell: bash
         run: |
-          set -u
+          set +e +o pipefail
           year="$(tlmgr --version | sed -n 's/.*version \([0-9]\{4\}\).*/\1/p' | head -1)"
           echo "TeX Live year: $year"
           installed=()
