@@ -44,6 +44,7 @@ export class Q {
     static parse(s) {
         s = String(s).trim().replace(/−/g, "-");
         if (s === "?") throw new InputError("An entry is still empty (the matrix editor shows it as ?).");
+        if (s === "#") throw new InputError("An entry is not one number (the matrix editor marks it in the grid).");
         let m = s.match(/^([+-]?\d+)\s*\/\s*([+-]?\d+)$/);
         if (m && BigInt(m[2]) === 0n) throw new InputError(`"${s}" divides by zero.`);
         if (m) return new Q(BigInt(m[1]), BigInt(m[2]));
@@ -92,24 +93,29 @@ export function parseMatrix(text) {
         s = s.replace(/^\s*[[(]|[\])]\s*$/g, "");
         rows = s.split(/;|\n/);
     }
-    let bar = -1;
+    // An augmented matrix has its bar in every row, in the same place, with
+    // at least one entry on each side; a matrix without one has it in no row.
+    let bar = -1, barred = 0;
     const out = [];
     for (const raw of rows) {
         const r = raw.replace(/[[\]()]/g, " ").trim();
         if (!r) continue;
-        const cells = [];
+        const n = out.length + 1;
         const parts = r.split("|");
-        if (parts.length > 2) throw new InputError("A row has more than one bar |.");
-        parts.forEach((part, k) => {
-            if (k === 1) {
-                if (bar === -1) bar = cells.length;
-                else if (bar !== cells.length) throw new InputError("The bar | is not in the same place in every row.");
-            }
-            for (const tok of part.split(/[\s,]+/).filter(Boolean)) cells.push(Q.parse(tok));
-        });
+        if (parts.length > 2) throw new InputError(`Row ${n} has more than one bar |.`);
+        const tokens = parts.map((part) => part.split(/[\s,]+/).filter(Boolean));
+        if (parts.length === 2) {
+            barred++;
+            if (!tokens[0].length || !tokens[1].length) throw new InputError(`Row ${n}: an augmented matrix needs at least one entry on each side of the bar |.`);
+            if (bar === -1) bar = tokens[0].length;
+            else if (bar !== tokens[0].length) throw new InputError("The bar | is not in the same place in every row.");
+        }
+        const cells = tokens.flat().map((tok) => Q.parse(tok));
+        if (!cells.length) throw new InputError(`Row ${n} has no entries.`);
         out.push(cells);
     }
     if (!out.length) throw new InputError("The matrix is empty.");
+    if (barred && barred !== out.length) throw new InputError("The bar | must be in every row of an augmented matrix (or in none).");
     const n = out[0].length;
     out.forEach((row, i) => {
         if (row.length !== n) throw new InputError(`Row ${i + 1} has ${row.length} entries; row 1 has ${n}.`);
@@ -501,6 +507,10 @@ export function checkSteps(text) {
     const [m, n] = shape(steps[0]);
     const named = [];
     for (let k = 1; k < steps.length; k++) {
+        if (steps[k].bar !== steps[0].bar) {
+            const where = (b) => (b < 0 ? "no bar" : `the bar | before column ${b + 1}`);
+            return { ok: false, title: `Step ${k} ${steps[k].bar < 0 ? "drops the bar" : steps[0].bar < 0 ? "adds a bar" : "moves the bar"}`, lines: [`The matrix you started with has ${where(steps[0].bar)}; step ${k} has ${where(steps[k].bar)}. Row operations never move the bar of an augmented matrix: it separates the coefficients from the right-hand sides, so keep it in the same place in every step.`] };
+        }
         const [p, q] = shape(steps[k]);
         if (p !== m || q !== n) {
             return { ok: false, title: `Step ${k} has the wrong size`, lines: [`It is ${p} × ${q}; the matrix you started with is ${m} × ${n}. Row operations never change the size.`] };
@@ -537,6 +547,7 @@ export function checkRref(aText, rText) {
     const A = parseMatrix(aText), R = parseMatrix(rText);
     const truth = rref(A).R;
     if (shape(A).join() !== shape(R).join()) return { ok: false, title: "Your matrix has the wrong size", lines: [`\\(A\\) is ${shape(A).join(" × ")}; your answer is ${shape(R).join(" × ")}.`] };
+    if (A.bar !== R.bar) return { ok: false, title: "Keep the bar where it is", lines: [A.bar < 0 ? "\\(A\\) has no bar, so its reduced form has none either." : `\\(A\\) is augmented, with the bar before column ${A.bar + 1}; its reduced form keeps the bar in the same place.`] };
     if (equal(R, truth)) return { ok: true, title: "Correct", lines: [`\\(${texMatrix(R, A.bar)}\\) is the reduced row-echelon form of \\(A\\).`] };
     const lines = [];
     if (!isREF(R)) lines.push("Your matrix is not in row-echelon form: the leading entries must move to the right as you go down, with zero rows at the bottom.");
@@ -610,7 +621,7 @@ export function checkMatrixOfT(formula, mText) {
     }
     const truth = T.matrix;
     lines.push(`With the variables in the order ${T.vars.join(", ")}: \\(T(\\vec{e}_1), \\ldots\\) are the columns.`);
-    if (!String(mText || "").trim()) return { ok: true, title: "The matrix of T", lines: [...lines, `\\(A = ${texMatrix(truth)}\\).`] };
+    if (!String(mText || "").trim()) return { ok: "info", title: "The matrix of T (you gave no answer, so nothing was checked)", lines: [...lines, `\\(A = ${texMatrix(truth)}\\).`] };
     const M = parseMatrix(mText);
     if (equal(M, truth)) return { ok: true, title: "Correct", lines: [`\\(${texMatrix(M)}\\vec{x}\\) gives back your formula for every \\(\\vec{x}\\).`] };
     const [m, n] = shape(truth);
@@ -636,6 +647,11 @@ export function analyze(A) {
 
 export function checkOneToOneOnto(aText, claimOneToOne, claimOnto) {
     const A = parseMatrix(aText);
+    const asked = (c) => c !== null && c !== undefined;
+    // Nothing to check without an answer, and the analysis would give it away.
+    if (!asked(claimOneToOne) && !asked(claimOnto)) {
+        return { ok: "info", title: "Answer at least one of the two questions", lines: ["Choose Yes or No for one-to-one, for onto, or for both, then check.", "To see the properties of \\(T\\) described without answering, use Explore your own matrix in Help me visualize."] };
+    }
     const a = analyze(A);
     const lines = [];
     let ok = true;
@@ -1053,7 +1069,7 @@ export function checkMatMul(aText, bText, cText) {
     const [m, n] = shape(A), [p, q] = shape(B);
     if (n !== p) return { ok: false, title: "AB is not defined", lines: [`\\(A\\) has ${n} columns and \\(B\\) has ${p} rows; they must match (Remark 4.14).`] };
     const truth = mulMat(A, B);
-    if (!String(cText || "").trim()) return { ok: true, title: "The product", lines: [`\\(AB = ${texMatrix(truth)}\\), of size ${m} × ${q}.`] };
+    if (!String(cText || "").trim()) return { ok: "info", title: "The product (you gave no answer, so nothing was checked)", lines: [`\\(AB = ${texMatrix(truth)}\\), of size ${m} × ${q}.`] };
     const C = parseMatrix(cText);
     if (shape(C).join() !== [m, q].join()) return { ok: false, title: "The size is wrong", lines: [`\\(AB\\) is ${m} × ${q}: the outer sizes of ${m} × ${n} and ${p} × ${q} (Remark 4.14).`] };
     if (equal(C, truth)) return { ok: true, title: "Correct", lines: [`\\(AB = ${texMatrix(truth)}\\).`] };
@@ -1067,7 +1083,7 @@ export function checkDeterminant(aText, dText) {
     const [m, n] = shape(A);
     if (m !== n) return { ok: false, title: "Determinants are for square matrices", lines: [`\\(A\\) is ${m} × ${n}.`] };
     const truth = det(A);
-    if (!String(dText || "").trim()) return { ok: true, title: "The determinant", lines: [`\\(\\det A = ${truth.tex()}\\).`] };
+    if (!String(dText || "").trim()) return { ok: "info", title: "The determinant (you gave no answer, so nothing was checked)", lines: [`\\(\\det A = ${truth.tex()}\\).`] };
     const d = Q.parse(dText);
     if (d.eq(truth)) return { ok: true, title: "Correct", lines: [`\\(\\det A = ${truth.tex()}\\)${truth.isZero() ? ", so \\(A\\) is not invertible (Theorem 6.16)" : ""}.`] };
     const hint = d.eq(truth.neg()) ? "Your answer has the wrong sign: check the signs \\((-1)^{i+j}\\) of the cofactors, or count the row interchanges (Theorem 6.11)." : "Expand along the row or column with the most zeros (Remark 6.6), or reduce to triangular form and keep track of each operation (Theorem 6.11).";
@@ -1079,6 +1095,9 @@ export function checkIndependence(vText, claim, relText) {
     if (vs.length < 1) throw new InputError("Give the vectors, one per line, as in (1, 2, 3).");
     const n = vs[0].length;
     if (vs.some((v) => v.length !== n)) throw new InputError("The vectors must all have the same number of entries.");
+    if ((claim === null || claim === undefined) && !String(relText || "").trim()) {
+        return { ok: "info", title: "Answer the question first", lines: ["Choose Yes or No: are the vectors linearly independent? (If they are dependent, you can also give the weights of a nontrivial combination equal to \\(\\vec{0}\\).)"] };
+    }
     const r = rankOf(vs);
     const independent = r === vs.length;
     const lines = [];
@@ -1108,6 +1127,9 @@ export function checkSpan(vText, bText, claim, wText) {
     const vs = parseVectors(vText), b = parseVector(bText);
     if (!vs.length) throw new InputError("Give the vectors, one per line.");
     if (vs.some((v) => v.length !== b.length)) throw new InputError("The vectors and b must have the same number of entries.");
+    if ((claim === null || claim === undefined) && !String(wText || "").trim()) {
+        return { ok: "info", title: "Answer the question first", lines: ["Choose Yes or No: is \\(\\vec{b}\\) in the span? (If it is, you can also give the weights.)"] };
+    }
     const sol = solve(columns(vs), b);
     const lines = [];
     let ok = true;
@@ -1157,7 +1179,7 @@ export function checkCoordinates(bText, xText, cText) {
     const [m, n] = shape(B);
     if (m !== n || rref(B).rank !== n) return { ok: false, title: "These vectors are not a basis", lines: [`A basis of \\(\\mathbb{R}^${m}\\) has ${m} independent vectors.`] };
     const truth = solve(B, x).particular;
-    if (!String(cText || "").trim()) return { ok: true, title: "The coordinates", lines: [`\\([\\vec{x}]_{\\mathcal{B}} = ${texVector(truth)}\\): solve \\(P_{\\mathcal{E} \\leftarrow \\mathcal{B}}\\,\\vec{c} = \\vec{x}\\) (Corollary 7.28).`] };
+    if (!String(cText || "").trim()) return { ok: "info", title: "The coordinates (you gave no answer, so nothing was checked)", lines: [`\\([\\vec{x}]_{\\mathcal{B}} = ${texVector(truth)}\\): solve \\(P_{\\mathcal{E} \\leftarrow \\mathcal{B}}\\,\\vec{c} = \\vec{x}\\) (Corollary 7.28).`] };
     const c = parseVector(cText);
     if (vecEqual(c, truth)) return { ok: true, title: "Correct", lines: [`\\(${c.map((ci, i) => `${ci.n < 0n ? "(" + ci.tex() + ")" : ci.tex()}\\vec{b}_${i + 1}`).join(" + ")} = \\vec{x}\\).`] };
     return { ok: false, title: "Not quite", lines: [c.length === n ? `\\(${c.map((ci, i) => `${ci.n < 0n ? "(" + ci.tex() + ")" : ci.tex()}\\vec{b}_${i + 1}`).join(" + ")} = ${texVector(mulVec(B, c))}\\), not \\(\\vec{x}\\).` : `Give ${n} coordinates, one for each basis vector.`] };
@@ -1207,7 +1229,7 @@ export function checkProjection(wText, bText, pText) {
     if (!ws.length || ws.some((w) => w.length !== b.length)) throw new InputError("Give the spanning vectors of W, one per line, with as many entries as b.");
     const truth = projectOnto(ws, b);
     const perp = sub(b, truth);
-    if (!String(pText || "").trim()) return { ok: true, title: "The projection", lines: [`\\(\\vec{b}_{\\parallel} = ${texVector(truth)}\\) and \\(\\vec{b}_{\\perp} = ${texVector(perp)}\\) (Theorem 10.69).`] };
+    if (!String(pText || "").trim()) return { ok: "info", title: "The projection (you gave no answer, so nothing was checked)", lines: [`\\(\\vec{b}_{\\parallel} = ${texVector(truth)}\\) and \\(\\vec{b}_{\\perp} = ${texVector(perp)}\\) (Theorem 10.69).`] };
     const p = parseVector(pText);
     if (vecEqual(p, truth)) return { ok: true, title: "Correct", lines: [`\\(\\vec{b} - \\vec{b}_{\\parallel} = ${texVector(perp)}\\) is orthogonal to \\(W\\).`] };
     const orthWs = ws.every((w, i) => ws.every((v, j) => i === j || dot(w, v).isZero()));
@@ -1236,7 +1258,7 @@ export function checkLeastSquares(aText, bText, xText) {
     const At = transpose(A);
     const N = mulMat(At, A), r = mulVec(At, b);
     const sol = solve(N, r);
-    if (!String(xText || "").trim()) return { ok: true, title: "A least-squares solution", lines: [`The normal equations \\(A^TA\\vec{x} = A^T\\vec{b}\\) (Definition 10.105) give \\(\\vec{x}_* = ${texVector(sol.particular)}\\)${sol.basis.length ? ", plus any solution of \\(A\\vec{x} = \\vec{0}\\) (the columns are dependent)" : ""}.`] };
+    if (!String(xText || "").trim()) return { ok: "info", title: "A least-squares solution (you gave no answer, so nothing was checked)", lines: [`The normal equations \\(A^TA\\vec{x} = A^T\\vec{b}\\) (Definition 10.105) give \\(\\vec{x}_* = ${texVector(sol.particular)}\\)${sol.basis.length ? ", plus any solution of \\(A\\vec{x} = \\vec{0}\\) (the columns are dependent)" : ""}.`] };
     const x = parseVector(xText);
     if (x.length !== shape(A)[1]) return { ok: false, title: "Wrong number of entries", lines: [`\\(\\vec{x}_*\\) has one entry for each column of \\(A\\).`] };
     if (vecEqual(mulVec(N, x), r)) return { ok: true, title: "Correct", lines: [`\\(A^TA\\vec{x}_* = A^T\\vec{b}\\): the residual \\(${texVector(sub(b, mulVec(A, x)))}\\) is orthogonal to the columns of \\(A\\).`] };

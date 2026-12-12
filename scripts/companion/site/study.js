@@ -17,7 +17,11 @@ function write(key, value) {
     try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) { /* private mode */ }
 }
 
-const empty = () => ({ bookmarks: [], quiz: {}, answered: {}, hints: {}, practice: {}, explore: {}, log: [] });
+// answered: the first attempt ever at each question (1 right, 0 missed);
+// current: where the student stands on it now (1 right, 0 not); revealed:
+// the questions whose right answer was shown.  (An older history may have
+// answered = 2 for "missed, then put right"; mastery.js still reads it.)
+const empty = () => ({ bookmarks: [], quiz: {}, answered: {}, current: {}, revealed: {}, hints: {}, practice: {}, explore: {}, log: [] });
 
 // Every answer, with its time, for the mastery map (mastery.js), which
 // weighs recent answers more.  The oldest entries go beyond this many.
@@ -45,15 +49,17 @@ export const study = {
         return i < 0;
     },
 
-    // A concept question answered for the first time: `right` and `wrong`
-    // count first attempts only (what the student could do unaided).
+    // The first attempt at a question each time it is asked: `right` and
+    // `wrong` count these (what the student could do unaided).  `answered`
+    // keeps the very first one; `current` the latest standing.
     recordQuiz(question, right) {
         const s = this.load();
         const t = (s.quiz[question.topic] = s.quiz[question.topic] || { right: 0, wrong: 0, corrected: 0, last: 0, lastRight: true });
         if (right) t.right++; else t.wrong++;
         t.last = Date.now();
         t.lastRight = right;
-        s.answered[question.id] = right ? 1 : 0;
+        if (!(question.id in s.answered)) s.answered[question.id] = right ? 1 : 0;
+        s.current[question.id] = right ? 1 : 0;
         logIt(s, { q: question.id, topic: question.topic, lv: question.level || 1, r: right ? 1 : 0 });
         this.save(s);
     },
@@ -65,8 +71,18 @@ export const study = {
         const t = (s.quiz[question.topic] = s.quiz[question.topic] || { right: 0, wrong: 0, corrected: 0, last: 0, lastRight: true });
         t.corrected = (t.corrected || 0) + 1;
         t.last = Date.now();
-        s.answered[question.id] = 2;
+        s.current[question.id] = 1;
         logIt(s, { q: question.id, topic: question.topic, c: 1 });
+        this.save(s);
+    },
+
+    // The right answer of a question was shown: the student has not shown
+    // that they know it, and a later right answer is no longer evidence.
+    recordReveal(question) {
+        const s = this.load();
+        s.revealed[question.id] = true;
+        s.current[question.id] = 0;
+        logIt(s, { q: question.id, topic: question.topic, rv: 1 });
         this.save(s);
     },
 

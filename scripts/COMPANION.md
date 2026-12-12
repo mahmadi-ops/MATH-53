@@ -25,10 +25,10 @@ model below); the others work without it.
 | **Ask a question** | The three parts of the notes that answer it best (definitions, theorems, remarks, proofs, paragraphs, and the authored misconceptions and applications), then up to two worked examples on the same idea. |
 | **Find a similar example** | The three examples of the notes most like the pasted problem. |
 | **Give me a hint** | Finds the closest worked example and gives its two hints, one at a time, with five minutes to think between them; then the worked example itself. Hints already given for a problem come back when the student returns to it. The five minutes are a nudge, kept in the browser: a student who clears the browser's storage starts again, so the delay is not enforced. Examples without authored hints get two hints built from the ideas they refer to. |
-| **Test my understanding** | *Concept questions* (multiple choice, with feedback on every choice and the parts of the notes to review after a wrong answer). The topics are grouped by chapter, with "All of Chapter N" for each, and the chapter being read is chosen at first. The next question depends on the last answer: a right answer leads to its follow-up, a wrong one to an easier question on the same topic; questions on the section being read come first. *Practice problems*: made up at random, 23 kinds grouped by chapter (row reduction, solving systems, span, independence; the matrix of \(T\), images, one-to-one and onto, linear or not, rotations/reflections/projections/shears, the range; products, inverses; rank and bases of Col A and Nul A; determinants and their rules; coordinates and change of basis; eigenvalues and diagonalization; steady states; projections, Gram–Schmidt, least squares), and checked exactly, with the answer on request. An answer that cannot be read (say, a matrix with a missing entry) is reported as a format problem and not counted. The session score and the history count first attempts; a question or problem answered right after a wrong first attempt (without revealing the answer) is recorded separately as corrected. *Start again* resets the questions and the session score. |
+| **Test my understanding** | *Concept questions* (multiple choice, with feedback on every choice and the parts of the notes to review after a wrong answer). The topics are grouped by chapter, with "All of Chapter N" for each, and the chapter being read is chosen at first. The next question depends on the last answer: a right answer leads to its follow-up, a wrong one to an easier question on the same topic; questions on the section being read come first. *Practice problems*: made up at random, 23 kinds grouped by chapter (row reduction, solving systems, span, independence; the matrix of \(T\), images, one-to-one and onto, linear or not, rotations/reflections/projections/shears, the range; products, inverses; rank and bases of Col A and Nul A; determinants and their rules; coordinates and change of basis; eigenvalues and diagonalization; steady states; projections, Gram–Schmidt, least squares), and checked exactly, with the answer on request. An answer that cannot be read (say, a matrix with a missing entry) is reported as a format problem and not counted. The session score and the history count first attempts; a question or problem answered right after a wrong first attempt (without revealing the answer) is recorded separately as corrected. The history keeps three things apart for each question: the first attempt, where the student stands now (right after a correction), and whether the right answer was revealed. What comes next follows where the student stands now: an answer put right without revealing it leads to the question's follow-up, as a right first answer does, while the first-attempt score is unchanged; a revealed or still wrong answer leads to an easier question on the topic. *Start again* resets the questions and the session score. |
 | **Help me visualize** | The figures of the notes that match (with their text descriptions, and the interactive ones playable in the panel); **Predict, explore, explain** (below); and an explorer of \(T(\vec x) = A\vec x\) for the student's own matrix (up to \(3 \times 3\)), with a description in words of its range, pivots, and whether it is one-to-one or onto. |
 | **Connect the concepts** | For a definition, theorem or remark: the authored equivalences ("One-to-one, in five ways") and what it builds on, what uses it and which examples use it, from the cross-references of the notes. A small map shows the same, for sighted readers; the lists carry everything. |
-| **Check my work** | Exact checks, with fractions, grouped by chapter (the chapter being read chosen at first): a row reduction step by step (it checks that each matrix is row equivalent to the one before, so it finds the first arithmetic slip, and names the row operation of each step when it is a single elementary operation or several replacements using one unchanged row, as the book writes them; a step that combines operations is called correct but not elementary), a reduced row-echelon form, a solution of a system (particular solution and directions), a matrix–vector product, the matrix of a linear transformation from its formula (and whether the formula is linear at all), one-to-one and onto, a claim about every matrix of one size (refuted with a counterexample when it is false), a vector in a span, linear independence, a product of two matrices, an inverse, bases of Col A and Nul A, a determinant, coordinates relative to a basis, an eigenvector, a diagonalization, a steady state of a Markov chain, an orthogonal projection, a Gram–Schmidt computation, and a least-squares solution. |
+| **Check my work** | Exact checks, with fractions, grouped by chapter (the chapter being read chosen at first): a row reduction step by step (it checks that each matrix is row equivalent to the one before, so it finds the first arithmetic slip, and that the bar of an augmented matrix stays where it is in every step, and names the row operation of each step when it is a single elementary operation or several replacements using one unchanged row, as the book writes them; a step that combines operations is called correct but not elementary), a reduced row-echelon form, a solution of a system (particular solution and directions), a matrix–vector product, the matrix of a linear transformation from its formula (and whether the formula is linear at all), one-to-one and onto, a claim about every matrix of one size (refuted with a counterexample when it is false), a vector in a span, linear independence, a product of two matrices, an inverse, bases of Col A and Nul A, a determinant, coordinates relative to a basis, an eigenvector, a diagonalization, a steady state of a Markov chain, an orthogonal projection, a Gram–Schmidt computation, and a least-squares solution. |
 | **Review prerequisites** | For each section of the book, grouped by chapter: what it builds on, with why (authored), and the earlier parts it refers to (from its cross-references). |
 | **My study** | The **mastery map** (below): every topic as not started, review next, developing or demonstrated, with the evidence in words and a suggested next step; the answers behind it (right at the first attempt, missed at the first attempt, corrected later; practice results), folded away; the Predict–Explore–Explain activities done (with a button to do one again); the problems hints were asked for; and saved results. Kept in the browser (`localStorage`) and cleared with one button. |
 
@@ -99,8 +99,8 @@ the first attempt, and put right later. Last answered 3 days ago."):
 | --- | --- | --- |
 | Not started | empty, dashed | no answer on the topic yet |
 | Review next | 1 segment, wine | a missed first attempt, and either the latest answer was missed (and not put right) or the misses outweigh the rest |
-| Developing | 2 segments, mustard | answered, but not yet right on a harder (level 2) question, or not often enough |
-| Demonstrated | 3 segments, olive | enough right first attempts, a harder one among them, and the latest answer right |
+| Developing | 2 segments, mustard | answered, but not yet right at the first attempt on enough different questions or problems, or not yet on a harder (level 2) one |
+| Demonstrated | 3 segments, olive | right at the first attempt on at least three different questions or problems (on all of them, for a topic with fewer), a harder one among them, and the latest answer right; marked *kept* once such answers are a week or more apart, *shown recently* before that |
 
 So a topic never tried is never confused with a weak one. Above the map: how
 many topics are in each state, and a **suggested next step**, looked for in
@@ -113,14 +113,24 @@ yet started; a developing topic elsewhere; a topic not started elsewhere;
 and when everything is demonstrated, the topic answered longest ago, to
 check that it has stayed. Notes on a topic
 say when it is *improving* (the last two answers right after a miss), when
-it was *shown before, but a while ago*, and when *a harder question* is
-what it needs next.
+it was *shown before, but a while ago*, and what it needs next (*a harder
+question*, or *more questions or problems, different from the ones
+answered*).
 
 **The estimate** (`site/mastery.js`) uses the evidence the review asked for:
-independent attempts, difficulty, improvement and recency. Each answer
-counts once, at its first attempt: right +1 (+1.5 for a harder question),
-missed −1 (−0.75 for a harder question), and +0.5 if a missed answer is put
-right later without revealing the answer. Each is weighted by its age: full
+independent attempts, difficulty, improvement and recency. The evidence is a
+set of different items, each counted once: a concept question or follow-up
+question (by its id, however often it is asked again, since a repeat can be a
+remembered answer; a repeat says only where the student stands now), or a
+practice problem (each one is made up at random, so each is a new item). An
+item counts by its first attempt: right +1 (+1.5 for a harder question),
+missed −1 (−0.75 for a harder question), and +0.5 if a missed item is put
+right later without its answer having been revealed. Demonstrated needs, as
+well as the weighted total, right first attempts on at least three different
+items (two, or one, for a topic that offers no more), so the same question
+answered twice is never enough; and retention is told apart from a first
+success: a topic is *kept* only when right first attempts on different items
+are at least a week apart. Each is weighted by its age: full
 weight today, half after 21 days, never below 0.35, so an old topic drifts
 back to developing until it is checked again. Demonstrated needs a weighted
 total of at least 2.5. The evidence comes from the concept questions, the
@@ -145,8 +155,15 @@ the text (`3/4`, `-0.5`), and arrow keys and Enter to move between cells.
 The grid writes the text into the field, which stays visible (read-only
 while the editor is open), so the student always sees what will be checked.
 An entry not yet filled in is written `?`, and the check then says that an
-entry is still empty, as a format problem, not a wrong answer; an entry that
-is not a number is marked in the grid. For a row reduction, **Copy the last
+entry is still empty, as a format problem, not a wrong answer. Only harmless
+formatting in a cell is tidied (spaces at its ends or around a fraction bar,
+so `3 / 4` is 3/4, and a typographic minus). A cell that holds anything that
+would split it into several entries (a space between digits, a comma, a
+semicolon, a bar, a bracket) is never turned into another number: `1 2` is
+not read as 12, nor `1,5` as 15. It is marked in the grid with the reason
+(for `1,5`: use a point, 1.5), and written `#`, which the check reports as
+an entry that is not one number. A cell that is not a number (`x`) is
+marked too. For a row reduction, **Copy the last
 matrix as the next step** adds a copy to edit, so only the rows that change
 are retyped, and steps can be removed. Practice problems open the grid at
 the size of the expected answer; a reduced row-echelon form takes the size
@@ -255,11 +272,15 @@ that says so.
 `site/engine.js` is the exact arithmetic (fractions with `BigInt`): row
 reduction, products, solutions, the parser of formulas such as
 `T(x, y) = (x + 2y, 3x - y)`, the checks, the claims, and the practice
-problems. Text that cannot be read raises an `InputError`, which the page reports as a format problem rather than a wrong answer. `engine-test.js` tests it (163 tests, including each kind of
+problems. Text that cannot be read raises an `InputError`, which the page reports as a format problem rather than a wrong answer: a matrix whose rows are not all the same length, or an augmented matrix whose bar is missing from some rows, moves from row to row, or has no entry on one side of it (`[1 2 | 3; 4 5 6]`, `[| 1 2; | 3 4]`, `[1 2 |; 3 4 |]`, `[|; |]`). A check that has no answer to check says so, without a verdict: one-to-one and onto with neither question answered asks for an answer (without giving the pivots away), and a result shown on request (the matrix of \(T\) with the answer left empty) is shown in a neutral box, not as "Correct". `engine-test.js` tests it (137 tests, including each kind of
 practice problem with 60 random seeds: the stored answer passes its own
 check, and wrong answers fail; and the formulas of the Predict–Explore–
-Explain activities, which `site/explore.js` evaluates, and the states of
-the mastery map).
+Explain activities, which `site/explore.js` evaluates, the states of the
+mastery map, the study history, the matrix editor's cells, and a test for
+each issue of the second review). `content-test.py` checks content wording
+that a slip could undo (the shear's follow-up assumes \(k \neq 0\); the
+reflection through the origin is told apart from a reflection across a
+line). The build runs both.
 
 ### What a student downloads
 
@@ -379,6 +400,7 @@ To test the arithmetic, and to see how well the search finds things:
 
 ```sh
 node scripts/companion/engine-test.js
+python3 scripts/companion/content-test.py
 node scripts/companion/check.js output/full/companion
 ```
 
@@ -432,7 +454,8 @@ an answer are shown from a score of 0.62.
 | `scripts/companion/content.py`, `content/ch3.toml` | The teaching content, checked against the book |
 | `scripts/companion/embed.js` | Embeds the units (Node) |
 | `scripts/companion/check.js` | Sample queries and expected results |
-| `scripts/companion/engine-test.js` | Tests of the arithmetic and the practice problems |
+| `scripts/companion/engine-test.js` | Tests of the arithmetic, the practice problems, the editor's cells, the study history and the mastery map |
+| `scripts/companion/content-test.py` | Checks of content wording |
 | `scripts/companion/site/core.js` | Text handling and ranking, shared by build and browser |
 | `scripts/companion/site/engine.js` | Exact arithmetic: checks, claims, practice problems |
 | `scripts/companion/site/index.html`, `companion.js`, `companion.css` | The companion page, the two searches, results and settings |

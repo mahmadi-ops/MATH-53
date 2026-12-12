@@ -190,36 +190,55 @@ ok(fmt(-0.0004) === "0" && fmt(1.23456) === "1.235" && fmt(-2) === "\u22122", "n
         explore: [],
     };
     const q = (id, topic, lv, r, daysAgo) => ({ q: id, topic, lv, r, t: now - daysAgo * DAY });
-    const state = (log, extra = {}) => {
-        const m = masteryMap(Object.assign({ log, answered: {}, quiz: {}, practice: {} }, extra), content, { now });
-        return Object.fromEntries(m.rows.map((r) => [r.topic.key, r.state]));
-    };
+    const pr = (f, r, daysAgo) => ({ p: "special", f, r, t: now - daysAgo * DAY });
+    const map = (log, extra = {}) => masteryMap(Object.assign({ log, answered: {}, quiz: {}, practice: {} }, extra), content, { now });
+    const state = (log, extra) => Object.fromEntries(map(log, extra).rows.map((r) => [r.topic.key, r.state]));
+    const row = (log, key) => map(log).rows.find((r) => r.topic.key === key);
     ok(state([]).a === "new" && state([]).c === "new", "mastery: no answers, not started");
     ok(state([q("a1", "a", 1, 1, 0)]).a === "developing", "mastery: one right answer, developing");
-    ok(state([q("a1", "a", 1, 1, 0), q("a3", "a", 1, 1, 0), q("a1", "a", 1, 1, 0)]).a === "developing", "mastery: no harder question right yet, developing");
-    ok(state([q("a1", "a", 1, 1, 0), q("a2", "a", 2, 1, 0)]).a === "demonstrated", "mastery: right at both levels, demonstrated");
     ok(state([q("a1", "a", 1, 0, 0)]).a === "review", "mastery: one miss, review next");
-    ok(state([q("a1", "a", 1, 1, 1), q("a2", "a", 2, 1, 1), q("a3", "a", 1, 0, 0)]).a === "review", "mastery: the latest answer missed, review next");
-    ok(state([q("a1", "a", 1, 1, 1), q("a2", "a", 2, 1, 1), q("a3", "a", 1, 0, 0), { q: "a3", topic: "a", c: 1, t: now }]).a === "developing", "mastery: a miss put right takes the topic out of review");
-    ok(state([q("a1", "a", 1, 1, 90), q("a2", "a", 2, 1, 90)]).a === "developing", "mastery: right long ago, developing again");
-    const r = topicState(content.topics[0], [{ kind: "question", level: 1, right: true, t: now - 90 * DAY }, { kind: "question", level: 2, right: true, t: now - 90 * DAY }], content, now);
-    ok(r.notes.some((n) => /a while ago/.test(n)), "mastery: says when it is only the age");
+    // second review, issue 2: repeated answers to one question are not independent evidence
+    ok(state([q("a2", "a", 2, 1, 1), q("a2", "a", 2, 1, 0)]).a === "developing", "mastery: the same harder question right twice is not mastery");
+    ok(state([q("a2", "a", 2, 1, 3), q("a2", "a", 2, 1, 2), q("a2", "a", 2, 1, 1), q("a2", "a", 2, 1, 0)]).a === "developing", "mastery: nor four times");
+    ok(row([q("a2", "a", 2, 1, 1), q("a2", "a", 2, 1, 0)], "a").facts.n === 1 && row([q("a2", "a", 2, 1, 1), q("a2", "a", 2, 1, 0)], "a").facts.repeats === 1, "mastery: a repeated question counts once, and the repeat is noted");
+    ok(state([q("a1", "a", 1, 1, 0), q("a2", "a", 2, 1, 0)]).a === "developing", "mastery: two different questions are not yet enough when more exist");
+    ok(state([q("a1", "a", 1, 1, 0), q("a2", "a", 2, 1, 0), pr("rotation", 1, 0)]).a === "demonstrated", "mastery: three different items right, a harder one among them, is mastery");
+    ok(state([q("a1", "a", 1, 1, 0), q("a3", "a", 1, 1, 0), pr("rotation", 1, 0)]).a === "developing", "mastery: no harder question right yet, developing");
+    ok(state([q("b1", "b", 1, 1, 0), q("b2", "b", 2, 1, 0)]).b === "demonstrated", "mastery: a topic with only two questions needs both");
+    ok(state([pr("rotation", 1, 2), pr("rotation", 1, 1), pr("rotation", 1, 0), q("a2", "a", 2, 1, 0)]).a === "demonstrated", "mastery: practice problems are new items each time");
+    ok(state([pr("shear", 1, 0)]).a === "new", "mastery: practice counts for its family's topic only");
+    // retention: right first attempts on different items a week apart
+    const recent = row([q("a1", "a", 1, 1, 0), q("a2", "a", 2, 1, 0), pr("rotation", 1, 0)], "a");
+    const kept = row([q("a1", "a", 1, 1, 9), q("a2", "a", 2, 1, 0), pr("rotation", 1, 0)], "a");
+    ok(recent.state === "demonstrated" && recent.notes.some((n) => /shown recently/.test(n)) && !recent.facts.keptDays, "mastery: demonstrated today is shown as recent");
+    ok(kept.state === "demonstrated" && kept.facts.keptDays === 9 && kept.notes.some((n) => /kept/.test(n)), "mastery: right again on a new item 9 days later is kept");
+    ok(row([q("a1", "a", 1, 1, 0), q("a1", "a", 1, 1, 0)], "a").facts.keptDays === 0, "mastery: the same question again does not show retention");
+    // corrections, reveals and the latest answer
+    ok(row([q("a1", "a", 1, 0, 0), { q: "a1", topic: "a", c: 1, t: now }], "a").facts.corrected === 1, "mastery: a miss put right is recorded as corrected");
+    ok(row([q("a1", "a", 1, 0, 1), { q: "a1", topic: "a", rv: 1, t: now - DAY }, q("a1", "a", 1, 1, 0)], "a").facts.corrected === 0, "mastery: a right answer after the answer was revealed is not a correction");
+    ok(state([q("a1", "a", 1, 1, 1), q("a1", "a", 1, 0, 0)]).a === "review", "mastery: a question missed when asked again puts the topic back to review");
+    ok(state([q("a1", "a", 1, 1, 1), q("a2", "a", 2, 1, 1), pr("rotation", 1, 1), q("a3", "a", 1, 0, 0)]).a === "review", "mastery: the latest answer missed, review next");
+    ok(state([q("a1", "a", 1, 1, 1), q("a2", "a", 2, 1, 1), pr("rotation", 1, 1), q("a3", "a", 1, 0, 0), { q: "a3", topic: "a", c: 1, t: now }]).a !== "review", "mastery: a miss put right takes the topic out of review");
+    ok(state([q("a1", "a", 1, 1, 90), q("a2", "a", 2, 1, 90), pr("rotation", 1, 90)]).a === "developing", "mastery: right long ago, developing again");
+    ok(row([q("a1", "a", 1, 1, 90), q("a2", "a", 2, 1, 90), pr("rotation", 1, 90)], "a").notes.some((n) => /a while ago/.test(n)), "mastery: says when it is only the age");
     ok(Math.abs(weight(now - 21 * DAY, now) - 0.5) < 1e-9 && weight(now - 400 * DAY, now) === 0.35 && weight(0, now) === 0.35, "mastery: the weight halves in 21 days, never below 0.35");
-    const imp = topicState(content.topics[0], [{ kind: "question", level: 1, right: false, t: now - 3 }, { kind: "question", level: 1, right: true, t: now - 2 }, { kind: "question", level: 2, right: true, t: now - 1 }], content, now);
-    ok(imp.notes.some((n) => /improving/.test(n)), "mastery: improving after a miss");
-    // practice problems: only those mapped to the topic, by family
-    ok(state([{ p: "special", f: "rotation", r: 1, t: now }]).a === "developing" && state([{ p: "special", f: "shear", r: 1, t: now }]).a === "new", "mastery: practice counts for its family's topic only");
-    // answers from before the log, dated by the topic's last answer
-    const old = state([], { answered: { b1: 0 }, quiz: { b: { right: 0, wrong: 1, last: now } } });
-    ok(old.b === "review", "mastery: answers recorded before the log still count");
-    const m = masteryMap({ log: [q("b1", "b", 1, 0, 0), q("a1", "a", 1, 1, 0)], answered: {}, quiz: {}, practice: {} }, content, { now });
+    ok(row([q("a1", "a", 1, 0, 3), q("a2", "a", 2, 1, 2), q("a3", "a", 1, 1, 1)], "a").notes.some((n) => /improving/.test(n)), "mastery: improving after a miss");
+    // answers recorded before the log, including the older "2" for put right
+    ok(state([], { answered: { b1: 0 }, quiz: { b: { right: 0, wrong: 1, last: now } } }).b === "review", "mastery: answers recorded before the log still count");
+    ok(map([], { answered: { b1: 2 }, quiz: { b: { right: 0, wrong: 1, corrected: 1, last: now } } }).rows.find((r) => r.topic.key === "b").facts.corrected === 1, "mastery: the older record of a correction still counts");
+    const m = map([q("b1", "b", 1, 0, 0), q("a1", "a", 1, 1, 0)]);
     ok(m.next.kind === "review" && m.next.row.topic.key === "b" && m.counts.review === 1 && m.counts.new === 1, "mastery: a topic to review comes first");
     const m2 = masteryMap({ log: [], answered: {}, quiz: {}, practice: {} }, content, { now, section: "s2" });
     ok(m2.next.kind === "start" && m2.next.row.topic.key === "c", "mastery: start in the section being read");
+    // a single question is never enough, even when a topic has no other
+    const single = masteryMap({ log: [q("c1", "c", 1, 1, 0)], answered: {}, quiz: {}, practice: {} }, content, { now }).rows.find((r) => r.topic.key === "c");
+    ok(single.state === "developing" && single.notes.some((n) => /only one question/.test(n)), "mastery: a topic with a single question cannot be demonstrated by it, and says why");
+    const empty = masteryMap({ log: [], answered: {}, quiz: {}, practice: {} }, { topics: [...content.topics, { key: "z", section: "s9" }], quiz: content.quiz, explore: [] }, { now });
+    ok(!empty.rows.some((r) => r.topic.key === "z") && empty.unanswerable === 1, "mastery: a topic with nothing to answer is left out of the map, and counted");
     // the whole book: the chapter being read comes first
     const book = {
         topics: [{ key: "p", section: "s1", chapter: 1 }, { key: "r", section: "s1", chapter: 1 }, { key: "x", section: "s7", chapter: 7 }, { key: "y", section: "s8", chapter: 7 }],
-        quiz: [{ id: "p1", topic: "p", level: 1 }, { id: "r1", topic: "r", level: 1 }, { id: "x1", topic: "x", level: 1 }, { id: "y1", topic: "y", level: 1 }], explore: [],
+        quiz: [{ id: "p1", topic: "p", level: 1 }, { id: "r1", topic: "r", level: 1 }, { id: "x1", topic: "x", level: 1 }, { id: "y1", topic: "y", level: 1 }, { id: "y2", topic: "y", level: 2 }], explore: [],
     };
     const mm = (log, opts) => masteryMap({ log, answered: {}, quiz: {}, practice: {} }, book, Object.assign({ now }, opts)).next;
     const n1 = mm([q("p1", "p", 1, 0, 0), q("x1", "x", 1, 0, 1)], { chapter: 7, section: "s7" });
@@ -230,9 +249,71 @@ ok(fmt(-0.0004) === "0" && fmt(1.23456) === "1.235" && fmt(-2) === "\u22122", "n
     ok(n3.kind === "start" && n3.row.topic.key === "y", "mastery: then the section being read, before strengthening elsewhere");
     const n4 = mm([q("r1", "r", 1, 1, 0), q("y1", "y", 1, 1, 0)], { chapter: 7, section: "s8" });
     ok(n4.kind === "strengthen" && n4.row.topic.key === "y", "mastery: then a topic of this chapter to strengthen");
-    const strong = [q("y1", "y", 1, 1, 0), q("y1", "y", 1, 1, 0), q("y1", "y", 1, 1, 0)];
+    const strong = [q("y1", "y", 1, 1, 0), q("y2", "y", 2, 1, 0)];
     const n5 = mm([q("r1", "r", 1, 1, 0), ...strong], { chapter: 7, section: "s8" });
     ok(n5.kind === "start" && n5.row.topic.key === "x", "mastery: then a topic of this chapter not started, before other chapters");
+}
+
+// the study history keeps the first attempt, the current standing and reveals apart
+{
+    const store = new Map();
+    globalThis.localStorage = { getItem: (k) => (store.has(k) ? store.get(k) : null), setItem: (k, v) => store.set(k, String(v)), removeItem: (k) => store.delete(k) };
+    const { study } = await import("./site/study.js");
+    const qq = { id: "x1", topic: "x", level: 1 };
+    study.recordQuiz(qq, false);
+    study.recordCorrection(qq);
+    let st = study.load();
+    ok(st.answered.x1 === 0 && st.current.x1 === 1 && !st.revealed.x1, "history: a corrected answer keeps its first attempt and updates the current standing");
+    study.recordQuiz({ id: "x2", topic: "x", level: 1 }, false);
+    study.recordReveal({ id: "x2", topic: "x" });
+    st = study.load();
+    ok(st.answered.x2 === 0 && st.current.x2 === 0 && st.revealed.x2 === true, "history: a revealed answer is recorded as revealed");
+    study.recordQuiz(qq, true);
+    ok(study.load().answered.x1 === 0, "history: asking again does not overwrite the very first attempt");
+    study.clear();
+}
+
+// second review, issue 1: the matrix editor never changes a number
+{
+    const { cellText, cellProblem } = await import("./site/editor.js");
+    const problem = (c) => cellProblem(c, (t) => E.Q.parse(t));
+    ok(cellText("1 2") === "#" && cellText("1,5") === "#" && cellText("1;2") === "#" && cellText("1|2") === "#", "editor: a cell with a separator is not turned into another number");
+    ok(/not one number/.test(problem("1 2")) && /1\.5/.test(problem("1,5")) && /not one number/.test(problem("1;2")), "editor: and it says why");
+    ok(cellText(" 3 / 4 ") === "3/4" && cellText("−2") === "-2" && cellText("0.5") === "0.5" && cellText("") === "", "editor: harmless formatting is still tidied");
+    ok(problem("3 / 4") === "" && /not a number/.test(problem("x")), "editor: fractions pass, words do not");
+    try { E.parseMatrix("[1 #; 0 1]"); ok(false, "editor mark"); } catch (error) { ok(error instanceof E.InputError && /not one number/.test(error.message), "editor: the engine reports a marked entry as a format problem"); }
+}
+
+// second review, issue 3: malformed augmented matrices are format problems
+for (const bad of ["[1 2 | 3; 4 5 6]", "[| 1 2; | 3 4]", "[1 2 |; 3 4 |]", "[|; |]", "[1 | 2 | 3]", "[1 2 | 3; 4 | 5 6]", "[ | ]"]) {
+    try { E.parseMatrix(bad); ok(false, `parser accepts ${bad}`); } catch (error) { ok(error instanceof E.InputError, `parser: ${bad} is an input error`); }
+}
+ok(E.parseMatrix("[1 2 | 3; 4 5 | 6]").bar === 2 && E.parseMatrix("[1 | 2; 3 | 4]").bar === 1 && E.parseMatrix("[1 2; 3 4]").bar === -1, "parser: good augmented and plain matrices still read");
+try { E.checkSolution("[1 2 | 3; 4 5 6]", "(1, 1)", ""); ok(false, "bad augmented in a check"); } catch (error) { ok(error instanceof E.InputError, "parser: a check given a malformed augmented matrix reports a format problem"); }
+
+// second review, issue 4: row reduction keeps the bar
+{
+    const drop = E.checkSteps("[1 | 2; 3 | 4] -> [1 2; 3 4]");
+    ok(drop.ok === false && /drops the bar/.test(drop.title), "steps: dropping the bar is not accepted");
+    const move = E.checkSteps("[1 2 | 3; 4 5 | 6] -> [1 | 2 3; 4 | 5 6]");
+    ok(move.ok === false && /moves the bar/.test(move.title), "steps: moving the bar is not accepted");
+    const add = E.checkSteps("[1 2; 3 4] -> [1 | 2; 3 | 4]");
+    ok(add.ok === false && /adds a bar/.test(add.title), "steps: adding a bar is not accepted");
+    ok(E.checkSteps("[1 2 | 3; 2 1 | 0] -> [1 2 | 3; 0 -3 | -6]").ok === true, "steps: keeping the bar still passes");
+    ok(E.checkRref("[1 | 2; 3 | 4]", "[1 0; 0 1]").ok === false && E.checkRref("[1 | 2; 3 | 4]", "[1 | 0; 0 | 1]").ok === true, "rref: the reduced form keeps the bar");
+}
+
+// second review, issue 5: no answer, no "Correct"
+{
+    const none = E.checkOneToOneOnto("[1 0; 0 1]", null, null);
+    ok(none.ok === "info" && !/Correct/.test(none.title) && !none.lines.join(" ").includes("pivot"), "one-to-one and onto: no answer gives no verdict and no giveaway");
+    ok(E.checkOneToOneOnto("[1 0; 0 1]", true, null).ok === true && E.checkOneToOneOnto("[1 0; 0 1]", null, false).ok === false, "one-to-one and onto: one answer is checked");
+    ok(E.checkMatrixOfT("T(x, y) = (x + y, y)", "").ok === "info", "matrix of T: shown on request, not called correct");
+    ok(E.checkSpan("(1, 0)\n(0, 1)", "(2, 3)", null, "").ok === "info" && E.checkIndependence("(1, 0)\n(0, 1)", null, "").ok === "info", "span and independence: no answer, no verdict");
+    ok(E.checkSpan("(1, 0)\n(0, 1)", "(2, 3)", null, "(2, 3)").ok === true && E.checkIndependence("(1, 2)\n(2, 4)", null, "(2, -1)").ok === true, "span and independence: weights alone are an answer");
+    for (const [name, r] of [["product", E.checkMatMul("[1 2; 3 4]", "[1; 1]", "")], ["determinant", E.checkDeterminant("[1 2; 3 4]", "")], ["coordinates", E.checkCoordinates("(1, 1)\n(1, -1)", "(2, 0)", "")], ["projection", E.checkProjection("(1, 0)", "(1, 1)", "")], ["least squares", E.checkLeastSquares("[1; 1]", "(1, 2)", "")]]) {
+        ok(r.ok === "info" && /nothing was checked/.test(r.title), `${name}: shown on request, not called correct`);
+    }
 }
 
 console.log(`engine: ${passed} passed, ${failed} failed`);
