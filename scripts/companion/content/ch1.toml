@@ -122,7 +122,7 @@ hints = [
 [[hint]]
 example = "eg-parametric-solution"
 hints = [
-'''With three variables and two equations, expect one variable to be free. Eliminate \(x_1\) first.''',
+'''Eliminate \(x_1\), and see whether the equation that is left determines \(x_2\) in terms of \(x_3\).''',
 '''Adding the equations gives an equation in \(x_2\) and \(x_3\). Write \(x_3 = s\), solve for \(x_2\), then use the first equation to find \(x_1\) in terms of \(s\).''',
 ]
 
@@ -179,7 +179,7 @@ hints = [
 example = "eg-identifying-pivots"
 hints = [
 '''The pivot positions are the leading entries of the rows of a row-echelon form (Definition 1.33).''',
-'''Find the first nonzero entry of each row. Their columns are the pivot columns; the other columns of the coefficient matrix give the free variables. Ignore the column after the bar.''',
+'''Find the first nonzero entry of each row: these are all the pivots, including any in the column after the bar. Only pivots in the coefficient columns give basic variables, and the coefficient columns without a pivot give the free variables. A pivot in the column after the bar would mean that the system is inconsistent.''',
 ]
 
 [[hint]]
@@ -256,7 +256,7 @@ hints = [
 example = "eg-lever-mobile"
 hints = [
 '''The law of the lever (Principle 1.63) gives one equation for each bar. The main bar carries the total weight hanging from each end.''',
-'''You get three homogeneous equations in four weights, so expect one free variable. The condition "total weight 14" fixes its value.''',
+'''You get three homogeneous equations in four weights, so at least one variable is free; row reduce to see how many. With one free variable, the condition "total weight 14" fixes its value.''',
 ]
 
 [[hint]]
@@ -440,7 +440,7 @@ review = ["rem-free-variables-count"]
 id = "q1-more-unknowns"
 topic = "existence-uniqueness"
 level = 2
-question = '''A system has 3 equations and 5 unknowns. Which statement must be true?'''
+question = '''A system of 3 linear equations in 5 unknowns is given. Which statement must be true?'''
 choices = ['''It has infinitely many solutions''', '''It is inconsistent''', '''If it is consistent, it has infinitely many solutions''', '''It has a unique solution''']
 answer = 2
 feedback = [
@@ -455,14 +455,14 @@ review = ["rem-free-variables-count", "eg-infinitely-many-rr"]
 id = "q1-interpolation"
 topic = "interpolation"
 level = 1
-question = '''How many data points with distinct \(x\)-values determine a unique polynomial of degree at most 3?'''
-choices = ['''3''', '''4''', '''5''', '''Any number''']
+question = '''What is the smallest number of data points with distinct \(x\)-values that guarantees a unique polynomial of degree at most 3 through them, whatever their \(y\)-values are?'''
+choices = ['''3''', '''4''', '''5''', '''It depends on the \(y\)-values''']
 answer = 1
 feedback = [
-'''Not quite: a cubic has 4 coefficients, so 3 equations leave one free.''',
-'''Right: 4 unknown coefficients and 4 equations, one per point (Theorem 1.57).''',
-'''Not quite: 5 points usually force a polynomial of degree 4.''',
-'''Not quite: the count must match the number of coefficients.''',
+'''Not quite: a polynomial of degree at most 3 has 4 coefficients, so 3 equations leave one of them free, and infinitely many such polynomials pass through 3 points.''',
+'''Right: 4 unknown coefficients and 4 equations, one per point; with distinct \(x\)-values there is exactly one solution, whatever the \(y\)-values are (Theorem 1.57).''',
+'''Not quite: 5 points do not guarantee one. They lie on a polynomial of degree at most 3 only if the fifth point happens to lie on the one through the other four (and then it is unique); for most \(y\)-values there is none.''',
+'''Not quite: with 4 points and distinct \(x\)-values, such a polynomial exists and is unique for every choice of the \(y\)-values (Theorem 1.57).''',
 ]
 review = ["thm-interpolating-polynomial", "rem-interpolation-steps"]
 
@@ -472,7 +472,7 @@ review = ["thm-interpolating-polynomial", "rem-interpolation-steps"]
 id = "mc1-more-equations"
 topic = "existence-uniqueness"
 claim = '''A system with more equations than unknowns has no solution.'''
-truth = '''Extra equations may repeat information already given. Only row reduction decides consistency.'''
+truth = '''Extra equations may repeat information already given, so the number of equations alone does not decide whether there is a solution. Row reduction is a systematic test (Remark 1.44); substitution or elimination by hand can settle it too.'''
 counterexample = '''\(x + y = 2\), \(x - y = 0\), \(2x = 2\): three equations, two unknowns, and the solution \(x = y = 1\). Example 1.69 has seven equations in six unknowns and solutions.'''
 refs = ["eg-magic-square-three", "rem-inconsistency-test"]
 
@@ -591,7 +591,7 @@ items = [
 [[application]]
 id = "app1-temperature"
 title = '''Temperatures, stresses and flows on a grid'''
-text = '''Engineers estimate the temperature inside a plate, the stress inside a beam, or the pressure in a network of pipes by placing a grid of points and writing one linear equation for each point, as in Example 1.62. With thousands of points the systems are large, but they are solved by the same row reduction.'''
+text = '''Engineers estimate the temperature inside a plate, the stress inside a beam, or the pressure in a network of pipes by placing a grid of points and writing one linear equation for each point, as in Example 1.62. With thousands of points the systems are large, and most of their coefficients are 0. The principles are the ones of this chapter, but computers solve such systems with elimination organized to keep the zeros, or with iterative methods that improve a guess step by step, rather than with row reduction done as in class.'''
 refs = ["eg-heat-plate", "prin-averaging-rule"]
 
 [[application]]
@@ -603,7 +603,7 @@ refs = ["thm-interpolating-polynomial", "eg-interpolation-quadratic"]
 [[application]]
 id = "app1-balance"
 title = '''Balancing: mobiles, chemical equations and networks'''
-text = '''Balancing a mobile (Example 1.65), a chemical equation, or the flow through a traffic network leads to a homogeneous system. Its free variables describe all the balanced arrangements, and a single extra condition, such as the total weight, picks one.'''
+text = '''Balancing a mobile (Example 1.65) or a chemical equation leads to a homogeneous system; balancing the flows through a traffic network leads to a system whose right-hand side is the traffic entering and leaving. The free variables describe all the balanced arrangements. An extra condition, such as the total weight of the mobile, picks out one of them when there is a single free variable and the condition fixes it, as in Example 1.65; with more free variables, one condition is not enough.'''
 refs = ["eg-lever-mobile", "rem-free-variables-count"]
 
 # ---------------------------------------------------------------- styles

@@ -68,7 +68,7 @@ MODEL_FILES = {
 DTYPE_FILE = {"q8": "onnx/model_quantized.onnx", "fp32": "onnx/model.onnx"}
 
 SITE_FILES = ["index.html", "companion.js", "companion.css", "core.js", "engine.js", "study.js", "explore.js", "editor.js", "mastery.js",
-              "modes.js", "launcher.js"]
+              "modes.js", "launcher.js", "shuffle.js"]
 # The ONNX runtime's WebAssembly is served with the book.  transformers.js
 # itself is loaded from the jsdelivr CDN (as MathJax is), at the version in
 # package-lock.json: GitHub's secret scanning mistakes a string in its

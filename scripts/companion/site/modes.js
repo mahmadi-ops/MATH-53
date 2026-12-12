@@ -7,6 +7,7 @@
 import { predictExploreExplain } from "./explore.js";
 import { matrixEditor } from "./editor.js";
 import { masteryMap, evidenceText, ago, STATES } from "./mastery.js";
+import { presentChoices } from "./shuffle.js";
 
 // An example of the notes, and the kind of practice problem like it.
 export const PRACTICE_FOR = {
@@ -363,9 +364,12 @@ function concept(app, area, payload) {
         }
         const topic = topics.find((t) => t.key === q.topic);
         const fs = el("fieldset", { class: "question" }, el("legend", { class: "math" }, q.question));
-        q.choices.forEach((c, i) => {
-            fs.append(el("label", { class: "choice math" }, el("input", { type: "radio", name: "answer", value: String(i) }), " ", c));
-        });
+        // Shuffled each time the question is shown (shuffle.js); each radio
+        // button's value is the choice's index in the content, and the
+        // check, the feedback and the reveal all go by it.
+        for (const c of presentChoices(q)) {
+            fs.append(el("label", { class: "choice math" }, el("input", { type: "radio", name: "answer", value: String(c.index) }), " ", c.text));
+        }
         const check = el("button", { type: "button", class: "primary" }, "Check");
         const feedback = el("div", { class: "feedback", "aria-live": "polite" });
         qbox.append(el("p", { class: "topic-line" }, `${topic ? topic.name : ""} · level ${q.level}`), fs, el("div", { class: "actions" }, check), feedback);
@@ -410,7 +414,7 @@ function concept(app, area, payload) {
                     state.last.revealed = true;
                     state.last.now = false;
                     save();
-                    fs.querySelectorAll("label")[q.answer].classList.add("correct");
+                    fs.querySelector(`input[value="${q.answer}"]`).closest("label").classList.add("correct");
                     feedback.append(el("p", { class: "math" }, q.feedback[q.answer]));
                     reveal.remove();
                     await app.typeset(feedback);

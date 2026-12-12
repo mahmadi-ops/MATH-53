@@ -656,7 +656,7 @@ refs = ["eg-incomplete-linearity-test", "eg-not-a-matrix-transformation"]
 id = "mc3-translation"
 topic = "linear"
 claim = '''A translation \(T(\vec{x}) = \vec{x} + \vec{c}\) is linear, because it moves every point the same way.'''
-truth = '''Unless \(\vec{c} = \vec{0}\), a translation moves the origin, and a linear transformation never does (Theorem 3.12). Translations are not matrix transformations.'''
+truth = '''Unless \(\vec{c} = \vec{0}\), a translation moves the origin, and a linear transformation never does (Theorem 3.12). So a translation by a nonzero \(\vec{c}\) is not linear, and not a matrix transformation.'''
 counterexample = '''\(T(\vec{x}) = \vec{x} + \begin{bmatrix} 0 \\ 1 \end{bmatrix}\) has \(T(\vec{0}) = \begin{bmatrix} 0 \\ 1 \end{bmatrix} \neq \vec{0}\) (Example 3.18).'''
 refs = ["eg-not-a-matrix-transformation", "thm-linear-transformation-properties"]
 
@@ -720,7 +720,7 @@ refs = ["eg-half-turn-twice"]
 id = "mc3-projection-reflection"
 topic = "projection-shear"
 claim = '''A projection onto a line is one-to-one, like a reflection in that line.'''
-truth = '''A reflection can be undone (doing it twice gives back every vector), but a projection collapses a whole direction to \(\vec{0}\), so it is not one-to-one.'''
+truth = '''A reflection can be undone (doing it twice gives back every vector), but a projection of the whole plane onto a line collapses a whole direction to \(\vec{0}\), so it is not one-to-one.'''
 counterexample = '''Projection into the \(x\)-axis sends \((2, 1)\) and \((2, -3)\) to the same point \((2, 0)\) (Example 3.62).'''
 refs = ["eg-projection-x-axis", "eg-reflection-x-axis"]
 
@@ -837,7 +837,7 @@ items = [
 [[application]]
 id = "app3-graphics"
 title = '''Computer graphics: moving pictures with \(2 \times 2\) matrices'''
-text = '''Programs that draw on a screen rotate, reflect, shear and flatten pictures by multiplying the coordinates of every point by one matrix: the matrices of Section 3.3. Because the transformations are linear, it is enough to know where \(\vec{e}_1\) and \(\vec{e}_2\) go. Section 4.5 shows how a rotation can even be carried out by three shears.'''
+text = '''Programs that draw on a screen rotate, reflect, shear and flatten pictures by multiplying the coordinates of every point by one matrix: the matrices of Section 3.3. Because the transformations are linear, it is enough to know where \(\vec{e}_1\) and \(\vec{e}_2\) go. Section 4.5 shows how a rotation through an angle \(\theta\) with \(-\pi < \theta < \pi\) can even be carried out by three shears.'''
 refs = ["p-matrix-from-basis-images", "def-rotation", "eg-vertical-shear", "eg-reflection-x-axis"]
 
 [[application]]
@@ -849,7 +849,7 @@ refs = ["eg-recovering-the-input", "eg-surjective-geometric", "eg-not-surjective
 [[application]]
 id = "app3-shadows"
 title = '''Shadows and 3D drawings: projections'''
-text = '''Drawing a three-dimensional scene on a flat page or screen projects it onto a plane, as the projection into the \(xy\)-plane does. A projection forgets a direction, so it is never one-to-one: different points can have the same shadow.'''
+text = '''Drawing a three-dimensional scene on a flat page or screen projects it onto a plane, as the projection into the \(xy\)-plane does. A projection of space onto a plane forgets a direction, so it is not one-to-one: different points can have the same shadow.'''
 refs = ["eg-projection-xy-plane", "eg-projection-x-axis", "eg-projection-from-directions"]
 
 [[application]]
@@ -898,7 +898,7 @@ choices = [
 answer = 1
 feedback = [
 '''A shear, such as \(a = 1\), \(b = 1\), \(c = 0\), \(d = 1\), turns the square into a slanted parallelogram, so it does not always stay a square.''',
-'''Right. The image is the parallelogram with sides \(T(\vec{e}_1)\) and \(T(\vec{e}_2)\); it is flat when they lie on one line, and a point when both are \(\vec{0}\).''',
+'''Right. The image is the parallelogram with sides \(T(\vec{e}_1)\) and \(T(\vec{e}_2)\): a true parallelogram when the two columns do not lie on one line, a segment when they lie on one line and are not both \(\vec{0}\), and the single point \(\vec{0}\) when both are \(\vec{0}\).''',
 '''Straight sides stay straight. The right side of the square is made of the points \(\vec{e}_1 + t\vec{e}_2\) with \(0 \le t \le 1\), and \(T\) sends them to the points \(T(\vec{e}_1) + tT(\vec{e}_2)\): a segment.''',
 '''Try \(a = 1\), \(b = 2\), \(c = 1\), \(d = 2\): the second column is twice the first, and the square is flattened onto a segment.''',
 ]
@@ -911,7 +911,7 @@ params = [
 matrix = ["a", "b", "c", "d"]
 show = ["matrix", "images", "shape"]
 explore = '''Change the entries one at a time. Make the image as large as you can, then try to flatten it: what do the two columns \(T(\vec{e}_1)\) and \(T(\vec{e}_2)\) have to do?'''
-explain = '''Every point of the unit square is \(s\vec{e}_1 + t\vec{e}_2\) with \(0 \le s \le 1\) and \(0 \le t \le 1\). Because \(T\) is linear, \[T(s\vec{e}_1 + t\vec{e}_2) = sT(\vec{e}_1) + tT(\vec{e}_2),\] so the image is the parallelogram with sides \(T(\vec{e}_1)\) and \(T(\vec{e}_2)\), the two columns of \(A\). It is flattened onto a segment when the two columns lie on one line through the origin, and it is the single point \(\vec{0}\) when both columns are \(\vec{0}\).'''
+explain = '''Every point of the unit square is \(s\vec{e}_1 + t\vec{e}_2\) with \(0 \le s \le 1\) and \(0 \le t \le 1\). Because \(T\) is linear, \[T(s\vec{e}_1 + t\vec{e}_2) = sT(\vec{e}_1) + tT(\vec{e}_2),\] so the image is the parallelogram with sides \(T(\vec{e}_1)\) and \(T(\vec{e}_2)\), the two columns of \(A\). It is a parallelogram that is not flat when the two columns do not lie on one line through the origin (two pivots); it is flattened onto a segment when they lie on one line and are not both \(\vec{0}\) (one pivot); and it is the single point \(\vec{0}\) when both columns are \(\vec{0}\) (no pivot).'''
 refs = ["def-linear-transformation", "thm-linear-transformation-properties", "thm-linear-is-matrix-transformation"]
 
 [explore.followup]

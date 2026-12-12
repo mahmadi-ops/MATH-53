@@ -9,6 +9,8 @@
 // explanation and answers a follow-up question.  The activities are written
 // in content/chN.toml ([[explore]]).
 
+import { presentChoices } from "./shuffle.js";
+
 // ------------------------------------------------------------- formulas
 //
 // The entries of the matrix are formulas in the sliders: numbers, + - * /
@@ -483,7 +485,9 @@ async function run(app, act, stage, focus) {
     const head = el("h4", { class: "math pee-title", tabindex: "-1" }, act.title);
     const step1 = el("section", { class: "pee-step", "aria-labelledby": `${act.id}-s1` }, el("h5", { id: `${act.id}-s1` }, "1. Predict"));
     const fs = el("fieldset", { class: "question" }, el("legend", { class: "math" }, act.predict));
-    act.choices.forEach((c, i) => fs.append(el("label", { class: "choice math" }, el("input", { type: "radio", name: `${act.id}-predict`, value: String(i) }), " ", c)));
+    // Shuffled each time the activity starts (shuffle.js); the values are
+    // the indices in the content, which the rest of the activity uses.
+    for (const c of presentChoices(act)) fs.append(el("label", { class: "choice math" }, el("input", { type: "radio", name: `${act.id}-predict`, value: String(c.index) }), " ", c.text));
     const lock = el("button", { type: "button", class: "primary" }, "Lock in my prediction");
     step1.append(fs, el("div", { class: "actions" }, lock));
     stage.append(head, el("p", { class: "math" }, act.setup), step1);
@@ -628,7 +632,7 @@ function followUp(app, act) {
     const q = { id: `${act.id}:followup`, topic: act.topic, level: 2 };
     const box = el("div", { class: "question-box pee-followup" }, el("h6", {}, "A follow-up question"));
     const fs = el("fieldset", { class: "question" }, el("legend", { class: "math" }, f.question));
-    f.choices.forEach((c, i) => fs.append(el("label", { class: "choice math" }, el("input", { type: "radio", name: `${act.id}-follow`, value: String(i) }), " ", c)));
+    for (const c of presentChoices(f)) fs.append(el("label", { class: "choice math" }, el("input", { type: "radio", name: `${act.id}-follow`, value: String(c.index) }), " ", c.text));
     const check = el("button", { type: "button", class: "primary" }, "Check");
     const feedback = el("div", { class: "feedback", "aria-live": "polite" });
     box.append(fs, el("div", { class: "actions" }, check), feedback);
@@ -653,7 +657,7 @@ function followUp(app, act) {
             reveal.addEventListener("click", async () => {
                 revealed = true;
                 app.study.recordReveal(q);
-                fs.querySelectorAll("label")[f.answer].classList.add("correct");
+                fs.querySelector(`input[value="${f.answer}"]`).closest("label").classList.add("correct");
                 feedback.append(el("p", { class: "math" }, f.feedback[f.answer]));
                 reveal.remove();
                 await app.typeset(feedback);

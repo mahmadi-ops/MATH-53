@@ -250,7 +250,7 @@ review = ["def-basic-solutions", "eg-basic-solutions"]
 id = "q2-structure"
 topic = "solution-structure"
 level = 2
-question = '''\(\vec{p}\) solves \(A\vec{x} = \vec{b}\), and the solutions of \(A\vec{x} = \vec{0}\) are the multiples of \(\vec{v}\). The solutions of \(A\vec{x} = \vec{b}\) are'''
+question = '''\(\vec{p}\) solves \(A\vec{x} = \vec{b}\), where \(\vec{b} \neq \vec{0}\), and the solutions of \(A\vec{x} = \vec{0}\) are the multiples of a vector \(\vec{v} \neq \vec{0}\). The solutions of \(A\vec{x} = \vec{b}\) are'''
 choices = ['''the multiples of \(\vec{p}\)''', '''\(\vec{p} + t\vec{v}\) for all real \(t\)''', '''\(t\vec{p} + \vec{v}\) for all real \(t\)''', '''only \(\vec{p}\)''']
 answer = 1
 feedback = [
@@ -269,7 +269,7 @@ question = '''In \(\R^3\), the span of two nonzero vectors that are multiples of
 choices = ['''a plane through the origin''', '''a line through the origin''', '''all of \(\R^3\)''', '''just the two vectors''']
 answer = 1
 feedback = [
-'''Not quite: a plane needs two vectors pointing in different directions.''',
+'''Not quite: a plane needs two vectors that are not multiples of each other.''',
 '''Right: every combination is a multiple of either vector.''',
 '''Not quite: two vectors can never span \(\R^3\).''',
 '''Not quite: a span contains every linear combination, infinitely many vectors.''',
@@ -448,7 +448,7 @@ items = [
 [[application]]
 id = "app2-mixing"
 title = '''Mixing ingredients'''
-text = '''A recipe, an alloy or a paint colour is a vector of amounts. Asking whether a target mixture can be made from given stock mixtures is asking whether a vector lies in a span, and the weights tell how much of each stock to use. Dependent stocks mean there are many recipes for the same target.'''
+text = '''A recipe, an alloy or a paint colour is a vector of amounts. Asking whether a target can be written as a combination of given stock mixtures is asking whether a vector lies in a span. A real mixture asks for more: the amounts of the stocks cannot be negative, and if the stocks are mixed to a fixed total, their weights must also add up to 1. So a target can lie in the span and still be impossible to mix: with stocks \((1, 0)\) and \((1, 1)\) (amounts of two ingredients per unit of stock), the target \((0, 1)\) is \(-1\) times the first plus \(1\) times the second, which needs a negative amount of the first stock. Dependent stocks give many ways to write a target, but not necessarily many mixtures that can actually be made.'''
 refs = ["def-span", "eg-same-span-more-ways"]
 
 [[application]]

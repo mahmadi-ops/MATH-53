@@ -314,8 +314,8 @@ choices = ['''\(P_{\mathcal{B}_1 \leftarrow \mathcal{B}_2}\)''', '''\(P_{\mathca
 answer = 0
 feedback = [
 '''Right: converting back undoes converting there (Theorem 7.32).''',
-'''Not quite: the transpose is the inverse only for orthonormal bases (Chapter 10).''',
-'''Not quite: only if the two bases give the same coordinates.''',
+'''Not quite: the transpose is the inverse exactly when \(P\) is an orthogonal matrix (Definition 10.73), which two orthonormal bases guarantee; for most changes of basis it is not.''',
+'''Not quite: that needs \(P^2 = I\), which is not true for every change of basis.''',
 '''Not quite: change of basis matrices are always invertible.''',
 ]
 review = ["thm-change-of-basis-inverse"]
@@ -387,8 +387,8 @@ refs = ["eg-cartesian-polar"]
 [[misconception]]
 id = "mc7-same-dimension"
 topic = "isomorphisms"
-claim = '''A linear map between spaces of the same dimension is an isomorphism.'''
-truth = '''Equal dimensions make isomorphisms possible, not automatic: the map must still be one-to-one (and then it is onto).'''
+claim = '''A linear map between finite-dimensional spaces of the same dimension is an isomorphism.'''
+truth = '''For finite-dimensional spaces of the same dimension, isomorphisms exist, but a given linear map need not be one: it must still be one-to-one (and then it is automatically onto).'''
 counterexample = '''The derivative \(D : \mathbb{P}_2 \to \mathbb{P}_2\) sends every constant to \(0\).'''
 refs = ["def-isomorphism", "eg-derivative-linear"]
 
@@ -443,10 +443,10 @@ needs = [
 
 [[relation]]
 kind = "leads-to"
-title = '''From any vector space to \(\R^n\)'''
-statement = '''Why everything learned in \(\R^n\) works in other vector spaces:'''
+title = '''From any finite-dimensional vector space to \(\R^n\)'''
+statement = '''Why everything learned in \(\R^n\) works in other finite-dimensional vector spaces:'''
 items = [
-  { id = "thm-coordinates-unique", text = '''a basis gives each vector unique coordinates;''' },
+  { id = "thm-coordinates-unique", text = '''a basis of \(n\) vectors, in a fixed order, gives each vector unique coordinates in \(\R^n\);''' },
   { id = "def-coordinate-vector", text = '''the coordinate mapping is linear, one-to-one and onto;''' },
   { id = "def-isomorphism", text = '''so it is an isomorphism with \(\R^n\);''' },
   { id = "eg-four-matrices-p2", text = '''and transformations become matrices.''' },

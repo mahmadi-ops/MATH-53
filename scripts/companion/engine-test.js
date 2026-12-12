@@ -7,6 +7,8 @@
 import * as E from "./site/engine.js";
 import { compile, fmt } from "./site/explore.js";
 import { masteryMap, topicState, weight } from "./site/mastery.js";
+import { shuffledOrder, presentChoices } from "./site/shuffle.js";
+import { execFileSync } from "node:child_process";
 
 let failed = 0, passed = 0;
 function ok(cond, name) {
@@ -423,6 +425,58 @@ try { E.checkSolution("[1 2 | 3; 4 5 6]", "(1, 1)", ""); ok(false, "bad augmente
     ok(errKind(() => find("span", () => true).check({ ins: "", w: "1, 1" })) === "format", "practice: an unanswered Yes/No is never read as No");
     ok(errKind(() => E.makeProblem("product", 3).check({ C: "" })) === "format", "practice: an empty answer is not a verdict");
     ok(errKind(() => E.safe(() => { throw new TypeError("x is undefined"); })({})) === "internal" && errKind(() => E.safe(() => [1, "?"])({})) === "internal", "practice: an error in the companion is reported as one, not as a wrong answer");
+}
+
+// The content audit: the choices of every multiple-choice question are
+// shuffled when shown, and the right answer, the feedback, the reveal and
+// the record all follow each choice's index in the content.
+{
+    // Every question of the content: the concept questions, and the
+    // prediction and follow-up of each activity (read with Python's tomllib).
+    const script = `
+import glob, json, tomllib, sys
+out = []
+for f in sorted(glob.glob(sys.argv[1] + "/ch*.toml")):
+    d = tomllib.load(open(f, "rb"))
+    out += [dict(id=q["id"], choices=q["choices"], feedback=q["feedback"], answer=q["answer"]) for q in d.get("quiz", [])]
+    for e in d.get("explore", []):
+        out.append(dict(id=e["id"] + ":predict", choices=e["choices"], feedback=e["feedback"], answer=e["answer"]))
+        f2 = e["followup"]
+        out.append(dict(id=e["id"] + ":followup", choices=f2["choices"], feedback=f2["feedback"], answer=f2["answer"]))
+print(json.dumps(out))`;
+    const folder = new URL("./content", import.meta.url).pathname;
+    const questions = JSON.parse(execFileSync("python3", ["-c", script, folder], { encoding: "utf8" }));
+    ok(questions.length >= 112 + 2 * 14, `shuffle: every question read (${questions.length})`);
+    let seed = 12345;
+    const random = () => ((seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648);
+    let mapped = 0, broken = [];
+    for (const q of questions) {
+        const n = q.choices.length;
+        const where = new Array(n).fill(0);
+        for (let t = 0; t < 200; t++) {
+            const order = shuffledOrder(n, random);
+            const shown = presentChoices(q, order);
+            // What the page does: a radio button per shown choice, its value
+            // the index; a choice is right when its value is the answer, and
+            // its feedback is the content's feedback for that index.
+            const good = order.length === n && new Set(order).size === n
+                && shown.every((c, k) => c.index === order[k] && c.text === q.choices[c.index] && c.feedback === q.feedback[c.index] && c.right === (c.index === q.answer))
+                && shown.filter((c) => c.right).length === 1
+                && shown.find((c) => c.right).feedback === q.feedback[q.answer];
+            if (good) mapped++; else broken.push(q.id);
+            where[shown.findIndex((c) => c.right)]++;
+        }
+        // The right answer is shown in every position.
+        if (!where.every((w) => w > 0)) broken.push(q.id + " (position)");
+    }
+    ok(broken.length === 0, `shuffle: every choice keeps its text, feedback and rightness, the right answer appears in every position (${mapped} presentations)`);
+    if (broken.length) console.log(broken.slice(0, 5));
+    // Uniform: over many shuffles of four choices, each choice is in each place about a quarter of the time.
+    const counts = [0, 0, 0, 0].map(() => [0, 0, 0, 0]);
+    for (let t = 0; t < 8000; t++) shuffledOrder(4, random).forEach((i, k) => counts[i][k]++);
+    ok(counts.every((row) => row.every((c) => c > 1700 && c < 2300)), "shuffle: every order is about equally likely");
+    ok(shuffledOrder(4, () => 0.999999).join() !== "" && shuffledOrder(1).join() === "0" && shuffledOrder(4, () => 1).every((i) => i >= 0 && i < 4), "shuffle: edge values of the random numbers still give a permutation");
+    try { presentChoices({ choices: ["a", "b"], feedback: ["x", "y"], answer: 0 }, [0, 0]); ok(false, "shuffle: a bad order"); } catch { ok(true, "shuffle: an order that is not a permutation is refused"); }
 }
 
 console.log(`engine: ${passed} passed, ${failed} failed`);

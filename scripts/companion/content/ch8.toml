@@ -52,7 +52,7 @@ hints = [
 [[hint]]
 example = "eg-eigenvector-check"
 hints = [
-'''\(\vec{x}\) is an eigenvector when \(A\vec{x}\) is a multiple of \(\vec{x}\) (Definition 8.6).''',
+'''A nonzero \(\vec{x}\) is an eigenvector when \(A\vec{x} = \lambda\vec{x}\) for some scalar \(\lambda\) (Definition 8.6).''',
 '''Compute \(A\vec{x}\) and compare it with \(\vec{x}\): which number multiplies \(\vec{x}\)?''',
 ]
 
@@ -102,7 +102,7 @@ hints = [
 example = "eg-similar-shortcut"
 hints = [
 '''Similar matrices have the same eigenvalues (Theorem 8.26). Look for a simpler matrix similar to \(A\).''',
-'''A row operation done by \(E\) on the left, followed by the inverse column operation (\(E^{-1}\) on the right), gives \(EAE^{-1}\), similar to \(A\). Try \(2R_2 + R_3\), then \(-2C_3 + C_2\).''',
+'''A row replacement done by \(E\) on the left, followed by the inverse column operation (\(E^{-1}\) on the right), gives \(EAE^{-1}\), similar to \(A\). Compare rows 2 and 3 of \(A\) for a replacement that makes an entry of the last row 0, and aim for zeros to the left of the diagonal in the last row: then the characteristic polynomial factors at once.''',
 ]
 
 # ------------------------------------------------------------------ quiz
@@ -235,7 +235,7 @@ review = ["thm-similar-same-eigenvalues", "def-similar"]
 id = "mc8-row-reduce"
 topic = "characteristic"
 claim = '''Row reducing \(A\) does not change its eigenvalues.'''
-truth = '''Row operations change eigenvalues. Eigenvalues are kept by similarity, \(EAE^{-1}\), not by \(EA\).'''
+truth = '''Row operations do not in general preserve eigenvalues: \(EA\) is usually not similar to \(A\). Similarity, \(EAE^{-1}\), does preserve them (Theorem 8.26).'''
 counterexample = '''\(\begin{bmatrix} 1 & 2 \\ 2 & 1 \end{bmatrix}\) has eigenvalues \(3, -1\); its reduced form \(I\) has eigenvalue \(1\) only.'''
 refs = ["thm-similar-same-eigenvalues", "eg-similar-shortcut"]
 
@@ -318,13 +318,13 @@ items = [
 [[application]]
 id = "app8-long-run"
 title = '''Predicting the long run'''
-text = '''Populations, Markov chains and many other systems evolve by \(\vec{x}_{k+1} = A\vec{x}_k\). Writing the starting vector in an eigenvector basis turns \(A^k\vec{x}_0\) into a sum of terms \(c_i\lambda_i^k\vec{v}_i\); the largest \(|\lambda_i|\) decides what happens in the long run (Chapter 9).'''
+text = '''Populations, Markov chains and many other systems evolve by \(\vec{x}_{k+1} = A\vec{x}_k\). When \(A\) has a basis of eigenvectors, writing the starting vector in it turns \(A^k\vec{x}_0\) into a sum of terms \(c_i\lambda_i^k\vec{v}_i\). In the long run the terms whose \(|\lambda_i|\) is largest among those with \(c_i \neq 0\) take over. When the largest such \(|\lambda_i|\) belongs to a negative eigenvalue, or to both \(\lambda\) and \(-\lambda\), the vectors can keep alternating in direction instead of settling (Chapter 9).'''
 refs = ["thm-powers-of-diagonalizable", "eg-power-motivation"]
 
 [[application]]
 id = "app8-vibrations"
 title = '''Natural frequencies'''
-text = '''The ways a bridge, a molecule or a guitar string likes to vibrate are eigenvectors, and their frequencies come from eigenvalues (Section 9.5). Engineers compute them to keep machines away from resonance.'''
+text = '''The ways a bridge, a molecule or a guitar string likes to vibrate are eigenvectors of a matrix built from the stiffnesses (and from the masses, when they are not all equal), and their frequencies come from the eigenvalues (Section 9.5). Engineers compute them to keep machines away from resonance.'''
 refs = ["def-eigenvalue", "rem-oscillators-bigger-picture"]
 
 # ---------------------------------------------------------------- styles

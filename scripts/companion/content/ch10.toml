@@ -156,7 +156,7 @@ hints = [
 [[hint]]
 example = "eg-three-sets-r2"
 hints = [
-'''Orthogonal: dot products of different vectors are \(0\). Orthonormal: orthogonal and every vector has length \(1\) (Definition 10.45).''',
+'''Orthogonal: the vectors are nonzero, and every two different ones have dot product \(0\). Orthonormal: orthogonal and every vector has length \(1\) (Definition 10.45).''',
 '''Compute one dot product and two lengths for each set.''',
 ]
 
@@ -429,7 +429,7 @@ question = '''\(\{\vec{w}_1, \vec{w}_2\}\) is an orthogonal basis of \(W\) and \
 choices = ['''\(\vec{b} \cdot \vec{w}_1\)''', '''\(\dfrac{\vec{b} \cdot \vec{w}_1}{\vec{w}_1 \cdot \vec{w}_1}\)''', '''\(\dfrac{\vec{w}_1 \cdot \vec{w}_1}{\vec{b} \cdot \vec{w}_1}\)''', '''found only by row reduction''']
 answer = 1
 feedback = [
-'''Not quite: that is correct only when \(\vec{w}_1\) has length \(1\).''',
+'''Not quite: that formula is guaranteed only when \(\vec{w}_1\) is a unit vector; in general, divide by \(\vec{w}_1 \cdot \vec{w}_1\).''',
 '''Right (Theorem 10.48).''',
 '''Not quite: the fraction is upside down.''',
 '''Not quite: orthogonality makes row reduction unnecessary.''',
@@ -639,13 +639,13 @@ items = [
 [[application]]
 id = "app10-fitting"
 title = '''Fitting models to data'''
-text = '''Every trend line in a spreadsheet, every calibration curve in a lab, and the trend of \(\mathrm{CO_2}\) at Mauna Loa in Section 10.5 is a least-squares solution. The same normal equations fit parabolas, periodic models and models with many variables.'''
+text = '''Many trend lines in spreadsheets, many calibration curves in labs, and the trend of \(\mathrm{CO_2}\) at Mauna Loa in Section 10.5 are least-squares solutions (other fits exist too, for data with outliers or for models that are not linear in their unknowns). The same normal equations fit parabolas, periodic models and models with many variables.'''
 refs = ["eg-least-squares-line-four-points", "eg-least-squares-periodic", "def-normal-equations"]
 
 [[application]]
 id = "app10-numerics"
 title = '''Stable computation'''
-text = '''Orthogonal matrices never stretch vectors, so they do not magnify rounding errors. That is why software solves least-squares problems and finds eigenvalues with \(QR\) factorizations rather than row reduction (Remark 10.94).'''
+text = '''Orthogonal matrices never stretch vectors, so in exact arithmetic they keep the size of any error already in the data, and computed with rounding they add only small new errors. That is why software solves least-squares problems, and finds eigenvalues, with \(QR\) factorizations rather than with row reduction or the normal equations, which can magnify errors when the columns are nearly dependent (Remark 10.94).'''
 refs = ["thm-qr-factorization", "rem-why-qr"]
 
 [[application]]
@@ -669,19 +669,19 @@ topic = "projections"
 section = "sec-orthogonal-bases-projections"
 title = '''The closest point on a line'''
 setup = '''\(W\) is the line through the origin at the angle \(\theta\), and \(\vec{b}\) is a vector of length 1.5 at the angle \(\alpha\). The picture shows \(\vec{b}_{\parallel} = \operatorname{proj}_W \vec{b}\), the orthogonal projection of \(\vec{b}\) onto \(W\).'''
-predict = '''What angle does \(\vec{b} - \vec{b}_{\parallel}\) make with the line \(W\)?'''
+predict = '''Which statement about \(\vec{b} - \vec{b}_{\parallel}\) is always true, whatever \(\vec{b}\) and the line \(W\) are?'''
 choices = [
-'''It depends on \(\vec{b}\)''',
-'''Always \(90^\circ\)''',
-'''Always \(45^\circ\)''',
-'''Always \(0^\circ\): it lies along \(W\)''',
+'''Its direction compared with \(W\) depends on \(\vec{b}\)''',
+'''It is orthogonal to \(W\) (when \(\vec{b}\) lies on \(W\), it is \(\vec{0}\), which is orthogonal to \(W\) too)''',
+'''It makes an angle of \(45^\circ\) with \(W\)''',
+'''It lies along \(W\)''',
 ]
 answer = 1
 feedback = [
-'''Turn \(\vec{b}\) with \(\alpha\) and watch the angle in the readout: it does not change.''',
-'''Right: \(\vec{b} - \vec{b}_{\parallel} = \vec{b}_{\perp}\) is orthogonal to \(W\), whatever \(\vec{b}\) is.''',
-'''Watch the readout as you turn \(\vec{b}\): the angle is \(90^\circ\) every time.''',
-'''If \(\vec{b} - \vec{b}_{\parallel}\) lay along \(W\), then \(\vec{b}\) itself would be on \(W\). The difference points straight away from the line.''',
+'''Turn \(\vec{b}\) with \(\alpha\) and watch the readout: whenever \(\vec{b}\) is off the line, the angle is \(90^\circ\); when \(\vec{b}\) is on the line, the difference is \(\vec{0}\).''',
+'''Right: \(\vec{b} - \vec{b}_{\parallel} = \vec{b}_{\perp}\) is orthogonal to \(W\), whatever \(\vec{b}\) is. When \(\vec{b}\) is off the line it makes a right angle with \(W\); when \(\vec{b}\) is on the line it is \(\vec{0}\), which has no angle but is orthogonal to every vector.''',
+'''Watch the readout as you turn \(\vec{b}\): whenever \(\vec{b}\) is off the line, the angle is \(90^\circ\), not \(45^\circ\).''',
+'''Only when it is \(\vec{0}\), that is, when \(\vec{b}\) itself is on \(W\). Otherwise the difference points straight away from the line.''',
 ]
 picture = "plain"
 params = [
@@ -693,7 +693,7 @@ lines = [{ through = ["cos(t*deg)", "sin(t*deg)"], label = "W" }]
 vectors = [{ at = ["1.5*cos(a*deg)", "1.5*sin(a*deg)"], label = "b", image = "b∥" }]
 show = ["outputs", "residual"]
 explore = '''Turn \(\vec{b}\) with \(\alpha\), and the line with \(\theta\). Watch \(\vec{b}_{\parallel}\), the dashed segment from \(\vec{b}_{\parallel}\) to \(\vec{b}\), and the readouts.'''
-explain = '''With \(\vec{u} = \begin{bmatrix} \cos\theta \\ \sin\theta \end{bmatrix}\), a unit vector along \(W\), the projection is \(\vec{b}_{\parallel} = (\vec{b} \cdot \vec{u})\vec{u}\), and \(\vec{b}_{\perp} = \vec{b} - \vec{b}_{\parallel}\) satisfies \(\vec{b}_{\perp} \cdot \vec{u} = \vec{b} \cdot \vec{u} - (\vec{b} \cdot \vec{u})(\vec{u} \cdot \vec{u}) = 0\): it is orthogonal to \(W\). For any other point \(\vec{w}\) of \(W\), the Pythagorean theorem gives \(\|\vec{b} - \vec{w}\|^2 = \|\vec{b}_{\perp}\|^2 + \|\vec{b}_{\parallel} - \vec{w}\|^2\), so \(\vec{b}_{\parallel}\) is the point of \(W\) closest to \(\vec{b}\). Its matrix is \(\vec{u}\vec{u}^T\).'''
+explain = '''With \(\vec{u} = \begin{bmatrix} \cos\theta \\ \sin\theta \end{bmatrix}\), a unit vector along \(W\), the projection is \(\vec{b}_{\parallel} = (\vec{b} \cdot \vec{u})\vec{u}\), and \(\vec{b}_{\perp} = \vec{b} - \vec{b}_{\parallel}\) satisfies \(\vec{b}_{\perp} \cdot \vec{u} = \vec{b} \cdot \vec{u} - (\vec{b} \cdot \vec{u})(\vec{u} \cdot \vec{u}) = 0\): it is orthogonal to \(W\). (When \(\vec{b}\) is on \(W\), \(\vec{b}_{\parallel} = \vec{b}\) and \(\vec{b}_{\perp} = \vec{0}\): orthogonal to \(W\) as well, though it has no angle with the line.) For any other point \(\vec{w}\) of \(W\), the Pythagorean theorem gives \(\|\vec{b} - \vec{w}\|^2 = \|\vec{b}_{\perp}\|^2 + \|\vec{b}_{\parallel} - \vec{w}\|^2\), so \(\vec{b}_{\parallel}\) is the point of \(W\) closest to \(\vec{b}\). Its matrix is \(\vec{u}\vec{u}^T\).'''
 refs = ["def-orthogonal-projection", "thm-orthogonal-decomposition", "thm-projection-matrix"]
 
 [explore.followup]

@@ -79,8 +79,8 @@ hints = [
 [[hint]]
 example = "eg-combining-scalars"
 hints = [
-'''Look for a common matrix: all three are multiples of the same \(M\).''',
-'''Write the third matrix as \(-3M\), then combine the scalars \(3 - 1 - (-3)\) using Theorem 4.11.''',
+'''Compare the three matrices entry by entry: is each of them a number times one and the same matrix?''',
+'''Write each of the three matrices as a number times that matrix \(M\), then use Theorem 4.11 to combine the three numbers into one before multiplying.''',
 ]
 
 [[hint]]
@@ -198,8 +198,8 @@ hints = [
 [[hint]]
 example = "eg-inverse-of-elementary"
 hints = [
-'''Which row operation made \(G\) from \(I_4\)? Its inverse is the operation that undoes it (Observation 4.62).''',
-'''\(G\) came from \(-3R_1 + R_3\). Undo it by \(+3R_1 + R_3\), applied to \(I_4\).''',
+'''Compare \(G\) with \(I_4\) entry by entry: which single row operation turns \(I_4\) into \(G\)?''',
+'''The inverse of an elementary matrix is the elementary matrix of the operation that undoes its own (Observation 4.62). Find the operation that undoes yours, and apply it to \(I_4\).''',
 ]
 
 [[hint]]
@@ -213,7 +213,7 @@ hints = [
 example = "eg-rotation-three-shears"
 hints = [
 '''Follow Example 4.63, using only replacements: no scaling and no interchange.''',
-'''To make the leading entry \(1\), add \(t\) times row 2 to row 1, with \(t\) chosen so that \(\cos\theta + t\sin\theta = 1\). Each replacement matrix is a shear.''',
+'''To make the leading entry \(1\) without scaling, add \(t\) times row 2 to row 1, with \(t\) chosen so that \(\cos\theta + t\sin\theta = 1\). That needs \(\sin\theta \neq 0\): with \(-\pi < \theta < \pi\), as in the example, it leaves out only \(\theta = 0\), the identity, which needs no shear. Each replacement matrix is a shear.''',
 ]
 
 [[hint]]
@@ -421,7 +421,7 @@ review = ["rem-imt-one-sided", "thm-invertible-matrix-theorem"]
 id = "mc4-commute"
 topic = "matrix-product"
 claim = '''\(AB = BA\) for square matrices of the same size.'''
-truth = '''Matrix multiplication is not commutative; \(AB\) and \(BA\) usually differ, and one may exist without the other.'''
+truth = '''Matrix multiplication is not commutative. For square matrices of the same size both \(AB\) and \(BA\) exist, but they usually differ. (For matrices that are not square, one of the two products may not even be defined.)'''
 counterexample = '''Example 4.19: \(A = \begin{bmatrix} 1 & 0 \\ 2 & -1 \end{bmatrix}\), \(B = \begin{bmatrix} -1 & 1 \\ 0 & 3 \end{bmatrix}\) give \(AB \neq BA\).'''
 refs = ["eg-ab-not-ba", "rem-images-noncommutative"]
 
@@ -429,7 +429,7 @@ refs = ["eg-ab-not-ba", "rem-images-noncommutative"]
 id = "mc4-cancel"
 topic = "matrix-product"
 claim = '''If \(AB = AC\) and \(A \neq 0\), then \(B = C\).'''
-truth = '''Cancellation needs \(A\) to be invertible: then multiply both sides on the left by \(A^{-1}\).'''
+truth = '''Cancellation is not automatic. \(AB = AC\) says \(A(B - C) = 0\): each column of \(B - C\) solves \(A\vec{x} = \vec{0}\). So cancellation works for every \(B\) and \(C\) exactly when \(A\vec{x} = \vec{0}\) has only the solution \(\vec{0}\), that is, when the columns of \(A\) are linearly independent. For a square \(A\) this means \(A\) is invertible (multiply both sides on the left by \(A^{-1}\)); a matrix that is not square can have it too, such as \(A = \begin{bmatrix} 1 \\ 0 \end{bmatrix}\).'''
 counterexample = '''\(A = \begin{bmatrix} 1 & 0 \\ 0 & 0 \end{bmatrix}\), \(B = \begin{bmatrix} 0 & 0 \\ 0 & 1 \end{bmatrix}\), \(C = 0\): \(AB = AC = 0\) but \(B \neq C\).'''
 refs = ["def-inverse", "thm-invertible-matrix-theorem"]
 
@@ -572,19 +572,19 @@ topic = "matrix-product"
 section = "sec-matrix-multiplication"
 title = '''Does the order of two transformations matter?'''
 setup = '''Let \(R = \begin{bmatrix} 0 & -1 \\ 1 & 0 \end{bmatrix}\), the rotation through \(90^\circ\), and \(S = \begin{bmatrix} 1 & k \\ 0 & 1 \end{bmatrix}\), a horizontal shear. Shearing first and then rotating has the matrix \(RS\); rotating first and then shearing has the matrix \(SR\). The slider "order" switches between the two.'''
-predict = '''Do \(RS\) and \(SR\) send the unit square to the same place?'''
+predict = '''Do \(RS\) and \(SR\) send the unit square onto the same set of points?'''
 choices = [
 '''Yes, always: the same two moves are made''',
 '''Only when \(k = 0\), when the shear does nothing''',
 '''Never, whatever \(k\) is''',
-'''Yes, up to a reflection''',
+'''Yes: the corners land on the same four points, only in a different order''',
 ]
 answer = 1
 feedback = [
-'''The same moves in a different order can end in different places: with \(k = 1\), \(RS\vec{e}_2 = \begin{bmatrix} -1 \\ 1 \end{bmatrix}\) but \(SR\vec{e}_2 = \begin{bmatrix} -1 \\ 0 \end{bmatrix}\).''',
-'''Right. \(RS = \begin{bmatrix} 0 & -1 \\ 1 & k \end{bmatrix}\) and \(SR = \begin{bmatrix} k & -1 \\ 1 & 0 \end{bmatrix}\) are equal only when \(k = 0\).''',
+'''The same moves in a different order can end in different places. With \(k = 1\), \(RS\) sends the corner \((1, 1)\) to \((-1, 2)\), at height 2, while every point of the image of \(SR\) has a height between 0 and 1.''',
+'''Right. \(RS = \begin{bmatrix} 0 & -1 \\ 1 & k \end{bmatrix}\) sends \((s, t)\) to \((-t,\ s + kt)\), and \(SR = \begin{bmatrix} k & -1 \\ 1 & 0 \end{bmatrix}\) sends it to \((ks - t,\ s)\). Over the unit square the heights \(s + kt\) fill an interval of length \(1 + |k|\), and the heights \(s\) only the interval from 0 to 1, so the two images differ unless \(k = 0\).''',
 '''With \(k = 0\) the shear is the identity, and \(RS = SR = R\). For every other \(k\) the two orders differ.''',
-'''The two images are not mirror images in general. Compare the matrices: \(RS = \begin{bmatrix} 0 & -1 \\ 1 & k \end{bmatrix}\) and \(SR = \begin{bmatrix} k & -1 \\ 1 & 0 \end{bmatrix}\).''',
+'''Not for \(k \neq 0\). The image of \(SR\) lies between heights 0 and 1 (its points are \((ks - t,\ s)\)), but the image of \(RS\) reaches the height \(1 + k\) when \(k > 0\) (the corner \((1, 1)\) goes to \((-1,\ 1 + k)\)), and goes down to the height \(k\) when \(k < 0\) (the corner \((0, 1)\) goes to \((-1, k)\)). The two images are different sets, so their corners cannot be the same points.''',
 ]
 params = [
   { name = "k", label = "k", min = -2, max = 2, step = 0.5, start = 1 },
@@ -593,7 +593,7 @@ params = [
 matrix = ["o*k", "-1", "1", "(1-o)*k"]
 show = ["matrix", "images"]
 explore = '''Set \(k = 1\) and switch the order between 0 and 1; then try \(k = 0\).'''
-explain = '''Composing matrix transformations multiplies their matrices, with the transformation done first on the right: shearing first and then rotating is \(R(S\vec{x}) = (RS)\vec{x}\). Multiplying out, \(RS = \begin{bmatrix} 0 & -1 \\ 1 & k \end{bmatrix}\) and \(SR = \begin{bmatrix} k & -1 \\ 1 & 0 \end{bmatrix}\): they differ unless \(k = 0\). Matrix multiplication is not commutative: \(AB\) and \(BA\) are usually different, even when both exist.'''
+explain = '''Composing matrix transformations multiplies their matrices, with the transformation done first on the right: shearing first and then rotating is \(R(S\vec{x}) = (RS)\vec{x}\). Multiplying out, \(RS = \begin{bmatrix} 0 & -1 \\ 1 & k \end{bmatrix}\) and \(SR = \begin{bmatrix} k & -1 \\ 1 & 0 \end{bmatrix}\): they differ unless \(k = 0\). The images of the unit square differ too: the image of \(RS\) is made of the points \((-t,\ s + kt)\), whose heights fill an interval of length \(1 + |k|\), while the points \((ks - t,\ s)\) of the image of \(SR\) stay between the heights 0 and 1. (Different matrices can send a set onto the same set, so comparing the matrices alone would not settle this.) Matrix multiplication is not commutative: \(AB\) and \(BA\) are usually different, even when both exist.'''
 refs = ["eg-ab-not-ba", "def-matrix-product", "def-composition"]
 
 [explore.followup]

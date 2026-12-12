@@ -171,10 +171,10 @@ question = '''Adding \(7\) times row 1 to row 3 of a matrix changes its determin
 choices = ['''a factor \(7\)''', '''adding \(7\)''', '''nothing''', '''a factor \(-1\)''']
 answer = 2
 feedback = [
-'''Not quite: only scaling a row multiplies the determinant.''',
+'''Not quite: multiplying a row by 7 would multiply the determinant by 7; adding a multiple of a row does not.''',
 '''Not quite: the determinant does not change.''',
 '''Right: replacements leave the determinant alone (Theorem 6.11).''',
-'''Not quite: only interchanges change the sign.''',
+'''Not quite: an interchange multiplies the determinant by \(-1\); adding a multiple of a row does not.''',
 ]
 review = ["thm-row-ops-determinant"]
 
@@ -228,12 +228,12 @@ review = ["thm-det-product", "cor-det-inverse", "thm-det-transpose"]
 id = "q6-sum"
 topic = "det-rules"
 level = 2
-question = '''Which rule is false in general for \(n \times n\) matrices?'''
+question = '''Which rule is false in general for \(n \times n\) matrices with \(n \ge 2\)?'''
 choices = ['''\(\det(AB) = \det A \det B\)''', '''\(\det(A + B) = \det A + \det B\)''', '''\(\det(A^T) = \det A\)''', '''\(\det(A^{-1}) = 1/\det A\) when \(A\) is invertible''']
 answer = 1
 feedback = [
 '''Not quite: this is Theorem 6.19.''',
-'''Right: \(\det(I + I) = 2^n\), but \(\det I + \det I = 2\).''',
+'''Right: for \(n \ge 2\), \(\det(I + I) = \det(2I) = 2^n\), but \(\det I + \det I = 2\). (For \(1 \times 1\) matrices the determinant is the entry itself, and this rule does hold.)''',
 '''Not quite: this is Theorem 6.21.''',
 '''Not quite: this is Corollary 6.20.''',
 ]
@@ -276,7 +276,7 @@ refs = ["thm-det-scalar-multiple", "eg-det-scalar-multiple"]
 id = "mc6-replacement"
 topic = "det-row-ops"
 claim = '''Every row operation changes the determinant.'''
-truth = '''Adding a multiple of one row to another leaves it unchanged; only interchanges (sign) and scalings (factor) change it.'''
+truth = '''Adding a multiple of one row to another leaves the determinant unchanged. An interchange multiplies it by \(-1\), and multiplying a row by \(k\) multiplies it by \(k\); even then the value can stay the same, for instance when the determinant is 0 or \(k = 1\).'''
 counterexample = '''\(\begin{bmatrix} 1 & 2 \\ 3 & 4 \end{bmatrix}\) and \(\begin{bmatrix} 1 & 2 \\ 0 & -2 \end{bmatrix}\) (after \(-3r_1 + r_2\)) both have determinant \(-2\).'''
 refs = ["thm-row-ops-determinant", "eg-row-ops-on-determinant"]
 
@@ -360,7 +360,7 @@ refs = ["eg-polar-jacobian", "rem-change-of-variables"]
 [[application]]
 id = "app6-orientation"
 title = '''Orientation in graphics and robotics'''
-text = '''The sign of a determinant tells whether a map keeps or reverses orientation. Graphics programs use it to tell the front of a triangle from its back, and robot controllers use a determinant near zero to detect configurations where the arm loses a direction of motion.'''
+text = '''The sign of a determinant tells whether a map keeps or reverses orientation. Graphics programs use it to tell the front of a triangle from its back. Robot controllers watch the matrix that turns the speeds of the joints into the speed of the hand: where it loses rank, the arm loses a direction of motion. For a square matrix that happens exactly when the determinant is 0; how close to 0 a determinant is depends on the units, so nearness to such a configuration is measured in other ways.'''
 refs = ["thm-volume-det", "rem-why-det"]
 
 # ---------------------------------------------------------------- styles
@@ -402,17 +402,17 @@ explain = '''Multiplying a row by \(k\) multiplies the determinant by \(k\), so 
 refs = ["thm-row-ops-determinant", "thm-volume-det", "eg-volume-scaling"]
 
 [explore.followup]
-question = '''For a \(2 \times 2\) matrix \(A\), what is \(\det(3A)\)?'''
+question = '''Which formula holds for every \(2 \times 2\) matrix \(A\)?'''
 choices = [
-'''\(3\det A\)''',
-'''\(6\det A\)''',
-'''\(9\det A\)''',
-'''\(\det A\)''',
+'''\(\det(3A) = 3\det A\)''',
+'''\(\det(3A) = 6\det A\)''',
+'''\(\det(3A) = 9\det A\)''',
+'''\(\det(3A) = \det A\)''',
 ]
 answer = 2
 feedback = [
-'''Not quite: \(3A\) multiplies both rows by 3, and each row contributes a factor of 3.''',
-'''Not quite: the two factors of 3 multiply, they do not add.''',
+'''Not quite: \(3A\) multiplies both rows by 3, and each row contributes a factor of 3. For \(A = I\), \(\det(3I) = 9\), not 3.''',
+'''Not quite: the two factors of 3 multiply, they do not add. For \(A = I\), \(\det(3I) = 9\), not 6.''',
 '''Right: each of the two rows is multiplied by 3, so \(\det(3A) = 3^2\det A\). In general \(\det(kA) = k^n\det A\) for an \(n \times n\) matrix.''',
 '''Not quite: \(3A\) stretches every area by \(3 \times 3 = 9\).''',
 ]

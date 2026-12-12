@@ -99,8 +99,8 @@ hints = [
 [[hint]]
 example = "eg-two-by-two-steady-state-proof"
 hints = [
-'''Write a general \(2 \times 2\) stochastic matrix \(\begin{bmatrix} a & 1 - b \\ 1 - a & b \end{bmatrix}\) and set aside the two non-regular cases.''',
-'''Diagonalize it: one eigenvalue is \(1\), the other is \(a + b - 1\), with absolute value less than \(1\). Then \(T^n = PD^nP^{-1}\) and \(D^n\) has a limit.''',
+'''Write a general \(2 \times 2\) stochastic matrix \(\begin{bmatrix} a & 1 - b \\ 1 - a & b \end{bmatrix}\). A regular one is neither \(\begin{bmatrix} 0 & 1 \\ 1 & 0 \end{bmatrix}\) (\(a + b = 0\)) nor \(I\) (\(a + b = 2\)), so \(0 < a + b < 2\), and that is all the proof uses. (Other stochastic matrices are not regular either, for instance \(a = 1\), \(b = \tfrac{1}{2}\).)''',
+'''Diagonalize it: one eigenvalue is \(1\), the other is \(a + b - 1\), with absolute value less than \(1\). Then \(T^n = PD^nP^{-1}\), \(D^n\) has a limit, and you can apply the limit of \(T^n\) to an initial probability vector \(\begin{bmatrix} p \\ 1 - p \end{bmatrix}\).''',
 ]
 
 [[hint]]
@@ -114,7 +114,7 @@ hints = [
 example = "eg-owls"
 hints = [
 '''Turn the three facts into \(a_{n+1}\) and \(j_{n+1}\) in terms of \(a_n\) and \(j_n\): a \(2 \times 2\) matrix.''',
-'''Find its eigenvalues. The population grows, dies out or levels off according as the largest \(|\lambda|\) is above, below or equal to \(1\).''',
+'''Find the eigenvalues and eigenvectors of the matrix, write the initial population (100 adults and 40 juveniles) as a combination of the eigenvectors, and see what each term \(c_i\lambda_i^n\vec{v}_i\) does as \(n\) grows.''',
 ]
 
 [[hint]]
@@ -217,7 +217,7 @@ feedback = [
 '''Not quite: Example 9.6 has a zero entry and is regular.''',
 '''Right (Definition 9.5, Example 9.6).''',
 '''Not quite: \(\begin{bmatrix} 0 & 1 \\ 1 & 0 \end{bmatrix}\) is not regular (Example 9.7).''',
-'''Not quite: every stochastic matrix has eigenvalue 1, hence a steady state; regularity makes it unique.''',
+'''Not quite: every stochastic matrix has at least one steady state; regularity makes it unique, and makes every starting probability vector approach it (Theorem 9.13).''',
 ]
 review = ["def-regular-matrix", "eg-regular", "eg-not-regular"]
 
@@ -272,13 +272,13 @@ id = "q9-growth"
 topic = "long-run"
 level = 2
 question = '''In \(\vec{x}_{k+1} = A\vec{x}_k\) the eigenvalues of \(A\) are \(0.9\) and \(-0.3\). In the long run \(\vec{x}_k\)'''
-choices = ['''grows without bound''', '''tends to \(\vec{0}\)''', '''oscillates forever''', '''tends to an eigenvector for \(0.9\), keeping its size''']
+choices = ['''grows without bound''', '''tends to \(\vec{0}\)''', '''oscillates without its size tending to \(0\)''', '''tends to an eigenvector for \(0.9\), keeping its size''']
 answer = 1
 feedback = [
 '''Not quite: no eigenvalue has absolute value above \(1\).''',
-'''Right: both \(0.9^k\) and \((-0.3)^k\) tend to \(0\), so every term of \(A^k\vec{x}_0\) does.''',
-'''Not quite: \((-0.3)^k\) alternates in sign but shrinks to \(0\).''',
-'''Not quite: its direction approaches that eigenvector, but its size shrinks like \(0.9^k\).''',
+'''Right: with eigenvectors \(\vec{v}_1\) and \(\vec{v}_2\), \(\vec{x}_k = c_1(0.9)^k\vec{v}_1 + c_2(-0.3)^k\vec{v}_2\), and both terms tend to \(\vec{0}\), whatever \(\vec{x}_0\) is.''',
+'''Not quite: \((-0.3)^k\) alternates in sign, so \(\vec{x}_k\) may keep alternating, but its size shrinks to \(0\).''',
+'''Not quite: its size shrinks to \(0\), like \(0.9^k\) or faster. (Its direction approaches an eigenvector for \(0.9\) only when \(\vec{x}_0\) has a component along one, \(c_1 \neq 0\).)''',
 ]
 review = ["thm-powers-of-diagonalizable", "eg-truck-rental", "eg-owls"]
 
@@ -301,13 +301,13 @@ review = ["eg-pagerank-q5", "eg-pagerank-q6"]
 id = "q9-modes"
 topic = "oscillators"
 level = 2
-question = '''For two coupled carts, the normal modes are'''
-choices = ['''the eigenvectors of the stiffness matrix''', '''the positions at time \(0\)''', '''the eigenvalues of the stiffness matrix''', '''the two carts' masses''']
+question = '''For the two identical carts of Section 9.5, coupled by identical springs, \(\vec{u}\,'' = -\frac{k}{m}A\vec{u}\). The normal modes are'''
+choices = ['''the eigenvectors of \(A\)''', '''the positions at time \(0\)''', '''the eigenvalues of \(A\)''', '''the two carts' masses''']
 answer = 0
 feedback = [
-'''Right: each mode is a shape of motion along an eigenvector; the eigenvalues set the frequencies (Remark 9.34).''',
+'''Right: in a normal mode the carts move along an eigenvector of \(A\), and its eigenvalue \(\lambda\) sets the frequency, \(\omega = \sqrt{k\lambda/m}\) (Remark 9.34).''',
 '''Not quite: starting positions are written in terms of the modes.''',
-'''Not quite: eigenvalues give the frequencies, eigenvectors the shapes.''',
+'''Not quite: the eigenvalues give the frequencies (\(\omega^2 = k\lambda/m\)), the eigenvectors the shapes.''',
 '''Not quite: the modes are shapes of motion.''',
 ]
 review = ["eg-coupled-oscillators-release", "rem-oscillators-bigger-picture"]
@@ -326,7 +326,7 @@ refs = ["def-markov-chain", "def-stochastic-matrix"]
 id = "mc9-any-eigenvector"
 topic = "steady-state"
 claim = '''Any eigenvector for \(\lambda = 1\) is the steady state.'''
-truth = '''The steady state is the eigenvector for \(\lambda = 1\) whose entries are nonnegative and add up to \(1\).'''
+truth = '''A steady state is an eigenvector for \(\lambda = 1\) whose entries are nonnegative and add up to \(1\). Every stochastic matrix has at least one; when \(T\) is regular there is exactly one, found by scaling an eigenvector for \(\lambda = 1\) so that its entries add up to 1 (Theorem 9.14).'''
 counterexample = '''For Alice's lunch, \((1, 4)\) is an eigenvector for \(\lambda = 1\); the steady state is \((1/5, 4/5)\).'''
 refs = ["thm-finding-steady-state", "eg-steady-state-alice"]
 
@@ -375,7 +375,7 @@ needs = [
 [[prerequisite]]
 section = "sec-coupled-oscillators"
 needs = [
-  { id = "def-diagonalizable", why = '''Diagonalizing the stiffness matrix decouples the motion.''' },
+  { id = "def-diagonalizable", why = '''Diagonalizing the matrix \(A\) of the carts decouples the motion.''' },
   { id = "thm-coordinates-unique", why = '''Initial conditions are written in the eigenvector basis.''' },
   { text = '''From calculus and physics: Newton's second law, and that \(\cos(\omega t)\) solves \(u'' = -\omega^2u\).''' },
 ]
@@ -390,7 +390,7 @@ items = [
   { id = "eg-stochastic-eigenvalue-one", text = '''\(1\) is an eigenvalue;''' },
   { id = "eg-stochastic-eigenvalue-bound", text = '''no eigenvalue is larger than \(1\) in absolute value;''' },
   { id = "thm-unique-steady-state", text = '''regularity makes the steady state unique;''' },
-  { id = "eg-two-by-two-steady-state-proof", text = '''and \(T^n\vec{S}_0\) converges to it from any start.''' },
+  { id = "eg-two-by-two-steady-state-proof", text = '''and \(T^n\vec{S}_0\) converges to it from any starting probability vector.''' },
 ]
 
 # ---------------------------------------------------------- applications
@@ -398,7 +398,7 @@ items = [
 [[application]]
 id = "app9-weather-credit"
 title = '''Weather, credit ratings and customer loyalty'''
-text = '''Any process that moves between a few states with fixed probabilities, such as sunny and rainy days, credit ratings of a company, or brands a customer buys, is a Markov chain. Its steady state predicts the long-run share of time spent in each state.'''
+text = '''Processes that move between a few states, such as sunny and rainy days, the credit rating of a company, or the brand a customer buys, are often modelled as Markov chains: the probabilities of the next state depend only on the current state, and stay the same from step to step. When the transition matrix is regular, the chain has a unique steady state, which predicts the long-run share of time spent in each state.'''
 refs = ["def-markov-chain", "thm-finding-steady-state"]
 
 [[application]]
@@ -422,7 +422,7 @@ id = "pe9-markov"
 topic = "steady-state"
 section = "sec-markov-chains"
 title = '''Where does a Markov chain settle?'''
-setup = '''A system has two states. At each step it moves from state 1 to state 2 with probability \(p\), and from state 2 to state 1 with probability \(q\), so the transition matrix is \(T = \begin{bmatrix} 1 - p & q \\ p & 1 - q \end{bmatrix}\) and \(\vec{S}_{k+1} = T\vec{S}_k\). The picture shows \(\vec{S}_0, \vec{S}_1, \ldots, \vec{S}_{12}\), starting from \(\vec{S}_0 = \begin{bmatrix} s \\ 1 - s \end{bmatrix}\).'''
+setup = '''A system has two states. At each step it moves from state 1 to state 2 with probability \(p\), and from state 2 to state 1 with probability \(q\), so the transition matrix is \(T = \begin{bmatrix} 1 - p & q \\ p & 1 - q \end{bmatrix}\) and \(\vec{S}_{k+1} = T\vec{S}_k\). The picture shows \(\vec{S}_0, \vec{S}_1, \ldots, \vec{S}_{12}\), starting from \(\vec{S}_0 = \begin{bmatrix} s \\ 1 - s \end{bmatrix}\). The sliders keep \(0 < p, q < 1\): both run from 0.1 to 0.9.'''
 predict = '''Start with the system surely in state 1 (\(s = 1\)), or surely in state 2 (\(s = 0\)). In the long run, \(\vec{S}_k\)'''
 choices = [
 '''depends on where it started''',
@@ -432,7 +432,7 @@ choices = [
 ]
 answer = 1
 feedback = [
-'''Move \(s\) and keep \(p\) and \(q\) fixed: the path starts in a different place, but ends at the same point.''',
+'''Move \(s\) and keep \(p\) and \(q\) fixed: the path starts in a different place, but heads for the same point.''',
 '''Right. For \(0 < p, q < 1\) every entry of \(T\) is positive, so \(T\) is regular, and every start approaches the same steady state \(\frac{1}{p + q}\begin{bmatrix} q \\ p \end{bmatrix}\).''',
 '''The probabilities settle: each step brings \(\vec{S}_k\) closer to the steady state, and the jumps get smaller.''',
 '''Each \(\vec{S}_k\) is a probability vector: its entries add up to 1, so it can never approach \(\vec{0}\).''',
@@ -449,12 +449,12 @@ name = "T"
 vectors = [{ at = ["s", "1-s"], label = "S", steps = 12 }]
 points = [{ at = ["q/(p+q)", "p/(p+q)"], label = "steady state" }]
 show = ["matrix", "orbit"]
-explore = '''Move \(s\) between 0 and 1 and watch where the path ends. Then change \(p\) and \(q\): where is the steady state now?'''
-explain = '''The steady state is the probability vector \(\vec{S} = \begin{bmatrix} a \\ b \end{bmatrix}\) with \(T\vec{S} = \vec{S}\). Its first entry gives \((1 - p)a + qb = a\), that is \(qb = pa\), and with \(a + b = 1\) this is \(\vec{S} = \frac{1}{p + q}\begin{bmatrix} q \\ p \end{bmatrix}\). Since every entry of \(T\) is positive here, \(T\) is regular, and the steady state is unique; from any start, \(\vec{S}_k\) approaches it. Each step multiplies the distance to it by \(|1 - p - q|\), which is less than 1.'''
+explore = '''Move \(s\) between 0 and 1 and watch where the path is heading. Then change \(p\) and \(q\): where is the steady state now?'''
+explain = '''The steady state is the probability vector \(\vec{S} = \begin{bmatrix} a \\ b \end{bmatrix}\) with \(T\vec{S} = \vec{S}\). Its first entry gives \((1 - p)a + qb = a\), that is \(qb = pa\), and with \(a + b = 1\) this is \(\vec{S} = \frac{1}{p + q}\begin{bmatrix} q \\ p \end{bmatrix}\). Since every entry of \(T\) is positive here, \(T\) is regular, and the steady state is unique; from any starting probability vector, \(\vec{S}_k\) approaches it (the twelve steps in the picture show it getting closer, not necessarily arriving). Each step multiplies the distance to it by \(|1 - p - q|\), which is less than 1.'''
 refs = ["thm-unique-steady-state", "thm-finding-steady-state", "def-regular-matrix"]
 
 [explore.followup]
-question = '''Take \(p = q = 1\): the system always switches state. Starting from \(\vec{S}_0 = \begin{bmatrix} 1 \\ 0 \end{bmatrix}\), what does \(\vec{S}_k\) do?'''
+question = '''Take \(p = q = 1\), outside the range of the sliders: the system always switches state. Starting from \(\vec{S}_0 = \begin{bmatrix} 1 \\ 0 \end{bmatrix}\), what does \(\vec{S}_k\) do?'''
 choices = [
 '''It approaches \(\begin{bmatrix} 1/2 \\ 1/2 \end{bmatrix}\)''',
 '''It alternates between \(\begin{bmatrix} 1 \\ 0 \end{bmatrix}\) and \(\begin{bmatrix} 0 \\ 1 \end{bmatrix}\) forever''',
