@@ -96,6 +96,22 @@ ok(E.testClaim(4, 3, "onto", true).holds, "tall never onto");
 ok(!E.testClaim(3, 3, "both", false).holds, "not every square is both");
 ok(E.testClaim(2, 3, "both", true).holds && !E.testClaim(2, 2, "both", true).holds, "both");
 
+// input problems are InputErrors, not mathematical verdicts
+const throwsInput = (f) => { try { f(); return false; } catch (error) { return error.name === "InputError"; } };
+ok(throwsInput(() => E.parseMatrix("[1 2; 3]")), "ragged matrix is an input error");
+ok(throwsInput(() => E.Q.parse("3/0")), "division by zero in input");
+ok(throwsInput(() => E.makeProblem("matrix-of-T", 5).check({ A: "[1 2; 3" })), "practice: unreadable answer is an input error");
+ok(throwsInput(() => E.checkSteps("[1 2; 3 4]")), "one matrix only");
+
+// naming the operation of a step
+const step = (a, b) => E.describeStep(M(a), M(b));
+ok(step("[0 2; 1 1; 2 4]", "[1 1; 0 2; 2 4]").kind === "interchange", "interchange named");
+ok(/-2r_1 \+ r_3/.test(step("[1 1; 0 2; 2 4]", "[1 1; 0 2; 0 2]").text), "replacement named as in Example 1.35");
+ok(step("[1 2; 0 4]", "[1 2; 0 1]").kind === "scaling", "scaling named");
+ok(step("[1 2 3; 2 1 0; 3 1 1]", "[1 2 3; 0 -3 -6; 0 -5 -8]").kind === "replacements", "two replacements with one pivot row");
+ok(step("[1 2; 3 4]", "[2 4; 0 -2]").kind === "combined", "not a single operation");
+ok(/Step 1: .*replacement/.test(E.checkSteps("[1 2 | 3; 2 1 | 0] -> [1 2 | 3; 0 -3 | -6]").lines.join(" ")), "checkSteps names the step");
+
 // practice problems: the stored answer passes, a wrong one fails
 for (const kind of Object.keys(E.PRACTICE_KINDS)) {
     let good = 0, rejected = 0;
@@ -103,7 +119,9 @@ for (const kind of Object.keys(E.PRACTICE_KINDS)) {
         const p = E.makeProblem(kind, seed * 7919);
         if (p.check(p.answer)[0]) good++;
         const wrong = Object.fromEntries(Object.entries(p.answer).map(([k, v]) => [k, v === "yes" ? "no" : v === "no" ? "yes" : k === "A" && v ? "[9 9; 9 9]" : v ? "9, 9, 9" : "1"]));
-        if (!p.check(wrong)[0]) rejected++;
+        let verdict;
+        try { verdict = p.check(wrong)[0]; } catch (error) { verdict = false; }
+        if (!verdict) rejected++;
     }
     ok(good === 60, `${kind}: stored answers pass (${good}/60)`);
     ok(rejected === 60, `${kind}: wrong answers fail (${rejected}/60)`);

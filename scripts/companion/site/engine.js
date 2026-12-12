@@ -3,6 +3,16 @@
 // of "Test my understanding".  Everything runs in the browser; nothing is
 // sent anywhere.  See scripts/COMPANION.md.  Tested by engine-test.js.
 
+// An answer or a matrix the student typed that cannot be read (a format
+// problem, not a mathematical mistake).  The companion shows the message
+// and does not count the attempt.
+export class InputError extends Error {
+    constructor(message) {
+        super(message);
+        this.name = "InputError";
+    }
+}
+
 // ------------------------------------------------------------- fractions
 
 const babs = (a) => (a < 0n ? -a : a);
@@ -34,6 +44,7 @@ export class Q {
     static parse(s) {
         s = String(s).trim().replace(/−/g, "-");
         let m = s.match(/^([+-]?\d+)\s*\/\s*([+-]?\d+)$/);
+        if (m && BigInt(m[2]) === 0n) throw new InputError(`"${s}" divides by zero.`);
         if (m) return new Q(BigInt(m[1]), BigInt(m[2]));
         m = s.match(/^([+-]?)(\d*)\.(\d+)$/);
         if (m) {
@@ -43,7 +54,7 @@ export class Q {
         }
         m = s.match(/^[+-]?\d+$/);
         if (m) return new Q(BigInt(s));
-        throw new Error(`"${s}" is not a number`);
+        throw new InputError(`"${s}" is not a number`);
     }
     add(b) { b = Q.of(b); return new Q(this.n * b.d + b.n * this.d, this.d * b.d); }
     sub(b) { b = Q.of(b); return new Q(this.n * b.d - b.n * this.d, this.d * b.d); }
@@ -70,7 +81,7 @@ const ZERO = new Q(0n), ONE = new Q(1n);
 // A bar | (augmented matrix) is accepted and remembered as `bar`.
 export function parseMatrix(text) {
     let s = String(text || "").trim();
-    if (!s) throw new Error("The matrix is empty.");
+    if (!s) throw new InputError("The matrix is empty.");
     s = s.replace(/\\\\/g, ";").replace(/\\begin\{[a-z]*\}(\{[^}]*\})?|\\end\{[a-z]*\}|\\left|\\right/g, " ")
          .replace(/\\amp|&/g, " ").replace(/[−–]/g, "-");
     let rows;
@@ -87,20 +98,20 @@ export function parseMatrix(text) {
         if (!r) continue;
         const cells = [];
         const parts = r.split("|");
-        if (parts.length > 2) throw new Error("A row has more than one bar |.");
+        if (parts.length > 2) throw new InputError("A row has more than one bar |.");
         parts.forEach((part, k) => {
             if (k === 1) {
                 if (bar === -1) bar = cells.length;
-                else if (bar !== cells.length) throw new Error("The bar | is not in the same place in every row.");
+                else if (bar !== cells.length) throw new InputError("The bar | is not in the same place in every row.");
             }
             for (const tok of part.split(/[\s,]+/).filter(Boolean)) cells.push(Q.parse(tok));
         });
         out.push(cells);
     }
-    if (!out.length) throw new Error("The matrix is empty.");
+    if (!out.length) throw new InputError("The matrix is empty.");
     const n = out[0].length;
     out.forEach((row, i) => {
-        if (row.length !== n) throw new Error(`Row ${i + 1} has ${row.length} entries; row 1 has ${n}.`);
+        if (row.length !== n) throw new InputError(`Row ${i + 1} has ${row.length} entries; row 1 has ${n}.`);
     });
     out.bar = bar;
     return out;
@@ -109,7 +120,7 @@ export function parseMatrix(text) {
 // A vector: (1, 2, 3)  [1; 2; 3]  1 2 3   (a column, returned as a list)
 export function parseVector(text) {
     const s = String(text || "").trim().replace(/^[[(]|[\])]$/g, "");
-    if (!s) throw new Error("The vector is empty.");
+    if (!s) throw new InputError("The vector is empty.");
     return s.split(/[\s,;]+/).filter(Boolean).map((t) => Q.parse(t));
 }
 
@@ -121,7 +132,7 @@ export function parseSteps(text) {
         try {
             return parseMatrix(b);
         } catch (error) {
-            throw new Error(`Step ${i + 1}: ${error.message}`);
+            throw new InputError(`Step ${i + 1}: ${error.message}`);
         }
     });
 }
@@ -253,7 +264,7 @@ function tokenize(s) {
         const id = s.slice(i).match(/^[A-Za-z]+(_?\d+)?/);
         if (id) { out.push({ t: "id", v: id[0].replace("_", "") }); i += id[0].length; continue; }
         if ("+-*/^()".includes(c)) { out.push({ t: c }); i++; continue; }
-        throw new Error(`I cannot read "${c}" in "${s}".`);
+        throw new InputError(`I cannot read "${c}" in "${s}".`);
     }
     return out;
 }
@@ -295,10 +306,10 @@ function parsePolynomial(text, vars) {
     const take = (t) => (toks[i] && toks[i].t === t ? toks[i++] : null);
     function primary() {
         const tok = toks[i];
-        if (!tok) throw new Error(`"${text}" ends too early.`);
+        if (!tok) throw new InputError(`"${text}" ends too early.`);
         if (take("(")) {
             const e = expr();
-            if (!take(")")) throw new Error(`A parenthesis is not closed in "${text}".`);
+            if (!take(")")) throw new InputError(`A parenthesis is not closed in "${text}".`);
             return e;
         }
         if (tok.t === "num") { i++; return P.const(tok.v); }
@@ -308,18 +319,18 @@ function parsePolynomial(text, vars) {
             if (vars.includes(name)) return P.var(name);
             // "xy" as x times y, when both are variables
             if ([...name].every((ch) => vars.includes(ch))) return [...name].map(P.var).reduce(P.mul);
-            if (/^(sin|cos|tan|exp|ln|log|sqrt|abs)$/.test(name)) throw new Error(`${name} is not a polynomial: such a formula is not linear (and the checker only reads polynomials).`);
-            throw new Error(`"${name}" is not one of the variables ${vars.join(", ")}.`);
+            if (/^(sin|cos|tan|exp|ln|log|sqrt|abs)$/.test(name)) throw new InputError(`${name} is not a polynomial: such a formula is not linear (and the checker only reads polynomials).`);
+            throw new InputError(`"${name}" is not one of the variables ${vars.join(", ")}.`);
         }
-        throw new Error(`I cannot read "${text}".`);
+        throw new InputError(`I cannot read "${text}".`);
     }
     function power() {
         let b = primary();
         while (take("^")) {
             const e = primary();
-            if (!P.isConst(e)) throw new Error("An exponent must be a number.");
+            if (!P.isConst(e)) throw new InputError("An exponent must be a number.");
             const k = P.constValue(e);
-            if (k.d !== 1n || k.n < 0n || k.n > 9n) throw new Error("Exponents must be whole numbers from 0 to 9.");
+            if (k.d !== 1n || k.n < 0n || k.n > 9n) throw new InputError("Exponents must be whole numbers from 0 to 9.");
             let r = P.const(1);
             for (let j = 0n; j < k.n; j++) r = P.mul(r, b);
             b = r;
@@ -337,7 +348,7 @@ function parsePolynomial(text, vars) {
             if (take("*")) { a = P.mul(a, unary()); continue; }
             if (take("/")) {
                 const b = unary();
-                if (!P.isConst(b) || P.constValue(b).isZero()) throw new Error("Only division by a nonzero number is allowed.");
+                if (!P.isConst(b) || P.constValue(b).isZero()) throw new InputError("Only division by a nonzero number is allowed.");
                 a = P.mul(a, P.const(ONE.div(P.constValue(b))));
                 continue;
             }
@@ -355,7 +366,7 @@ function parsePolynomial(text, vars) {
         }
     }
     const e = expr();
-    if (i < toks.length) throw new Error(`I cannot read "${text}".`);
+    if (i < toks.length) throw new InputError(`I cannot read "${text}".`);
     return e;
 }
 
@@ -389,7 +400,7 @@ const STANDARD_ORDER = ["x", "y", "z", "w", "u", "v", "s", "t", "a", "b", "c", "
 
 export function parseTransformation(text) {
     let s = String(text || "").replace(/[−–]/g, "-").replace(/·|×/g, "*").trim();
-    if (!s) throw new Error("Type the formula of T, for example T(x, y) = (x + 2y, x - y).");
+    if (!s) throw new InputError("Type the formula of T, for example T(x, y) = (x + 2y, x - y).");
     let vars = null;
     const head = s.match(/^[A-Za-z]\w*\s*[([]\s*([^)\]]*)[)\]]\s*=\s*(.*)$/s);
     if (head) {
@@ -412,7 +423,7 @@ export function parseTransformation(text) {
         }
         vars = names;
     }
-    if (!vars.length) throw new Error("I found no variables in the formula.");
+    if (!vars.length) throw new InputError("I found no variables in the formula.");
     const polys = parts.map((p) => parsePolynomial(p, vars));
     const problems = [];
     polys.forEach((poly, i) => {
@@ -431,11 +442,61 @@ export function parseTransformation(text) {
 //
 // Each returns { ok, title, lines: [text with \( \) math] }.
 
+// Which elementary row operation (if any) turns B into C.  Returns a short
+// description in the book's notation, such as "\\(-3r_1 + r_2\\)".
+const rowEqual = (u, v) => u.every((x, j) => x.eq(v[j]));
+function multipleOf(u, v) {
+    // k with u = k v, or null (v must have a nonzero entry)
+    const j = v.findIndex((x) => !x.isZero());
+    if (j < 0) return null;
+    const k = u[j].div(v[j]);
+    return u.every((x, t) => x.eq(v[t].mul(k))) ? k : null;
+}
+const coef = (k) => (k.eq(ONE) ? "" : k.eq(ONE.neg()) ? "-" : k.tex());
+export function describeStep(B, C) {
+    const m = B.length;
+    const changed = [];
+    for (let i = 0; i < m; i++) if (!rowEqual(B[i], C[i])) changed.push(i);
+    if (!changed.length) return { kind: "same", text: "no change" };
+    if (changed.length === 2) {
+        const [i, j] = changed;
+        if (rowEqual(C[i], B[j]) && rowEqual(C[j], B[i])) return { kind: "interchange", text: `\\(r_${i + 1} \\leftrightarrow r_${j + 1}\\) (an interchange)` };
+    }
+    // Each changed row is itself plus a multiple of one unchanged row (the
+    // book often writes several such replacements under one arrow).
+    const replacement = (i, allowed) => {
+        const d = C[i].map((x, t) => x.sub(B[i][t]));
+        for (const j of allowed) {
+            if (j === i) continue;
+            const k = multipleOf(d, B[j]);
+            if (k && !k.isZero()) return { j, k };
+        }
+        return null;
+    };
+    if (changed.length === 1) {
+        const i = changed[0];
+        const k = multipleOf(C[i], B[i]);
+        if (k && !k.isZero()) return { kind: "scaling", text: `\\(${coef(k)}r_${i + 1}\\) (a scaling)` };
+        const r = replacement(i, [...Array(m).keys()]);
+        if (r) return { kind: "replacement", text: `\\(${coef(r.k)}r_${r.j + 1} + r_${i + 1}\\) (a replacement)` };
+        return { kind: "combined", text: `row ${i + 1} changed in a way that is not a single elementary operation` };
+    }
+    const unchanged = [...Array(m).keys()].filter((i) => !changed.includes(i));
+    const reps = changed.map((i) => [i, replacement(i, unchanged)]);
+    if (reps.every(([, r]) => r)) return { kind: "replacements", text: `${reps.map(([i, r]) => `\\(${coef(r.k)}r_${r.j + 1} + r_${i + 1}\\)`).join(", ")} (replacements done together, each using a row that does not change)` };
+    return { kind: "combined", text: `${changed.length} rows changed at once, in a way that is not one elementary operation` };
+}
+
+// A row reduction checked step by step.  What is checked is that each
+// matrix is row equivalent to the one before it (no slip in the
+// arithmetic); the operation of each step is named when it is a single
+// elementary operation, and otherwise said not to be one.
 export function checkSteps(text) {
     const steps = parseSteps(text);
-    if (steps.length < 2) throw new Error("Give at least two matrices: the one you started with and your next step(s), separated by blank lines or ->.");
+    if (steps.length < 2) throw new InputError("Give at least two matrices: the one you started with and your next step(s), separated by blank lines or ->.");
     const lines = [];
     const [m, n] = shape(steps[0]);
+    const named = [];
     for (let k = 1; k < steps.length; k++) {
         const [p, q] = shape(steps[k]);
         if (p !== m || q !== n) {
@@ -450,10 +511,13 @@ export function checkSteps(text) {
             if (diff.length === 1) lines.push(`Only the ${ordinal(diff[0])} row changed. If you added a multiple of another row to it, recompute that row entry by entry.`);
             return { ok: false, title: `There is a mistake in step ${k}`, lines };
         }
+        named.push(describeStep(steps[k - 1], steps[k]));
     }
     const last = steps[steps.length - 1];
     const R = rref(steps[0]).R;
     lines.push(steps.length === 2 ? "Your step is row equivalent to the matrix you started with." : `All ${steps.length - 1} steps are right: each is row equivalent to the one before it.`);
+    named.forEach((d, i) => lines.push(`Step ${i + 1}: ${d.text}.`));
+    if (named.some((d) => d.kind === "combined")) lines.push("A step that is not a single elementary operation is still correct when it is row equivalent to the step before; writing one operation per step makes a slip easier to find.");
     if (isRREF(last)) lines.push(`Your last matrix is in reduced row-echelon form${equal(last, R) ? ", and it is the reduced row-echelon form of the matrix you started with" : ""}.`);
     else if (isREF(last)) lines.push(`Your last matrix is in row-echelon form, not yet reduced. The reduced form is \\(${texMatrix(R, steps[0].bar)}\\).`);
     else lines.push(`Your last matrix is not yet in row-echelon form.`);
@@ -500,17 +564,17 @@ export function checkSolution(augText, pText, dirsText) {
     const [, cols] = shape(M);
     const bar = M.bar > 0 ? M.bar : cols - 1;
     const A = M.map((r) => r.slice(0, bar)), b = M.map((r) => r[bar]);
-    if (M.map((r) => r.length - bar).some((k) => k !== 1)) throw new Error("Give the augmented matrix [A | b] with one column after the bar (or the last column is b).");
+    if (M.map((r) => r.length - bar).some((k) => k !== 1)) throw new InputError("Give the augmented matrix [A | b] with one column after the bar (or the last column is b).");
     const n = bar;
     const sol = solve(A, b);
     const lines = [];
     const dirs = String(dirsText || "").trim() ? String(dirsText).split(/\n|;\s*(?=[[(])/).map((t) => t.trim()).filter(Boolean).map(parseVector) : [];
     if (!String(pText || "").trim()) {
         if (!sol.consistent) return { ok: true, title: "The system has no solution", lines: ["Row reduction gives a row \\(\\left[\\,0 \\cdots 0 \\mid d\\,\\right]\\) with \\(d \\neq 0\\) (Remark 1.44). If that is your answer, it is right."] };
-        throw new Error("Give your solution vector (or leave it empty if you think there is no solution).");
+        throw new InputError("Give your solution vector (or leave it empty if you think there is no solution).");
     }
     const p = parseVector(pText);
-    if (p.length !== n) throw new Error(`A solution needs ${n} entries, one for each column of \\(A\\).`);
+    if (p.length !== n) throw new InputError(`A solution needs ${n} entries, one for each column of \\(A\\).`);
     if (!sol.consistent) return { ok: false, title: "This system has no solution", lines: ["Row reduction gives a row \\(\\left[\\,0 \\cdots 0 \\mid d\\,\\right]\\) with \\(d \\neq 0\\), so no vector solves it. Check your row reduction."] };
     const Ap = mulVec(A, p);
     if (!vecEqual(Ap, b)) {
@@ -525,7 +589,7 @@ export function checkSolution(augText, pText, dirsText) {
         return { ok: true, title: "A correct particular solution", lines };
     }
     for (const [i, v] of dirs.entries()) {
-        if (v.length !== n) throw new Error(`Direction ${i + 1} needs ${n} entries.`);
+        if (v.length !== n) throw new InputError(`Direction ${i + 1} needs ${n} entries.`);
         if (!isZeroVec(mulVec(A, v))) return { ok: false, title: "A direction vector is wrong", lines: [...lines, `Direction ${i + 1} is not a solution of \\(A\\vec{x} = \\vec{0}\\): \\(A${texVector(v)} = ${texVector(mulVec(A, v))}\\).`] };
     }
     const rank = rref(dirs.map((v) => v.slice())).rank;
@@ -591,7 +655,7 @@ export function checkEigen(aText, vText, lText) {
     const A = parseMatrix(aText), v = parseVector(vText), l = Q.parse(lText);
     const [m, n] = shape(A);
     if (m !== n) return { ok: false, title: "A must be square", lines: ["Eigenvectors are defined for square matrices."] };
-    if (v.length !== n) throw new Error(`\\(\\vec{v}\\) needs ${n} entries.`);
+    if (v.length !== n) throw new InputError(`\\(\\vec{v}\\) needs ${n} entries.`);
     if (isZeroVec(v)) return { ok: false, title: "Not an eigenvector", lines: ["An eigenvector is nonzero by definition."] };
     const Av = mulVec(A, v), lv = v.map((x) => x.mul(l));
     if (vecEqual(Av, lv)) return { ok: true, title: "Correct", lines: [`\\(A\\vec{v} = ${texVector(Av)} = ${l.tex()}\\,\\vec{v}\\).`] };

@@ -73,10 +73,12 @@ async function findFinal(app, job, query, opts, howMany = 3) {
     return final;
 }
 
+// ok: true (right), false (wrong) or "format" (the input could not be read).
 function outcome(app, ok, title, lines) {
     const { el } = app;
-    const box = el("div", { class: `outcome ${ok ? "good" : "bad"}`, tabindex: "-1" });
-    box.append(el("h3", { class: "math" }, (ok ? "✓ " : "✗ ") + title));
+    const state = ok === "format" ? "format" : ok ? "good" : "bad";
+    const box = el("div", { class: `outcome ${state}`, tabindex: "-1" });
+    box.append(el("h3", { class: "math" }, (state === "format" ? "" : ok ? "\u2713 " : "\u2717 ") + title));
     for (const line of lines || []) box.append(el("p", { class: "math" }, line));
     return box;
 }
@@ -96,7 +98,9 @@ const hint = {
     title: "Give me a hint",
     render(body, app, payload) {
         const { el } = app;
-        const wait = Number(app.params.get("wait") ?? HINT_WAIT);
+        // ?wait=SECONDS shortens the reflection for testing, on a local copy only.
+        const local = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
+        const wait = local && app.params.has("wait") ? Number(app.params.get("wait")) : HINT_WAIT;
         const form = el("form", { class: "query-form", novalidate: true });
         const [box, area] = field(app, "hint-q", "The problem you are working on",
             "The companion finds the worked example closest to your problem and gives two hints, one at a time, with five minutes to think between them. The worked example comes after the hints.", "textarea", 3);
@@ -280,10 +284,13 @@ function concept(app, area, payload) {
     const ask = async () => {
         qbox.textContent = "";
         const q = choose();
-        score.textContent = state.total ? `This session: ${state.right} of ${state.total} right.` : "";
+        score.textContent = state.total ? `This session: ${state.right} of ${state.total} right at the first attempt.` : "";
         if (!q) {
             const again = el("button", { type: "button", class: "small" }, "Start again");
-            again.addEventListener("click", () => { state.asked = []; state.last = null; save(); ask(); });
+            again.addEventListener("click", () => {
+                state.asked = []; state.last = null; state.right = 0; state.total = 0;
+                save(); ask();
+            });
             qbox.append(el("p", {}, `You have answered every question ${sel.value ? "on this topic" : "here"} this session.`), again);
             return;
         }
@@ -296,7 +303,9 @@ function concept(app, area, payload) {
         const feedback = el("div", { class: "feedback", "aria-live": "polite" });
         qbox.append(el("p", { class: "topic-line" }, `${topic ? topic.name : ""} · level ${q.level}`), fs, el("div", { class: "actions" }, check), feedback);
         await app.typeset(qbox);
-        let first = true;
+        // The first attempt is what the history and the session score count;
+        // a right answer after a wrong first attempt is recorded separately.
+        let first = true, missed = false, corrected = false, revealed = false;
         check.addEventListener("click", async () => {
             const chosen = fs.querySelector("input:checked");
             if (!chosen) { app.say("Choose an answer first."); return; }
@@ -309,6 +318,10 @@ function concept(app, area, payload) {
                 state.last = { id: q.id, topic: q.topic, right };
                 save();
                 first = false;
+                missed = !right;
+            } else if (right && missed && !corrected && !revealed) {
+                app.study.recordCorrection(q);
+                corrected = true;
             }
             feedback.textContent = "";
             feedback.append(el("p", { class: `verdict ${right ? "good" : "bad"}` }, right ? "✓ Right." : "✗ Not this one."),
@@ -320,6 +333,7 @@ function concept(app, area, payload) {
                 retry.addEventListener("click", () => { feedback.textContent = ""; chosen.checked = false; fs.querySelector("input").focus(); });
                 const reveal = el("button", { type: "button", class: "small" }, "Show the right answer");
                 reveal.addEventListener("click", async () => {
+                    revealed = true;
                     fs.querySelectorAll("label")[q.answer].classList.add("correct");
                     feedback.append(el("p", { class: "math" }, q.feedback[q.answer]));
                     reveal.remove();
@@ -331,7 +345,8 @@ function concept(app, area, payload) {
             next.addEventListener("click", () => { ask().then(() => { const lg = qbox.querySelector("legend"); if (lg) { lg.setAttribute("tabindex", "-1"); lg.focus(); } }); });
             buttons.append(next);
             feedback.append(buttons);
-            score.textContent = `This session: ${state.right} of ${state.total} right.`;
+            score.textContent = `This session: ${state.right} of ${state.total} right at the first attempt.`;
+            if (corrected && right) feedback.prepend(el("p", { class: "help" }, "Recorded in My study as corrected: right on a later attempt."));
             await app.typeset(feedback);
             app.say(right ? "Right." : "Not this one. See the feedback below.");
         });
@@ -376,21 +391,40 @@ function practice(app, area, payload) {
         const feedback = el("div", { class: "feedback", "aria-live": "polite" });
         const related = app.byId.get(p.related);
         box.append(el("div", { class: "actions" }, check, answer, related ? app.noteLink(related, `A worked example like it (${related.label})`, { class: "small-link" }) : null), feedback);
-        let first = true;
+        // The first attempt that can be read is the one the history counts;
+        // an answer that cannot be read (a format problem) is not counted.
+        let first = true, missed = false, corrected = false, shown = false;
         check.addEventListener("click", async () => {
             const ans = Object.fromEntries(Object.entries(inputs).map(([k, f]) => [k, f()]));
             const missing = p.inputs.filter((i) => !i.optional && !String(ans[i.name] || "").trim());
             if (missing.length) { app.say(`Fill in: ${missing.map((i) => i.label.replace(/[,:(].*/, "")).join("; ")}.`); return; }
             let verdict;
-            try { verdict = p.check(ans); } catch (error) { verdict = [false, error.message]; }
-            if (first) { app.study.recordPractice(p.kind, verdict[0]); first = false; }
+            try {
+                verdict = p.check(ans);
+            } catch (error) {
+                feedback.textContent = "";
+                feedback.append(el("p", { class: "verdict format math" }, `I could not read your answer: ${error.message}`),
+                    el("p", { class: "help" }, "This is about the format, not the mathematics, and it was not counted. Matrices are typed as [1 2; 3 4], vectors as (1, 2), fractions as 3/4."));
+                await app.typeset(feedback);
+                app.say("Your answer could not be read; it was not counted.");
+                return;
+            }
+            if (first) {
+                app.study.recordPractice(p.kind, verdict[0]);
+                first = false;
+                missed = !verdict[0];
+            } else if (verdict[0] && missed && !corrected && !shown) {
+                app.study.recordPracticeCorrection(p.kind);
+                corrected = true;
+            }
             feedback.textContent = "";
             feedback.append(el("p", { class: `verdict ${verdict[0] ? "good" : "bad"} math` }, (verdict[0] ? "✓ " : "✗ ") + verdict[1]));
-            answer.hidden = false;
+            answer.hidden = shown;
             await app.typeset(feedback);
             app.say(verdict[0] ? "Correct." : "Not yet. See the feedback below.");
         });
         answer.addEventListener("click", async () => {
+            shown = true;
             const sol = el("div", { class: "solution" }, el("h3", {}, "Answer"), ...p.solution.map((line) => el("p", { class: "math" }, line)));
             feedback.append(sol);
             answer.hidden = true;
@@ -653,7 +687,7 @@ const connect = {
 const CHECKS = {
     steps: {
         name: "A row reduction, step by step",
-        fields: [["steps", "Your matrices, from the one you started with to your last step", "One matrix per line group, separated by a blank line or <kbd>-&gt;</kbd>. Example: <kbd>[1 2 | 3; 2 1 | 0] -&gt; [1 2 | 3; 0 -3 | -6]</kbd>", 5]],
+        fields: [["steps", "Your matrices, from the one you started with to your last step", "One matrix per line group, separated by a blank line or <kbd>-&gt;</kbd>. Example: <kbd>[1 2 | 3; 2 1 | 0] -&gt; [1 2 | 3; 0 -3 | -6]</kbd>. Each step is checked for row equivalence with the one before (no arithmetic slip); the row operation of each step is named when it is a single one.", 5]],
         run: (E, v) => E.checkSteps(v.steps),
     },
     rref: {
@@ -746,7 +780,7 @@ const check = {
             go.addEventListener("click", async () => {
                 const v = Object.fromEntries(Object.entries(values).map(([k, f]) => [k, f()]));
                 let r;
-                try { r = c.run(E, v); } catch (error) { r = { ok: false, title: "I could not read that", lines: [error.message] }; }
+                try { r = c.run(E, v); } catch (error) { r = { ok: "format", title: "I could not read that", lines: [error.message, "This is about the format of what you typed, not the mathematics."] }; }
                 await show(app, result, outcome(app, r.ok, r.title, r.lines));
                 app.say(r.title + ".");
             });
@@ -827,7 +861,7 @@ const studyMode = {
                 for (const w of weak.slice(0, 4)) {
                     const go = el("button", { type: "button", class: "small" }, "Practice this topic");
                     go.addEventListener("click", () => app.setMode("quiz", { topic: w.topic.key }));
-                    ul.append(el("li", {}, el("p", {}, el("strong", {}, w.topic.name), ` — ${w.stats.wrong} wrong, ${w.stats.right} right`), app.refLinks(w.topic.units.slice(0, 2)), go));
+                    ul.append(el("li", {}, el("p", {}, el("strong", {}, w.topic.name), ` — missed at the first attempt ${w.stats.wrong}, right at the first attempt ${w.stats.right}${w.stats.corrected ? `, corrected later ${w.stats.corrected}` : ""}`), app.refLinks(w.topic.units.slice(0, 2)), go));
                 }
                 rec.append(ul);
             } else {
@@ -838,14 +872,14 @@ const studyMode = {
             const tried = topics.filter((t) => s.quiz[t.key]);
             if (tried.length) {
                 const table = el("table", { class: "progress-table" }, el("caption", {}, "Concept questions by topic"),
-                    el("thead", {}, el("tr", {}, el("th", { scope: "col" }, "Topic"), el("th", { scope: "col" }, "Right"), el("th", { scope: "col" }, "Wrong"))),
-                    el("tbody", {}, ...tried.map((t) => el("tr", {}, el("th", { scope: "row" }, t.name), el("td", {}, String(s.quiz[t.key].right)), el("td", {}, String(s.quiz[t.key].wrong))))));
+                    el("thead", {}, el("tr", {}, el("th", { scope: "col" }, "Topic"), el("th", { scope: "col" }, "Right at first"), el("th", { scope: "col" }, "Missed at first"), el("th", { scope: "col" }, "Corrected later"))),
+                    el("tbody", {}, ...tried.map((t) => el("tr", {}, el("th", { scope: "row" }, t.name), el("td", {}, String(s.quiz[t.key].right)), el("td", {}, String(s.quiz[t.key].wrong)), el("td", {}, String(s.quiz[t.key].corrected || 0))))));
                 body.append(table);
             }
             const practiced = Object.entries(s.practice);
             if (practiced.length) {
                 body.append(el("h3", { class: "results-heading" }, "Practice problems"),
-                    el("ul", {}, ...practiced.map(([k, p]) => el("li", {}, `${app.E.PRACTICE_KINDS[k] || k}: ${p.right} right, ${p.wrong} not yet`))));
+                    el("ul", {}, ...practiced.map(([k, p]) => el("li", {}, `${app.E.PRACTICE_KINDS[k] || k}: ${p.right} right at the first attempt, ${p.wrong} missed${p.corrected ? ` (${p.corrected} corrected later)` : ""}`))));
             }
             const hinted = Object.entries(s.hints).map(([id, level]) => [app.byId.get(id), level]).filter(([u]) => u);
             if (hinted.length) {
