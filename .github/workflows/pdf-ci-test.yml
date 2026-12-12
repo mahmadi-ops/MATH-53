@@ -1,0 +1,75 @@
+# Temporary: find the LaTeX packages that TinyTeX in the CI image lacks for
+# the print builds.  Runs only on pushes to the scratch branch pdf-ci-test;
+# deploys nothing.  The branch is deleted afterwards.
+name: PDF CI test
+on:
+  push:
+    branches: ["pdf-ci-test"]
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    container: pretextbook/pretext-full:1.9
+    steps:
+      - uses: actions/checkout@v4
+      - name: install deps
+        run: pip install -r requirements.txt --break-system-packages
+      - name: environment
+        run: |
+          which tlmgr xelatex || true
+          tlmgr --version || true
+          tlmgr option repository || true
+          fc-list | grep -i -E "pagella|inconsol" | head || true
+          for f in footnotehyper.sty zi4.sty mathpazo.sty Inconsolatazi4-Regular.otf texgyrepagella-regular.otf; do echo "$f -> $(kpsewhich $f)"; done
+      - name: discover missing packages
+        shell: bash
+        run: |
+          set -u
+          year="$(tlmgr --version | sed -n 's/.*version \([0-9]\{4\}\).*/\1/p' | head -1)"
+          echo "TeX Live year: $year"
+          installed=()
+          inst() {
+            out="$(tlmgr install "$@" 2>&1)"; echo "$out" | tail -5
+            if echo "$out" | grep -q -i -E "cross release|is older than remote|newer than"; then
+              echo "switching to the historic repository for $year"
+              tlmgr option repository "https://ftp.math.utah.edu/pub/tex/historic/systems/texlive/$year/tlnet-final"
+              tlmgr install "$@" 2>&1 | tail -5
+            fi
+          }
+          for target in print-student print; do
+            for round in $(seq 1 15); do
+              rm -rf "output/$target"
+              status=0
+              pretext build "$target" --no-generate > "output-$target.log" 2>&1 || status=$?
+              if [ "$status" -eq 0 ] && ! grep -q '^! ' "output-$target.log"; then
+                echo "$target: built in round $round: $(grep '^Output written' output-$target.log | tail -1)"
+                break
+              fi
+              file="$(grep -o -m1 "File \`[^']*' not found" "output-$target.log" | sed "s/File \`\(.*\)' not found/\1/")"
+              font="$(grep -o -m1 'The font "[^"]*"' "output-$target.log" | sed 's/The font "\(.*\)"/\1/')"
+              pkg=""
+              if [ -n "$file" ]; then
+                pkg="$(tlmgr search --global --file "/$file" 2>/dev/null | grep -E '^[A-Za-z0-9._-]+:$' | head -1 | tr -d ':')"
+                echo "round $round: missing file $file -> package '$pkg'"
+              elif [ -n "$font" ]; then
+                case "$font" in
+                  *Inconsolata*) pkg=inconsolata ;;
+                  *Pagella*|*pagella*) pkg=tex-gyre ;;
+                  *) pkg="$(tlmgr search --global --file "/$font" 2>/dev/null | grep -E '^[A-Za-z0-9._-]+:$' | head -1 | tr -d ':')" ;;
+                esac
+                echo "round $round: missing font $font -> package '$pkg'"
+              fi
+              if [ -z "$pkg" ]; then
+                echo "round $round: no package found; last lines:"; grep -n -B2 -A6 '^! ' "output-$target.log" | head -40; tail -30 "output-$target.log"; break
+              fi
+              installed+=("$pkg"); inst "$pkg"
+            done
+          done
+          echo "NEEDED PACKAGES: ${installed[*]:-none}"
+          fc-list | grep -i -E "pagella|inconsol" | head -3 || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pdf-ci-test
+          path: |
+            output-*.log
+            output/print-student/*.pdf
