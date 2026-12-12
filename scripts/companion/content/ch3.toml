@@ -1005,16 +1005,16 @@ explain = '''The shear leaves \(\vec{e}_1\) where it is, so the bottom side of t
 refs = ["eg-horizontal-shear", "eg-vertical-shear"]
 
 [explore.followup]
-question = '''The shear keeps every area. Does it keep every length?'''
+question = '''Take \(k \neq 0\) (for \(k = 0\) the shear is the identity, which keeps everything). The shear keeps every area. Does it keep every length?'''
 choices = [
 '''Yes: a map that keeps areas keeps lengths''',
-'''No: for \(k \neq 0\), \(T(\vec{e}_2) = \begin{bmatrix} k \\ 1 \end{bmatrix}\) is longer than \(\vec{e}_2\)''',
+'''No: \(T(\vec{e}_2) = \begin{bmatrix} k \\ 1 \end{bmatrix}\) is longer than \(\vec{e}_2\)''',
 '''No: it changes the length of every nonzero vector''',
 ]
 answer = 1
 feedback = [
-'''Not quite. \(T(\vec{e}_2) = \begin{bmatrix} k \\ 1 \end{bmatrix}\) has length \(\sqrt{k^2 + 1}\), more than 1 when \(k \neq 0\), although the area stays 1.''',
-'''Right. Keeping areas does not mean keeping lengths: the image of \(\vec{e}_2\) has length \(\sqrt{k^2 + 1}\). A rotation keeps both.''',
+'''Not quite. \(T(\vec{e}_2) = \begin{bmatrix} k \\ 1 \end{bmatrix}\) has length \(\sqrt{k^2 + 1}\), more than 1 since \(k \neq 0\), although the area stays 1.''',
+'''Right. Keeping areas does not mean keeping lengths: for \(k \neq 0\) the image of \(\vec{e}_2\) has length \(\sqrt{k^2 + 1} > 1\). A rotation keeps both.''',
 '''Not quite. Horizontal vectors \(\begin{bmatrix} x \\ 0 \end{bmatrix}\) do not move at all, and some others keep their length too: \(\begin{bmatrix} -k/2 \\ 1 \end{bmatrix}\) goes to \(\begin{bmatrix} k/2 \\ 1 \end{bmatrix}\).''',
 ]
 review = ["eg-horizontal-shear"]
@@ -1055,14 +1055,14 @@ choices = [
 '''\(\theta = 90^\circ\), that is \(\pi/2\)''',
 '''\(\theta = 180^\circ\), that is \(\pi\)''',
 '''\(\theta = 270^\circ\), that is \(3\pi/2\)''',
-'''None: that is a reflection, not a rotation''',
+'''None: sending every vector to its negative is a reflection, not a rotation''',
 ]
 answer = 1
 feedback = [
 '''Not quite. A quarter turn sends \(\vec{e}_1\) to \(\vec{e}_2\), not to \(-\vec{e}_1\).''',
-'''Right. \(R_\pi = \begin{bmatrix} -1 & 0 \\ 0 & -1 \end{bmatrix}\): the reflection through the origin is the half turn.''',
+'''Right. \(R_\pi = \begin{bmatrix} -1 & 0 \\ 0 & -1 \end{bmatrix}\). Sending every \(\vec{x}\) to \(-\vec{x}\) is the reflection through the origin, a central reflection (through a point); in the plane it is the same map as the rotation through \(180^\circ\). A reflection across a line is a different kind of map: it keeps the vectors on the line, flips the plane over, and is never a rotation.''',
 '''Not quite. Three quarter turns send \(\vec{e}_1\) to \(-\vec{e}_2\), not to \(-\vec{e}_1\).''',
-'''It is both: the reflection through the origin is the rotation through \(\pi\), with matrix \(\begin{bmatrix} -1 & 0 \\ 0 & -1 \end{bmatrix}\).''',
+'''It is both. Sending every \(\vec{x}\) to \(-\vec{x}\) is the reflection through the origin, a central reflection (through a point), and in the plane that is exactly the rotation through \(180^\circ\), with matrix \(\begin{bmatrix} -1 & 0 \\ 0 & -1 \end{bmatrix}\). A reflection across a line is different: it keeps the vectors on the line and is never a rotation.''',
 ]
 review = ["eg-reflection-origin", "eg-half-turn-twice"]
 

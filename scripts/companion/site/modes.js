@@ -77,12 +77,13 @@ async function findFinal(app, job, query, opts, howMany = 3) {
     return final;
 }
 
-// ok: true (right), false (wrong) or "format" (the input could not be read).
+// ok: true (right), false (wrong), "format" (the input could not be read)
+// or "info" (nothing to check: a result shown on request, or no answer).
 function outcome(app, ok, title, lines) {
     const { el } = app;
-    const state = ok === "format" ? "format" : ok ? "good" : "bad";
+    const state = ok === "format" || ok === "info" ? ok : ok ? "good" : "bad";
     const box = el("div", { class: `outcome ${state}`, tabindex: "-1" });
-    box.append(el("h3", { class: "math" }, (state === "format" ? "" : ok ? "\u2713 " : "\u2717 ") + title));
+    box.append(el("h3", { class: "math" }, (state === "format" || state === "info" ? "" : ok ? "\u2713 " : "\u2717 ") + title));
     for (const line of lines || []) box.append(el("p", { class: "math" }, line));
     return box;
 }
@@ -269,11 +270,17 @@ function concept(app, area, payload) {
         const pool = app.content.quiz.filter((q) => keys.includes(q.topic));
         const fresh = pool.filter((q) => !state.asked.includes(q.id));
         if (!fresh.length) return null;
-        if (state.last && state.last.right) {
-            const prev = app.content.quiz.find((q) => q.id === state.last.id);
+        // What comes next depends on where the student stands now, not on
+        // the first attempt alone: an answer put right without revealing it
+        // leads to the follow-up, as a right first answer does; an answer
+        // that was revealed, or is still wrong, to an easier question.
+        const last = state.last;
+        const understood = last && (last.now !== undefined ? last.now : last.right) && !last.revealed;
+        if (understood) {
+            const prev = app.content.quiz.find((q) => q.id === last.id);
             if (prev && prev.followup && fresh.some((q) => q.id === prev.followup)) return fresh.find((q) => q.id === prev.followup);
         }
-        if (state.last && !state.last.right) {
+        if (last && !understood) {
             const same = fresh.filter((q) => q.topic === state.last.topic);
             if (same.length) return same.sort((a, b) => a.level - b.level)[0];
         }
@@ -319,13 +326,18 @@ function concept(app, area, payload) {
                 state.total++;
                 if (right) state.right++;
                 state.asked.push(q.id);
-                state.last = { id: q.id, topic: q.topic, right };
+                // first: the first attempt (what the score counts); now: where
+                // the student stands after any correction; revealed: whether
+                // the right answer was shown.
+                state.last = { id: q.id, topic: q.topic, first: right, now: right, revealed: false };
                 save();
                 first = false;
                 missed = !right;
             } else if (right && missed && !corrected && !revealed) {
                 app.study.recordCorrection(q);
                 corrected = true;
+                state.last.now = true;
+                save();
             }
             feedback.textContent = "";
             feedback.append(el("p", { class: `verdict ${right ? "good" : "bad"}` }, right ? "✓ Right." : "✗ Not this one."),
@@ -338,6 +350,10 @@ function concept(app, area, payload) {
                 const reveal = el("button", { type: "button", class: "small" }, "Show the right answer");
                 reveal.addEventListener("click", async () => {
                     revealed = true;
+                    app.study.recordReveal(q);
+                    state.last.revealed = true;
+                    state.last.now = false;
+                    save();
                     fs.querySelectorAll("label")[q.answer].classList.add("correct");
                     feedback.append(el("p", { class: "math" }, q.feedback[q.answer]));
                     reveal.remove();

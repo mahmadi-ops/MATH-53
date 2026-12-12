@@ -44,6 +44,7 @@ export class Q {
     static parse(s) {
         s = String(s).trim().replace(/−/g, "-");
         if (s === "?") throw new InputError("An entry is still empty (the matrix editor shows it as ?).");
+        if (s === "#") throw new InputError("An entry is not one number (the matrix editor marks it in the grid).");
         let m = s.match(/^([+-]?\d+)\s*\/\s*([+-]?\d+)$/);
         if (m && BigInt(m[2]) === 0n) throw new InputError(`"${s}" divides by zero.`);
         if (m) return new Q(BigInt(m[1]), BigInt(m[2]));
@@ -92,24 +93,29 @@ export function parseMatrix(text) {
         s = s.replace(/^\s*[[(]|[\])]\s*$/g, "");
         rows = s.split(/;|\n/);
     }
-    let bar = -1;
+    // An augmented matrix has its bar in every row, in the same place, with
+    // at least one entry on each side; a matrix without one has it in no row.
+    let bar = -1, barred = 0;
     const out = [];
     for (const raw of rows) {
         const r = raw.replace(/[[\]()]/g, " ").trim();
         if (!r) continue;
-        const cells = [];
+        const n = out.length + 1;
         const parts = r.split("|");
-        if (parts.length > 2) throw new InputError("A row has more than one bar |.");
-        parts.forEach((part, k) => {
-            if (k === 1) {
-                if (bar === -1) bar = cells.length;
-                else if (bar !== cells.length) throw new InputError("The bar | is not in the same place in every row.");
-            }
-            for (const tok of part.split(/[\s,]+/).filter(Boolean)) cells.push(Q.parse(tok));
-        });
+        if (parts.length > 2) throw new InputError(`Row ${n} has more than one bar |.`);
+        const tokens = parts.map((part) => part.split(/[\s,]+/).filter(Boolean));
+        if (parts.length === 2) {
+            barred++;
+            if (!tokens[0].length || !tokens[1].length) throw new InputError(`Row ${n}: an augmented matrix needs at least one entry on each side of the bar |.`);
+            if (bar === -1) bar = tokens[0].length;
+            else if (bar !== tokens[0].length) throw new InputError("The bar | is not in the same place in every row.");
+        }
+        const cells = tokens.flat().map((tok) => Q.parse(tok));
+        if (!cells.length) throw new InputError(`Row ${n} has no entries.`);
         out.push(cells);
     }
     if (!out.length) throw new InputError("The matrix is empty.");
+    if (barred && barred !== out.length) throw new InputError("The bar | must be in every row of an augmented matrix (or in none).");
     const n = out[0].length;
     out.forEach((row, i) => {
         if (row.length !== n) throw new InputError(`Row ${i + 1} has ${row.length} entries; row 1 has ${n}.`);
@@ -501,6 +507,10 @@ export function checkSteps(text) {
     const [m, n] = shape(steps[0]);
     const named = [];
     for (let k = 1; k < steps.length; k++) {
+        if (steps[k].bar !== steps[0].bar) {
+            const where = (b) => (b < 0 ? "no bar" : `the bar | before column ${b + 1}`);
+            return { ok: false, title: `Step ${k} ${steps[k].bar < 0 ? "drops the bar" : steps[0].bar < 0 ? "adds a bar" : "moves the bar"}`, lines: [`The matrix you started with has ${where(steps[0].bar)}; step ${k} has ${where(steps[k].bar)}. Row operations never move the bar of an augmented matrix: it separates the coefficients from the right-hand sides, so keep it in the same place in every step.`] };
+        }
         const [p, q] = shape(steps[k]);
         if (p !== m || q !== n) {
             return { ok: false, title: `Step ${k} has the wrong size`, lines: [`It is ${p} × ${q}; the matrix you started with is ${m} × ${n}. Row operations never change the size.`] };
@@ -537,6 +547,7 @@ export function checkRref(aText, rText) {
     const A = parseMatrix(aText), R = parseMatrix(rText);
     const truth = rref(A).R;
     if (shape(A).join() !== shape(R).join()) return { ok: false, title: "Your matrix has the wrong size", lines: [`\\(A\\) is ${shape(A).join(" × ")}; your answer is ${shape(R).join(" × ")}.`] };
+    if (A.bar !== R.bar) return { ok: false, title: "Keep the bar where it is", lines: [A.bar < 0 ? "\\(A\\) has no bar, so its reduced form has none either." : `\\(A\\) is augmented, with the bar before column ${A.bar + 1}; its reduced form keeps the bar in the same place.`] };
     if (equal(R, truth)) return { ok: true, title: "Correct", lines: [`\\(${texMatrix(R, A.bar)}\\) is the reduced row-echelon form of \\(A\\).`] };
     const lines = [];
     if (!isREF(R)) lines.push("Your matrix is not in row-echelon form: the leading entries must move to the right as you go down, with zero rows at the bottom.");
@@ -610,7 +621,7 @@ export function checkMatrixOfT(formula, mText) {
     }
     const truth = T.matrix;
     lines.push(`With the variables in the order ${T.vars.join(", ")}: \\(T(\\vec{e}_1), \\ldots\\) are the columns.`);
-    if (!String(mText || "").trim()) return { ok: true, title: "The matrix of T", lines: [...lines, `\\(A = ${texMatrix(truth)}\\).`] };
+    if (!String(mText || "").trim()) return { ok: "info", title: "The matrix of T (you gave no answer, so nothing was checked)", lines: [...lines, `\\(A = ${texMatrix(truth)}\\).`] };
     const M = parseMatrix(mText);
     if (equal(M, truth)) return { ok: true, title: "Correct", lines: [`\\(${texMatrix(M)}\\vec{x}\\) gives back your formula for every \\(\\vec{x}\\).`] };
     const [m, n] = shape(truth);
@@ -636,6 +647,11 @@ export function analyze(A) {
 
 export function checkOneToOneOnto(aText, claimOneToOne, claimOnto) {
     const A = parseMatrix(aText);
+    const asked = (c) => c !== null && c !== undefined;
+    // Nothing to check without an answer, and the analysis would give it away.
+    if (!asked(claimOneToOne) && !asked(claimOnto)) {
+        return { ok: "info", title: "Answer at least one of the two questions", lines: ["Choose Yes or No for one-to-one, for onto, or for both, then check.", "To see the properties of \\(T\\) described without answering, use Explore your own matrix in Help me visualize."] };
+    }
     const a = analyze(A);
     const lines = [];
     let ok = true;

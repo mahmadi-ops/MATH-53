@@ -7,20 +7,27 @@
 //   new            not started: no answer on the topic yet
 //   review         review next: missed more than answered, or the latest
 //                  answer was missed (and not put right)
-//   developing     answered, but not yet shown on a harder question, or not
-//                  often enough
-//   demonstrated   enough right first attempts, a harder one among them,
-//                  and the latest answer right
+//   developing     answered, but not yet right on enough different questions
+//                  and problems, or not yet on a harder one
+//   demonstrated   right at the first attempt on several different questions
+//                  or problems (three, or all there are when a topic has
+//                  fewer), a harder one among them, and the latest answer
+//                  right.  It is "kept" when right first attempts on
+//                  different items are at least a week apart; until then it
+//                  is shown as recent.
 //
-// The evidence: concept questions and the follow-ups of Predict–Explore–
-// Explain (first attempts, with their level) and practice problems (mapped
-// to topics by `practice` in content/chN.toml).  A right first attempt
-// counts 1 (1.5 for a harder, level 2, question); a missed first attempt
-// counts -1 (-0.75 for a harder one); putting a missed answer right later
-// counts +0.5.  Each answer is weighted by its age: full weight today, half
-// after 21 days, never below 0.35.  Predictions are guesses and never count.
+// The evidence is a set of items, each counted once: a concept question or
+// a follow-up of Predict–Explore–Explain (by its id, however often it is
+// asked again: a repeat can be a remembered answer), or one practice problem
+// (each is made up at random, so each is a new item).  An item counts by its
+// first attempt: right +1 (+1.5 for a harder, level 2, question), missed −1
+// (−0.75 for a harder one); a missed item answered right later counts +0.5,
+// unless its right answer was revealed.  Each is weighted by its age: full
+// weight today, half after 21 days, never below 0.35.  Predictions and hints
+// never count.
 
 export const HALF_LIFE_DAYS = 21;
+export const KEPT_DAYS = 7;
 const FLOOR = 0.35;
 const DAY = 864e5;
 export const STATES = {
@@ -35,9 +42,22 @@ export function weight(t, now) {
     return Math.max(FLOOR, Math.pow(0.5, Math.max(0, now - t) / DAY / HALF_LIFE_DAYS));
 }
 
-const points = (it) => (it.right ? (it.level >= 2 ? 1.5 : 1) : -(it.level >= 2 ? 0.75 : 1)) + (it.corrected ? 0.5 : 0);
+const base = (it) => (it.right ? (it.level >= 2 ? 1.5 : 1) : -(it.level >= 2 ? 0.75 : 1));
 
-// The answers of each topic, oldest first.  `content` is content.json
+// An item: { kind, id, level, right (its first attempt), t (then),
+// corrected (put right later, without a reveal), tCorrected, latestRight
+// (where it stands after its latest answer), tLatest, repeats (times it was
+// asked again), revealed }.
+function newItem(kind, id, level, right, t) {
+    return { kind, id, level, right, t, corrected: false, tCorrected: 0, latestRight: right, tLatest: t, repeats: 0, revealed: false };
+}
+function later(it, right, t) {
+    it.latestRight = right;
+    it.tLatest = Math.max(it.tLatest, t);
+    if (right && !it.right && !it.revealed && !it.corrected) { it.corrected = true; it.tCorrected = t; }
+}
+
+// The items of each topic, oldest first.  `content` is content.json
 // (topics, quiz, explore); `s` is the study history (study.load()).
 export function answersByTopic(s, content) {
     const byTopic = new Map(content.topics.map((t) => [t.key, []]));
@@ -45,78 +65,114 @@ export function answersByTopic(s, content) {
     const followTopic = new Map((content.explore || []).map((a) => [`${a.id}:followup`, a.topic]));
     const practiceTopics = (kind, family) => content.topics.filter((t) => (t.practice || []).some((p) => p === kind || (family && p === `${kind}/${family}`))).map((t) => t.key);
     const add = (topic, it) => { if (byTopic.has(topic)) byTopic.get(topic).push(it); };
-    const logged = new Set();
+    const questions = new Map();   // id -> its item (one per question)
     const loggedPractice = {};
-    const open = new Map();   // the last missed first attempt of a question or practice kind, to mark when it is put right
+    const lastPractice = new Map();   // kind/family -> the items of its latest problem
     for (const e of s.log || []) {
+        const t = e.t || 0;
         if (e.q) {
-            logged.add(e.q);
-            const key = `q:${e.q}`;
-            if (e.c) { for (const it of open.get(key) || []) it.corrected = true; open.delete(key); continue; }
-            const it = { kind: "question", id: e.q, level: e.lv || 1, right: !!e.r, corrected: false, t: e.t || 0 };
-            add(e.topic, it);
-            if (!it.right) open.set(key, [it]);
+            let it = questions.get(e.q);
+            if (e.rv) { if (it) { it.revealed = true; it.latestRight = false; it.tLatest = Math.max(it.tLatest, t); } continue; }
+            if (e.c) { if (it) later(it, true, t); continue; }
+            if (!it) {
+                it = newItem("question", e.q, e.lv || 1, !!e.r, t);
+                questions.set(e.q, it);
+                add(e.topic, it);
+            } else {
+                // Asked again: not new evidence, but it says where the student stands now.
+                it.repeats++;
+                later(it, !!e.r, t);
+            }
         } else if (e.p) {
-            const key = `p:${e.p}/${e.f || ""}`;
-            if (e.c) { for (const it of open.get(key) || []) it.corrected = true; open.delete(key); continue; }
+            const key = `${e.p}/${e.f || ""}`;
+            if (e.c) { for (const it of lastPractice.get(key) || []) later(it, true, t); continue; }
             const c = (loggedPractice[e.p] = loggedPractice[e.p] || { right: 0, wrong: 0 });
             if (e.r) c.right++; else c.wrong++;
             // One practice problem can be evidence for more than one topic.
             const copies = practiceTopics(e.p, e.f).map((topic) => {
-                const it = { kind: "practice", id: e.p, level: 1, right: !!e.r, corrected: false, t: e.t || 0 };
+                const it = newItem("practice", e.p, 1, !!e.r, t);
                 add(topic, it);
                 return it;
             });
-            if (!e.r) open.set(key, copies);
+            lastPractice.set(key, copies);
         }
     }
-    // Answers recorded before the log existed: what the totals hold beyond
+    // Answers recorded before the log existed: what the history holds beyond
     // the log, dated by the topic's last answer (or as old).
     for (const [id, status] of Object.entries(s.answered || {})) {
-        if (logged.has(id)) continue;
+        if (questions.has(id)) continue;
         const q = quizById.get(id);
         const topic = q ? q.topic : followTopic.get(id);
         if (!topic) continue;
         const t = (s.quiz && s.quiz[topic] && s.quiz[topic].last) || 0;
-        add(topic, { kind: "question", id, level: q ? q.level : 2, right: status === 1, corrected: status === 2, t, old: true });
+        const it = newItem("question", id, q ? q.level : 2, status === 1, t);
+        it.old = true;
+        if (status === 2 || (s.current && s.current[id] === 1 && status === 0)) later(it, true, t);
+        if (s.revealed && s.revealed[id]) it.revealed = true;
+        add(topic, it);
     }
     for (const [kind, p] of Object.entries(s.practice || {})) {
         const c = loggedPractice[kind] || { right: 0, wrong: 0 };
         const extra = [[true, Math.max(0, p.right - c.right)], [false, Math.max(0, p.wrong - c.wrong)]];
-        for (const [right, n] of extra) for (let i = 0; i < n; i++) for (const topic of practiceTopics(kind)) add(topic, { kind: "practice", id: kind, level: 1, right, corrected: false, t: 0, old: true });
+        for (const [right, n] of extra) for (let i = 0; i < n; i++) for (const topic of practiceTopics(kind)) add(topic, Object.assign(newItem("practice", kind, 1, right, 0), { old: true }));
     }
     for (const list of byTopic.values()) list.sort((a, b) => a.t - b.t);
     return byTopic;
 }
 
-// The state of one topic from its answers.
-export function topicState(topic, answers, content, now = Date.now()) {
+// How many different items a topic offers: its concept questions and
+// follow-ups, and without limit if it has practice problems.
+function itemsAvailable(topic, content) {
+    const questions = (content.quiz || []).filter((q) => q.topic === topic.key).length + (content.explore || []).filter((a) => a.topic === topic.key).length;
+    return (topic.practice || []).length ? Infinity : questions;
+}
+
+// The state of one topic from its items.
+export function topicState(topic, items, content, now = Date.now()) {
     const hasHarder = (content.quiz || []).some((q) => q.topic === topic.key && q.level >= 2) || (content.explore || []).some((a) => a.topic === topic.key);
-    const n = answers.length;
+    const need = Math.max(1, Math.min(3, itemsAvailable(topic, content)));
+    const n = items.length;
+    const rightItems = items.filter((a) => a.right);
     const facts = {
         n,
-        right: answers.filter((a) => a.right).length,
-        harderRight: answers.filter((a) => a.right && a.level >= 2).length,
-        missed: answers.filter((a) => !a.right).length,
-        corrected: answers.filter((a) => a.corrected).length,
-        practice: answers.filter((a) => a.kind === "practice").length,
-        last: n ? Math.max(...answers.map((a) => a.t)) : 0,
+        need,
+        right: rightItems.length,
+        harderRight: rightItems.filter((a) => a.level >= 2).length,
+        missed: items.filter((a) => !a.right).length,
+        corrected: items.filter((a) => a.corrected).length,
+        practice: items.filter((a) => a.kind === "practice").length,
+        repeats: items.reduce((k, a) => k + (a.repeats || 0), 0),
+        last: n ? Math.max(...items.map((a) => a.tLatest || a.t)) : 0,
     };
-    if (!n) return { state: "new", net: 0, facts };
-    const net = answers.reduce((sum, a) => sum + weight(a.t, now) * points(a), 0);
-    const rawNet = answers.reduce((sum, a) => sum + points(a), 0);
-    const latest = answers[n - 1];
-    const latestMissed = !latest.right && !latest.corrected;
-    const demonstratedBy = (score) => score >= 2.5 && (facts.harderRight > 0 || !hasHarder) && latest.right;
+    if (!n) return { state: "new", net: 0, facts, notes: [] };
+    const score = (w) => items.reduce((sum, a) => sum + w(a.t) * base(a) + (a.corrected ? w(a.tCorrected) * 0.5 : 0), 0);
+    const net = score((t) => weight(t, now));
+    const rawNet = score(() => 1);
+    const latest = items.reduce((x, a) => ((a.tLatest || a.t) >= (x.tLatest || x.t) ? a : x));
+    const latestMissed = !latest.latestRight;
+    const enough = facts.right >= need;
+    const harderOk = facts.harderRight > 0 || !hasHarder;
+    const demonstratedBy = (sc) => sc >= 2.5 && enough && harderOk && !latestMissed;
     let state;
     if (facts.missed > 0 && (net <= 0.5 || latestMissed)) state = "review";
+    else if (latestMissed) state = "review";
     else if (demonstratedBy(net)) state = "demonstrated";
     else state = "developing";
+    // Kept: right first attempts on different items at least a week apart.
+    const times = rightItems.map((a) => a.t).filter(Boolean);
+    const span = times.length >= 2 ? Math.max(...times) - Math.min(...times) : 0;
+    facts.keptDays = span >= KEPT_DAYS * DAY ? Math.floor(span / DAY) : 0;
     const notes = [];
-    if (state === "developing" && demonstratedBy(rawNet)) notes.push("shown before, but a while ago: worth checking again");
-    else if (state === "developing" && !facts.harderRight && hasHarder) notes.push("next: a harder question");
-    const lastTwo = answers.slice(-2);
-    if (facts.missed > 0 && lastTwo.length === 2 && lastTwo.every((a) => a.right) && answers.slice(0, -2).some((a) => !a.right)) notes.push("improving: the last two answers were right");
+    if (state === "demonstrated") {
+        notes.push(facts.keptDays ? `kept: right again on a new question ${facts.keptDays} days after the first` : "shown recently: a new question on it a week from now will show that it has stayed");
+    } else if (state === "developing") {
+        if (demonstratedBy(rawNet)) notes.push("shown before, but a while ago: worth checking again");
+        else if (!harderOk) notes.push("next: a harder question");
+        else if (!enough) notes.push(`next: ${need - facts.right} more ${need - facts.right === 1 ? "question or problem" : "questions or problems"} on it, different from the ones answered`);
+    }
+    const order = items.slice().sort((a, b) => a.t - b.t);
+    const lastTwo = order.slice(-2);
+    if (facts.missed > 0 && lastTwo.length === 2 && lastTwo.every((a) => a.right) && order.slice(0, -2).some((a) => !a.right)) notes.push("improving: the last two new answers were right");
     return { state, net, facts, notes };
 }
 
@@ -137,9 +193,11 @@ export function evidenceText(r, now = Date.now()) {
     const parts = [];
     if (f.right) parts.push(`${f.right} right at the first attempt${f.harderRight ? ` (${f.harderRight} on a harder question)` : ""}`);
     if (f.missed) parts.push(`${f.missed} missed at the first attempt${f.corrected ? `, ${f.corrected === f.missed ? (f.missed === 1 ? "and" : f.missed === 2 ? "both" : "all") : `${f.corrected} of them`} put right later` : ""}`);
-    let text = `${f.n} ${f.n === 1 ? "answer" : "answers"}: ${parts.join("; ")}`;
+    let text = `${f.n} different ${f.n === 1 ? "question or problem" : "questions and problems"}: ${parts.join("; ")}`;
     if (f.practice) text += f.practice === f.n ? (f.n === 1 ? " (a practice problem)" : " (practice problems)") : `; ${f.practice === 1 ? "one of them a practice problem" : `${f.practice} of them practice problems`}`;
-    return `${text}. Last answered ${ago(f.last, now)}.`;
+    text += `. Last answered ${ago(f.last, now)}.`;
+    if (f.repeats) text += ` (${f.repeats === 1 ? "A question answered again counts" : "Questions answered again count"} once.)`;
+    return text;
 }
 
 // The map: every topic with its state, and the suggested next step.

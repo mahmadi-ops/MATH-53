@@ -481,6 +481,7 @@ function followUp(app, act) {
             const reveal = el("button", { type: "button", class: "small" }, "Show the right answer");
             reveal.addEventListener("click", async () => {
                 revealed = true;
+                app.study.recordReveal(q);
                 fs.querySelectorAll("label")[f.answer].classList.add("correct");
                 feedback.append(el("p", { class: "math" }, f.feedback[f.answer]));
                 reveal.remove();

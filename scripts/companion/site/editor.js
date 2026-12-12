@@ -12,10 +12,27 @@
 
 const MAX = 6;
 
-// What a cell contributes to the text: separators would split it into
-// several entries, so they are dropped; an empty cell is written as "?",
-// which the engine reports as an entry still to fill in.
-const clean = (s) => String(s || "").replace(/[\s,;|[\]()]/g, "").replace(/[−–]/g, "-");
+// What a cell contributes to the text.  Only harmless formatting is tidied:
+// spaces at the ends, spaces around a fraction bar ("3 / 4" is 3/4) and a
+// typographic minus.  A cell with anything that would split it into several
+// entries (a space, a comma, a semicolon, a bar, a bracket) is never turned
+// into another number ("1 2" is not 12, "1,5" is not 15): it is marked in
+// the grid and written "#", which the engine reports as an entry that is
+// not one number.  An empty cell is written "?", an entry still to fill in.
+const tidy = (s) => String(s || "").trim().replace(/[−–]/g, "-").replace(/\s*\/\s*/g, "/");
+const SPLITS = /[\s,;|[\]()]/;
+export function cellText(s) {
+    const t = tidy(s);
+    if (!t) return "";
+    return SPLITS.test(t) ? "#" : t;
+}
+// Why a cell cannot be read, or "" if it can.
+export function cellProblem(s, parse) {
+    const t = tidy(s);
+    if (!t) return "";
+    if (SPLITS.test(t)) return `“${t}” is not one number: one entry per cell${/^\d+,\d+$/.test(t) ? " (for a decimal, use a point: " + t.replace(",", ".") + ")" : ""}`;
+    try { parse(t); return ""; } catch (error) { return `“${t}” is not a number (type fractions as 3/4)`; }
+}
 
 // options:
 //   steps     several matrices (a row reduction), written "A -> B -> C"
@@ -62,21 +79,18 @@ export function matrixEditor(app, input, opts = {}) {
     // ------------------------------------------------------------ writing
     const status = el("p", { class: "editor-status", id: `${uid}-status` });
     const textOf = () => {
-        if (state.mats.every((m) => m.every((row) => row.every((c) => !clean(c))))) return "";
-        const one = (m) => "[" + m.map((row) => row.map((c, j) => (state.bar && j === state.cols - 1 ? "| " : "") + (clean(c) || "?")).join(" ")).join("; ") + "]";
+        if (state.mats.every((m) => m.every((row) => row.every((c) => !tidy(c))))) return "";
+        const one = (m) => "[" + m.map((row) => row.map((c, j) => (state.bar && j === state.cols - 1 ? "| " : "") + (cellText(c) || "?")).join(" ")).join("; ") + "]";
         return state.mats.map(one).join(" ->\n");
     };
     const check = () => {
         let empty = 0, firstBad = null;
         panel.querySelectorAll("input.cell").forEach((cell) => {
-            const v = clean(cell.value);
-            let bad = false;
-            if (!v) empty++;
-            else {
-                try { E.Q.parse(v); } catch (error) { bad = true; if (!firstBad) firstBad = `${cell.getAttribute("aria-label")}: “${v}” is not a number (type fractions as 3/4).`; }
-            }
-            cell.setAttribute("aria-invalid", String(bad));
-            if (bad) cell.setAttribute("aria-describedby", status.id); else cell.removeAttribute("aria-describedby");
+            const problem = cellProblem(cell.value, (t) => E.Q.parse(t));
+            if (!tidy(cell.value)) empty++;
+            if (problem && !firstBad) firstBad = `${cell.getAttribute("aria-label")}: ${problem}.`;
+            cell.setAttribute("aria-invalid", String(!!problem));
+            if (problem) cell.setAttribute("aria-describedby", status.id); else cell.removeAttribute("aria-describedby");
         });
         const total = panel.querySelectorAll("input.cell").length;
         status.textContent = firstBad || (empty === total ? "Type the entries: Enter and the arrow keys move from one to the next."
@@ -207,7 +221,7 @@ export function matrixEditor(app, input, opts = {}) {
     // A grid that is still empty takes the size of the matrix it follows.
     if (opts.follow) {
         opts.follow.addEventListener("input", () => {
-            if (!state || !state.mats.every((m) => m.every((row) => row.every((c) => !clean(c))))) return;
+            if (!state || !state.mats.every((m) => m.every((row) => row.every((c) => !tidy(c))))) return;
             const other = (() => { try { return E.parseMatrix(opts.follow.value); } catch (error) { return null; } })();
             if (!other) return;
             const [r, c] = E.shape(other);

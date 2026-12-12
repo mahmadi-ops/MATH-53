@@ -254,6 +254,7 @@ def main():
         # The exact arithmetic behind the checks and practice problems must
         # pass its tests before it is published.
         subprocess.run(["node", str(HERE / "engine-test.js")], check=True, stdout=subprocess.DEVNULL)
+        subprocess.run([sys.executable, str(HERE / "content-test.py")], check=True, stdout=subprocess.DEVNULL)
         ensure_node_modules()
         with tempfile.TemporaryDirectory() as tmp:
             units_path = Path(tmp) / "units.json"
