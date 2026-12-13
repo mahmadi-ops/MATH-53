@@ -101,7 +101,7 @@ function readVectors(text, name, count, n) {
 function readBasis(text, name) {
     filled(text, name);
     const ps = polynomialsIn(text, "x", 2);
-    if (ps.length !== 3) throw new InputError(`${name} should be three polynomials, separated by commas (a basis of P2 has three); I read ${ps.length}.`);
+    if (ps.length !== 3) throw new InputError(`${name} should be three polynomials, separated by commas (a basis of \\(\\mathbb{P}_2\\) has three); I read ${ps.length}.`);
     return ps;
 }
 
@@ -167,11 +167,11 @@ export const CONSTRUCT = {
     // ------------------------------------------------------------ Chapter 2
     "cx2-pairwise": {
         fields: [
-            vectorField("u", "The vector u", 3), vectorField("v", "The vector v", 3), vectorField("w", "The vector w", 3),
-            vectorField("c", "Your weights (c1, c2, c3) with c1 u + c2 v + c3 w = 0", 3, { help: "Three numbers, not all zero; fractions like <kbd>3/4</kbd> are fine." }),
+            vectorField("u", "The vector \\(\\vec{u}\\)", 3), vectorField("v", "The vector \\(\\vec{v}\\)", 3), vectorField("w", "The vector \\(\\vec{w}\\)", 3),
+            vectorField("c", "Your weights \\((c_1, c_2, c_3)\\) with \\(c_1\\vec{u} + c_2\\vec{v} + c_3\\vec{w} = \\vec{0}\\)", 3, { help: "Three numbers, not all zero; fractions like <kbd>3/4</kbd> are fine." }),
         ],
         check(v) {
-            const vs = [readVector(v.u, "The vector u", 3), readVector(v.v, "The vector v", 3), readVector(v.w, "The vector w", 3)];
+            const vs = [readVector(v.u, "The vector \\(\\vec{u}\\)", 3), readVector(v.v, "The vector \\(\\vec{v}\\)", 3), readVector(v.w, "The vector \\(\\vec{w}\\)", 3)];
             const c = readVector(v.c, "The weights", 3, { integer: false });
             const names = ["\\vec{u}", "\\vec{v}", "\\vec{w}"];
             const pairs = [[0, 1], [0, 2], [1, 2]].filter(([i, j]) => rank(fromCols([vs[i], vs[j]])) < 2);
@@ -191,16 +191,16 @@ export const CONSTRUCT = {
     },
     "cx2-common-span": {
         fields: [
-            { key: "p1", label: "The first pair, u1 and u2", type: "vectors", rows: 2, help: "One vector per line, as in <kbd>(5, 6, 7)</kbd>." },
-            { key: "p2", label: "The second pair, v1 and v2", type: "vectors", rows: 2, help: "One vector per line." },
-            vectorField("b", "The vector b in both spans", 3),
-            vectorField("c", "Weights (c1, c2) with b = c1 u1 + c2 u2", 2, { help: "Two numbers; fractions like <kbd>3/4</kbd> are fine." }),
-            vectorField("d", "Weights (d1, d2) with b = d1 v1 + d2 v2", 2, { help: "Two numbers; fractions are fine." }),
+            { key: "p1", label: "The first pair, \\(\\vec{u}_1\\) and \\(\\vec{u}_2\\)", type: "vectors", rows: 2, help: "One vector per line, as in <kbd>(5, 6, 7)</kbd>." },
+            { key: "p2", label: "The second pair, \\(\\vec{v}_1\\) and \\(\\vec{v}_2\\)", type: "vectors", rows: 2, help: "One vector per line." },
+            vectorField("b", "The vector \\(\\vec{b}\\) in both spans", 3),
+            vectorField("c", "Weights \\((c_1, c_2)\\) with \\(\\vec{b} = c_1\\vec{u}_1 + c_2\\vec{u}_2\\)", 2, { help: "Two numbers; fractions like <kbd>3/4</kbd> are fine." }),
+            vectorField("d", "Weights \\((d_1, d_2)\\) with \\(\\vec{b} = d_1\\vec{v}_1 + d_2\\vec{v}_2\\)", 2, { help: "Two numbers; fractions are fine." }),
         ],
         check(v) {
             const U = readVectors(v.p1, "The first pair", 2, 3), V = readVectors(v.p2, "The second pair", 2, 3);
-            const b = readVector(v.b, "The vector b", 3);
-            const c = readVector(v.c, "The weights (c1, c2)", 2, { integer: false }), d = readVector(v.d, "The weights (d1, d2)", 2, { integer: false });
+            const b = readVector(v.b, "The vector \\(\\vec{b}\\)", 3);
+            const c = readVector(v.c, "The weights \\((c_1, c_2)\\)", 2, { integer: false }), d = readVector(v.d, "The weights \\((d_1, d_2)\\)", 2, { integer: false });
             const shared = U.some((u) => V.some((w) => eqV(u, w)));
             const viaU = comb(c, U), viaV = comb(d, V);
             const isGenerator = [...U, ...V].some((u) => eqV(u, b));
@@ -221,21 +221,21 @@ export const CONSTRUCT = {
     // ------------------------------------------------------------ Chapter 3
     "cx3-not-identity": {
         fields: [
-            { key: "formula", label: "Your formula for T", type: "text", help: "As in <kbd>T(x, y) = (2x - y + 3xy, x + 4y)</kbd>, with your own numbers." },
-            vectorField("u", "The vector u", 2), vectorField("v", "The vector v", 2),
+            { key: "formula", label: "Your formula for \\(T\\)", type: "text", help: "As in <kbd>T(x, y) = (2x - y + 3xy, x + 4y)</kbd>, with your own numbers." },
+            vectorField("u", "The vector \\(\\vec{u}\\)", 2), vectorField("v", "The vector \\(\\vec{v}\\)", 2),
         ],
         check(val) {
             filled(val.formula, "The formula");
             const T = parseTransformation(val.formula);
-            if (T.vars.some((x) => x !== "x" && x !== "y")) throw new InputError("Write the formula with the variables x and y, as in T(x, y) = ( … , … ).");
-            if (T.entries !== 2) throw new InputError(`T goes from R² to R², so its formula has two entries, as in T(x, y) = ( … , … ); yours has ${T.entries}.`);
+            if (T.vars.some((x) => x !== "x" && x !== "y")) throw new InputError("Write the formula with the variables \\(x\\) and \\(y\\), as in T(x, y) = ( … , … ).");
+            if (T.entries !== 2) throw new InputError(`\\(T\\) goes from \\(\\R^2\\) to \\(\\R^2\\), so its formula has two entries, as in T(x, y) = ( … , … ); yours has ${T.entries}.`);
             T.polys.forEach((poly, i) => {
                 const other = monomialsOf(poly).find((m) => !["x", "y", "xy"].includes(m));
-                if (other) throw new InputError(`The task asks for entries of the form ax + by + cxy; your ${i ? "second" : "first"} entry has the term ${other === "1" ? "without a variable (a constant)" : other}.`);
+                if (other) throw new InputError(`The task asks for entries of the form \\(ax + by + cxy\\); your ${i ? "second" : "first"} entry has ${other === "1" ? "a term without a variable (a constant)" : `the term \\(${other}\\)`}.`);
             });
             const k = T.polys.map((poly) => [coefficientOf(poly, { x: 1 }), coefficientOf(poly, { y: 1 }), coefficientOf(poly, { x: 1, y: 1 })]);
             whole(k.flat(), "The formula");
-            const u = readVector(val.u, "The vector u", 2), v = readVector(val.v, "The vector v", 2);
+            const u = readVector(val.u, "The vector \\(\\vec{u}\\)", 2), v = readVector(val.v, "The vector \\(\\vec{v}\\)", 2);
             const at = ([p, q]) => k.map(([a, b, c]) => a.mul(p).add(b.mul(q)).add(c.mul(p).mul(q)));
             const e1 = at([ONE, ZERO]), e2 = at([ZERO, ONE]);
             const fixes = eqV(e1, [ONE, ZERO]) && eqV(e2, [ZERO, ONE]);
@@ -253,10 +253,10 @@ export const CONSTRUCT = {
         },
     },
     "cx3-onto-dependent": {
-        fields: [matrixField("a", "The standard matrix A of T", 2, 3), vectorField("u", "The vector u", 3), vectorField("v", "The vector v", 3)],
+        fields: [matrixField("a", "The standard matrix \\(A\\) of \\(T\\)", 2, 3), vectorField("u", "The vector \\(\\vec{u}\\)", 3), vectorField("v", "The vector \\(\\vec{v}\\)", 3)],
         check(val) {
-            const A = readMatrix(val.a, "The matrix A", 2, 3);
-            const u = readVector(val.u, "The vector u", 3), v = readVector(val.v, "The vector v", 3);
+            const A = readMatrix(val.a, "The matrix \\(A\\)", 2, 3);
+            const u = readVector(val.u, "The vector \\(\\vec{u}\\)", 3), v = readVector(val.v, "The vector \\(\\vec{v}\\)", 3);
             const Au = mulVec(A, u), Av = mulVec(A, v);
             const r = rank(A);
             return {
@@ -272,9 +272,9 @@ export const CONSTRUCT = {
 
     // ------------------------------------------------------------ Chapter 4
     "cx4-zero-product": {
-        fields: [matrixField("a", "The matrix A", 2, 2), matrixField("b", "The matrix B", 2, 2)],
+        fields: [matrixField("a", "The matrix \\(A\\)", 2, 2), matrixField("b", "The matrix \\(B\\)", 2, 2)],
         check(v) {
-            const A = readMatrix(v.a, "The matrix A", 2, 2), B = readMatrix(v.b, "The matrix B", 2, 2);
+            const A = readMatrix(v.a, "The matrix \\(A\\)", 2, 2), B = readMatrix(v.b, "The matrix \\(B\\)", 2, 2);
             const AB = mulMat(A, B), BA = mulMat(B, A);
             return {
                 checks: [
@@ -286,9 +286,9 @@ export const CONSTRUCT = {
         },
     },
     "cx4-symmetric-product": {
-        fields: [matrixField("a", "The matrix A", 2, 2), matrixField("b", "The matrix B", 2, 2)],
+        fields: [matrixField("a", "The matrix \\(A\\)", 2, 2), matrixField("b", "The matrix \\(B\\)", 2, 2)],
         check(v) {
-            const A = readMatrix(v.a, "The matrix A", 2, 2), B = readMatrix(v.b, "The matrix B", 2, 2);
+            const A = readMatrix(v.a, "The matrix \\(A\\)", 2, 2), B = readMatrix(v.b, "The matrix \\(B\\)", 2, 2);
             const sym = (X) => eqM(X, transpose(X));
             const scalar = (X) => X[0][1].isZero() && X[1][0].isZero() && X[0][0].eq(X[1][1]);
             const AB = mulMat(A, B);
@@ -306,9 +306,9 @@ export const CONSTRUCT = {
 
     // ------------------------------------------------------------ Chapter 5
     "cx5-same-nul": {
-        fields: [matrixField("a", "The matrix A", 3, 3), matrixField("b", "The matrix B", 3, 3)],
+        fields: [matrixField("a", "The matrix \\(A\\)", 3, 3), matrixField("b", "The matrix \\(B\\)", 3, 3)],
         check(v) {
-            const A = readMatrix(v.a, "The matrix A", 3, 3), B = readMatrix(v.b, "The matrix B", 3, 3);
+            const A = readMatrix(v.a, "The matrix \\(A\\)", 3, 3), B = readMatrix(v.b, "The matrix \\(B\\)", 3, 3);
             const ra = rank(A), rb = rank(B);
             const stacked = rank([...A, ...B]), side = rank(A.map((row, i) => [...row, ...B[i]]));
             const sameNul = stacked === ra && stacked === rb, sameCol = side === ra && side === rb;
@@ -323,10 +323,10 @@ export const CONSTRUCT = {
         },
     },
     "cx5-shared-vector": {
-        fields: [matrixField("a", "The matrix A", 3, 3), vectorField("x", "The vector x", 3), vectorField("y", "The vector y", 3)],
+        fields: [matrixField("a", "The matrix \\(A\\)", 3, 3), vectorField("x", "The vector \\(\\vec{x}\\)", 3), vectorField("y", "The vector \\(\\vec{y}\\)", 3)],
         check(v) {
-            const A = readMatrix(v.a, "The matrix A", 3, 3);
-            const x = readVector(v.x, "The vector x", 3), y = readVector(v.y, "The vector y", 3);
+            const A = readMatrix(v.a, "The matrix \\(A\\)", 3, 3);
+            const x = readVector(v.x, "The vector \\(\\vec{x}\\)", 3), y = readVector(v.y, "The vector \\(\\vec{y}\\)", 3);
             const Ax = mulVec(A, x), Ay = mulVec(A, y), AA = mulMat(A, A);
             const r = rank(A);
             return {
@@ -343,9 +343,9 @@ export const CONSTRUCT = {
 
     // ------------------------------------------------------------ Chapter 6
     "cx6-singular-sum": {
-        fields: [matrixField("a", "The matrix A", 2, 2), matrixField("b", "The matrix B", 2, 2)],
+        fields: [matrixField("a", "The matrix \\(A\\)", 2, 2), matrixField("b", "The matrix \\(B\\)", 2, 2)],
         check(v) {
-            const A = readMatrix(v.a, "The matrix A", 2, 2), B = readMatrix(v.b, "The matrix B", 2, 2);
+            const A = readMatrix(v.a, "The matrix \\(A\\)", 2, 2), B = readMatrix(v.b, "The matrix \\(B\\)", 2, 2);
             const S = addM(A, B), da = det(A), db = det(B), ds = det(S);
             return {
                 checks: [
@@ -357,9 +357,9 @@ export const CONSTRUCT = {
         },
     },
     "cx6-area-length": {
-        fields: [matrixField("a", "The matrix A", 2, 2)],
+        fields: [matrixField("a", "The matrix \\(A\\)", 2, 2)],
         check(v) {
-            const A = readMatrix(v.a, "The matrix A", 2, 2);
+            const A = readMatrix(v.a, "The matrix \\(A\\)", 2, 2);
             const d = det(A);
             const squares = [0, 1].map((j) => dot(col(A, j), col(A, j)));
             const kept = [0, 1].filter((j) => squares[j].eq(ONE));
@@ -377,13 +377,13 @@ export const CONSTRUCT = {
     // ------------------------------------------------------------ Chapter 7
     "cx7-identity-matrix": {
         fields: [
-            { key: "b", label: "The basis B: b1, b2, b3", type: "text", help: "Three polynomials separated by commas, as in <kbd>2 - x, x^2, 3x + x^2</kbd>." },
-            { key: "c", label: "The basis C: c1, c2, c3", type: "text", help: "Three polynomials separated by commas." },
-            matrixField("m", "The matrix M of T, with B for the domain and C for the codomain", 3, 3, { help: "Fractions like <kbd>3/4</kbd> are fine. " + MATRIX }),
+            { key: "b", label: "The basis \\(\\mathcal{B}\\): \\(b_1, b_2, b_3\\)", type: "text", help: "Three polynomials separated by commas, as in <kbd>2 - x, x^2, 3x + x^2</kbd>." },
+            { key: "c", label: "The basis \\(\\mathcal{C}\\): \\(c_1, c_2, c_3\\)", type: "text", help: "Three polynomials separated by commas." },
+            matrixField("m", "The matrix \\(M\\) of \\(T\\), with \\(\\mathcal{B}\\) for the domain and \\(\\mathcal{C}\\) for the codomain", 3, 3, { help: "Fractions like <kbd>3/4</kbd> are fine. " + MATRIX }),
         ],
         check(v) {
-            const bs = readBasis(v.b, "The basis B"), cs = readBasis(v.c, "The basis C");
-            const M = readMatrix(v.m, "The matrix M", 3, 3, { integer: false });
+            const bs = readBasis(v.b, "The basis \\(\\mathcal{B}\\)"), cs = readBasis(v.c, "The basis \\(\\mathcal{C}\\)");
+            const M = readMatrix(v.m, "The matrix \\(M\\)", 3, 3, { integer: false });
             const B = fromCols(bs), C = fromCols(cs);
             const CM = mulMat(C, M);
             const wrong = [0, 1, 2].find((j) => !eqV(col(CM, j), bs[j]));
@@ -402,13 +402,13 @@ export const CONSTRUCT = {
     },
     "cx7-agree-on-two": {
         fields: [
-            matrixField("m", "The matrix of T with respect to {1, x, x²}", 3, 3, { help: "Fractions are fine. " + MATRIX }),
-            matrixField("n", "The matrix of S with respect to {1, x, x²}", 3, 3, { help: "Fractions are fine." }),
-            { key: "p", label: "A polynomial p with T(p) ≠ S(p)", type: "text", help: "As in <kbd>2 - x + 3x^2</kbd>." },
+            matrixField("m", "The matrix of \\(T\\) with respect to \\(\\{1, x, x^2\\}\\)", 3, 3, { help: "Fractions are fine. " + MATRIX }),
+            matrixField("n", "The matrix of \\(S\\) with respect to \\(\\{1, x, x^2\\}\\)", 3, 3, { help: "Fractions are fine." }),
+            { key: "p", label: "A polynomial \\(p\\) with \\(T(p) \\neq S(p)\\)", type: "text", help: "As in <kbd>2 - x + 3x^2</kbd>." },
         ],
         check(v) {
-            const M = readMatrix(v.m, "The matrix of T", 3, 3, { integer: false }), N = readMatrix(v.n, "The matrix of S", 3, 3, { integer: false });
-            filled(v.p, "The polynomial p");
+            const M = readMatrix(v.m, "The matrix of \\(T\\)", 3, 3, { integer: false }), N = readMatrix(v.n, "The matrix of \\(S\\)", 3, 3, { integer: false });
+            filled(v.p, "The polynomial \\(p\\)");
             const p = polynomialIn(v.p, "x", 2);
             const first = [ONE, ONE, ZERO], second = [ZERO, ONE, ONE];
             const agree = (q) => eqV(mulVec(M, q), mulVec(N, q));
@@ -427,9 +427,9 @@ export const CONSTRUCT = {
 
     // ------------------------------------------------------------ Chapter 8
     "cx8-same-charpoly": {
-        fields: [matrixField("a", "The matrix A", 3, 3), matrixField("b", "The matrix B", 3, 3)],
+        fields: [matrixField("a", "The matrix \\(A\\)", 3, 3), matrixField("b", "The matrix \\(B\\)", 3, 3)],
         check(v) {
-            const A = readMatrix(v.a, "The matrix A", 3, 3), B = readMatrix(v.b, "The matrix B", 3, 3);
+            const A = readMatrix(v.a, "The matrix \\(A\\)", 3, 3), B = readMatrix(v.b, "The matrix \\(B\\)", 3, 3);
             const target = [Q.of(4), ZERO, Q.of(-3), ONE];   // (λ - 2)²(λ + 1) = λ³ - 3λ² + 4
             const cA = characteristic3(A), cB = characteristic3(B);
             // With this characteristic polynomial the eigenvalue -1 has a line of
@@ -452,9 +452,9 @@ export const CONSTRUCT = {
         },
     },
     "cx8-diagonalizable-sum": {
-        fields: [matrixField("a", "The matrix A", 2, 2), matrixField("b", "The matrix B", 2, 2)],
+        fields: [matrixField("a", "The matrix \\(A\\)", 2, 2), matrixField("b", "The matrix \\(B\\)", 2, 2)],
         check(v) {
-            const A = readMatrix(v.a, "The matrix A", 2, 2), B = readMatrix(v.b, "The matrix B", 2, 2);
+            const A = readMatrix(v.a, "The matrix \\(A\\)", 2, 2), B = readMatrix(v.b, "The matrix \\(B\\)", 2, 2);
             const disc = (X) => { const t = X[0][0].add(X[1][1]); return t.mul(t).sub(det(X).mul(4)); };
             const S = addM(A, B), SS = mulMat(S, S);
             const eig = (name, X) => {
@@ -477,13 +477,13 @@ export const CONSTRUCT = {
     // ------------------------------------------------------------ Chapter 9
     "cx9-no-convergence": {
         fields: [
-            matrixField("t", "The transition matrix T", 3, 3, { help: "Each column adds up to 1; fractions like <kbd>1/3</kbd> are fine. " + MATRIX }),
-            vectorField("s", "The steady state s", 3, { help: "As in <kbd>(1/2, 1/4, 1/4)</kbd>." }),
-            vectorField("v", "The initial probability vector v", 3, { help: "Three numbers that add up to 1." }),
+            matrixField("t", "The transition matrix \\(T\\)", 3, 3, { help: "Each column adds up to 1; fractions like <kbd>1/3</kbd> are fine. " + MATRIX }),
+            vectorField("s", "The steady state \\(\\vec{s}\\)", 3, { help: "As in <kbd>(1/2, 1/4, 1/4)</kbd>." }),
+            vectorField("v", "The initial probability vector \\(\\vec{v}\\)", 3, { help: "Three numbers that add up to 1." }),
         ],
         check(val) {
-            const T = readMatrix(val.t, "The matrix T", 3, 3, { integer: false });
-            const s = readVector(val.s, "The vector s", 3, { integer: false }), v = readVector(val.v, "The vector v", 3, { integer: false });
+            const T = readMatrix(val.t, "The matrix \\(T\\)", 3, 3, { integer: false });
+            const s = readVector(val.s, "The vector \\(\\vec{s}\\)", 3, { integer: false }), v = readVector(val.v, "The vector \\(\\vec{v}\\)", 3, { integer: false });
             const sum = (xs) => xs.reduce((a, x) => a.add(x), ZERO);
             const probability = (xs) => xs.every((x) => !negative(x)) && sum(xs).eq(ONE);
             const badColumn = [0, 1, 2].find((j) => !probability(col(T, j)));
@@ -531,10 +531,10 @@ export const CONSTRUCT = {
 
     // ----------------------------------------------------------- Chapter 10
     "cx10-oblique-projection": {
-        fields: [matrixField("p", "The matrix P", 2, 2), vectorField("b", "The vector b", 2), vectorField("w", "A vector w in Col P", 2)],
+        fields: [matrixField("p", "The matrix \\(P\\)", 2, 2), vectorField("b", "The vector \\(\\vec{b}\\)", 2), vectorField("w", "A vector \\(\\vec{w}\\) in \\(\\operatorname{Col} P\\)", 2)],
         check(v) {
-            const P = readMatrix(v.p, "The matrix P", 2, 2);
-            const b = readVector(v.b, "The vector b", 2), w = readVector(v.w, "The vector w", 2);
+            const P = readMatrix(v.p, "The matrix \\(P\\)", 2, 2);
+            const b = readVector(v.b, "The vector \\(\\vec{b}\\)", 2), w = readVector(v.w, "The vector \\(\\vec{w}\\)", 2);
             const PP = mulMat(P, P), residual = subV(b, mulVec(P, b)), product = dot(residual, w);
             const r = rank(P);
             return {
@@ -550,14 +550,14 @@ export const CONSTRUCT = {
     },
     "cx10-many-best-fits": {
         fields: [
-            matrixField("a", "The matrix A", 3, 2), vectorField("b", "The vector b", 3),
-            vectorField("x1", "A least-squares solution x1", 2, { help: "Two numbers; fractions like <kbd>3/4</kbd> are fine." }),
-            vectorField("x2", "A different least-squares solution x2", 2, { help: "Two numbers; fractions are fine." }),
+            matrixField("a", "The matrix \\(A\\)", 3, 2), vectorField("b", "The vector \\(\\vec{b}\\)", 3),
+            vectorField("x1", "A least-squares solution \\(\\vec{x}_1\\)", 2, { help: "Two numbers; fractions like <kbd>3/4</kbd> are fine." }),
+            vectorField("x2", "A different least-squares solution \\(\\vec{x}_2\\)", 2, { help: "Two numbers; fractions are fine." }),
         ],
         check(v) {
-            const A = readMatrix(v.a, "The matrix A", 3, 2);
-            const b = readVector(v.b, "The vector b", 3);
-            const x1 = readVector(v.x1, "The vector x1", 2, { integer: false }), x2 = readVector(v.x2, "The vector x2", 2, { integer: false });
+            const A = readMatrix(v.a, "The matrix \\(A\\)", 3, 2);
+            const b = readVector(v.b, "The vector \\(\\vec{b}\\)", 3);
+            const x1 = readVector(v.x1, "The vector \\(\\vec{x}_1\\)", 2, { integer: false }), x2 = readVector(v.x2, "The vector \\(\\vec{x}_2\\)", 2, { integer: false });
             const At = transpose(A), AtA = mulMat(At, A), Atb = mulVec(At, b);
             const zeroColumn = [0, 1].find((j) => zeroV(col(A, j)));
             const normal = (name, x) => {

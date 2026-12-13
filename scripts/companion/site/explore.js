@@ -10,6 +10,7 @@
 // in content/chN.toml ([[explore]]).
 
 import { presentChoices } from "./shuffle.js";
+import { untex } from "./core.js";
 
 // ------------------------------------------------------------- formulas
 //
@@ -97,7 +98,8 @@ function evaluate(act, fns, env) {
         // An orbit: x, Ax, A^2 x, ... (a Markov chain).
         const orbit = [x];
         for (let j = 0; j < (spec.steps || 0); j++) orbit.push(apply(A, orbit[orbit.length - 1]));
-        return { x, y: apply(A, x), label: spec.label || "x", image: spec.image || "", orbit: spec.steps ? orbit : null, hideInput: !!spec.hide_input };
+        const name = spec.label || "\\(\\vec{x}\\)";
+        return { x, y: apply(A, x), tex: inner(name), image: spec.image || "", orbit: spec.steps ? orbit : null, hideInput: !!spec.hide_input };
     });
     return {
         A,
@@ -105,21 +107,55 @@ function evaluate(act, fns, env) {
         e2: [A[1], A[3]],
         det: A[0] * A[3] - A[1] * A[2],
         b: fns.rhs.length ? fns.rhs.map((f) => f(env)) : null,
-        lines: fns.lines.map(([fx, fy], k) => ({ dir: [fx(env), fy(env)], label: (act.lines[k] || {}).label || "", color: (act.lines[k] || {}).color || "mustard" })),
-        points: fns.points.map(([fx, fy], k) => ({ at: [fx(env), fy(env)], label: (act.points[k] || {}).label || "" })),
+        lines: fns.lines.map(([fx, fy], k) => ({ dir: [fx(env), fy(env)], part: namePart((act.lines[k] || {}).label || ""), color: (act.lines[k] || {}).color || "mustard" })),
+        points: fns.points.map(([fx, fy], k) => ({ at: [fx(env), fy(env)], part: namePart((act.points[k] || {}).label || ""), tex: inner((act.points[k] || {}).label || "") })),
         vectors,
     };
 }
 
+// ---------------------------------------------- mathematics in the words
+//
+// The names of an activity (its columns, vectors, lines and points, and the
+// labels of its sliders) are written in the content file as everything else
+// is: text, with mathematics in \( \).  The words beside the picture change
+// with every move of a slider, so they are not typeset each time.  A line of
+// them is a list of parts: text (the numbers too: they are set in the same
+// typeface as the formulas) and names in TeX, such as T(e₁) or b∥.  Every
+// name an activity can show is typeset once, when its picture opens, and
+// copies of it go into the lines.  Inside the picture, and for screen
+// readers, the names are plain text (untex).
+
+const M = (tex) => ({ tex });
+// The TeX of a name: what is between \( and \), or \text{...} for a word.
+function inner(name) {
+    const m = /^\\\(([\s\S]*)\\\)$/.exec(String(name || "").trim());
+    return m && !m[1].includes("\\(") ? m[1].trim() : `\\text{${untex(name)}}`;
+}
+// A name as a part of a line: a formula, or the text as it is.
+const namePart = (name) => (/^\\\([\s\S]*\\\)$/.test(String(name || "").trim()) && !String(name).trim().slice(2).includes("\\(") ? M(inner(name)) : String(name || ""));
+// A line as plain text (the live region, and the tests).
+const plainOf = (parts) => parts.map((p) => (typeof p === "string" ? p : p.matrix ? `[${p.matrix[0]}  ${p.matrix[1]};  ${p.matrix[2]}  ${p.matrix[3]}]` : untex(`\\(${p.tex}\\)`))).join("");
+// t`${M("x")} = ${pair(v)}`: a line from text, numbers, names and other lines.
+function t(strings, ...values) {
+    const out = [];
+    strings.forEach((text, i) => {
+        if (text) out.push(text);
+        const v = values[i];
+        if (Array.isArray(v)) out.push(...v);
+        else if (v !== undefined && v !== null && v !== "") out.push(typeof v === "object" ? v : String(v));
+    });
+    return out;
+}
+
 // The names in the picture and the words: the transformation's letter, the
 // columns (T(e₁), or names of their own such as u and v), and the image of
-// a vector (T(x), or a name of its own such as su + tv).
-const SUB = "₀₁₂₃₄₅₆₇₈₉";
-const sub = (n) => String(n).replace(/\d/g, (d) => SUB[d]);
+// a vector (T(x), or a name of its own such as su + tv).  In TeX.
 function namesOf(act) {
     const name = act.name || "T";
-    const [c1, c2] = act.columns || [`${name}(e₁)`, `${name}(e₂)`];
-    return { name, c1, c2, image: (w) => w.image || `${name}(${w.label})` };
+    const [c1, c2] = act.columns ? act.columns.map(inner) : [`${name}(\\vec{e}_1)`, `${name}(\\vec{e}_2)`];
+    const texOf = (w) => (w.tex !== undefined ? w.tex : inner(w.label || "\\(\\vec{x}\\)"));
+    const image = (w) => (w.image ? inner(w.image) : `${name}(${texOf(w)})`);
+    return { name, c1, c2, image, texOf };
 }
 
 // The values each slider takes: all of them, or 41 spread out.
@@ -203,24 +239,58 @@ function makePicture(view, act) {
     const arrows = svgEl("g", { class: "arrows" });
     let placed = [];   // the boxes of the labels drawn so far
     svg.append(grid, axes, ...(square ? [skew, squareShape] : []), lines, ...(square ? [image] : []), extra, arrows);
+    // The names in the picture are typeset like the words beside it.  A
+    // formula cannot be typeset inside the text of an SVG, so each name is a
+    // label in HTML over the drawing, placed in fractions of its width and
+    // height: it stays in its place at every size of the picture.
+    const names = document.createElement("div");
+    names.className = "pee-labels";
+    names.setAttribute("aria-hidden", "true");
+    const node = document.createElement("div");
+    node.className = "pee-canvas";
+    node.style.setProperty("--ratio", (W / H).toFixed(4));
+    node.append(svg, names);
+    let unit = 1;              // CSS pixels in one unit of the drawing (read when it is drawn)
+    let math = null;           // gives the typeset copy of a name (set when it is drawn)
 
     // A label near (bx, by): beyond it in the direction (ux, uy), to one
     // side (+1 the clockwise side, -1 the other); if that lands on a label
-    // already drawn, the other side, or further out.
-    const label = (g, text, bx, by, ux, uy, side) => {
-        const w = text.length * 7.2;
-        const spot = (sd, out) => {
-            const dx = ux * out - uy * sd * 12, dy = uy * out + ux * sd * 12;
-            const tx = Math.max(16, Math.min(W - 16, bx + dx)), ty = Math.max(14, Math.min(H - 6, by + dy + 4));
+    // already drawn, the other side, or further out.  The name is text, or
+    // { tex } for a formula.  The label has the size of the words, whatever
+    // the size of the picture, so its box is measured in pixels.
+    const label = (cls, name, bx, by, ux, uy, side) => {
+        const plain = typeof name === "string" ? name : untex(`\\(${name.tex}\\)`);
+        // (a typeset name has been measured; text is about 7.8px a letter)
+        const measured = typeof name !== "string" && math && math.width ? math.width(name.tex) : 0;
+        const w = ((measured || plain.length * 7.8) + 6) / unit, up = 18 / unit, down = 5 / unit;
+        const spot = (sd, out, off = 12) => {
+            const dx = ux * out - uy * sd * off, dy = uy * out + ux * sd * off;
+            const tx = Math.max(16, Math.min(W - 16, bx + dx)), ty = Math.max(up + 2, Math.min(H - 6, by + dy + 4));
             const anchor = dx > 4 ? "start" : dx < -4 ? "end" : "middle";
-            const left = anchor === "start" ? tx : anchor === "end" ? tx - w : tx - w / 2;
-            return { tx, ty, anchor, box: [left, ty - 11, left + w, ty + 3] };
+            let left = anchor === "start" ? tx : anchor === "end" ? tx - w : tx - w / 2;
+            left = Math.max(2, Math.min(W - w - 2, left));     // the whole label inside the picture
+            return { ty, box: [left, ty - up, left + w, ty + down] };
         };
-        const clash = (b) => placed.some((p) => b[0] < p[2] && p[0] < b[2] && b[1] < p[3] && p[1] < b[3]);
-        const tries = [spot(side, 8), spot(-side || 1, 8), spot(side, 26), spot(-side || 1, 26), spot(side, 44)];
-        const at = tries.find((t) => !clash(t.box)) || tries[0];
+        // How much of a box lies on what is already there.
+        const covered = (b) => placed.reduce((sum, p) => sum + Math.max(0, Math.min(b[2], p[2]) - Math.max(b[0], p[0])) * Math.max(0, Math.min(b[3], p[3]) - Math.max(b[1], p[1])), 0);
+        const other = -side || 1;
+        const tries = [spot(side, 8), spot(other, 8), spot(side, 26), spot(other, 26), spot(side, 44), spot(other, 44), spot(side, 8, 30), spot(other, 8, 30)];
+        // The first place that is free; if none is, the one that covers least.
+        let at = tries[0], least = covered(at.box);
+        for (const place of tries) {
+            if (!least) break;
+            const c = covered(place.box);
+            if (c < least) { at = place; least = c; }
+        }
         placed.push(at.box);
-        g.append(svgEl("text", { x: at.tx, y: at.ty, "text-anchor": at.anchor }, text));
+        const tag = document.createElement("span");
+        tag.className = `pee-label on-${cls}`;
+        // (its middle, and the line it is written on)
+        tag.style.left = `${(((at.box[0] + at.box[2]) / 2 / W) * 100).toFixed(2)}%`;
+        tag.style.top = `${((at.box[3] / H) * 100).toFixed(2)}%`;
+        tag.dataset.plain = plain;
+        tag.append(typeof name === "string" || !math ? plain : math(name.tex));
+        names.append(tag);
     };
     const arrow = (from, to, cls, text, side = 0) => {
         const g = svgEl("g", { class: cls });
@@ -236,7 +306,7 @@ function makePicture(view, act) {
             g.append(svgEl("polygon", { class: "head", points: `${bx},${by} ${bx - ux * h - uy * h * 0.45},${by - uy * h + ux * h * 0.45} ${bx - ux * h + uy * h * 0.45},${by - uy * h - ux * h * 0.45}` }));
         }
         // The label is placed once every arrow is drawn (see draw).
-        return () => text && label(g, text, bx, by, L < 1 ? 0.7 : (bx - ax) / L, L < 1 ? -0.7 : (by - ay) / L, side);
+        return () => text && label(cls, text, bx, by, L < 1 ? 0.7 : (bx - ax) / L, L < 1 ? -0.7 : (by - ay) / L, side);
     };
     const dot = (at, cls, text) => {
         const g = svgEl("g", { class: cls });
@@ -244,7 +314,7 @@ function makePicture(view, act) {
         g.append(svgEl("circle", { cx: bx, cy: by, r: 4.5 }));
         placed.push([bx - 6, by - 6, bx + 6, by + 6]);
         extra.append(g);
-        return () => text && label(g, text, bx, by, 0.7, -0.7, 1);
+        return () => text && label(cls, text, bx, by, 0.7, -0.7, 1);
     };
     // The line a x + b y = c, across the view.
     const rowLine = (a, b, c, cls) => {
@@ -259,12 +329,17 @@ function makePicture(view, act) {
 
     return {
         svg,
-        draw(v, names) {
+        node,
+        // names: of the activity (namesOf); typeset(tex): the typeset copy of a name.
+        draw(v, of, typeset) {
             const [e1, e2] = [v.e1, v.e2];
             lines.textContent = "";
             extra.textContent = "";
             arrows.textContent = "";
+            names.textContent = "";
             placed = [];
+            math = typeset || null;
+            unit = (node.clientWidth || W) / W;
             const later = [];
             if (rows) {
                 const [a1, b1, a2, b2] = v.A;
@@ -274,7 +349,7 @@ function makePicture(view, act) {
                     if (!e) return;
                     const inside = e.map(([x, y]) => [Math.max(x0, Math.min(x1, x)), Math.max(y0, Math.min(y1, y))]);
                     const [px, py] = inside[k === 0 ? 1 : 0];
-                    later.push(() => label(lines.children[k], `(${k + 1})`, X(px), Y(py), k === 0 ? -0.7 : 0.7, k === 0 ? 0.3 : -0.3, k === 0 ? -1 : 1));
+                    later.push(() => label(`row${k + 1}`, `(${k + 1})`, X(px), Y(py), k === 0 ? -0.7 : 0.7, k === 0 ? 0.3 : -0.3, k === 0 ? -1 : 1));
                 });
                 if (Math.abs(v.det) > TINY) {
                     const sol = [(v.b[0] * b2 - b1 * v.b[1]) / v.det, (a1 * v.b[1] - v.b[0] * a2) / v.det];
@@ -311,9 +386,9 @@ function makePicture(view, act) {
                 // of the pair (+1 is the clockwise side).
                 const away = (u, w) => (u[0] * w[1] - u[1] * w[0] >= 0 ? 1 : -1);
                 const s1 = away(e1, e2);
-                if (square) later.push(arrow([0, 0], e1, "v1", names.c1, s1), arrow([0, 0], e2, "v2", names.c2, -s1));
+                if (square) later.push(arrow([0, 0], e1, "v1", M(of.c1), s1), arrow([0, 0], e2, "v2", M(of.c2), -s1));
             }
-            for (const pt of v.points) later.push(dot(pt.at, "pt", pt.label));
+            for (const pt of v.points) later.push(dot(pt.at, "pt", pt.part));
             for (const w of v.vectors) {
                 if (w.orbit) {
                     const path = svgEl("polyline", { class: "orbit", points: w.orbit.map(([x, y]) => `${X(x)},${Y(y)}`).join(" ") });
@@ -324,15 +399,15 @@ function makePicture(view, act) {
                         extra.append(g);
                         if (j === 0 || j === w.orbit.length - 1) {
                             placed.push([X(q[0]) - 5, Y(q[1]) - 5, X(q[0]) + 5, Y(q[1]) + 5]);
-                            later.push(() => label(g, `${w.label}${sub(j)}`, X(q[0]), Y(q[1]), j === 0 ? -0.7 : 0.7, j === 0 ? 0.7 : -0.7, 1));
+                            later.push(() => label("orbit-dot", M(`${w.tex}_{${j}}`), X(q[0]), Y(q[1]), j === 0 ? -0.7 : 0.7, j === 0 ? 0.7 : -0.7, 1));
                         }
                     });
                     continue;
                 }
                 const away = (u, z) => (u[0] * z[1] - u[1] * z[0] >= 0 ? 1 : -1);
                 const sx = away(w.x, w.y);
-                if (!w.hideInput) later.push(arrow([0, 0], w.x, "vx", w.label, sx));
-                later.push(arrow([0, 0], w.y, "vy", names.image(w), w.hideInput ? 1 : -sx));
+                if (!w.hideInput) later.push(arrow([0, 0], w.x, "vx", M(w.tex), sx));
+                later.push(arrow([0, 0], w.y, "vy", M(of.image(w)), w.hideInput ? 1 : -sx));
             }
             later.forEach((place) => place());
         },
@@ -342,81 +417,85 @@ function makePicture(view, act) {
 // ------------------------------------------------------- in words
 
 function shapeOf(v) {
-    if (Math.abs(v.det) > TINY) return { kind: "parallelogram", text: "a parallelogram that is not flat: the columns have two pivots, so the transformation is one-to-one and onto" };
-    if (v.A.some((a) => Math.abs(a) > TINY)) return { kind: "segment", text: "flattened onto a segment: the columns lie on one line, one pivot, so the transformation is neither one-to-one nor onto" };
-    return { kind: "point", text: "the single point 0: every input goes to 0" };
+    if (Math.abs(v.det) > TINY) return { kind: "parallelogram", text: ["a parallelogram that is not flat: the columns have two pivots, so the transformation is one-to-one and onto"] };
+    if (v.A.some((a) => Math.abs(a) > TINY)) return { kind: "segment", text: ["flattened onto a segment: the columns lie on one line, one pivot, so the transformation is neither one-to-one nor onto"] };
+    return { kind: "point", text: t`the single point ${M("\\vec{0}")}: every input goes to ${M("\\vec{0}")}` };
 }
 
 const dot2 = (u, w) => u[0] * w[0] + u[1] * w[1];
 const angleBetween = (u, w) => (Math.acos(Math.max(-1, Math.min(1, dot2(u, w) / (len(u) * len(w))))) * 180) / Math.PI;
 
-// The readouts an activity asks for, as [term, description] pairs of text.
+// The readouts an activity asks for, as [term, description] pairs of lines
+// (lists of parts: see above).
 function readouts(act, v, names) {
     const out = [];
     const show = new Set(act.show || []);
-    const { c1, c2 } = names;
-    if (show.has("matrix")) out.push(["The matrix", `[${fmt(v.A[0])}  ${fmt(v.A[1])};  ${fmt(v.A[2])}  ${fmt(v.A[3])}]`]);
+    const c1 = M(names.c1), c2 = M(names.c2), zero = M("\\vec{0}");
+    if (show.has("matrix")) out.push([["The matrix"], [{ matrix: v.A.map(fmt) }]]);
     if (show.has("solutions") && v.b) {
         const [a1, b1, a2, b2] = v.A;
-        const eq = (a, b, c) => `${fmt(a)}x + ${fmt(b)}y = ${fmt(c)}`.replace(/\+ −/g, "− ");
-        out.push(["The equations", `(1) ${eq(a1, b1, v.b[0])}; (2) ${eq(a2, b2, v.b[1])}`]);
+        const eq = (a, b, c) => {
+            const second = fmt(b);
+            return t`${fmt(a)}${M("x")} ${second.startsWith("−") ? "−" : "+"} ${second.replace("−", "")}${M("y")} = ${fmt(c)}`;
+        };
+        out.push([["The equations"], t`(1) ${eq(a1, b1, v.b[0])}; (2) ${eq(a2, b2, v.b[1])}`]);
         let text;
         if (Math.abs(v.det) > TINY) {
-            text = `exactly one: (x, y) = ${pair([(v.b[0] * b2 - b1 * v.b[1]) / v.det, (a1 * v.b[1] - v.b[0] * a2) / v.det])}, where the two lines cross`;
+            text = t`exactly one: ${M("(x, y)")} = ${pair([(v.b[0] * b2 - b1 * v.b[1]) / v.det, (a1 * v.b[1] - v.b[0] * a2) / v.det])}, where the two lines cross`;
         } else {
             // Parallel lines: the same line exactly when the augmented rows are proportional.
             const r1 = [a1, b1, v.b[0]], r2 = [a2, b2, v.b[1]];
             const same = Math.abs(r1[0] * r2[2] - r1[2] * r2[0]) < TINY && Math.abs(r1[1] * r2[2] - r1[2] * r2[1]) < TINY && Math.abs(r1[0] * r2[1] - r1[1] * r2[0]) < TINY;
-            text = same ? "infinitely many: the two equations give the same line" : "none: the lines are parallel and never meet";
+            text = [same ? "infinitely many: the two equations give the same line" : "none: the lines are parallel and never meet"];
         }
-        out.push(["Solutions", text]);
+        out.push([["Solutions"], text]);
     }
-    if (show.has("images")) out.push(["Columns", `${c1} = ${pair(v.e1)}, ${c2} = ${pair(v.e2)}`]);
-    if (show.has("area")) out.push(["Area of the image of the unit square", fmt(Math.abs(v.det))]);
+    if (show.has("images")) out.push([["Columns"], t`${c1} = ${pair(v.e1)}, ${c2} = ${pair(v.e2)}`]);
+    if (show.has("area")) out.push([["Area of the image of the unit square"], [fmt(Math.abs(v.det))]]);
     if (show.has("det")) {
         const d = v.det;
-        out.push(["Determinant", `${fmt(d)}: ${Math.abs(d) < TINY ? "the square is flattened" : d > 0 ? "the image keeps the orientation of the square" : "the image is flipped over (the orientation is reversed)"}; area ${fmt(Math.abs(d))}`]);
+        out.push([["Determinant"], [`${fmt(d)}: ${Math.abs(d) < TINY ? "the square is flattened" : d > 0 ? "the image keeps the orientation of the square" : "the image is flipped over (the orientation is reversed)"}; area ${fmt(Math.abs(d))}`]]);
     }
-    if (show.has("lengths")) out.push(["Lengths", `${c1}: ${fmt(len(v.e1))}; ${c2}: ${fmt(len(v.e2))}`]);
+    if (show.has("lengths")) out.push([["Lengths"], t`${c1}: ${fmt(len(v.e1))}; ${c2}: ${fmt(len(v.e2))}`]);
     if (show.has("angle")) {
-        const text = len(v.e1) < TINY || len(v.e2) < TINY ? "none (a column is 0)" : `${fmt(angleBetween(v.e1, v.e2))}°`;
-        out.push([`Angle between ${c1} and ${c2}`, text]);
+        const text = len(v.e1) < TINY || len(v.e2) < TINY ? t`none (a column is ${zero})` : [`${fmt(angleBetween(v.e1, v.e2))}°`];
+        out.push([t`Angle between ${c1} and ${c2}`, text]);
     }
-    if (show.has("shape")) out.push(["The image of the square", shapeOf(v).text]);
+    if (show.has("shape")) out.push([["The image of the square"], shapeOf(v).text]);
     if (show.has("vectors")) {
         for (const w of v.vectors) {
-            const img = names.image(w), x = w.label;
+            const img = names.image(w), x = w.tex, IMG = M(img), X = M(x);
             let verdict;
-            if (len(w.x) < TINY) verdict = `${x} is 0`;
+            if (len(w.x) < TINY) verdict = t`${X} is ${zero}`;
             else if (Math.abs(w.x[0] * w.y[1] - w.x[1] * w.y[0]) < 1e-9 * Math.max(1, len(w.x) * len(w.y))) {
                 const lambda = dot2(w.x, w.y) / dot2(w.x, w.x);
-                verdict = near(lambda, 1) ? `${img} = ${x}: it stays where it is`
-                    : near(lambda, -1) ? `${img} = −${x}: it is flipped to its negative`
-                    : near(lambda, 0) ? `${img} = 0`
-                    : `${img} = ${fmt(lambda)}${x}: a multiple of ${x}, on the same line through 0`;
-            } else verdict = `${img} is not a multiple of ${x}: it is off the line through ${x}`;
-            out.push([`${x} and ${img}`, `${x} = ${pair(w.x)}, ${img} = ${pair(w.y)}. ${verdict}.`]);
+                verdict = near(lambda, 1) ? t`${M(`${img} = ${x}`)}: it stays where it is`
+                    : near(lambda, -1) ? t`${M(`${img} = -${x}`)}: it is flipped to its negative`
+                    : near(lambda, 0) ? t`${M(`${img} = \\vec{0}`)}`
+                    : t`${IMG} = ${fmt(lambda)}${X}: a multiple of ${X}, on the same line through ${zero}`;
+            } else verdict = t`${IMG} is not a multiple of ${X}: it is off the line through ${X}`;
+            out.push([t`${X} and ${IMG}`, t`${X} = ${pair(w.x)}, ${IMG} = ${pair(w.y)}. ${verdict}.`]);
         }
     }
     if (show.has("outputs")) {
         for (const w of v.vectors) {
-            const img = names.image(w), x = w.label;
-            let where = "";
-            if (len(w.y) < TINY) where = `: ${x} is sent to 0`;
-            else if (v.lines[0] && Math.abs(w.y[0] * v.lines[0].dir[1] - w.y[1] * v.lines[0].dir[0]) < 1e-9 * Math.max(1, len(w.y) * len(v.lines[0].dir))) where = `, on ${v.lines[0].label}`;
-            out.push([`${x} and ${img}`, `${x} = ${pair(w.x)}, ${img} = ${pair(w.y)}${where}.`]);
+            const IMG = M(names.image(w)), X = M(w.tex);
+            let where = [];
+            if (len(w.y) < TINY) where = t`: ${X} is sent to ${zero}`;
+            else if (v.lines[0] && Math.abs(w.y[0] * v.lines[0].dir[1] - w.y[1] * v.lines[0].dir[0]) < 1e-9 * Math.max(1, len(w.y) * len(v.lines[0].dir))) where = t`, on ${v.lines[0].part}`;
+            out.push([t`${X} and ${IMG}`, t`${X} = ${pair(w.x)}, ${IMG} = ${pair(w.y)}${where}.`]);
         }
     }
     if (show.has("target") && v.vectors[0] && v.points[0]) {
-        const w = v.vectors[0], pt = v.points[0], img = names.image(w);
+        const w = v.vectors[0], pt = v.points[0], img = names.image(w), IMG = M(img), PT = M(pt.tex);
         const diff = [w.y[0] - pt.at[0], w.y[1] - pt.at[1]];
-        out.push([`${img} and ${pt.label}`, `${img} = ${pair(w.y)}; ${pt.label} = ${pair(pt.at)}: ${len(diff) < 1e-9 ? "they are equal" : `not equal yet (${img} − ${pt.label} = ${pair(diff)})`}.`]);
+        out.push([t`${IMG} and ${PT}`, t`${IMG} = ${pair(w.y)}; ${PT} = ${pair(pt.at)}: ${len(diff) < 1e-9 ? "they are equal" : t`not equal yet (${M(`${img} - ${pt.tex}`)} = ${pair(diff)})`}.`]);
     }
     if (show.has("residual") && v.lines[0]) {
         const d = v.lines[0].dir;
         for (const w of v.vectors) {
-            const img = names.image(w), x = w.label, e = [w.x[0] - w.y[0], w.x[1] - w.y[1]];
-            out.push([`${x} − ${img}`, len(e) < TINY ? `0: ${x} is on the line, and ${img} = ${x}` : `${pair(e)}, of length ${fmt(len(e))}, at ${fmt(angleBetween(e, d))}° to the line`]);
+            const img = names.image(w), x = w.tex, e = [w.x[0] - w.y[0], w.x[1] - w.y[1]];
+            out.push([[M(`${x} - ${img}`)], len(e) < TINY ? t`${zero}: ${M(x)} is on the line, and ${M(`${img} = ${x}`)}` : [`${pair(e)}, of length ${fmt(len(e))}, at ${fmt(angleBetween(e, d))}° to the line`]]);
         }
     }
     if (show.has("orbit")) {
@@ -424,25 +503,106 @@ function readouts(act, v, names) {
             if (!w.orbit) continue;
             const n = w.orbit.length - 1;
             const shown = [0, 1, 2, 3].filter((j) => j < n);
-            out.push(["The first steps", `${shown.map((j) => `${w.label}${sub(j)} = ${pair(w.orbit[j])}`).join("; ")}; … ${w.label}${sub(n)} = ${pair(w.orbit[n])}`]);
+            out.push([["The first steps"], t`${shown.flatMap((j) => t`${M(`${w.tex}_{${j}}`)} = ${pair(w.orbit[j])}; `)}… ${M(`${w.tex}_{${n}}`)} = ${pair(w.orbit[n])}`]);
         }
         // For a matrix whose columns add up to 1: its steady state.
         if (near(v.A[0] + v.A[2], 1) && near(v.A[1] + v.A[3], 1)) {
             const q = [v.A[1], 1 - v.A[0]], total = q[0] + q[1];
-            if (Math.abs(total) > TINY) out.push(["Steady state", `${pair([q[0] / total, q[1] / total])}: the vector with entries adding up to 1 that the matrix leaves where it is`]);
+            if (Math.abs(total) > TINY) out.push([["Steady state"], [`${pair([q[0] / total, q[1] / total])}: the vector with entries adding up to 1 that the matrix leaves where it is`]]);
         }
     }
     return out;
 }
 
+// Every name the words of an activity can use, in TeX: typeset once, before
+// the first line is written.
+function namesUsed(act, names) {
+    const used = new Set([names.c1, names.c2, "\\vec{0}", "x", "y", "(x, y)"]);
+    for (const spec of act.vectors || []) {
+        const x = names.texOf(spec), img = names.image(spec);
+        for (const tex of [x, img, `${img} = ${x}`, `${img} = -${x}`, `${img} = \\vec{0}`, `${x} - ${img}`]) used.add(tex);
+        for (let j = 0; j <= (spec.steps || 0); j++) used.add(`${x}_{${j}}`);
+        for (const pt of act.points || []) used.add(`${img} - ${inner(pt.label)}`);
+    }
+    for (const item of [...(act.lines || []), ...(act.points || [])]) {
+        const part = namePart(item.label || "");
+        used.add(typeof part === "string" ? inner(item.label || "") : part.tex);
+    }
+    for (const p of act.params || []) {
+        const part = namePart(p.label.split(" (")[0]);
+        if (typeof part !== "string") used.add(part.tex);
+    }
+    used.delete("\\text{}");
+    return [...used];
+}
+
+// A slider's value beside it (a line: its symbol, then the number), and as
+// it is said.
 function sliderText(p, value) {
     const deg = p.unit === "°";
-    return { show: `${p.label.split(" ")[0]} = ${fmt(value)}${deg ? "°" : ""}`, say: `${p.label} = ${fmt(value)}${deg ? " degrees" : ""}` };
+    return { show: [namePart(p.label.split(" (")[0]), ` = ${fmt(value)}${deg ? "°" : ""}`], say: `${untex(p.label)} = ${fmt(value)}${deg ? " degrees" : ""}` };
+}
+
+// The formulas of an activity, ready to be evaluated.
+function formulasOf(act) {
+    act.lines = act.lines || []; act.vectors = act.vectors || []; act.points = act.points || [];
+    return {
+        matrix: act.matrix.map(compile),
+        lines: act.lines.map((l) => l.through.map(compile)),
+        vectors: act.vectors.map((v) => v.at.map(compile)),
+        rhs: (act.rhs || []).map(compile),
+        points: act.points.map((pt) => pt.at.map(compile)),
+    };
+}
+
+// For the tests (engine-test.js, content-test.py): the words of an activity
+// at settings of its sliders spread over their ranges.  `unknown` lists the
+// names used in the words or in the picture that are not among those typeset
+// when the picture opens (there should be none: such a name would show in
+// plain text for a moment); `raw` lists plain twins that still have TeX in
+// them; `first` has the lines at the starting values, as plain text.
+export function wordsOf(act) {
+    const fns = formulasOf(act);
+    const names = namesOf(act);
+    const known = new Set(namesUsed(act, names));
+    const lists = act.params.map((p) => {
+        const all = sliderValues(p);
+        return [...new Set([all[0], all[Math.floor(all.length / 3)], p.start, all[Math.floor((2 * all.length) / 3)], all[all.length - 1]])];
+    });
+    const out = { states: 0, names: [...known], unknown: new Set(), raw: new Set(), first: null, sliders: null };
+    const walk = (k, env) => {
+        if (k < act.params.length) {
+            for (const value of lists[k]) walk(k + 1, Object.assign({}, env, { [act.params[k].name]: value }));
+            return;
+        }
+        out.states += 1;
+        const v = evaluate(act, fns, env);
+        const lines = readouts(act, v, names);
+        const sliders = act.params.map((p) => sliderText(p, env[p.name]));
+        // the names of the labels in the picture
+        const drawn = [];
+        if (act.picture !== "rows" && act.picture !== "plain") drawn.push(M(names.c1), M(names.c2));
+        for (const pt of v.points) drawn.push(pt.part);
+        for (const w of v.vectors) {
+            if (w.orbit) drawn.push(M(`${w.tex}_{0}`), M(`${w.tex}_{${w.orbit.length - 1}}`));
+            else drawn.push(...(w.hideInput ? [] : [M(w.tex)]), M(names.image(w)));
+        }
+        const parts = [...lines.flatMap(([term, text]) => [...term, ...text]), ...sliders.flatMap((x) => x.show), ...drawn];
+        for (const part of parts) if (typeof part === "object" && part.tex !== undefined && !known.has(part.tex)) out.unknown.add(part.tex);
+        const plain = [...lines.map(([term, text]) => `${plainOf(term)}: ${plainOf(text)}`), ...sliders.map((x) => `${plainOf(x.show)} | ${x.say}`), ...drawn.map((d) => plainOf([d]))];
+        for (const line of plain) if (/[\\{}]|undefined|NaN/.test(line)) out.raw.add(line);
+        if (act.params.every((p) => env[p.name] === p.start)) {
+            out.first = lines.map(([term, text]) => [plainOf(term), plainOf(text)]);
+            out.sliders = sliders.map((x) => [plainOf(x.show), x.say]);
+        }
+    };
+    walk(0, {});
+    return Object.assign(out, { unknown: [...out.unknown], raw: [...out.raw] });
 }
 
 // ------------------------------------------------------- the activity
 
-const plainSection = (s) => String(s || "").replace(/\\\(\\R\^n\\\)/g, "Rⁿ").replace(/\\\(\\R\^2\\\)/g, "R²").replace(/\\\(|\\\)/g, "");
+const plainSection = (text) => untex(text);
 
 // The section "Predict, explore, explain" of "Help me visualize".
 export function predictExploreExplain(app, payload = {}) {
@@ -487,7 +647,7 @@ async function run(app, act, stage, focus) {
     const fs = el("fieldset", { class: "question" }, el("legend", { class: "math" }, act.predict));
     // Shuffled each time the activity starts (shuffle.js); the values are
     // the indices in the content, which the rest of the activity uses.
-    for (const c of presentChoices(act)) fs.append(el("label", { class: "choice math" }, el("input", { type: "radio", name: `${act.id}-predict`, value: String(c.index) }), " ", c.text));
+    for (const c of presentChoices(act)) fs.append(el("label", { class: "choice math" }, el("input", { type: "radio", name: `${act.id}-predict`, value: String(c.index) }), el("span", { class: "choice-text" }, c.text)));
     const lock = el("button", { type: "button", class: "primary" }, "Lock in my prediction");
     step1.append(fs, el("div", { class: "actions" }, lock));
     stage.append(head, el("p", { class: "math" }, act.setup), step1);
@@ -510,77 +670,140 @@ async function run(app, act, stage, focus) {
 
 async function explore(app, act, name, stage, guess) {
     const { el } = app;
-    const fns = {
-        matrix: act.matrix.map(compile),
-        lines: (act.lines || []).map((l) => l.through.map(compile)),
-        vectors: (act.vectors || []).map((v) => v.at.map(compile)),
-        rhs: (act.rhs || []).map(compile),
-        points: (act.points || []).map((pt) => pt.at.map(compile)),
-    };
-    act.lines = act.lines || []; act.vectors = act.vectors || []; act.points = act.points || [];
+    const fns = formulasOf(act);
     const names = namesOf(act);
     const env = Object.fromEntries(act.params.map((p) => [p.name, p.start]));
     const step = el("section", { class: "pee-step", "aria-labelledby": `${act.id}-s2` }, el("h5", { id: `${act.id}-s2`, tabindex: "-1" }, "2. Explore"));
     step.append(el("p", { class: "math" }, act.explore));
     const sliders = el("div", { class: "pee-sliders" });
     const picture = makePicture(viewBox(act, fns), act);
-    const words = el("dl", { class: "pee-readouts" });
+    // (no-math: MathJax leaves these alone; their formulas are copies of names typeset once, below)
+    const words = el("dl", { class: "pee-readouts no-math" });
     const live = el("p", { class: "sr-only", "aria-live": "polite" });
+    const tex = (formula) => `\\(${formula}\\)`;
     const keys = act.picture === "rows"
         ? [el("span", { class: "key row1-key" }, "(1) the first equation"), el("span", { class: "key row2-key" }, "(2) the second"), el("span", { class: "key dot-key" }, "the solution, if there is exactly one")]
         : act.picture === "plain" ? []
         : [el("span", { class: "key square-key" }, "the unit square"), el("span", { class: "key image-key" }, "its image"),
-            el("span", { class: "key v1-key" }, names.c1), el("span", { class: "key v2-key" }, names.c2),
-            ...(act.grid ? [el("span", { class: "key grid-key" }, `the grid of ${names.c1} and ${names.c2}`)] : [])];
+            el("span", { class: "key v1-key" }, tex(names.c1)), el("span", { class: "key v2-key" }, tex(names.c2)),
+            ...(act.grid ? [el("span", { class: "key grid-key" }, `the grid of ${tex(names.c1)} and ${tex(names.c2)}`)] : [])];
     for (const l of act.lines) keys.push(el("span", { class: `key line-key line-${l.color || "mustard"}` }, l.label || "line"));
     if (act.points.length) keys.push(el("span", { class: "key pt-key" }, act.points.map((pt) => pt.label).join(", ")));
     for (const v of act.vectors) {
-        if (v.steps) keys.push(el("span", { class: "key orbit-key" }, `${v.label}${sub(0)}, ${v.label}${sub(1)}, …, ${v.label}${sub(v.steps)}`));
-        else keys.push(...(v.hide_input ? [] : [el("span", { class: "key vx-key" }, v.label)]), el("span", { class: "key vy-key" }, names.image(v)));
+        const x = names.texOf(v);
+        if (v.steps) keys.push(el("span", { class: "key orbit-key" }, tex(`${x}_0, ${x}_1, \\ldots, ${x}_{${v.steps}}`)));
+        else keys.push(...(v.hide_input ? [] : [el("span", { class: "key vx-key" }, tex(x))]), el("span", { class: "key vy-key" }, tex(names.image(v))));
     }
-    if ((act.show || []).includes("residual")) keys.push(el("span", { class: "key residual-key" }, act.vectors.map((v) => `${v.label} − ${names.image(v)}`).join(", ")));
-    const legend = el("p", { class: "pee-legend" }, ...keys.flatMap((k) => [k, " "]));
+    if ((act.show || []).includes("residual")) keys.push(el("span", { class: "key residual-key" }, act.vectors.map((v) => tex(`${names.texOf(v)} - ${names.image(v)}`)).join(", ")));
+    const legend = el("p", { class: "pee-legend math names" }, ...keys.flatMap((k) => [k, " "]));
     let moved = false, timer = null;
+
+    // The names, typeset once (kept out of sight), and copies of them for the
+    // lines.  A copy is a picture of the formula with its name in plain text
+    // for screen readers, as the words were before they were typeset.
+    const holder = el("span", { class: "pee-names", "aria-hidden": "true" });
+    const typesetNames = new Map();   // TeX -> its typeset element in the holder
+    const register = (formula) => {
+        if (typesetNames.has(formula)) return typesetNames.get(formula);
+        const made = el("span", {}, tex(formula));
+        holder.append(made);
+        typesetNames.set(formula, made);
+        return made;
+    };
+    namesUsed(act, names).forEach(register);
+    let late = false;
+    const mathNode = (formula) => {
+        const plain = untex(tex(formula));
+        const made = typesetNames.get(formula) || register(formula);
+        const done = made.querySelector("mjx-container");
+        const node = el("span", { class: "pee-math", role: "img", "aria-label": plain });
+        if (done) {
+            const copy = done.cloneNode(true);
+            copy.removeAttribute("tabindex");
+            copy.removeAttribute("role");
+            copy.removeAttribute("aria-label");
+            copy.setAttribute("aria-hidden", "true");
+            node.append(copy);
+        } else {
+            // A name nobody listed: its plain form now, typeset in a moment.
+            node.textContent = plain;
+            if (!late) {
+                late = true;
+                app.typeset(holder).then(() => { late = false; update(false); showValues(); });
+            }
+        }
+        return node;
+    };
+    // The width of a name in the picture, in pixels (0 until it is typeset).
+    const widths = new Map();
+    mathNode.width = (formula) => {
+        if (!widths.has(formula)) {
+            const made = typesetNames.get(formula);
+            const done = made && made.querySelector("mjx-container");
+            if (!done) return 0;
+            widths.set(formula, done.getBoundingClientRect().width * 0.95);     // (labels are set a little smaller)
+        }
+        return widths.get(formula);
+    };
+    const render = (parts) => parts.map((part) => (typeof part === "string" ? part
+        : part.matrix ? el("span", { class: "pee-matrix", role: "img", "aria-label": `the matrix with rows ${part.matrix[0]}, ${part.matrix[1]} and ${part.matrix[2]}, ${part.matrix[3]}` }, ...part.matrix.map((x) => el("span", { "aria-hidden": "true" }, x)))
+        : mathNode(part.tex)));
 
     const update = (announce) => {
         const v = evaluate(act, fns, env);
-        picture.draw(v, names);
-        words.textContent = "";
+        picture.draw(v, names, mathNode);
         const lines = readouts(act, v, names);
-        for (const [term, text] of lines) words.append(el("dt", {}, term), el("dd", {}, text));
+        words.replaceChildren(...lines.flatMap(([term, text]) => [el("dt", {}, ...render(term)), el("dd", { "data-plain": plainOf(text) }, ...render(text))]));
         if (announce) {
             clearTimeout(timer);
             timer = setTimeout(() => {
                 const where = act.params.map((p) => sliderText(p, env[p.name]).say).join(", ");
-                live.textContent = `${where}. ${lines.map(([t, d]) => `${t}: ${d}`).join(". ")}.`;
+                live.textContent = `${where}. ${lines.map(([term, text]) => `${plainOf(term)}: ${plainOf(text)}`).join(". ")}.`;
             }, 700);
         }
     };
+    const values = [];
+    const showValues = () => values.forEach((show) => show());
     for (const p of act.params) {
         const id = `${act.id}-${p.name}`;
-        const out = el("span", { class: "pee-value", "aria-hidden": "true" });
-        const input = el("input", { type: "range", id, min: String(p.min), max: String(p.max), step: String(p.step), value: String(p.start) });
+        const out = el("span", { class: "pee-value no-math", "aria-hidden": "true" });
+        // (its name for screen readers in plain text: the label is typeset)
+        const input = el("input", { type: "range", id, min: String(p.min), max: String(p.max), step: String(p.step), value: String(p.start), "aria-label": untex(p.label) });
         const show = () => {
-            const t = sliderText(p, env[p.name]);
-            out.textContent = t.show;
-            input.setAttribute("aria-valuetext", t.say);
+            const text = sliderText(p, env[p.name]);
+            out.replaceChildren(...render(text.show));
+            input.setAttribute("aria-valuetext", text.say);
         };
+        values.push(show);
         input.addEventListener("input", () => {
             env[p.name] = Number(input.value);
             moved = true;
             show();
             update(true);
         });
-        show();
-        sliders.append(el("div", { class: "pee-slider" }, el("label", { for: id }, p.label.split(" (")[0], p.label.includes(" (") ? el("span", { class: "help" }, ` (${p.label.split(" (")[1]}`) : null), input, out));
+        sliders.append(el("div", { class: "pee-slider" }, el("label", { for: id, class: "math names" }, p.label.split(" (")[0], p.label.includes(" (") ? el("span", { class: "help" }, ` (${p.label.split(" (").slice(1).join(" (")}`) : null), input, out));
     }
     const ready = el("button", { type: "button", class: "primary" }, "Explain what I saw");
-    step.append(sliders, el("figure", { class: "pee-figure" }, picture.svg, el("figcaption", {}, legend)),
-        el("h6", { class: "readouts-title" }, "What the picture shows, in words"), words, live,
+    step.append(sliders, el("figure", { class: "pee-figure" }, picture.node, el("figcaption", {}, legend)),
+        el("h6", { class: "readouts-title" }, "What the picture shows, in words"), words, live, holder,
         el("p", { class: "help" }, "Move at least one slider, then explain what you saw."), el("div", { class: "actions" }, ready));
-    update(false);
     stage.append(step);
+    // The names first, then the lines that use them, then the rest.
+    await app.typeset(holder);
+    showValues();
+    update(false);
     await app.typeset(step);
+    // The labels in the picture keep their size when the picture changes
+    // its own (the panel is made wider, the phone is turned): place them again.
+    if (window.ResizeObserver) {
+        let width = picture.node.clientWidth;
+        new ResizeObserver(() => {
+            const now = picture.node.clientWidth;
+            if (!now || Math.abs(now - width) < 3) return;
+            width = now;
+            update(false);
+        }).observe(picture.node);
+    }
     ready.addEventListener("click", async () => {
         if (!moved) { app.say("Move a slider first, and watch what changes."); step.querySelector("input[type=range]").focus(); return; }
         ready.remove();
@@ -632,7 +855,7 @@ function followUp(app, act) {
     const q = { id: `${act.id}:followup`, topic: act.topic, level: 2 };
     const box = el("div", { class: "question-box pee-followup" }, el("h6", {}, "A follow-up question"));
     const fs = el("fieldset", { class: "question" }, el("legend", { class: "math" }, f.question));
-    for (const c of presentChoices(f)) fs.append(el("label", { class: "choice math" }, el("input", { type: "radio", name: `${act.id}-follow`, value: String(c.index) }), " ", c.text));
+    for (const c of presentChoices(f)) fs.append(el("label", { class: "choice math" }, el("input", { type: "radio", name: `${act.id}-follow`, value: String(c.index) }), el("span", { class: "choice-text" }, c.text)));
     const check = el("button", { type: "button", class: "primary" }, "Check");
     const feedback = el("div", { class: "feedback", "aria-live": "polite" });
     box.append(fs, el("div", { class: "actions" }, check), feedback);

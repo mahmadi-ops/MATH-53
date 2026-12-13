@@ -41,7 +41,7 @@ practice = ["projection"]
 
 [[topic]]
 key = "gram-schmidt"
-name = "Gram–Schmidt and QR"
+name = 'Gram–Schmidt and \(QR\)'
 section = "sec-gram-schmidt"
 units = ["alg-gram-schmidt", "thm-gram-schmidt", "thm-qr-factorization", "eg-gram-schmidt-r3"]
 practice = ["gram-schmidt"]
@@ -685,12 +685,12 @@ feedback = [
 ]
 picture = "plain"
 params = [
-  { name = "t", label = "θ (the line W)", min = 0, max = 175, step = 5, start = 20, unit = "°" },
-  { name = "a", label = "α (the vector b)", min = 0, max = 355, step = 5, start = 70, unit = "°" },
+  { name = "t", label = '\(\theta\) (the line \(W\))', min = 0, max = 175, step = 5, start = 20, unit = "°" },
+  { name = "a", label = '\(\alpha\) (the vector \(\vec{b}\))', min = 0, max = 355, step = 5, start = 70, unit = "°" },
 ]
 matrix = ["cos(t*deg)^2", "cos(t*deg)*sin(t*deg)", "cos(t*deg)*sin(t*deg)", "sin(t*deg)^2"]
-lines = [{ through = ["cos(t*deg)", "sin(t*deg)"], label = "W" }]
-vectors = [{ at = ["1.5*cos(a*deg)", "1.5*sin(a*deg)"], label = "b", image = "b∥" }]
+lines = [{ through = ["cos(t*deg)", "sin(t*deg)"], label = '\(W\)' }]
+vectors = [{ at = ["1.5*cos(a*deg)", "1.5*sin(a*deg)"], label = '\(\vec{b}\)', image = '\(\vec{b}_{\parallel}\)' }]
 show = ["outputs", "residual"]
 explore = '''Turn \(\vec{b}\) with \(\alpha\), and the line with \(\theta\). Watch \(\vec{b}_{\parallel}\), the dashed segment from \(\vec{b}_{\parallel}\) to \(\vec{b}\), and the readouts.'''
 explain = '''With \(\vec{u} = \begin{bmatrix} \cos\theta \\ \sin\theta \end{bmatrix}\), a unit vector along \(W\), the projection is \(\vec{b}_{\parallel} = (\vec{b} \cdot \vec{u})\vec{u}\), and \(\vec{b}_{\perp} = \vec{b} - \vec{b}_{\parallel}\) satisfies \(\vec{b}_{\perp} \cdot \vec{u} = \vec{b} \cdot \vec{u} - (\vec{b} \cdot \vec{u})(\vec{u} \cdot \vec{u}) = 0\): it is orthogonal to \(W\). (When \(\vec{b}\) is on \(W\), \(\vec{b}_{\parallel} = \vec{b}\) and \(\vec{b}_{\perp} = \vec{0}\): orthogonal to \(W\) as well, though it has no angle with the line.) For any other point \(\vec{w}\) of \(W\), the Pythagorean theorem gives \(\|\vec{b} - \vec{w}\|^2 = \|\vec{b}_{\perp}\|^2 + \|\vec{b}_{\parallel} - \vec{w}\|^2\), so \(\vec{b}_{\parallel}\) is the point of \(W\) closest to \(\vec{b}\). Its matrix is \(\vec{u}\vec{u}^T\).'''

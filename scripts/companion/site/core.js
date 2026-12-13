@@ -77,6 +77,35 @@ const TYPED = {
     "\u2264": " <= ", "\u2265": " >= ", "\u2192": " to ", "\u211d": "R",
 };
 
+// Text with TeX in \( \) as plain text, for the places MathJax cannot go: an
+// entry of a menu, a name read by a screen reader, the status line, a label
+// drawn inside a picture.  \(A\vec{x}\) is Ax, \(\vec{b}_1\) is b₁, \(\R^n\)
+// is Rⁿ, \(\vec{b}_{\parallel}\) is b∥.  Text outside \( \) is left as it is.
+const SUBSCRIPTS = "₀₁₂₃₄₅₆₇₈₉", SUPERSCRIPTS = "⁰¹²³⁴⁵⁶⁷⁸⁹";
+const UNTEX = [
+    [/\\neq?(?![a-zA-Z])/g, "≠"], [/\\times(?![a-zA-Z])/g, "×"], [/\\lambda(?![a-zA-Z])/g, "λ"], [/\\theta(?![a-zA-Z])/g, "θ"],
+    [/\\alpha(?![a-zA-Z])/g, "α"], [/\\(l?dots|cdots)(?![a-zA-Z])/g, "…"], [/\\cdot(?![a-zA-Z])/g, "·"], [/\\leq?(?![a-zA-Z])/g, "≤"],
+    [/\\geq?(?![a-zA-Z])/g, "≥"], [/\\to(?![a-zA-Z])/g, "→"], [/\\mid(?![a-zA-Z])/g, "|"], [/\\circ(?![a-zA-Z])/g, "°"],
+    [/\\det(?![a-zA-Z])/g, "det"], [/\\dim(?![a-zA-Z])/g, "dim"], [/\\R(?![a-zA-Z])/g, "R"], [/\\in(?![a-zA-Z])/g, "∈"],
+    [/\\parallel(?![a-zA-Z])/g, "∥"], [/\\perp(?![a-zA-Z])/g, "⊥"], [/\\tfrac\{(\d+)\}\{(\d+)\}|\\frac\{(\d+)\}\{(\d+)\}/g, (m, a, b, c, d) => `${a || c}/${b || d}`],
+];
+export function untex(text) {
+    return String(text === null || text === undefined ? "" : text).replace(/\\\(([\s\S]*?)\\\)/g, (whole, tex) => {
+        let s = tex.replace(/\\\{/g, "\u0001").replace(/\\\}/g, "\u0002");
+        for (let k = 0; k < 3; k++) s = s.replace(/\\(vec|mathcal|mathbb|mathbf|mathrm|operatorname|text|overline|hat)\s*\{([^{}]*)\}/g, "$2");
+        for (const [pattern, to] of UNTEX) s = s.replace(pattern, to);
+        s = s.replace(/_\{?\s*([∥⊥])\s*\}?/g, "$1").replace(/\^\{?\s*°\s*\}?/g, "°");
+        s = s.replace(/\^\{?-1\}?/g, "⁻¹").replace(/\^\{?T\}?/g, "ᵀ").replace(/\^\{?n\}?/g, "ⁿ").replace(/\^\{?\*\}?/g, "*");
+        s = s.replace(/\^\{-(\d+)\}/g, (m, d) => "⁻" + [...d].map((c) => SUPERSCRIPTS[c]).join(""));
+        s = s.replace(/-/g, "−");     // the minus sign
+        s = s.replace(/_\{?(\d+)\}?/g, (m, d) => [...d].map((c) => SUBSCRIPTS[c]).join(""));
+        s = s.replace(/\^\{?(\d+)\}?/g, (m, d) => [...d].map((c) => SUPERSCRIPTS[c]).join(""));
+        s = s.replace(/_\{([^{}]*)\}/g, "_$1").replace(/\\(left|right|big|Big|bigl|bigr)(?![a-zA-Z])/g, "").replace(/\\[,;:! ]/g, " ");
+        s = s.replace(/[{}]/g, "").replace(/\\[a-zA-Z]+/g, "").replace(/\u0001/g, "{").replace(/\u0002/g, "}");
+        return s.replace(/\s+/g, " ").trim();
+    });
+}
+
 export function plain(text) {
     let s = " " + String(text || "") + " ";
     // Typed math: x\u2081 (subscript one), x\u00b2, the minus sign.

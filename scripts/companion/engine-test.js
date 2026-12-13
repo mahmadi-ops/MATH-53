@@ -5,10 +5,28 @@
 // Exit status 1 if a test fails.  build.py runs it before building.
 
 import * as E from "./site/engine.js";
-import { compile, fmt } from "./site/explore.js";
+import { compile, fmt, wordsOf } from "./site/explore.js";
+import { untex } from "./site/core.js";
 import { masteryMap, topicState, weight, evidenceText } from "./site/mastery.js";
 import { shuffledOrder, presentChoices } from "./site/shuffle.js";
 import { execFileSync } from "node:child_process";
+import { readFileSync } from "node:fs";
+
+// node engine-test.js --activities < activities.json: the words of each
+// Predict–Explore–Explain activity (wordsOf), as JSON, for content-test.py.
+if (process.argv[2] === "--activities") {
+    const acts = JSON.parse(readFileSync(0, "utf-8"));
+    const out = {};
+    for (const act of acts) {
+        try { out[act.id] = wordsOf(act); } catch (error) { out[act.id] = { error: String(error && error.message) }; }
+    }
+    process.stdout.write(JSON.stringify(out));
+    process.exitCode = 0;
+} else {
+    await tests();
+}
+
+async function tests() {
 
 let failed = 0, passed = 0;
 function ok(cond, name) {
@@ -511,5 +529,58 @@ print(json.dumps(out))`;
     try { presentChoices({ choices: ["a", "b"], feedback: ["x", "y"], answer: 0 }, [0, 0]); ok(false, "shuffle: a bad order"); } catch { ok(true, "shuffle: an order that is not a permutation is refused"); }
 }
 
+// Mathematics as plain text (core.js untex): menus, names read by screen
+// readers, the status line.  Text outside \( \) is left as it is.
+{
+    const cases = [
+        ["\\(A\\vec{x}\\)", "Ax"], ["\\(\\vec{b}_1\\)", "b₁"], ["\\(\\R^n\\)", "Rⁿ"], ["\\(\\R^2\\)", "R²"],
+        ["\\(\\vec{b}_{\\parallel}\\)", "b∥"], ["\\([\\vec{x}]_{\\mathcal{B}}\\)", "[x]_B"], ["\\(A = PDP^{-1}\\)", "A = PDP⁻¹"],
+        ["\\(\\operatorname{Col} A\\)", "Col A"], ["\\(T(\\vec{e}_1)\\)", "T(e₁)"], ["\\(2 \\times 2\\)", "2 × 2"],
+        ["\\(c_1\\vec{b}_1 + c_2\\vec{b}_2 - \\vec{x}\\)", "c₁b₁ + c₂b₂ − x"], ["\\(\\vec{S}_{12}\\)", "S₁₂"], ["\\(x^{-2}\\)", "x⁻²"],
+        ["\\(\\vec{S}_0, \\vec{S}_1, \\ldots, \\vec{S}_{12}\\)", "S₀, S₁, …, S₁₂"], ["\\(T(\\vec{0}) \\neq \\vec{0}\\)", "T(0) ≠ 0"],
+        ["\\(\\theta\\) (the line \\(W\\))", "θ (the line W)"], ["\\(\\text{steady state}\\)", "steady state"],
+        ["Subspaces of \\(\\R^n\\)", "Subspaces of Rⁿ"], ["A basis of \\(\\operatorname{Nul} A\\)", "A basis of Nul A"],
+        ["\\(\\{1, x, x^2\\}\\)", "{1, x, x²}"], ["\\(Q\\vec{x} = -\\vec{x}\\)", "Qx = −x"], ["\\(A^T A\\)", "Aᵀ A"],
+        ["a - b, as typed: T(x, y) = (x - y, 2x)", "a - b, as typed: T(x, y) = (x - y, 2x)"], ["", ""],
+    ];
+    for (const [tex, want] of cases) ok(untex(tex) === want, `plain text of ${tex}: ${untex(tex)} (wanted ${want})`);
+    ok(untex(null) === "" && untex(undefined) === "" && untex(12) === "12", "plain text of nothing, and of a number");
+    ok(!/[\\{}]/.test(cases.map(([tex]) => untex(tex)).join(" ").replace("{1, x, x²}", "")), "plain text has no TeX left");
+}
+
+// The words of a Predict–Explore–Explain activity (explore.js): every name in
+// them is typeset once when the picture opens, and each line has a twin in
+// plain text for screen readers.
+{
+    const act = {
+        id: "t", name: "A", picture: "square", matrix: ["1", "k", "2", "2*k"],
+        params: [{ name: "k", label: "\\(k\\)", min: -2, max: 2, step: 0.5, start: 1 }, { name: "a", label: "\\(\\alpha\\) (the vector \\(\\vec{x}\\))", min: 0, max: 350, step: 10, start: 60, unit: "°" }],
+        columns: ["\\(A\\vec{e}_1\\)", "\\(A\\vec{e}_2\\)"],
+        lines: [{ through: ["1", "2"], label: "\\(\\operatorname{Col} A\\)" }],
+        vectors: [{ at: ["cos(a*deg)", "sin(a*deg)"], label: "\\(\\vec{x}\\)", image: "\\(A\\vec{x}\\)" }],
+        points: [{ at: ["1", "1"], label: "\\(\\vec{b}\\)" }, { at: ["0", "1"], label: "steady state" }],
+        show: ["matrix", "images", "det", "lengths", "angle", "shape", "vectors", "outputs", "target", "residual", "area"],
+    };
+    const w = wordsOf(act);
+    ok(w.states === 20 && w.unknown.length === 0 && w.raw.length === 0, `activity words: every name is known, no TeX in the plain twins (${JSON.stringify(w.unknown)} ${JSON.stringify(w.raw).slice(0, 200)})`);
+    ok(w.first[0][0] === "The matrix" && w.first[0][1] === "[1  1;  2  2]", "activity words: the matrix in plain text");
+    ok(w.first.some(([term, text]) => term === "Columns" && text === "Ae₁ = (1, 2), Ae₂ = (1, 2)"), "activity words: the columns by their names");
+    ok(w.first.some(([term, text]) => term === "x and Ax" && /^x = \(0\.5, 0\.866\), Ax = \(1\.366, 2\.732\)/.test(text)), "activity words: a vector and its image");
+    ok(w.sliders[0][0] === "k = 1" && w.sliders[1][0] === "α = 60°" && w.sliders[1][1] === "α (the vector x) = 60 degrees", "activity words: the sliders, shown and said");
+    ok(w.names.includes("A\\vec{x}") && w.names.includes("\\vec{0}") && w.names.includes("A\\vec{e}_1") && w.names.includes("\\operatorname{Col} A") && w.names.includes("\\alpha"), "activity words: the names to typeset");
+    // an orbit (a Markov chain), with the default names
+    const chain = { id: "m", name: "T", picture: "plain", matrix: ["1-p", "0.2", "p", "0.8"], params: [{ name: "p", label: "\\(p\\) (from state 1 to 2)", min: 0.1, max: 0.9, step: 0.1, start: 0.3 }],
+        vectors: [{ at: ["1", "0"], label: "\\(\\vec{S}\\)", steps: 12 }], points: [{ at: ["0.2/(p+0.2)", "p/(p+0.2)"], label: "steady state" }], show: ["matrix", "orbit"] };
+    const c = wordsOf(chain);
+    ok(c.unknown.length === 0 && c.raw.length === 0 && c.names.includes("\\vec{S}_{12}") && c.names.includes("\\vec{S}_{0}"), "activity words: the steps of a chain are named ahead");
+    ok(c.first.some(([term, text]) => term === "The first steps" && text.startsWith("S₀ = (1, 0); S₁ = (0.7, 0.3); ") && text.includes("… S₁₂ = ")), "activity words: the steps in plain text");
+    ok(c.first.some(([term, text]) => term === "Steady state" && text.startsWith("(0.4, 0.6)")), "activity words: the steady state");
+    // the default names: T(e1), T(e2), x and T(x)
+    const plainAct = { id: "d", matrix: ["1", "0", "0", "1"], params: [{ name: "k", label: "\\(k\\)", min: 0, max: 1, step: 1, start: 0 }], vectors: [{ at: ["1", "k"] }], show: ["images", "vectors"] };
+    const d = wordsOf(plainAct);
+    ok(d.unknown.length === 0 && d.first[0][1] === "T(e₁) = (1, 0), T(e₂) = (0, 1)" && d.first[1][0] === "x and T(x)" && /T\(x\) = x: it stays where it is/.test(d.first[1][1]), "activity words: the default names");
+}
+
 console.log(`engine: ${passed} passed, ${failed} failed`);
-process.exit(failed ? 1 : 0);
+process.exitCode = failed ? 1 : 0;
+}

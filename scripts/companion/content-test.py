@@ -664,5 +664,81 @@ for chapter in range(1, 11):
         ok(not any(len(squeeze(v)) > 5 and squeeze(v) in squeeze(shown) for v in sample.values()), f"{name}: the sample answer is not in what the student is shown")
 ok(len(construct_ids) == len(set(construct_ids)) == 20, "twenty counterexample tasks, with different ids")
 
+# ---------------------------------------------------------------------------
+# Mathematics is typeset (December 13, 2026).  The names in an activity (its
+# columns, vectors, lines, points and sliders), the names of the topics and
+# the titles are text with mathematics in \( \), like the rest of the
+# content: no name is written with Unicode letters in place of a formula.
+# The words of every activity are then built by the companion's own code
+# (explore.js, through engine-test.js --activities) at settings spread over
+# the sliders: every name in them must be among those typeset when the
+# picture opens, and every line must have a twin in plain text.
+
+import json
+import subprocess
+
+HERE = Path(__file__).resolve().parent
+PLAIN_MATH = re.compile(r"[₀-₉⁰-⁹ⁿ∥⊥θαλ]|\b[A-Z]?[a-z]?[₀-₉]|\b(Ax|Rⁿ)\b")
+
+
+def balanced(text):
+    r"""\( and \) come in pairs, in order, and are not nested."""
+    depth = 0
+    for m in re.finditer(r"\\\(|\\\)", text):
+        depth += 1 if m.group() == "\\(" else -1
+        if depth not in (0, 1):
+            return False
+    return depth == 0
+
+
+def lone_letters(title):
+    """Capital letters standing alone in a title, outside \\( \\): the matrix A,
+    the factorization QR.  (The article "A" opens some titles.)"""
+    outside = re.sub(r"\\\(.*?\\\)", " ", title)
+    return [m.group() for m in re.finditer(r"\b[A-Z]{1,2}\b", outside) if not (m.group() == "A" and m.start() == 0)]
+
+
+activities = []
+for n, data in ALL.items():
+    for t in data.get("topic", []):
+        ok(balanced(t["name"]) and not PLAIN_MATH.search(t["name"]), f"ch{n} topic {t['key']}: mathematics in its name is in \\( \\) ({t['name']})")
+        ok(not lone_letters(t["name"]), f"ch{n} topic {t['key']}: a letter that names a matrix is in \\( \\) ({t['name']})")
+    for kind in ("explore", "construct", "relation"):
+        for e in data.get(kind, []):
+            ok(balanced(e["title"]) and not PLAIN_MATH.search(e["title"]) and not lone_letters(e["title"]), f"ch{n} {kind} title: mathematics is in \\( \\) ({e['title']})")
+    for e in data.get("explore", []):
+        activities.append(e)
+        names = [("title", e["title"])] + [(f"slider {p['name']}", p["label"]) for p in e["params"]]
+        names += [("column", c) for c in e.get("columns", [])]
+        for kind in ("vectors", "lines", "points"):
+            for item in e.get(kind, []):
+                names += [(kind, item[k]) for k in ("label", "image") if k in item]
+        for where, name in names:
+            # (a single letter, or letters in parentheses, standing for a formula)
+            ok(where == "title" or not re.fullmatch(r"\(?[A-Za-z](, ?[A-Za-z])*\)?", name.split(" (")[0]), f"{e['id']} {where}: a letter that names a quantity is in \\( \\) ({name})")
+            ok(balanced(name) and not PLAIN_MATH.search(name), f"{e['id']} {where}: mathematics in a name is in \\( \\) ({name})")
+        # A slider's label is its symbol, then (in parentheses) what it does.
+        for p in e["params"]:
+            ok(re.fullmatch(r"(\\\([^()]*\\\)|[a-z]+)( \(.*\))?", p["label"]), f"{e['id']} slider {p['name']}: a symbol, then a note in parentheses ({p['label']})")
+ok(len(activities) == 14, "fourteen activities")
+
+result = subprocess.run(["node", str(HERE / "engine-test.js"), "--activities"], input=json.dumps(activities), capture_output=True, text=True, check=True)
+words = json.loads(result.stdout)
+for e in activities:
+    w = words.get(e["id"], {})
+    ok("error" not in w and w.get("states", 0) >= 4, f"{e['id']}: its words can be built ({w.get('error', '')})")
+    if "error" in w:
+        continue
+    ok(not w["unknown"], f"{e['id']}: every name in the words and the picture is typeset when the picture opens ({w['unknown']})")
+    ok(not w["raw"], f"{e['id']}: the plain twins of the words have no TeX ({w['raw'][:2]})")
+    ok(w["first"] and all(term and text for term, text in w["first"]), f"{e['id']}: lines at the start")
+    ok(len(w["sliders"]) == len(e["params"]) and all(shown and said and "\\" not in shown + said for shown, said in w["sliders"]), f"{e['id']}: the sliders, shown and said")
+by_id = {e["id"]: words[e["id"]] for e in activities}
+ok(["x and Ax", "x = (0.5, 0.866), Ax = (1.366, 2.732), on Col A."] in by_id["pe5-col-nul"]["first"], "pe5: a vector, its image and the column space, by name")
+ok(any(term == "b − b∥" and text.endswith("at 90° to the line") for term, text in by_id["pe10-projection"]["first"]), "pe10: the residual, by name, at a right angle")
+ok(by_id["pe7-coordinates"]["first"][0] == ["Columns", "b₁ = (2, 1), b₂ = (1, 1)"], "pe7: the basis vectors by name")
+ok(by_id["pe9-markov"]["first"][1][1].startswith("S₀ = (1, 0); S₁ = (0.7, 0.3); "), "pe9: the steps of the chain by name")
+ok(by_id["pe3-reflection"]["sliders"] == [["θ = 30°", "θ (the mirror line) = 30 degrees"], ["α = 80°", "α (the vector x) = 80 degrees"]], "pe3 reflection: the sliders, shown and said")
+
 print(f"content: {passed} passed, {failed} failed")
 sys.exit(1 if failed else 0)

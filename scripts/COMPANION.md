@@ -289,6 +289,70 @@ each result to show (brief, standard, everything), distraction-free reading
 (hides the book's header, contents and footer; a button on the page brings
 them back), and reading results aloud.
 
+### Mathematics is typeset
+
+Every formula the companion shows is typeset by MathJax, in the book's
+formula font (Pagella), with the book's correction of the gap in front of
+`\vec` (`index.html`; the book has it in `assets/custom.js`). That includes
+what the companion writes itself: the names of the fields ("The vector
+\(\vec{x}\)", "Your coordinates \([\vec{x}]_{\mathcal{B}}\)"), the
+yes/no questions, the verdicts and messages of the checks ("\(A\) is
+\(2 \times 3\)", "\(T(\vec{0}) \neq \vec{0}\)"), the names of the
+topics, and, in Predict, explore, explain, the legend, the labels of the
+sliders, the names in the words beside the picture and the labels inside
+the picture. In the code and in the content files a formula is written as
+in the book, in `\( \)`; nothing is written with Unicode letters in its
+place (`content-test.py` checks the names in the content).
+
+Four places cannot hold a typeset formula, and get the same text in plain
+form from one function, `untex` in `core.js` (\(A\vec{x}\) becomes Ax,
+\(\vec{b}_1\) becomes b₁, \(\R^n\) becomes Rⁿ): the entries of a menu
+(a browser shows only text there), the names read by screen readers
+(`aria-label`, `aria-valuetext`), the status line, and the summary that is
+announced after a slider stops. What a student types, and the examples of
+what to type (`[1 2; 3 4]`, `T(x, y) = (x + 2y, x - y)`), stay as typed, in
+a typewriter face.
+
+**The words that change with a slider.** A line such as
+"\(\vec{x} = (0.5, 0.866)\), \(A\vec{x} = (1.366, 2.732)\), on
+\(\operatorname{Col} A\)" changes at every move of a slider, so it is not
+sent to MathJax each time. `explore.js` builds a line as a list of parts:
+text, numbers, and names in TeX. Every name an activity can show
+(`namesUsed`) is typeset once, out of sight, when its picture opens; a line
+is then put together from copies of those. The numbers are plain text: the
+companion's text is in TeX Gyre Pagella, the face of the formula font, so
+they look the same. A move of a slider takes 1 to 6 ms on a laptop. Each
+copy is a picture with its name in plain text for screen readers
+(`role="img"`, `aria-label`), each line keeps a twin in plain text
+(`data-plain`), and the announcement is made from the twins. The matrix is
+drawn as a small grid between brackets.
+
+**The names in the picture.** A formula cannot be typeset inside the text
+of an SVG, so the names in a picture are labels in HTML laid over the
+drawing (`.pee-labels`), placed in fractions of its width and height: they
+stay in place at every size. They keep the size of the text when the
+picture is small (a phone), so each is measured, kept inside the picture
+and moved where it covers least; they are placed again when the picture
+changes size.
+
+**The Tab key.** MathJax makes every formula a stop of the Tab key, so that
+it can be explored with the arrow keys. That stays so for the formulas of
+the notes, the questions and the feedback. The name of a field, of a slider
+or of a line in a legend is not something to explore: elements with the
+class `names` have their formulas taken out of the Tab order after they are
+typeset (`quietNames` in `companion.js`). The field is the stop, and it has
+the same name in plain text.
+
+**Choices.** The words of a choice are one box beside its button
+(`.choice-text`). Before December 13, 2026, each formula in a choice became
+a column of its own once it was typeset, and a choice with several formulas
+was split into narrow columns.
+
+`engine-test.js` tests `untex` and, with `wordsOf`, the words of an
+activity; `content-test.py` builds the words of all 14 activities at
+settings spread over their sliders and checks that every name in them is
+among those typeset ahead, and that no plain twin has TeX left in it.
+
 ### Accessibility
 
 Everything works from the keyboard (the modes are a radio group; Enter
@@ -303,11 +367,13 @@ text); the map of connections, the explorer and the pictures of Predict,
 explore, explain have their content in text beside them. Their sliders are
 the browser's own (arrow keys move them, and they announce their value,
 "θ = 45 degrees"); a short summary of what changed is announced after a
-slider stops. Each cell of the matrix editor is named by its row and column
+slider stops. A field whose label has a formula is named for screen readers
+by the same words in plain text ("The vector x"), and the formula in the
+label is not a stop of the Tab key. Each cell of the matrix editor is named by its row and column
 ("Step 1, row 2, column 3 (after the bar)"). Colours meet WCAG AA in light and dark mode; the panel follows
 the book's dark mode and the reader's reduced-motion setting. axe-core finds
 no violations in any mode, nor in the activities and the matrix editor at
-desktop and phone widths, in light and dark mode (December 12, 2026).
+desktop and phone widths, in light and dark mode (December 13, 2026).
 
 ### What is not there, and why
 
@@ -540,15 +606,15 @@ renamed id never breaks the build.
 
 | Table | What it holds |
 | --- | --- |
-| `[[topic]]` | A concept of the chapter (`key`, `name`, `section`, `units` to review, best first, and `practice`: the kinds of practice problem that count as evidence for it in the mastery map, as `special/rotation` for the rotations among the special transformations). The quiz, the misconceptions and the mastery map are organized by topic. |
+| `[[topic]]` | A concept of the chapter (`key`, `name` (a formula in it is in `\( \)`, as in "Subspaces of \(\R^n\)"; menus show it in plain text), `section`, `units` to review, best first, and `practice`: the kinds of practice problem that count as evidence for it in the mastery map, as `special/rotation` for the rotations among the special transformations). The quiz, the misconceptions and the mastery map are organized by topic. |
 | `[[hint]]` | Two hints for one example (`example`, `hints = [first, second]`). The first points to the idea, often as a question; the second to a method or the first step. Neither gives the answer, the scalars, the bases or the exact row operations of the example: the worked solution is in the notes, on request. |
 | `[[quiz]]` | A multiple-choice question: `topic`, `level` (1 or 2), `question`, `choices`, `answer` (index from 0), `feedback` (one per choice), `review` (ids), optional `followup` (the id of the next question after a right answer), optional `hint` (shown on request, under the choices, before answering: a question to think about or a method, not the answer). The choices are shown shuffled, so no choice or feedback may refer to a position ("the first choice", "all of the above"). State every hypothesis a formula needs ("for every", \(n \ge 2\), finite-dimensional, nonzero) and check the degenerate cases (zero, singular, equal bases, an absorbing chain), so that no distractor is also true in a special case. |
 | `[[misconception]]` | A false belief (`claim`), what is true (`truth`), a `counterexample`, its `topic` and `refs`. Searched with the notes. |
-| `[[construct]]` | A counterexample to construct: `id` (`cxN-…`, the same id as its fields and conditions in `site/construct.js`), `topic`, `title` (no formulas: it is also a menu entry), the false `claim`, the `task`, the `hint`, `success` (why an accepted construction refutes the claim), `review` (ids), and, for the instructor and the tests only, `sample` (one valid answer, field by field) and `sample_note`. A new task needs its conditions in `construct.js` and a second version of them in `construct-reference.py`. |
+| `[[construct]]` | A counterexample to construct: `id` (`cxN-…`, the same id as its fields and conditions in `site/construct.js`), `topic`, `title` (a formula in it is in `\( \)`; the menu shows it in plain text), the false `claim`, the `task`, the `hint`, `success` (why an accepted construction refutes the claim), `review` (ids), and, for the instructor and the tests only, `sample` (one valid answer, field by field) and `sample_note`. A new task needs its conditions in `construct.js` and a second version of them in `construct-reference.py`. |
 | `[[prerequisite]]` | For a `section`: `needs`, each with an `id` and `why`, or a `text` for knowledge outside the notes (trigonometry). |
 | `[[relation]]` | Statements that are `equivalent` or that `leads-to` one another, with the ids that state each part. |
 | `[[application]]` | A short real-world use (`title`, `body`, `refs`). Searched with the notes. |
-| `[[explore]]` | A Predict–Explore–Explain activity: `topic`, `section`, `title`, `setup`, the prediction (`predict`, `choices`, `answer`, `feedback` for each choice), the sliders (`params`: `name` (one letter), `label`, `min`, `max`, `step`, `start`, and `unit = "°"` for an angle in degrees), the `matrix` (its four entries, row by row, as formulas in the sliders: numbers, `+ - * / ^`, parentheses, `sin cos tan sqrt abs`, `pi`, and `deg` for \(\pi/180\), as in `cos(t*deg)`), the `picture` (`square`, the default; `rows`, the row picture of \(A\vec x = \vec b\) with `rhs` = the two right-hand sides; or `plain`), an optional fixed `view` = [xmin, xmax, ymin, ymax] (needed for `rows`), what the explorer reports (`show`: `matrix`, `images`, `area`, `det`, `lengths`, `angle`, `shape`, `solutions`, `vectors` (with \(\lambda\) when \(T(\vec x)\) is a multiple of \(\vec x\)), `outputs`, `target`, `residual`, `orbit`), optional `lines` (`through` a direction; `color` mustard, olive or wine), `points` (`at`, with a `label`) and `vectors` (`at`; `label`; `image`, the name of its image; `hide_input`; `steps` for the orbit \(\vec x, A\vec x, A^2\vec x, \ldots\)), `grid = true` for the image of the whole grid, names for the columns (`columns`), the letter of the transformation (`name`, default `T`), the `explore` instructions, the `explain`ation and its `refs`, and a `[explore.followup]` question as in the quiz. The build checks every formula at the ends of the sliders and leaves out an activity it cannot draw. |
+| `[[explore]]` | A Predict–Explore–Explain activity: `topic`, `section`, `title`, `setup`, the prediction (`predict`, `choices`, `answer`, `feedback` for each choice), the sliders (`params`: `name` (one letter), `label` (the symbol in `\( \)`, then what it does in parentheses, as in `'\(\theta\) (the mirror line)'`), `min`, `max`, `step`, `start`, and `unit = "°"` for an angle in degrees), the `matrix` (its four entries, row by row, as formulas in the sliders: numbers, `+ - * / ^`, parentheses, `sin cos tan sqrt abs`, `pi`, and `deg` for \(\pi/180\), as in `cos(t*deg)`), the `picture` (`square`, the default; `rows`, the row picture of \(A\vec x = \vec b\) with `rhs` = the two right-hand sides; or `plain`), an optional fixed `view` = [xmin, xmax, ymin, ymax] (needed for `rows`), what the explorer reports (`show`: `matrix`, `images`, `area`, `det`, `lengths`, `angle`, `shape`, `solutions`, `vectors` (with \(\lambda\) when \(T(\vec x)\) is a multiple of \(\vec x\)), `outputs`, `target`, `residual`, `orbit`), optional `lines` (`through` a direction; `color` mustard, olive or wine), `points` (`at`, with a `label`) and `vectors` (`at`; `label`; `image`, the name of its image; `hide_input`; `steps` for the orbit \(\vec x, A\vec x, A^2\vec x, \ldots\)), `grid = true` for the image of the whole grid, names for the columns (`columns`), the letter of the transformation (`name`, default `T`; every other name, of a column, a vector, its image, a line or a point, is text with its formula in `\( \)`, as in `'\(\vec{b}_{\parallel}\)'` or `'\(\operatorname{Col} A\)'`, or plain words, as in `"steady state"`), the `explore` instructions, the `explain`ation and its `refs`, and a `[explore.followup]` question as in the quiz. The build checks every formula at the ends of the sliders and leaves out an activity it cannot draw. |
 | `[styles]` | Ids whose kind of explanation differs from the default for their kind (proofs and theorems rigorous, figures geometric, remarks and paragraphs intuitive, definitions algebraic, examples algebraic). |
 
 The ten files together: 63 topics, two hints for each of 218 examples, 132
@@ -679,18 +745,18 @@ an answer are shown from a score of 0.62.
 | `scripts/companion/content.py`, `content/ch3.toml` | The teaching content, checked against the book |
 | `scripts/companion/embed.js` | Embeds the units (Node) |
 | `scripts/companion/check.js` | Sample queries and expected results |
-| `scripts/companion/engine-test.js` | Tests of the arithmetic, the practice problems, the editor's cells, the study history and the mastery map |
+| `scripts/companion/engine-test.js` | Tests of the arithmetic, the practice problems, the editor's cells, the study history, the mastery map, mathematics as plain text (`untex`) and the words of an activity |
 | `scripts/companion/independent-test.js` | The checks and the practice problems against independent arithmetic, at random |
-| `scripts/companion/content-test.py` | Checks of content wording and of its numerical claims |
+| `scripts/companion/content-test.py` | Checks of content wording and of its numerical claims; that names with mathematics are written in `\( \)`; the words of all 14 activities |
 | `scripts/companion/construct-test.js` | Tests of the counterexample tasks' conditions; also judges constructions for `construct-reference.py` |
 | `scripts/companion/construct-reference.py` | The conditions a second time, by other methods, compared with the companion's at random |
 | `scripts/companion/site/construct.js` | Construct a counterexample: the fields and the conditions of the twenty tasks |
 | `scripts/companion/site/shuffle.js` | The shuffled order of the choices of multiple-choice questions |
-| `scripts/companion/site/core.js` | Text handling and ranking, shared by build and browser |
+| `scripts/companion/site/core.js` | Text handling and ranking, shared by build and browser; `untex`, mathematics as plain text |
 | `scripts/companion/site/engine.js` | Exact arithmetic: checks, claims, practice problems |
 | `scripts/companion/site/index.html`, `companion.js`, `companion.css` | The companion page, the two searches, results and settings |
 | `scripts/companion/site/modes.js` | Hints, tests, visualize, connections, checks, prerequisites, study |
-| `scripts/companion/site/explore.js` | Predict, explore, explain: the formulas, the picture, the readouts and the three steps |
+| `scripts/companion/site/explore.js` | Predict, explore, explain: the formulas, the picture and its typeset labels, the words (names typeset once, then copied), and the three steps |
 | `scripts/companion/site/editor.js` | The matrix editor |
 | `scripts/companion/site/mastery.js` | The mastery map's estimate: states, evidence, next step |
 | `scripts/companion/site/study.js` | The study history (with a timestamped log of answers) and settings, in the browser only |

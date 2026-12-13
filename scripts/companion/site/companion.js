@@ -3,7 +3,7 @@
 // engine in engine.js, the study history in study.js, and the modes other
 // than the two searches in modes.js.
 
-import { MODEL, JOBS, Keywords, search, queryText, fromBase64, plain, EXAMPLES_UNDER_ANSWER } from "./core.js";
+import { MODEL, JOBS, Keywords, search, queryText, fromBase64, plain, untex, EXAMPLES_UNDER_ANSWER } from "./core.js";
 import { study, settings } from "./study.js";
 import { MODES, PRACTICE_FOR } from "./modes.js";
 import * as E from "./engine.js";
@@ -53,8 +53,10 @@ export function el(tag, attrs = {}, ...children) {
 }
 app.el = el;
 
+// The status line (read out by screen readers) is plain text: math written
+// in TeX is put into words and symbols (untex).
 export function say(text) {
-    $("status").textContent = text;
+    $("status").textContent = untex(text);
 }
 app.say = say;
 
@@ -85,7 +87,20 @@ async function typesetNow(node) {
         await window.MathJax.typesetPromise([$("macros")]);
         macrosDone = true;
     }
-    if (node && node.isConnected) await window.MathJax.typesetPromise([node]);
+    if (!node || !node.isConnected) return;
+    await window.MathJax.typesetPromise([node]);
+    quietNames(node);
+}
+// MathJax makes every formula a stop of the Tab key, so that it can be
+// explored.  The name of a field, of a slider or of a line in a picture (the
+// vector x, the matrix A) is not something to explore: where an element has
+// the class "names", its formulas are typeset and left out of the Tab order.
+// The field itself is the stop, and it has the same name in plain text.
+function quietNames(node) {
+    const parts = node.closest(".names") ? [node] : node.querySelectorAll(".names");
+    for (const part of parts) {
+        for (const formula of part.querySelectorAll("mjx-container[tabindex='0']")) formula.setAttribute("tabindex", "-1");
+    }
 }
 export function typeset(node) {
     typesetting = typesetting.then(() => typesetNow(node)).catch((error) => console.error(error));
@@ -461,7 +476,7 @@ const SEARCH_TEXT = {
     similar: {
         title: "Find a similar example",
         label: "The problem you are working on",
-        help: "Paste or type it, for example: <em>Find the matrix of T(x, y) = (x + 2y, x &minus; y).</em>",
+        help: "Paste or type it, for example: <em>Find the matrix of \\(T(x, y) = (x + 2y, x - y)\\).</em>",
         heading: "Examples like your problem",
         open: "Open the example (with its solution)",
     },

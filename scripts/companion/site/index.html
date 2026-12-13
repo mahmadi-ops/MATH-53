@@ -26,7 +26,26 @@ window.MathJax = {
     options: { processHtmlClass: "math", ignoreHtmlClass: "no-math" },
     output: { font: "mathjax-pagella" },
     chtml: { scale: 0.98, mtextInheritFont: true },
-    startup: { typeset: false },
+    startup: {
+        typeset: false,
+        // As in the book (assets/custom.js): since version 4.1 of the Pagella
+        // formula font, the arrow of \vec is measured in a way that leaves a
+        // gap in front of the letter under it.  Give the arrow the measure it
+        // had before: it stays where it is over the letter, and the gap closes.
+        ready() {
+            window.MathJax.startup.defaultReady();
+            try {
+                const arrow = window.MathJax.startup.document.outputJax.font.getChar("normal", 0x20D7);
+                const options = arrow && arrow[3];
+                if (options && options.sk && options.dx && !arrow[2]) {
+                    options.dx -= options.sk;
+                    options.sk = 0;
+                }
+            } catch (error) {
+                // Leave the font as it is.
+            }
+        },
+    },
 };
 </script>
 <script defer src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>

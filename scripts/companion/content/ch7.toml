@@ -506,15 +506,15 @@ feedback = [
 '''The order matters: \(-\vec{b}_1 + 2\vec{b}_2 = \begin{bmatrix} 0 \\ 1 \end{bmatrix}\). The first coordinate goes with \(\vec{b}_1\).''',
 ]
 params = [
-  { name = "c", label = "c₁", min = -3, max = 3, step = 0.5, start = 1 },
-  { name = "d", label = "c₂", min = -3, max = 3, step = 0.5, start = 1 },
+  { name = "c", label = '\(c_1\)', min = -3, max = 3, step = 0.5, start = 1 },
+  { name = "d", label = '\(c_2\)', min = -3, max = 3, step = 0.5, start = 1 },
 ]
 matrix = ["2", "1", "1", "1"]
-columns = ["b₁", "b₂"]
+columns = ['\(\vec{b}_1\)', '\(\vec{b}_2\)']
 grid = true
 view = [-2.5, 6, -2, 3.5]
-vectors = [{ at = ["c", "d"], label = "(c₁, c₂)", image = "c₁b₁ + c₂b₂", hide_input = true }]
-points = [{ at = ["3", "1"], label = "x" }]
+vectors = [{ at = ["c", "d"], label = '\((c_1, c_2)\)', image = '\(c_1\vec{b}_1 + c_2\vec{b}_2\)', hide_input = true }]
+points = [{ at = ["3", "1"], label = '\(\vec{x}\)' }]
 show = ["images", "target"]
 explore = '''Move \(c_1\) and \(c_2\) until \(c_1\vec{b}_1 + c_2\vec{b}_2\) lands on \(\vec{x}\). Count the steps along the coordinate grid of \(\mathcal{B}\).'''
 explain = '''The coordinates of \(\vec{x}\) relative to \(\mathcal{B}\) are the weights in \(\vec{x} = c_1\vec{b}_1 + c_2\vec{b}_2\). That is the system \(2c_1 + c_2 = 3\), \(c_1 + c_2 = 1\), whose only solution is \(c_1 = 2\), \(c_2 = -1\): so \([\vec{x}]_{\mathcal{B}} = \begin{bmatrix} 2 \\ -1 \end{bmatrix}\). The same point of the plane has different coordinates in different bases: in the grid of \(\mathcal{B}\), \(\vec{x}\) is 2 steps along \(\vec{b}_1\) and 1 step back along \(\vec{b}_2\).'''

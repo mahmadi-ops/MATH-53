@@ -10,13 +10,13 @@ chapter = 2
 
 [[topic]]
 key = "vector-algebra"
-name = "Vectors in Rⁿ: addition and scalar multiples"
+name = 'Vectors in \(\R^n\): addition and scalar multiples'
 section = "sec-vectors-in-rn"
 units = ["def-rn", "def-vector-addition", "def-vector-scalar-multiplication", "eg-vector-scalar"]
 
 [[topic]]
 key = "matrix-vector"
-name = "Vector form, matrix form and the product Ax"
+name = 'Vector form, matrix form and the product \(A\vec{x}\)'
 section = "sec-vector-form"
 units = ["def-vector-form", "def-matrix-vector-product", "eg-matrix-form", "rem-three-forms"]
 practice = ["image"]
@@ -470,7 +470,7 @@ rigorous = ["eg-one-check-enough", "eg-independence-sums", "eg-recovering-two-ve
 id = "pe2-combination"
 topic = "span"
 section = "sec-span"
-title = '''Can a combination of u and v reach b?'''
+title = '''Can a combination of \(\vec{u}\) and \(\vec{v}\) reach \(\vec{b}\)?'''
 setup = '''Let \(\vec{u} = \begin{bmatrix} 1 \\ 1 \end{bmatrix}\), \(\vec{v} = \begin{bmatrix} 1 \\ -1 \end{bmatrix}\) and \(\vec{b} = \begin{bmatrix} 4 \\ 1 \end{bmatrix}\). The sliders choose the weights \(s\) and \(t\) of the linear combination \(s\vec{u} + t\vec{v}\).'''
 predict = '''Is \(\vec{b}\) a linear combination \(s\vec{u} + t\vec{v}\)?'''
 choices = [
@@ -487,15 +487,15 @@ feedback = [
 '''The weights that work are \(s = \frac{5}{2}\) and \(t = \frac{3}{2}\): fractions are allowed, and needed here.''',
 ]
 params = [
-  { name = "s", label = "s", min = -3, max = 4, step = 0.5, start = 1 },
-  { name = "t", label = "t", min = -3, max = 3, step = 0.5, start = 1 },
+  { name = "s", label = '\(s\)', min = -3, max = 4, step = 0.5, start = 1 },
+  { name = "t", label = '\(t\)', min = -3, max = 3, step = 0.5, start = 1 },
 ]
 matrix = ["1", "1", "1", "-1"]
-columns = ["u", "v"]
+columns = ['\(\vec{u}\)', '\(\vec{v}\)']
 grid = true
 view = [-2.5, 6, -3, 3.5]
-vectors = [{ at = ["s", "t"], label = "(s, t)", image = "su + tv", hide_input = true }]
-points = [{ at = ["4", "1"], label = "b" }]
+vectors = [{ at = ["s", "t"], label = '\((s, t)\)', image = '\(s\vec{u} + t\vec{v}\)', hide_input = true }]
+points = [{ at = ["4", "1"], label = '\(\vec{b}\)' }]
 show = ["images", "target"]
 explore = '''Move \(s\) and \(t\) until \(s\vec{u} + t\vec{v}\) lands on \(\vec{b}\). The grid shows the combinations with whole-number weights.'''
 explain = '''Asking whether \(\vec{b}\) is a combination of \(\vec{u}\) and \(\vec{v}\) is asking whether the system \(s + t = 4\), \(s - t = 1\) has a solution. Adding and subtracting the two equations gives \(s = \frac{5}{2}\) and \(t = \frac{3}{2}\), the only solution. Since \(\vec{u}\) and \(\vec{v}\) do not lie on one line, every vector of \(\R^2\) is a combination of them in exactly one way: \(\vec{u}\) and \(\vec{v}\) span \(\R^2\).'''

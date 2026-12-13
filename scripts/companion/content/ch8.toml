@@ -341,7 +341,7 @@ id = "pe8-eigen-directions"
 topic = "eigen-basics"
 section = "sec-eigenvalues"
 name = "A"
-title = '''Which directions does A only stretch?'''
+title = '''Which directions does \(A\) only stretch?'''
 setup = '''Let \(A = \begin{bmatrix} 2 & 1 \\ 1 & 2 \end{bmatrix}\). The picture shows a vector \(\vec{x}\) of length 1 at the angle \(\alpha\) and its image \(A\vec{x}\). An eigenvector is a nonzero \(\vec{x}\) with \(A\vec{x} = \lambda\vec{x}\): \(A\) keeps it on its own line through the origin.'''
 predict = '''How many lines through the origin does \(A\) send into themselves, so that \(A\vec{x}\) is a multiple of \(\vec{x}\)?'''
 choices = [
@@ -359,10 +359,10 @@ feedback = [
 ]
 picture = "plain"
 params = [
-  { name = "a", label = "α (the vector x)", min = 0, max = 355, step = 5, start = 20, unit = "°" },
+  { name = "a", label = '\(\alpha\) (the vector \(\vec{x}\))', min = 0, max = 355, step = 5, start = 20, unit = "°" },
 ]
 matrix = ["2", "1", "1", "2"]
-vectors = [{ at = ["cos(a*deg)", "sin(a*deg)"], label = "x", image = "Ax" }]
+vectors = [{ at = ["cos(a*deg)", "sin(a*deg)"], label = '\(\vec{x}\)', image = '\(A\vec{x}\)' }]
 show = ["matrix", "vectors"]
 explore = '''Turn \(\vec{x}\) all the way round with \(\alpha\). Stop whenever \(A\vec{x}\) points along \(\vec{x}\), or straight against it, and read \(\lambda\).'''
 explain = '''\(A\vec{x}\) is a multiple of \(\vec{x}\) exactly when \(\vec{x}\) is an eigenvector. Here \(A\begin{bmatrix} 1 \\ 1 \end{bmatrix} = \begin{bmatrix} 3 \\ 3 \end{bmatrix}\) and \(A\begin{bmatrix} 1 \\ -1 \end{bmatrix} = \begin{bmatrix} 1 \\ -1 \end{bmatrix}\): the eigenvalues are 3 and 1, on the lines \(y = x\) and \(y = -x\). The characteristic polynomial \(\det(A - \lambda I) = (2 - \lambda)^2 - 1 = (\lambda - 3)(\lambda - 1)\) has no other roots, so there are no other such lines. Every other vector is turned toward the line \(y = x\), the direction \(A\) stretches most.'''
