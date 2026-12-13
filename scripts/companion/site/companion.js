@@ -93,12 +93,25 @@ export function typeset(node) {
 }
 app.typeset = typeset;
 
+// A result opened in the notes.  In the panel, the book's page shows it.
+// In a tab of its own (opened with the panel's "Open in new tab", or
+// directly) the companion stays, and the notes are shown in their own tab:
+// the one the companion was opened from (the launcher named it "m53-notes"),
+// or a new one.
 export function openInNotes(page, id) {
     if (!page) return;
     if (inPanel) {
         window.parent.postMessage({ source: "m53-companion", action: "open", page, id }, location.origin);
+        return;
+    }
+    const url = new URL(`../${page}`, location.href);
+    if (id) url.hash = id;
+    const notes = window.open(url.href, "m53-notes");
+    if (notes) {
+        try { notes.focus(); } catch (e) { /* the browser decides */ }
+        say("Shown in the tab with the notes.");
     } else {
-        location.href = `../${page}${id ? "#" + id : ""}`;
+        location.href = url.href;   // pop-ups blocked: here, as before
     }
 }
 app.openInNotes = openInNotes;
@@ -261,11 +274,12 @@ function whereLine(u) {
 let cardCount = 0;
 let voice = null;
 
-// A link that opens a place in the notes (in the book beside the panel).
+// A link that opens a place in the notes (in the book beside the panel, or
+// in the tab with the notes when the companion has a tab of its own).
 function noteLink(u, text, attrs = {}) {
     const a = el("a", Object.assign({ href: `../${u.page}#${u.id}` }, attrs), text);
     a.addEventListener("click", (event) => {
-        if (!inPanel || event.ctrlKey || event.metaKey || event.shiftKey || event.button !== 0) return;
+        if (event.ctrlKey || event.metaKey || event.shiftKey || event.button !== 0) return;
         event.preventDefault();
         openInNotes(u.page, u.id);
     });
@@ -701,7 +715,10 @@ window.addEventListener("message", (event) => {
     if (event.origin !== location.origin || !event.data || event.data.source !== "m53-launcher") return;
     const d = event.data;
     if (d.action === "focus") {
-        const target = document.querySelector("#pane-body textarea, #pane-body input, #pane-body select");
+        // On a touch screen (d.keyboard === false) focus goes to the modes,
+        // not to a text box: opening the companion should not bring up the
+        // keyboard over it.
+        const target = d.keyboard === false ? null : document.querySelector("#pane-body textarea, #pane-body input, #pane-body select");
         (target || document.querySelector('input[name="mode"]:checked')).focus();
     } else if (d.action === "context") {
         setContext(d.page, d.title);
@@ -739,5 +756,17 @@ document.addEventListener("keydown", (event) => {
     }));
     if (params.get("page")) setContext(params.get("page"), params.get("title") || "");
     setMode(loadState().mode || "ask");
-    if (inPanel) window.parent.postMessage({ source: "m53-companion", action: "ready" }, location.origin);
+    if (inPanel) {
+        // A tap into a text box is told to the book's page: on a phone the
+        // sheet then takes the full height, above the keyboard.  (Focus set
+        // by the companion itself, with no tap before it, is not told.)
+        let tapped = 0;
+        document.addEventListener("pointerdown", () => { tapped = Date.now(); }, true);
+        document.addEventListener("focusin", (event) => {
+            const t = event.target;
+            const text = t && (t.tagName === "TEXTAREA" || (t.tagName === "INPUT" && (!t.type || t.type === "text")));
+            if (text && !t.readOnly && Date.now() - tapped < 800) window.parent.postMessage({ source: "m53-companion", action: "typing" }, location.origin);
+        });
+        window.parent.postMessage({ source: "m53-companion", action: "ready" }, location.origin);
+    }
 })();

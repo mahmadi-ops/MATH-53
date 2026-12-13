@@ -1,7 +1,8 @@
 # The learning companion
 
 A "Learning companion" button in the lower-right corner of every page of the
-complete book (`full/`). It opens a panel beside the text. Nothing typed is
+complete book (`full/`). It opens a panel beside the text (a column next to
+the book on a wide screen, a sheet at the bottom on a phone). Nothing typed is
 sent anywhere, and there is no account, key or sign-in: everything runs in
 the reader's browser. The companion never composes an answer of its own. It
 shows the notes, the hints and questions written for the notes, and the
@@ -237,6 +238,51 @@ theorem), **How it connects**, **Practice one like this** (for examples with
 a matching practice kind) and, when the device has an on-device voice,
 **Read aloud**.
 
+### Where the panel sits
+
+**On a window at least 900 px wide** (a laptop, a desktop, a tablet held
+sideways) the panel is a column at the right, from the top of the window to
+the bottom, and the book is beside it: the page gets a right margin of the
+panel's width, so the text moves over and wraps again, and nothing is
+covered. (Before December 13, 2026 the panel floated over the lower-right
+corner of the page, 460 px wide, and stepped aside when a result was
+opened.)
+
+- The left edge of the panel is a **handle**: drag it to change the width,
+  or focus it and use the arrow keys (Left widens, Right narrows, Home and
+  End for the widest and the narrowest; a double click goes back to the
+  usual width). The panel starts 36% of the window wide, at most 460 px; it
+  is never under 320 px, and always leaves at least 420 px for the book.
+  The width is remembered in the browser.
+- When less than 920 px is left for the book, the book's list of contents
+  is folded away (its Contents button shows it again), and its top bar is
+  laid out as the theme lays it out on a small screen; under 800 px the
+  bar's buttons lose their words.
+- **Open in new tab** gives the companion a tab of its own, for a second
+  screen or a long quiz. It knows the section being read. A result opened
+  there is shown in the tab with the notes (the tab it was opened from),
+  and the companion stays in its own.
+- A result opened in the notes leaves the panel open: the passage shows
+  beside it.
+
+**On a narrower window** (a phone, a tablet held upright) the panel is a
+sheet at the bottom of the screen, above the book's own bar of buttons:
+half the height, with the book readable and scrollable above it (the page
+gets room at its end, so that its last lines can be brought above the
+sheet), or the full height. The button in the sheet's bar says **Full
+height** or **Half height**; a swipe up or down on the bar does the same.
+A result opened from a full-height sheet brings it back to half height, so
+that the passage shows above it. On a touch screen, opening the sheet does
+not put the cursor in a text box (that would raise the keyboard over it),
+and a tap into a text box gives the sheet the full height, since the
+keyboard is about to take the lower part of the screen. On a screen less
+than 480 px high (a phone held sideways) the sheet always has the full
+height.
+
+In both layouts the panel stays open from page to page (in the tab), with
+its width or its height. Escape closes it, and the button brings it back
+with its results.
+
 **Settings:** the kind of explanation preferred (intuitive, geometric,
 algebraic, rigorous; results of that kind move up a little), how much of
 each result to show (brief, standard, everything), distraction-free reading
@@ -246,7 +292,9 @@ them back), and reading results aloud.
 ### Accessibility
 
 Everything works from the keyboard (the modes are a radio group; Enter
-searches; Escape closes the panel and the selection actions). Results,
+searches; Escape closes the panel and the selection actions; the handle
+that changes the panel's width is a separator that takes the arrow keys and
+announces the width). Results,
 hints and feedback are announced through a status line; focus moves to the
 new content after an action the student takes, and not otherwise. Math is
 typeset by MathJax with its speech and braille output, as in the book.
@@ -479,9 +527,8 @@ list `GENERIC` in `site/core.js`). The list is rebuilt at every build, so it
 shrinks by itself as chapters are added.
 
 Opening a result unfolds the example or proof it points to and scrolls to it.
-If the panel would hide part of the text (on screens narrower than about
-1800 px, so on most laptops), it steps aside; the button brings it back with
-its results.
+The panel stays open: beside the book it hides nothing, and a full-height
+sheet goes back to half height (see "Where the panel sits").
 
 ## The teaching content: `content/chN.toml`
 
@@ -647,5 +694,5 @@ an answer are shown from a score of 0.62.
 | `scripts/companion/site/editor.js` | The matrix editor |
 | `scripts/companion/site/mastery.js` | The mastery map's estimate: states, evidence, next step |
 | `scripts/companion/site/study.js` | The study history (with a timestamped log of answers) and settings, in the browser only |
-| `scripts/companion/site/launcher.js` | The button, panel, selection actions and distraction-free reading on the book's pages |
+| `scripts/companion/site/launcher.js` | The button, the panel (a column beside the book, or a sheet at the bottom), selection actions and distraction-free reading on the book's pages |
 | `scripts/companion/package.json`, `package-lock.json` | transformers.js 4.3.2, pinned (the build uses it in Node; the browser gets the same version from the CDN) |
