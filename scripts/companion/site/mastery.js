@@ -95,6 +95,51 @@ function later(it, right, t) {
     if (right && !it.right && !it.revealed && !it.corrected) { it.corrected = true; it.tCorrected = t; }
 }
 
+// The first attempt ever at each question, by its id:
+//   { t, r, h, c, rv }  when; right (1) or missed (0); its hint open (1), not
+//   (0), or not recorded (absent); when it was put right later; when its
+//   answer was revealed.
+// The permanent record of the history (s.first, study.js) is the authority:
+// the log holds the latest 600 answers only, and a question answered again
+// after its first attempt has left the log must not be read as answered for
+// the first time.  For a history older than that record, the first attempt
+// is put together from what the history does keep for good: `answered` (the
+// first attempt's correctness), `assist` (its hint), `revealed`, `current`.
+// The log's earliest entry for a question is taken for its first attempt
+// only when it agrees with `answered`; its time is then the time kept
+// (0: not known any more).
+export function firstAttempts(s) {
+    const out = {};
+    const kept = s.first || {};
+    const earliest = new Map(), marks = new Map();
+    for (const e of s.log || []) {
+        if (!e.q) continue;
+        if (e.rv || e.c) {
+            const m = marks.get(e.q) || {};
+            if (e.rv && !m.rv) m.rv = e.t || 1;
+            if (e.c && !m.c) m.c = e.t || 1;
+            marks.set(e.q, m);
+        } else if (!earliest.has(e.q)) earliest.set(e.q, e);
+    }
+    const made = s.construct || {};
+    for (const id of new Set([...Object.keys(kept), ...Object.keys(s.answered || {}), ...earliest.keys()])) {
+        if (kept[id]) { out[id] = kept[id]; continue; }
+        if (made[id] && !(id in (s.answered || {}))) continue;      // a construction: its record is s.construct
+        const e = earliest.get(id), status = (s.answered || {})[id], known = status !== undefined;
+        const r = known ? (status === 1 ? 1 : 0) : e && e.r ? 1 : 0;
+        const original = !!e && e.f !== 0 && (!known || !!e.r === (r === 1));
+        const f = { t: original ? e.t || 0 : 0, r };
+        const assist = (s.assist || {})[id];
+        const h = assist !== undefined ? assist : original ? e.h : undefined;
+        if (h !== undefined && h !== null) f.h = h ? 1 : 0;
+        const m = marks.get(id) || {};
+        if ((s.revealed || {})[id] || m.rv) f.rv = m.rv || f.t || 1;
+        if (!r && (m.c || status === 2 || ((s.current || {})[id] === 1 && !f.rv))) f.c = m.c || f.t || 1;
+        out[id] = f;
+    }
+    return out;
+}
+
 // The items of each topic, oldest first.  `content` is content.json
 // (topics, quiz, explore); `s` is the study history (study.load()).
 export function answersByTopic(s, content) {
@@ -109,6 +154,30 @@ export function answersByTopic(s, content) {
     const questions = new Map();   // id -> its item (one per question)
     const loggedPractice = {};
     const lastPractice = new Map();   // kind/family -> the items of its latest problem
+    // Questions: one item each, from the permanent record of its first
+    // attempt (firstAttempts), whatever the log still holds.
+    const firsts = firstAttempts(s);
+    const topicInLog = new Map();
+    for (const e of s.log || []) if (e.q && e.topic && !topicInLog.has(e.q)) topicInLog.set(e.q, e);
+    for (const [id, f] of Object.entries(firsts)) {
+        if (constructTopic.has(id)) continue;
+        const q = quizById.get(id), seen = topicInLog.get(id);
+        const topic = q ? q.topic : followTopic.get(id) || (seen && seen.topic);
+        if (!topic) continue;
+        // (a first attempt whose time is not known any more is dated by the
+        // topic's last answer, as it was before)
+        const t = f.t || (s.quiz && s.quiz[topic] && s.quiz[topic].last) || 0;
+        const it = newItem("question", id, q ? q.level : (seen && seen.lv) || 2, f.r === 1, t, questionSupport(f.h, hasHint.has(id)));
+        if (!f.t) it.old = true;
+        if (f.rv) { it.revealed = true; it.latestRight = false; it.tLatest = Math.max(it.tLatest, f.rv > 1 ? f.rv : t); }
+        if (f.c && !it.right && !it.revealed) later(it, true, f.c > 1 ? f.c : t);
+        questions.set(id, it);
+        add(topic, it);
+    }
+    // The log: what came after the first attempt (a question asked again, a
+    // correction, a reveal), the first accepted constructions, and the
+    // practice problems.  An answer entry is the first attempt itself when
+    // it says so (f: 1), or, in an older log, when it is not later than it.
     for (const e of s.log || []) {
         const t = e.t || 0;
         if (e.q) {
@@ -116,12 +185,13 @@ export function answersByTopic(s, content) {
             if (e.rv) { if (it) { it.revealed = true; it.latestRight = false; it.tLatest = Math.max(it.tLatest, t); } continue; }
             if (e.c) { if (it) later(it, true, t); continue; }
             if (!it) {
-                const made = constructTopic.has(e.q), rec = built[e.q] || {};
-                const support = made ? constructionSupport(e.h !== undefined ? e.h : rec.h, e.n || rec.after || 0) : questionSupport(e.h, hasHint.has(e.q));
-                it = newItem(made ? "construction" : "question", e.q, e.lv || 1, !!e.r, t, support);
+                // A construction (logged once, when first accepted).
+                if (!constructTopic.has(e.q)) continue;
+                const rec = built[e.q] || {};
+                it = newItem("construction", e.q, e.lv || 1, !!e.r, t, constructionSupport(e.h !== undefined ? e.h : rec.h, e.n || rec.after || 0));
                 questions.set(e.q, it);
                 add(e.topic, it);
-            } else {
+            } else if (it.kind === "construction" || e.f === 0 || (e.f !== 1 && t > it.t)) {
                 // Asked again: not new evidence, but it says where the student stands now.
                 it.repeats++;
                 later(it, !!e.r, t);
@@ -139,20 +209,6 @@ export function answersByTopic(s, content) {
             });
             lastPractice.set(key, copies);
         }
-    }
-    // Answers recorded before the log existed: what the history holds beyond
-    // the log, dated by the topic's last answer (or as old).
-    for (const [id, status] of Object.entries(s.answered || {})) {
-        if (questions.has(id)) continue;
-        const q = quizById.get(id);
-        const topic = q ? q.topic : followTopic.get(id);
-        if (!topic) continue;
-        const t = (s.quiz && s.quiz[topic] && s.quiz[topic].last) || 0;
-        const it = newItem("question", id, q ? q.level : 2, status === 1, t, questionSupport((s.assist || {})[id], hasHint.has(id)));
-        it.old = true;
-        if (status === 2 || (s.current && s.current[id] === 1 && status === 0)) later(it, true, t);
-        if (s.revealed && s.revealed[id]) it.revealed = true;
-        add(topic, it);
     }
     // Counterexamples accepted before the log's oldest entry.
     for (const [id, c] of Object.entries(s.construct || {})) {

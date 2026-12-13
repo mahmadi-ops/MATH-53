@@ -2,6 +2,8 @@
 // (localStorage), never sent anywhere, and cleared with one button.
 // See scripts/COMPANION.md.
 
+import { firstAttempts } from "./mastery.js";
+
 const KEY = "m53-companion-study";
 const SETTINGS = "m53-companion-settings";
 
@@ -38,19 +40,42 @@ function write(key, value) {
 //   construct[id].after how many readable constructions had been checked
 //                      by then, the accepted one included.
 // A construction that cannot be read (a format message) is never recorded.
-const empty = () => ({ bookmarks: [], quiz: {}, answered: {}, current: {}, revealed: {}, assist: {}, hints: {}, practice: {}, explore: {}, construct: {}, log: [] });
+//
+// The first attempt at each question is kept for good (December 13, 2026).
+// The log below holds the latest 600 answers only; when the first attempt
+// at a question had left it, a later repeat was read as that first attempt
+// (a hinted answer, or a miss, became a right answer given alone).  So:
+//   first[id]   { t, r, h } the first attempt ever at a question: when, right
+//               (1) or missed (0), with its hint open (1) or not (0; absent
+//               where an older history does not say); then c, when it was
+//               put right later, and rv, when its answer was revealed.
+//               Written once, and never changed by a later answer.
+//   hinted[id]  when the hint of a concept question was first opened.  It
+//               is written the moment the hint opens, so it survives leaving
+//               the question, another mode, a reload, a new session; an
+//               answer given after it is an answer with a hint.
+// mastery.js judges by `first`, and reads the log only for what came later.
+// A history older than this is completed when it is loaded, from what it
+// holds (answered, assist, revealed, current, and the log while it lasts).
+const empty = () => ({ bookmarks: [], quiz: {}, answered: {}, current: {}, revealed: {}, assist: {}, first: {}, hinted: {}, hints: {}, practice: {}, explore: {}, construct: {}, log: [] });
 
 // Every answer, with its time, for the mastery map (mastery.js), which
 // weighs recent answers more.  The oldest entries go beyond this many.
 const LOG_SIZE = 600;
-function logIt(s, entry) {
+function logIt(s, entry, now = Date.now()) {
     s.log = s.log || [];
-    s.log.push(Object.assign(entry, { t: Date.now() }));
+    s.log.push(Object.assign(entry, { t: now }));
     if (s.log.length > LOG_SIZE) s.log.splice(0, s.log.length - LOG_SIZE);
 }
 
 export const study = {
-    load() { return Object.assign(empty(), read(KEY, {})); },
+    // (An older history gets its permanent record of first attempts here;
+    // it is saved with the next answer.)
+    load() {
+        const s = Object.assign(empty(), read(KEY, {}));
+        s.first = firstAttempts(s);
+        return s;
+    },
     save(s) { write(KEY, s); },
     clear() {
         try { localStorage.removeItem(KEY); } catch (e) {}
@@ -70,35 +95,54 @@ export const study = {
     // `wrong` count these (what the student could do unaided).  `answered`
     // keeps the very first one; `current` the latest standing.
     // help.hint: the question's hint was open before this first attempt.
+    // A hint opened earlier, even in another session, counts too (`hinted`).
     // The count of right first attempts is not changed by a hint (it is
-    // the first-attempt accuracy); `hinted` counts those given with one.
+    // the first-attempt accuracy); `hinted` in the topic counts those given
+    // with one.  The first attempt ever is written to `first`, once: a
+    // question answered again adds a log entry (f: 0) and changes nothing
+    // in that record.
     recordQuiz(question, right, help = {}) {
         const s = this.load();
-        const hinted = !!help.hint;
+        const now = Date.now(), id = question.id;
+        const isFirst = !(id in s.answered) && !s.first[id];
+        const hinted = !!help.hint || !!s.hinted[id];
         const t = (s.quiz[question.topic] = s.quiz[question.topic] || { right: 0, wrong: 0, corrected: 0, last: 0, lastRight: true });
         if (right) t.right++; else t.wrong++;
         if (right && hinted) t.hinted = (t.hinted || 0) + 1;
-        t.last = Date.now();
+        t.last = now;
         t.lastRight = right;
-        if (!(question.id in s.answered)) {
-            s.answered[question.id] = right ? 1 : 0;
-            s.assist = s.assist || {};
-            s.assist[question.id] = hinted ? 1 : 0;
+        if (isFirst) {
+            s.answered[id] = right ? 1 : 0;
+            s.assist[id] = hinted ? 1 : 0;
+            s.first[id] = { t: now, r: right ? 1 : 0, h: hinted ? 1 : 0 };
         }
-        s.current[question.id] = right ? 1 : 0;
-        logIt(s, { q: question.id, topic: question.topic, lv: question.level || 1, r: right ? 1 : 0, h: hinted ? 1 : 0 });
+        s.current[id] = right ? 1 : 0;
+        logIt(s, { q: id, topic: question.topic, lv: question.level || 1, r: right ? 1 : 0, h: hinted ? 1 : 0, f: isFirst ? 1 : 0 }, now);
         this.save(s);
     },
+
+    // The hint of a concept question was opened: written at once, by the
+    // question's id.  Free, and never a penalty.
+    recordQuizHint(question) {
+        const s = this.load();
+        if (!s.hinted[question.id]) s.hinted[question.id] = Date.now();
+        this.save(s);
+    },
+    // When the hint of a question was first opened (0 if never).
+    hintOpened(id) { return this.load().hinted[id] || 0; },
 
     // A question first answered wrongly, then answered right on a later
     // attempt in the same sitting: recorded separately, as eventual mastery.
     recordCorrection(question) {
         const s = this.load();
+        const now = Date.now();
         const t = (s.quiz[question.topic] = s.quiz[question.topic] || { right: 0, wrong: 0, corrected: 0, last: 0, lastRight: true });
         t.corrected = (t.corrected || 0) + 1;
-        t.last = Date.now();
+        t.last = now;
         s.current[question.id] = 1;
-        logIt(s, { q: question.id, topic: question.topic, c: 1 });
+        const f = s.first[question.id];
+        if (f && !f.r && !f.c && !f.rv) f.c = now;
+        logIt(s, { q: question.id, topic: question.topic, c: 1 }, now);
         this.save(s);
     },
 
@@ -106,9 +150,12 @@ export const study = {
     // that they know it, and a later right answer is no longer evidence.
     recordReveal(question) {
         const s = this.load();
+        const now = Date.now();
         s.revealed[question.id] = true;
         s.current[question.id] = 0;
-        logIt(s, { q: question.id, topic: question.topic, rv: 1 });
+        const f = s.first[question.id];
+        if (f && !f.rv) f.rv = now;
+        logIt(s, { q: question.id, topic: question.topic, rv: 1 }, now);
         this.save(s);
     },
 

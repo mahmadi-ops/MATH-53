@@ -404,12 +404,24 @@ function concept(app, area, payload) {
         // hintBefore: the hint was opened before that first attempt.  A hint
         // is free; the answer is then recorded as given with a hint, which is
         // progress, and is not taken for an answer given alone (mastery.js).
-        let first = true, missed = false, corrected = false, revealed = false, hintBefore = false;
-        let hintNote = null;
-        if (q.hint) {
+        // The opening of a hint is written to the history at once, by the
+        // question's id (study.recordQuizHint): when the question comes back
+        // after another mode, another section, a reload or a new session,
+        // its hint is shown as already opened, and the answer still counts
+        // as given with a hint.  (Until December 13, 2026 this was kept only
+        // while the question was on the screen, and leaving it erased it.)
+        const answeredBefore = q.id in app.study.load().answered;
+        const openedEarlier = !!(q.hint && app.study.hintOpened(q.id));
+        let first = true, missed = false, corrected = false, revealed = false, hintBefore = openedEarlier;
+        let hintNote = null, hintShown = null;
+        if (openedEarlier) {
+            hintShown = el("p", { class: "hint-text math" }, el("strong", {}, "Hint. "), q.hint);
+            hintNote = el("p", { class: "help hint-note", id: "hint-note" }, answeredBefore ? "You opened this hint earlier." : "You opened this hint earlier, so your answer to this question is recorded as given with a hint: progress, but not yet shown on your own.");
+        } else if (q.hint) {
             const hintButton = el("button", { type: "button", class: "small", "aria-describedby": "hint-note" }, "A hint");
             hintNote = el("p", { class: "help hint-note", id: "hint-note" }, HINT_NOTE);
             hintButton.addEventListener("click", async () => {
+                app.study.recordQuizHint(q);
                 if (first) hintBefore = true;
                 const p = el("p", { class: "hint-text math", tabindex: "-1" }, el("strong", {}, "Hint. "), q.hint);
                 fs.after(p);
@@ -421,7 +433,7 @@ function concept(app, area, payload) {
             });
             actions.append(hintButton);
         }
-        qbox.append(el("p", { class: "topic-line math names" }, `${topic ? topic.name : ""} · level ${q.level}`), fs, actions, ...(hintNote ? [hintNote] : []), feedback);
+        qbox.append(el("p", { class: "topic-line math names" }, `${topic ? topic.name : ""} · level ${q.level}`), fs, ...(hintShown ? [hintShown] : []), actions, ...(hintNote ? [hintNote] : []), feedback);
         await app.typeset(qbox);
         check.addEventListener("click", async () => {
             const chosen = fs.querySelector("input:checked");
@@ -453,7 +465,8 @@ function concept(app, area, payload) {
                 el("p", { class: "math" }, q.feedback[i]));
             // Another question of the topic to answer alone, if one is left.
             const another = withHint && app.content.quiz.some((x) => x.topic === q.topic && x.id !== q.id && !state.asked.includes(x.id));
-            if (withHint && firstNow) feedback.append(el("p", { class: "help" }, `Recorded in My study as right with a hint: progress, and never counted against you, but not yet shown on your own.${another ? " The next question is on the same topic: a chance to answer one without a hint." : ""}`));
+            // (a question answered before counts once, by its first answer)
+            if (withHint && firstNow && !answeredBefore) feedback.append(el("p", { class: "help" }, `Recorded in My study as right with a hint: progress, and never counted against you, but not yet shown on your own.${another ? " The next question is on the same topic: a chance to answer one without a hint." : ""}`));
             const buttons = el("div", { class: "actions" });
             if (!right) {
                 feedback.append(el("p", { class: "ref-title" }, "Review first:"), app.refLinks(q.review));

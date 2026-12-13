@@ -64,11 +64,29 @@ function equation(n) {
     });
     return `${out || "0"} = 0`;
 }
-// The length of a vector from the square of its length, a whole number.
-function root(square) {
-    const n = Number(square.n) / Number(square.d);
-    const r = Math.round(Math.sqrt(n));
-    return square.d === 1n && r * r === n ? String(r) : `\\sqrt{${square.tex()}}`;
+// The whole number whose square is n, if there is one; otherwise null.
+// With BigInt throughout: a float cannot tell 10000000000000001 from
+// 10000000000000000, whose root is 100000000.
+export function wholeRoot(n) {
+    n = BigInt(n);
+    if (n < 0n) return null;
+    if (n < 2n) return n;
+    // Newton's method on whole numbers, from above: it ends at floor(sqrt(n)).
+    let x = n, y = (n >> 1n) + 1n;
+    while (y < x) { x = y; y = (y + n / y) >> 1n; }
+    return x * x === n ? x : null;
+}
+// The length of a vector from the square of its length (a fraction, exact),
+// in TeX.  The radical is removed only where that is exact: for a perfect
+// square, and separately for the numerator and the denominator of a
+// fraction in lowest terms.  Anything else stays under the radical.
+export function exactRoot(square) {
+    const top = wholeRoot(square.n), bottom = wholeRoot(square.d);
+    if (top !== null && bottom !== null) return new Q(top, bottom).tex();
+    if (square.d === 1n) return `\\sqrt{${square.n}}`;
+    if (bottom !== null) return `\\frac{\\sqrt{${square.n}}}{${bottom}}`;
+    if (top !== null) return `\\frac{${top}}{\\sqrt{${square.d}}}`;
+    return `\\sqrt{${square.tex()}}`;
 }
 const span = (...vs) => `\\operatorname{Span}\\{${vs.map(tv).join(", ")}\\}`;
 
@@ -180,7 +198,7 @@ const FIGURES = {
             }],
             words: [
                 ["Area", `The unit square has area 1, and so has its image: \\(|\\det A| = |${paren(a)}${paren(d)} - ${paren(b)}${paren(c)}| = 1\\).`],
-                ["Lengths", `\\(\\|T(\\vec{e}_1)\\|^2 = ${paren(a)}^2 + ${paren(c)}^2 = ${s1.tex()}\\), so \\(\\|T(\\vec{e}_1)\\| = ${root(s1)}\\); \\(\\|T(\\vec{e}_2)\\|^2 = ${paren(b)}^2 + ${paren(d)}^2 = ${s2.tex()}\\), so \\(\\|T(\\vec{e}_2)\\| = ${root(s2)}\\). Both \\(\\vec{e}_1\\) and \\(\\vec{e}_2\\) have length 1.`],
+                ["Lengths", `\\(\\|T(\\vec{e}_1)\\|^2 = ${paren(a)}^2 + ${paren(c)}^2 = ${s1.tex()}\\), so \\(\\|T(\\vec{e}_1)\\| = ${exactRoot(s1)}\\); \\(\\|T(\\vec{e}_2)\\|^2 = ${paren(b)}^2 + ${paren(d)}^2 = ${s2.tex()}\\), so \\(\\|T(\\vec{e}_2)\\| = ${exactRoot(s2)}\\). Both \\(\\vec{e}_1\\) and \\(\\vec{e}_2\\) have length 1.`],
                 ["So", "\\(T\\) keeps every area and changes these lengths: a determinant of 1 says nothing about lengths."],
             ],
         };

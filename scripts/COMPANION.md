@@ -202,6 +202,16 @@ How it is made:
   typed values again and computes with fractions: the equation of each
   plane, the direction of the common line, the foot of the perpendicular.
   The numbers in the description are exact; only positions are rounded.
+  A length is written without its radical only when that is exact
+  (`exactRoot`): whether a number is a perfect square is decided on whole
+  numbers of any size (`wholeRoot`, with BigInt), for the numerator and the
+  denominator of a fraction separately; otherwise the radical stays. Until
+  December 13, 2026 the test was made in floating point, which cannot tell
+  10000000000000001 from 10000000000000000: for
+  \(A = \begin{bmatrix} 100000000 & 99999999 \\ 1 & 1 \end{bmatrix}\) the
+  length of the first column was given as 100000000. Floating point is
+  used for the positions in a drawing, and for nothing that is shown as a
+  number.
 - **Domain and codomain apart.** Each panel is one space, with its heading
   ("Inputs: \(\R^3\) (the domain)"); inputs and outputs are never drawn in
   the same axes.
@@ -292,10 +302,41 @@ suggested next step skips such a topic. Each hint button says this before
 it is pressed.
 
 What is stored (`site/study.js`, in this browser only): for each question,
-whether its hint was open at the first answer (`assist`); for each
+a permanent record of its first attempt (`first`: when, right or missed,
+with its hint open or not, and then when it was put right later or its
+answer revealed), and when its hint was first opened (`hinted`); for each
 construction, when its hint was first opened, whether it was open at the
 first acceptance, and how many readable constructions had been checked by
-then. A construction that cannot be read is never a try. A task completed
+then.
+
+**The first attempt is kept for good** (December 13, 2026, review of
+296e4cf). The log of answers holds the latest 600 only. The map used to
+read the first attempt at a question from that log, so once it had left
+the log, the same question answered again was read as answered for the
+first time: a right answer with a hint, or a miss, became a right answer
+given alone, and a topic could go from Developing to Demonstrated. The
+record `first` is now written once, at the first answer, and never changed
+by a later one; `mastery.js` judges by it (`firstAttempts`) and reads the
+log only for what came later (each log entry says whether it is a first
+attempt, `f: 1`, or a repeat, `f: 0`). A history saved before this record
+existed is completed when it is loaded, from what it does keep for good:
+the correctness of the first attempt (`answered`), its hint (`assist`),
+`revealed`, `current`; the log's earliest entry for a question is taken
+for its first attempt only when it agrees with `answered`. Where the time
+of a first attempt is no longer known, it is dated by its topic's last
+answer, as before.
+
+**A hint opened is written at once** (same review). Whether a question's
+hint was open used to be kept only while the question was on the screen:
+open the hint, go to another mode or section or reload, and the question
+came back with a fresh hint button, its answer recorded as given alone.
+Opening a hint now writes `hinted[id]` immediately, as constructions
+already did. When the question comes back, its hint is shown as already
+opened, with a line saying that the answer is recorded as given with a
+hint; `recordQuiz` itself reads that record, whatever the page passes it.
+After a right answer with a hint, the next question is a different one on
+the topic. A hint opened after the first answer changes nothing in the
+record of that answer. A construction that cannot be read is never a try. A task completed
 again adds nothing. An older history still loads: where a question has a
 hint and the record does not say whether it was used, and for a
 construction accepted at its first try, the evidence says "assistance

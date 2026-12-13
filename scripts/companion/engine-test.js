@@ -7,9 +7,9 @@
 import * as E from "./site/engine.js";
 import { compile, fmt, wordsOf } from "./site/explore.js";
 import { untex } from "./site/core.js";
-import { figureOf, hasFigure, namesOf as figureNames, bestAngle, primitive } from "./site/figures.js";
+import { figureOf, hasFigure, namesOf as figureNames, bestAngle, primitive, wholeRoot, exactRoot } from "./site/figures.js";
 import { CONSTRUCT, checkConstruction } from "./site/construct.js";
-import { masteryMap, topicState, weight, evidenceText } from "./site/mastery.js";
+import { masteryMap, topicState, weight, evidenceText, firstAttempts } from "./site/mastery.js";
 import { shuffledOrder, presentChoices } from "./site/shuffle.js";
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
@@ -439,6 +439,168 @@ ok(fmt(-0.0004) === "0" && fmt(1.23456) === "1.235" && fmt(-2) === "\u22122", "n
     study.recordQuiz({ id: "x9", topic: "x", level: 1 }, true);
     ok(study.load().assist.x9 === 0 && study.load().answered.x1 === 1, "history: and goes on from there");
     study.clear();
+}
+
+// Review of 296e4cf, issue 1 (December 13, 2026): the first attempt at a
+// question is kept for good.  The log holds the latest 600 answers; once the
+// first attempt had left it, the same question answered again was read as
+// answered for the first time, so a hinted answer (or a miss) became a right
+// answer given alone, and a topic went from Developing to Demonstrated.
+{
+    const store = new Map();
+    globalThis.localStorage = { getItem: (k) => (store.has(k) ? store.get(k) : null), setItem: (k, v) => store.set(k, String(v)), removeItem: (k) => store.delete(k) };
+    const { study } = await import("./site/study.js");
+    const content = {
+        topics: [{ key: "c", section: "s" }, { key: "m", section: "s" }, { key: "v", section: "s" }, { key: "a", section: "s" }, { key: "z", section: "s" }],
+        quiz: [{ id: "c1", topic: "c", level: 1 }, { id: "c2", topic: "c", level: 1 }, { id: "c3", topic: "c", level: 2, hint: "a hint" },
+               { id: "m1", topic: "m", level: 1 }, { id: "m2", topic: "m", level: 1 }, { id: "m3", topic: "m", level: 2 },
+               { id: "v1", topic: "v", level: 1 }, { id: "v2", topic: "v", level: 1 }, { id: "v3", topic: "v", level: 2 },
+               { id: "a1", topic: "a", level: 1 }, { id: "a2", topic: "a", level: 1 }, { id: "a3", topic: "a", level: 2, hint: "a hint" },
+               ...Array.from({ length: 700 }, (_, i) => ({ id: `z${i}`, topic: "z", level: 1 }))],
+        explore: [], construct: [],
+    };
+    const Qz = Object.fromEntries(content.quiz.map((q) => [q.id, q]));
+    const picture = () => {
+        const rows = masteryMap(study.load(), content).rows;
+        return ["c", "m", "v", "a"].map((k) => { const r = rows.find((x) => x.topic.key === k); return `${k}:${r.state}:alone ${r.facts.right}:helped ${r.facts.helped}:missed ${r.facts.missed}:corrected ${r.facts.corrected}:harder ${r.facts.harderRight}`; }).join(" | ");
+    };
+    study.clear();
+    // c: the hard question right with its hint, two easier ones alone (the steps of the report)
+    study.recordQuiz(Qz.c3, true, { hint: true }); study.recordQuiz(Qz.c1, true); study.recordQuiz(Qz.c2, true);
+    // m: the hard question missed, then put right; v: missed, then revealed; a: all three alone
+    study.recordQuiz(Qz.m3, false); study.recordCorrection(Qz.m3); study.recordQuiz(Qz.m1, true); study.recordQuiz(Qz.m2, true);
+    study.recordQuiz(Qz.v3, false); study.recordReveal(Qz.v3); study.recordQuiz(Qz.v1, true); study.recordQuiz(Qz.v2, true);
+    study.recordQuiz(Qz.a1, true); study.recordQuiz(Qz.a2, true); study.recordQuiz(Qz.a3, true);
+    const before = picture(), kept = JSON.stringify(study.load().first);
+    ok(/c:developing:alone 2:helped 1/.test(before) && /m:\w+:alone 2:helped 0:missed 1:corrected 1/.test(before) && /v:\w+:alone 2:helped 0:missed 1:corrected 0/.test(before) && /a:demonstrated:alone 3/.test(before), `first attempts: the four topics before the log rolls over (${before})`);
+    ok(!/c:demonstrated|m:demonstrated|v:demonstrated/.test(before), "first attempts: a hinted, a corrected and a revealed hard question are not independent mastery");
+    const f0 = study.load().first;
+    ok(f0.c3.r === 1 && f0.c3.h === 1 && f0.c3.t > 0 && f0.c1.h === 0 && f0.m3.r === 0 && f0.m3.c > 0 && !f0.m3.rv && f0.v3.r === 0 && f0.v3.rv > 0 && !f0.v3.c, "first attempts: the permanent record keeps time, correctness, hint, correction and reveal");
+    // 600 more answers: the first attempts leave the log
+    for (let i = 0; i < 600; i++) study.recordQuiz(Qz[`z${i}`], true);
+    let st = study.load();
+    ok(st.log.length === 600 && !st.log.some((e) => ["c1", "c2", "c3", "m3", "v3", "a3"].includes(e.q)), "first attempts: after 600 more answers the originals are out of the log");
+    ok(picture() === before, `first attempts: the map is the same after the log rolls over (${picture()})`);
+    // the questions again, right and without a hint: repeats, not first attempts
+    for (const id of ["c3", "m3", "v3", "a3", "c1"]) study.recordQuiz(Qz[id], true);
+    ok(picture() === before, `first attempts: and the same after the questions are answered again (${picture()})`);
+    st = study.load();
+    const now = Object.fromEntries(Object.entries(st.first).filter(([id]) => !id.startsWith("z")));
+    ok(JSON.stringify(now) === JSON.stringify(Object.fromEntries(Object.entries(JSON.parse(kept)).filter(([id]) => !id.startsWith("z")))), "first attempts: answering again does not change the permanent record");
+    ok(st.answered.c3 === 1 && st.assist.c3 === 1 && st.answered.m3 === 0 && st.log[st.log.length - 1].f === 0 && st.log.find((e) => e.q === "z599").f === 1, "first attempts: the log marks first attempts and repeats");
+    // again and again, and with more rolling
+    for (let i = 600; i < 700; i++) study.recordQuiz(Qz[`z${i}`], true);
+    for (const id of ["c3", "c3", "m3", "v3"]) study.recordQuiz(Qz[id], true);
+    ok(picture() === before, "first attempts: nor after more of both");
+    // the history saved and read back
+    const saved = store.get("m53-companion-study");
+    store.clear(); store.set("m53-companion-study", saved);
+    ok(picture() === before && JSON.parse(saved).first.c3.h === 1, "first attempts: the record is in what is saved");
+    study.clear();
+
+    // Histories saved before this record existed (no `first`).
+    const at = (entry, t) => Object.assign({ t }, entry);
+    const T = Date.now() - 60000;     // a minute ago (the map weighs recent answers more)
+    const old = (extra) => Object.assign({ quiz: { c: { right: 3, wrong: 0, last: T } }, practice: {}, log: [] }, extra);
+    const rowOf = (h) => masteryMap(h, content).rows.find((r) => r.topic.key === "c");
+    // (a) the hinted first attempt is gone from the log; a repeat without the hint is there
+    const a = rowOf(old({ answered: { c1: 1, c2: 1, c3: 1 }, assist: { c1: 0, c2: 0, c3: 1 }, log: [at({ q: "c3", topic: "c", lv: 2, r: 1, h: 0 }, T + 9000)] }));
+    ok(a.state === "developing" && a.facts.helped === 1 && a.facts.right === 2, "older history: a repeat in the log is not taken for the hinted first attempt");
+    // (b) the first attempt was a miss; the repeat in the log is right
+    const b = rowOf(old({ answered: { c1: 1, c2: 1, c3: 0 }, log: [at({ q: "c3", topic: "c", lv: 2, r: 1 }, T + 9000)] }));
+    ok(b.facts.missed === 1 && b.facts.right === 2 && b.state !== "demonstrated", "older history: nor for a missed first attempt");
+    // (c) before hints were recorded: the first attempt was right, the hint unknown
+    const c = rowOf(old({ answered: { c1: 1, c2: 1, c3: 1 }, log: [at({ q: "c3", topic: "c", lv: 2, r: 1 }, T + 9000)] }));
+    ok(c.facts.unknown === 1 && c.facts.right === 3 && c.state === "demonstrated", "older history: where it cannot say, assistance unknown, counted as before");
+    // (d) the first attempt is still in the log: its time is kept
+    const d = firstAttempts(old({ answered: { c3: 1 }, assist: { c3: 1 }, log: [at({ q: "c3", topic: "c", lv: 2, r: 1, h: 1 }, 4000), at({ q: "c3", topic: "c", lv: 2, r: 1, h: 0 }, 9000)] }));
+    ok(d.c3.t === 4000 && d.c3.r === 1 && d.c3.h === 1, "older history: the first attempt still in the log gives its time");
+    ok(firstAttempts(old({ answered: { c3: 0 }, log: [at({ q: "c3", topic: "c", lv: 2, r: 1 }, 9000)] })).c3.t === 0, "older history: a first attempt no longer in the log has no time (it is dated by its topic)");
+    // (e) revealed and corrected, kept outside the log
+    const e = firstAttempts(old({ answered: { c1: 0, c2: 0, c3: 2 }, current: { c1: 1, c2: 0 }, revealed: { c2: true } }));
+    ok(e.c1.r === 0 && e.c1.c && !e.c1.rv && e.c2.rv && !e.c2.c && e.c3.r === 0 && e.c3.c, "older history: corrections and reveals are read from what the history keeps");
+    // (f) loading completes the record, the next answer saves it, and a repeat does not change it
+    store.clear();
+    store.set("m53-companion-study", JSON.stringify(old({ bookmarks: [], answered: { c1: 1, c2: 1, c3: 1 }, assist: { c3: 1 }, current: { c1: 1, c2: 1, c3: 1 }, revealed: {}, hints: {}, explore: {}, construct: {} })));
+    st = study.load();
+    ok(st.first.c3.r === 1 && st.first.c3.h === 1 && st.first.c1.r === 1 && st.first.c1.h === undefined && Object.keys(st.hinted).length === 0, "older history: loading it gives every answered question its record");
+    study.recordQuiz(Qz.c3, true);
+    st = study.load();
+    ok(JSON.parse(store.get("m53-companion-study")).first.c3.h === 1 && st.first.c3.h === 1 && st.assist.c3 === 1 && st.log[st.log.length - 1].f === 0, "older history: a repeat after loading is a repeat, and the record is saved");
+    ok(rowOf(st).state === "developing" && rowOf(st).facts.helped === 1, "older history: and the hinted answer stays a hinted answer");
+    study.clear();
+}
+
+// Review of 296e4cf, issue 2: a hint opened is written at once, by the
+// question's id, so it is not lost by leaving the question.
+{
+    const store = new Map();
+    globalThis.localStorage = { getItem: (k) => (store.has(k) ? store.get(k) : null), setItem: (k, v) => store.set(k, String(v)), removeItem: (k) => store.delete(k) };
+    const { study } = await import("./site/study.js");
+    study.clear();
+    const hq = { id: "hq1", topic: "x", level: 2 };
+    ok(study.hintOpened("hq1") === 0, "quiz hint: not opened yet");
+    study.recordQuizHint(hq);
+    const when = study.hintOpened("hq1");
+    ok(when > 0 && !("hq1" in study.load().answered), "quiz hint: opening a hint is recorded at once, and is not an answer");
+    // (leaving the question: nothing is kept but the history)  The answer, later, without the page saying anything about a hint:
+    study.recordQuiz(hq, true);
+    let st = study.load();
+    ok(st.assist.hq1 === 1 && st.first.hq1.h === 1 && st.first.hq1.r === 1 && st.quiz.x.right === 1 && st.quiz.x.hinted === 1 && st.log[st.log.length - 1].h === 1, "quiz hint: the answer given after leaving and coming back is an answer with a hint");
+    study.recordQuizHint(hq);
+    ok(study.hintOpened("hq1") === when, "quiz hint: opening it again keeps the first time");
+    // read back from what was saved (a reload, a new session)
+    const saved = store.get("m53-companion-study");
+    store.clear(); store.set("m53-companion-study", saved);
+    ok(study.hintOpened("hq1") === when && study.load().first.hq1.h === 1, "quiz hint: it survives a reload");
+    // a hint opened after the first answer does not change that answer
+    study.recordQuiz({ id: "hq2", topic: "x", level: 1 }, true);
+    study.recordQuizHint({ id: "hq2" });
+    study.recordQuiz({ id: "hq2", topic: "x", level: 1 }, true);
+    st = study.load();
+    ok(st.first.hq2.h === 0 && st.assist.hq2 === 0 && study.hintOpened("hq2") > 0, "quiz hint: a hint opened after the first answer leaves that answer as it was");
+    // a missed answer after a hint is a miss; a hint is never a penalty in the counts
+    study.recordQuizHint({ id: "hq3" });
+    study.recordQuiz({ id: "hq3", topic: "x", level: 1 }, false);
+    st = study.load();
+    // (the topic counts each asking: hq1 right with its hint, hq2 right alone and then right again after its hint was opened, hq3 missed)
+    ok(st.first.hq3.r === 0 && st.first.hq3.h === 1 && st.quiz.x.wrong === 1 && st.quiz.x.right === 3 && st.quiz.x.hinted === 2, "quiz hint: a missed answer after a hint is a miss");
+    // an older history has no such record, and loads
+    store.clear(); store.set("m53-companion-study", JSON.stringify({ answered: { o1: 1 }, quiz: {}, log: [] }));
+    ok(study.hintOpened("o1") === 0 && study.load().first.o1.r === 1, "quiz hint: an older history loads without it");
+    study.clear();
+    ok(study.hintOpened("hq1") === 0, "quiz hint: clearing the history clears it");
+}
+
+// Review of 296e4cf, issue 3: a square root is simplified only when that is
+// exact.  The test was made on floating-point numbers, which cannot tell
+// 10000000000000001 from 10000000000000000: the length was given as 100000000.
+{
+    const Qn = (text) => E.Q.parse(text);
+    ok([0n, 1n, 4n, 9n, 25n, 144n].map(wholeRoot).join(",") === "0,1,2,3,5,12" && [2n, 3n, 5n, 8n, 24n, 26n].every((n) => wholeRoot(n) === null) && wholeRoot(-4n) === null, "roots: small whole numbers");
+    ok(wholeRoot(10n ** 16n) === 10n ** 8n && wholeRoot(10n ** 16n + 1n) === null && wholeRoot(10n ** 16n - 1n) === null, "roots: 10^16 is a square, its neighbours are not");
+    const huge = 10n ** 20n + 1n;
+    ok(wholeRoot(huge * huge) === huge && wholeRoot(huge * huge + 1n) === null && wholeRoot(huge * huge - 1n) === null && wholeRoot((2n ** 53n + 1n) ** 2n) === 2n ** 53n + 1n, "roots: large perfect squares and large numbers that are not");
+    let seed = 99n, wrong = 0;
+    for (let i = 0; i < 400; i++) {
+        seed = (seed * 6364136223846793005n + 1442695040888963407n) % (2n ** 64n);
+        const k = seed % (10n ** BigInt(4 + (i % 26))) + 2n;
+        if (wholeRoot(k * k) !== k || wholeRoot(k * k + 1n) !== null || wholeRoot(k * k - 1n) !== null) wrong++;
+    }
+    ok(wrong === 0, `roots: 400 numbers of up to 30 digits: k² has the root k, and k² + 1 and k² − 1 have none (${wrong} wrong)`);
+    const cases = [["25", "5"], ["13", "\\sqrt{13}"], ["1", "1"], ["0", "0"], ["2", "\\sqrt{2}"], ["10000000000000000", "100000000"], ["10000000000000001", "\\sqrt{10000000000000001}"],
+        ["9/4", "\\frac{3}{2}"], ["5/4", "\\frac{\\sqrt{5}}{2}"], ["9/2", "\\frac{3}{\\sqrt{2}}"], ["2/3", "\\sqrt{\\frac{2}{3}}"], ["18/8", "\\frac{3}{2}"], ["100000000000000000000/9", "\\frac{10000000000}{3}"]];
+    for (const [square, want] of cases) ok(exactRoot(Qn(square)) === want, `roots: the root of ${square} is written ${exactRoot(Qn(square))} (wanted ${want})`);
+    ok(untex("\\(\\frac{\\sqrt{5}}{2}\\)") === "√5/2" && untex("\\(\\sqrt{10000000000000001}\\)") === "√10000000000000001", "roots: and read in plain text");
+    // the matrix of the report: det 1, and a first column of squared length 10^16 + 1
+    const values = { a: "[100000000 99999999; 1 1]" };
+    ok(checkConstruction("cx6-area-length", values).ok, "roots: the matrix of the report is a valid construction");
+    const lengths = figureOf("cx6-area-length", values).words[1][1];
+    ok(lengths.includes("= 10000000000000001\\), so \\(\\|T(\\vec{e}_1)\\| = \\sqrt{10000000000000001}\\)") && lengths.includes("= \\sqrt{9999999800000002}\\)") && !/= 100000000\\\)/.test(lengths), `roots: the picture's words give the exact length (${lengths.slice(0, 160)})`);
+    ok(figureOf("cx6-area-length", { a: "[3 2; 4 3]" }).words[1][1].includes("\\| = 5\\)") && figureOf("cx6-area-length", { a: "[2 1; 1 1]" }).words[1][1].includes("= \\sqrt{5}\\)"), "roots: ordinary small matrices are as before");
+    // a large column whose squared length is a perfect square: (3k)² + (4k)² = (5k)², det 1 made with another column
+    const k = 10n ** 9n + 7n;
+    ok(exactRoot(new E.Q((3n * k) ** 2n + (4n * k) ** 2n, 1n)) === String(5n * k), "roots: a large length that is a whole number is written as one");
 }
 
 // second review, issue 1: the matrix editor never changes a number
