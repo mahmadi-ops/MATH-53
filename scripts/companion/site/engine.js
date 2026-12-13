@@ -521,7 +521,36 @@ export function parseTransformation(text) {
     });
     const linear = problems.length === 0;
     const matrix = polys.map((poly) => vars.map((v) => poly.get(`${v}^1`) || ZERO));
-    return { vars, entries: polys.length, linear, problems, matrix };
+    return { vars, entries: polys.length, linear, problems, matrix, polys };
+}
+
+// The coefficient of a monomial in one entry of a parsed formula, given as
+// the power of each variable: coefficientOf(poly, { x: 1, y: 1 }) is the
+// coefficient of xy.
+export function coefficientOf(poly, powers) {
+    const key = Object.keys(powers).filter((v) => powers[v] > 0).sort().map((v) => `${v}^${powers[v]}`).join("*");
+    return poly.get(key) || ZERO;
+}
+// The monomials of one entry, as text ("xy", "x^2"; "1" for the constant).
+export const monomialsOf = (poly) => [...poly.keys()].map((k) => (k ? k.replace(/\^1/g, "").replace(/\*/g, "") : "1"));
+
+// A polynomial in one variable of degree at most `maxDegree`, as the list
+// of its coefficients [constant, x, x^2, ...]: "1 + x", "2x^2 - x/3".
+export function polynomialIn(text, variable = "x", maxDegree = 2) {
+    const s = String(text || "").replace(/[−–]/g, "-").replace(/·|×/g, "*").trim();
+    if (!s) throw new InputError("A polynomial is missing.");
+    const poly = parsePolynomial(s, [variable]);
+    const out = Array.from({ length: maxDegree + 1 }, () => ZERO);
+    for (const [k, q] of poly) {
+        const deg = P.degree(k);
+        if (deg > maxDegree) throw new InputError(`"${s}" has degree ${deg}; the polynomials here have degree at most ${maxDegree}.`);
+        out[deg] = q;
+    }
+    return out;
+}
+// Several polynomials, separated by commas, semicolons or new lines.
+export function polynomialsIn(text, variable = "x", maxDegree = 2) {
+    return splitTop(String(text || "")).map((part) => polynomialIn(part, variable, maxDegree));
 }
 
 // ---------------------------------------------------------------- checks

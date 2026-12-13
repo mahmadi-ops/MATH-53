@@ -21,7 +21,9 @@ function write(key, value) {
 // current: where the student stands on it now (1 right, 0 not); revealed:
 // the questions whose right answer was shown.  (An older history may have
 // answered = 2 for "missed, then put right"; mastery.js still reads it.)
-const empty = () => ({ bookmarks: [], quiz: {}, answered: {}, current: {}, revealed: {}, hints: {}, practice: {}, explore: {}, log: [] });
+// construct: the counterexamples (construct.js), by task: how many
+// constructions were checked, and when the first one was accepted.
+const empty = () => ({ bookmarks: [], quiz: {}, answered: {}, current: {}, revealed: {}, hints: {}, practice: {}, explore: {}, construct: {}, log: [] });
 
 // Every answer, with its time, for the mastery map (mastery.js), which
 // weighs recent answers more.  The oldest entries go beyond this many.
@@ -117,6 +119,26 @@ export const study = {
         if (matched) e.matched++;
         e.last = Date.now();
         this.save(s);
+    },
+
+    // A construction that was checked (one that could not be read is not
+    // recorded).  Building a counterexample is trial and error, so a
+    // construction that fails a condition is never counted as a mistake;
+    // the first one accepted counts once, as a harder item of its topic
+    // (mastery.js).  Returns true when this is that first one.
+    recordConstruct(task, accepted) {
+        const s = this.load();
+        const c = (s.construct[task.id] = s.construct[task.id] || { tries: 0, done: 0, last: 0 });
+        c.tries++;
+        c.last = Date.now();
+        const first = accepted && !c.done;
+        if (first) {
+            c.done = c.last;
+            c.after = c.tries;
+            logIt(s, { q: task.id, topic: task.topic, lv: 2, r: 1 });
+        }
+        this.save(s);
+        return first;
     },
 
     recordHint(exampleId, level) {

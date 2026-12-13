@@ -18,8 +18,11 @@
 //
 // The evidence is a set of items, each counted once: a concept question or
 // a follow-up of Predict–Explore–Explain (by its id, however often it is
-// asked again: a repeat can be a remembered answer), or one practice problem
-// (each is made up at random, so each is a new item).  An item counts by its
+// asked again: a repeat can be a remembered answer), one practice problem
+// (each is made up at random, so each is a new item), or a counterexample
+// the student constructed (construct.js: a harder item, counted once, when
+// a construction is first accepted; constructions that fail a condition are
+// trial and error and never count as misses).  An item counts by its
 // first attempt: right +1 (+1.5 for a harder, level 2, question), missed −1
 // (−0.75 for a harder one); a missed item answered right later counts +0.5,
 // unless its right answer was revealed.  Each is weighted by its age: full
@@ -65,6 +68,7 @@ export function answersByTopic(s, content) {
     const followTopic = new Map((content.explore || []).map((a) => [`${a.id}:followup`, a.topic]));
     const practiceTopics = (kind, family) => content.topics.filter((t) => (t.practice || []).some((p) => p === kind || (family && p === `${kind}/${family}`))).map((t) => t.key);
     const add = (topic, it) => { if (byTopic.has(topic)) byTopic.get(topic).push(it); };
+    const constructTopic = new Map((content.construct || []).map((c) => [c.id, c.topic]));
     const questions = new Map();   // id -> its item (one per question)
     const loggedPractice = {};
     const lastPractice = new Map();   // kind/family -> the items of its latest problem
@@ -75,7 +79,7 @@ export function answersByTopic(s, content) {
             if (e.rv) { if (it) { it.revealed = true; it.latestRight = false; it.tLatest = Math.max(it.tLatest, t); } continue; }
             if (e.c) { if (it) later(it, true, t); continue; }
             if (!it) {
-                it = newItem("question", e.q, e.lv || 1, !!e.r, t);
+                it = newItem(constructTopic.has(e.q) ? "construction" : "question", e.q, e.lv || 1, !!e.r, t);
                 questions.set(e.q, it);
                 add(e.topic, it);
             } else {
@@ -111,6 +115,11 @@ export function answersByTopic(s, content) {
         if (s.revealed && s.revealed[id]) it.revealed = true;
         add(topic, it);
     }
+    // Counterexamples accepted before the log's oldest entry.
+    for (const [id, c] of Object.entries(s.construct || {})) {
+        if (!c.done || questions.has(id) || !constructTopic.has(id)) continue;
+        add(constructTopic.get(id), Object.assign(newItem("construction", id, 2, true, c.done), { old: true }));
+    }
     for (const [kind, p] of Object.entries(s.practice || {})) {
         const c = loggedPractice[kind] || { right: 0, wrong: 0 };
         const extra = [[true, Math.max(0, p.right - c.right)], [false, Math.max(0, p.wrong - c.wrong)]];
@@ -122,26 +131,36 @@ export function answersByTopic(s, content) {
 
 // How many different items a topic offers (its concept questions and
 // follow-ups, and without limit if it has practice problems), and the most
-// its items can score; demonstrated asks for 2.5, or that most when it is
-// less (a topic with two easy questions only).
+// its items can score; demonstrated asks for 2.5, or for 5/7 of that most
+// when this is less (a topic with two questions only): see topicState.
+const constructions = (topic, content) => (content.construct || []).filter((c) => c.topic === topic.key).length;
 function itemsAvailable(topic, content) {
-    const questions = (content.quiz || []).filter((q) => q.topic === topic.key).length + (content.explore || []).filter((a) => a.topic === topic.key).length;
+    const questions = (content.quiz || []).filter((q) => q.topic === topic.key).length + (content.explore || []).filter((a) => a.topic === topic.key).length
+        + constructions(topic, content);
     return (topic.practice || []).length ? Infinity : questions;
 }
 function bestScore(topic, content) {
     if ((topic.practice || []).length) return Infinity;
     return (content.quiz || []).filter((q) => q.topic === topic.key).reduce((k, q) => k + (q.level >= 2 ? 1.5 : 1), 0)
-        + 1.5 * (content.explore || []).filter((a) => a.topic === topic.key).length;
+        + 1.5 * (content.explore || []).filter((a) => a.topic === topic.key).length + 1.5 * constructions(topic, content);
 }
 
 // The state of one topic from its items.
 export function topicState(topic, items, content, now = Date.now()) {
-    const hasHarder = (content.quiz || []).some((q) => q.topic === topic.key && q.level >= 2) || (content.explore || []).some((a) => a.topic === topic.key);
+    const hasHarder = (content.quiz || []).some((q) => q.topic === topic.key && q.level >= 2) || (content.explore || []).some((a) => a.topic === topic.key)
+        || constructions(topic, content) > 0;
     // At least two different items, whatever the topic offers: a single
     // question is never enough to show mastery.
     const available = itemsAvailable(topic, content);
     const need = Math.max(2, Math.min(3, available));
-    const bar = Math.min(2.5, bestScore(topic, content)) - 1e-9;
+    // Demonstrated asks for a score of 2.5: three items right today score
+    // 3.5 (one of them harder), and stay above 2.5 until their weights fall
+    // under 5/7, in about ten days.  A topic with fewer items cannot score
+    // 2.5 for long, or at all, so it is asked for the same share, 5/7, of
+    // the most it can score (all its items right, counted below, with the
+    // same allowance for age).  Without this a topic with two items left
+    // "demonstrated" minutes after the second answer.
+    const bar = Math.min(2.5, bestScore(topic, content) * (2.5 / 3.5)) - 1e-9;
     const n = items.length;
     const rightItems = items.filter((a) => a.right);
     const facts = {
@@ -152,6 +171,7 @@ export function topicState(topic, items, content, now = Date.now()) {
         missed: items.filter((a) => !a.right).length,
         corrected: items.filter((a) => a.corrected).length,
         practice: items.filter((a) => a.kind === "practice").length,
+        constructed: items.filter((a) => a.kind === "construction" && a.right).length,
         repeats: items.reduce((k, a) => k + (a.repeats || 0), 0),
         last: n ? Math.max(...items.map((a) => a.tLatest || a.t)) : 0,
     };
@@ -179,7 +199,7 @@ export function topicState(topic, items, content, now = Date.now()) {
     } else if (state === "developing") {
         if (available < need) notes.push(`this topic has only ${available === 1 ? "one question" : `${available} questions`} so far, not enough to show mastery`);
         else if (demonstratedBy(rawNet)) notes.push("shown before, but a while ago: worth checking again");
-        else if (!harderOk) notes.push("next: a harder question");
+        else if (!harderOk) notes.push(constructions(topic, content) ? "next: a harder question, or the counterexample to construct on this topic" : "next: a harder question");
         else if (!enough) notes.push(`next: ${need - facts.right} more ${need - facts.right === 1 ? "question or problem" : "questions or problems"} on it, different from the ones answered`);
     }
     const order = items.slice().sort((a, b) => a.t - b.t);
@@ -203,7 +223,10 @@ export function evidenceText(r, now = Date.now()) {
     const f = r.facts;
     if (!f.n) return "No answers yet.";
     const parts = [];
-    if (f.right) parts.push(`${f.right} right at the first attempt${f.harderRight ? ` (${f.harderRight} on a harder question)` : ""}`);
+    // A counterexample is counted when it is accepted, at whatever try.
+    const built = f.constructed || 0, firstRight = f.right - built, harder = f.harderRight - built;
+    if (firstRight) parts.push(`${firstRight} right at the first attempt${harder > 0 ? ` (${harder} on a harder question)` : ""}`);
+    if (built) parts.push(built === 1 ? "a counterexample constructed" : `${built} counterexamples constructed`);
     if (f.missed) parts.push(`${f.missed} missed at the first attempt${f.corrected ? `, ${f.corrected === f.missed ? (f.missed === 1 ? "and" : f.missed === 2 ? "both" : "all") : `${f.corrected} of them`} put right later` : ""}`);
     let text = `${f.n} different ${f.n === 1 ? "question or problem" : "questions and problems"}: ${parts.join("; ")}`;
     if (f.practice) text += f.practice === f.n ? (f.n === 1 ? " (a practice problem)" : " (practice problems)") : `; ${f.practice === 1 ? "one of them a practice problem" : `${f.practice} of them practice problems`}`;

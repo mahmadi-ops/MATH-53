@@ -501,3 +501,36 @@ feedback = [
 '''Not quite: \(\operatorname{Nul} M\) is exactly the set of vectors in both null spaces, \(\{\vec{0}\}\), and that settles the rank.''',
 ]
 review = ["def-null-space", "thm-rank-nullity", "thm-invertible-matrix-theorem"]
+
+# ------------------------------------------- construct a counterexample
+# Two false claims per chapter, from the "Construct a counterexample" bank of
+# December 13, 2026, checked and adapted to the notes.  The student sees the
+# claim, the task and (on request) the hint, builds the matrices and vectors,
+# and the companion checks the construction exactly (site/construct.js, by
+# id), condition by condition, accepting every valid one.  `success` is shown
+# when the construction is accepted.  `sample` and `sample_note` are for the
+# instructor and the tests: they are never sent to the browser.
+
+[[construct]]
+id = "cx5-same-nul"
+topic = "col-rank"
+title = '''Same null space, different column spaces'''
+claim = '''Two matrices of the same size and rank with the same null space have the same column space.'''
+task = '''Construct two \(3 \times 3\) matrices \(A\) and \(B\) of rank 2, with integer entries, such that \(\operatorname{Nul} A = \operatorname{Nul} B\) but \(\operatorname{Col} A \neq \operatorname{Col} B\).'''
+hint = '''Think of two transformations that send the same line of inputs to \(\vec{0}\), but send the other inputs into different planes.'''
+success = '''The null space lives among the inputs and the column space among the outputs. Rank and nullity (Theorem 5.37) tie their dimensions together, not the subspaces themselves: your two matrices lose the same line of inputs and fill two different planes of outputs.'''
+review = ["def-null-space", "def-column-space", "thm-rank-nullity"]
+sample = { a = "[1 0 0; 0 1 0; 0 0 0]", b = "[1 0 0; 0 0 0; 0 1 0]" }
+sample_note = '''Both null spaces are Span{e3}; Col A = Span{e1, e2} and Col B = Span{e1, e3}.'''
+
+[[construct]]
+id = "cx5-shared-vector"
+topic = "nul-ker"
+title = '''A shared vector does not make the square zero'''
+claim = '''If \(\operatorname{Col} A\) and \(\operatorname{Nul} A\) have a nonzero vector in common, then \(A^2 = 0\).'''
+task = '''Construct a \(3 \times 3\) matrix \(A\) of rank 2 with integer entries, and vectors \(\vec{x}, \vec{y}\) with integer entries such that \(\vec{y} = A\vec{x} \neq \vec{0}\) and \(A\vec{y} = \vec{0}\), while \(A^2 \neq 0\).'''
+hint = '''Build a transformation that sends one standard basis vector to a second one, sends the second one to \(\vec{0}\), and does something else with the third.'''
+success = '''Your \(\vec{y}\) is in \(\operatorname{Col} A\) (it is \(A\vec{x}\)) and in \(\operatorname{Nul} A\) (since \(A\vec{y} = \vec{0}\)), so the two subspaces share a nonzero vector, and still \(A^2 \neq 0\). \(A^2 = 0\) says much more: that every vector of \(\operatorname{Col} A\) is in \(\operatorname{Nul} A\). One shared vector is not the whole column space.'''
+review = ["def-null-space", "def-column-space"]
+sample = { a = "[0 1 0; 0 0 0; 0 0 1]", x = "(0, 1, 0)", y = "(1, 0, 0)" }
+sample_note = '''A e2 = e1 and A e1 = 0, so e1 is in both subspaces; but A^2 e3 = e3.'''

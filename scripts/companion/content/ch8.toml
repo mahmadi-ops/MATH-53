@@ -432,3 +432,36 @@ feedback = [
 '''Right: \(\vec{x} = \tfrac{1}{2}(\vec{x} + A\vec{x}) + \tfrac{1}{2}(\vec{x} - A\vec{x})\), where \(A(\vec{x} + A\vec{x}) = \vec{x} + A\vec{x}\) and \(A(\vec{x} - A\vec{x}) = -(\vec{x} - A\vec{x})\). So the eigenspaces for \(1\) and \(-1\) (one of them may be \(\{\vec{0}\}\)) together span \(\R^n\), and their bases together are independent (Theorem 8.21): \(n\) independent eigenvectors, so \(A\) is diagonalizable. An eigenvalue \(\lambda\) has \(\lambda^2 = 1\).''',
 ]
 review = ["thm-eigenspace-bases", "def-diagonalizable"]
+
+# ------------------------------------------- construct a counterexample
+# Two false claims per chapter, from the "Construct a counterexample" bank of
+# December 13, 2026, checked and adapted to the notes.  The student sees the
+# claim, the task and (on request) the hint, builds the matrices and vectors,
+# and the companion checks the construction exactly (site/construct.js, by
+# id), condition by condition, accepting every valid one.  `success` is shown
+# when the construction is accepted.  `sample` and `sample_note` are for the
+# instructor and the tests: they are never sent to the browser.
+
+[[construct]]
+id = "cx8-same-charpoly"
+topic = "similarity"
+title = '''The same characteristic polynomial, and not similar'''
+claim = '''Two matrices with the same characteristic polynomial are similar.'''
+task = '''Construct two \(3 \times 3\) matrices \(A\) and \(B\) with integer entries, both with characteristic polynomial \((\lambda - 2)^2(\lambda + 1)\), one of them diagonalizable and the other not.'''
+hint = '''How can you change an entry above the diagonal without changing the characteristic polynomial? What can that do to the eigenspace of a repeated eigenvalue?'''
+success = '''Similar matrices have the same characteristic polynomial (the proof of Theorem 8.26 shows it); your pair shows that the converse fails. A matrix similar to a diagonalizable matrix is diagonalizable, and only one of yours is: the eigenvalue 2 has multiplicity 2 for both, but its eigenspace has dimension 2 for one and 1 for the other (Theorem 8.22). So they are not similar.'''
+review = ["def-similar", "thm-similar-same-eigenvalues", "thm-characterizing-diagonalizable"]
+sample = { a = "[2 0 0; 0 2 0; 0 0 -1]", b = "[2 1 0; 0 2 0; 0 0 -1]" }
+sample_note = '''Both are triangular with diagonal 2, 2, -1. The eigenspace for 2 has dimension 2 for A and 1 for B.'''
+
+[[construct]]
+id = "cx8-diagonalizable-sum"
+topic = "diagonalization"
+title = '''Two diagonalizable matrices, a sum that is not'''
+claim = '''The sum of two diagonalizable matrices is diagonalizable.'''
+task = '''Construct two \(2 \times 2\) matrices \(A\) and \(B\) with integer entries, each with two different real eigenvalues, whose sum is not the zero matrix and satisfies \((A + B)^2 = 0\).'''
+hint = '''Start from a nonzero matrix whose square is zero. Can you split it into two triangular matrices, each with two different entries on its diagonal?'''
+success = '''Each of your matrices has two different eigenvalues, so each is diagonalizable (Remark 8.23). Their sum \(N\) is not. From \(N^2 = 0\), every eigenvalue of \(N\) is 0; if \(N\) were diagonalizable it would be \(P\,0\,P^{-1} = 0\), and \(N \neq 0\). The eigenvectors of \(A\) and of \(B\) are different, and the sum keeps neither set.'''
+review = ["rem-distinct-eigenvalues-diagonalizable", "def-diagonalizable"]
+sample = { a = "[1 0; 0 0]", b = "[-1 1; 0 0]" }
+sample_note = '''A has eigenvalues 1 and 0, B has -1 and 0, and A + B = [0 1; 0 0] squares to zero.'''

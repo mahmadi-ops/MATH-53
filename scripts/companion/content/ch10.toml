@@ -760,3 +760,36 @@ feedback = [
 '''Not quite: that is exactly when they do not commute: \(PQ\) and \(QP\) are then nonzero, with different column spaces.''',
 ]
 review = ["thm-projection-matrix", "def-orthogonal-projection"]
+
+# ------------------------------------------- construct a counterexample
+# Two false claims per chapter, from the "Construct a counterexample" bank of
+# December 13, 2026, checked and adapted to the notes.  The student sees the
+# claim, the task and (on request) the hint, builds the matrices and vectors,
+# and the companion checks the construction exactly (site/construct.js, by
+# id), condition by condition, accepting every valid one.  `success` is shown
+# when the construction is accepted.  `sample` and `sample_note` are for the
+# instructor and the tests: they are never sent to the browser.
+
+[[construct]]
+id = "cx10-oblique-projection"
+topic = "projections"
+title = '''A projection that is not orthogonal'''
+claim = '''Every matrix with \(P^2 = P\) is the matrix of an orthogonal projection.'''
+task = '''Construct a \(2 \times 2\) matrix \(P\) of rank 1 with integer entries and \(P^2 = P\), and a vector \(\vec{b}\) with integer entries for which \(\vec{b} - P\vec{b}\) is not orthogonal to \(\operatorname{Col} P\). Give also a vector \(\vec{w}\) in \(\operatorname{Col} P\), with integer entries, that shows it: \((\vec{b} - P\vec{b}) \cdot \vec{w} \neq 0\).'''
+hint = '''A matrix with \(P^2 = P\) can send points onto a line along a slanted direction, instead of dropping a perpendicular.'''
+success = '''Your \(P\) satisfies \(P^2 = P\): it sends every vector onto the line \(\operatorname{Col} P\) and leaves the vectors of that line where they are. But it moves \(\vec{b}\) along a slanted direction: \(\vec{b} - P\vec{b}\) is not orthogonal to the line, as the orthogonal projection requires (Theorem 10.69). The matrix of an orthogonal projection also satisfies \(P^T = P\) (Theorem 10.66), and yours is not symmetric.'''
+review = ["thm-projection-matrix", "thm-orthogonal-decomposition"]
+sample = { p = "[1 1; 0 0]", b = "(0, 1)", w = "(1, 0)" }
+sample_note = '''P^2 = P and Col P is the x-axis, but b - Pb = (-1, 1) and (-1, 1) . (1, 0) = -1.'''
+
+[[construct]]
+id = "cx10-many-best-fits"
+topic = "least-squares"
+title = '''An inconsistent system with many best fits'''
+claim = '''A least-squares problem with more equations than unknowns has exactly one least-squares solution.'''
+task = '''Construct a \(3 \times 2\) matrix \(A\) with integer entries and two nonzero columns, a vector \(\vec{b}\) with integer entries that is not in \(\operatorname{Col} A\), and two different least-squares solutions \(\vec{x}_1, \vec{x}_2\) of \(A\vec{x} = \vec{b}\).'''
+hint = '''Choose linearly dependent columns, and a \(\vec{b}\) with a part perpendicular to them. What happens to a least-squares solution when a vector of \(\operatorname{Nul} A\) is added to it?'''
+success = '''Both of your vectors solve the normal equations \(A^TA\vec{x} = A^T\vec{b}\), so both are least-squares solutions: \(A\vec{x}_1 = A\vec{x}_2\) is the projection of \(\vec{b}\) onto \(\operatorname{Col} A\), and \(\vec{x}_1 - \vec{x}_2\) is in \(\operatorname{Nul} A\). There is exactly one least-squares solution exactly when the columns of \(A\) are linearly independent (Theorem 10.106, Remark 10.111); having more equations than unknowns does not give that.'''
+review = ["def-normal-equations", "thm-least-squares-independent", "rem-least-squares-dependent-columns"]
+sample = { a = "[1 2; 0 0; 0 0]", b = "(3, 1, 0)", x1 = "(3, 0)", x2 = "(1, 1)" }
+sample_note = '''Both fitted vectors are (3, 0, 0), the projection of b; every x with x1 + 2 x2 = 3 is a least-squares solution.'''

@@ -465,3 +465,36 @@ feedback = [
 '''Right: \(2ABA^{-1} + 2I = 2(ABA^{-1} + AA^{-1}) = 2A(B + I)A^{-1}\), so its determinant is \(2^3 \det A \det(B + I) \det(A^{-1}) = 8 \cdot 2 \cdot 3 \cdot \tfrac{1}{2} = 24\) (Theorems 6.14 and 6.19, Corollary 6.20).''',
 ]
 review = ["thm-det-product", "thm-det-scalar-multiple", "cor-det-inverse"]
+
+# ------------------------------------------- construct a counterexample
+# Two false claims per chapter, from the "Construct a counterexample" bank of
+# December 13, 2026, checked and adapted to the notes.  The student sees the
+# claim, the task and (on request) the hint, builds the matrices and vectors,
+# and the companion checks the construction exactly (site/construct.js, by
+# id), condition by condition, accepting every valid one.  `success` is shown
+# when the construction is accepted.  `sample` and `sample_note` are for the
+# instructor and the tests: they are never sent to the browser.
+
+[[construct]]
+id = "cx6-singular-sum"
+topic = "det-rules"
+title = '''Two determinants equal to 1, a sum that is not invertible'''
+claim = '''If \(\det A = \det B = 1\), then \(A + B\) is invertible.'''
+task = '''Find two \(2 \times 2\) matrices \(A\) and \(B\) with integer entries and determinant 1 for which \(A + B\) is not the zero matrix and is not invertible. (So \(B = -A\) is not allowed.)'''
+hint = '''Start with \(A = I_2\). Can \(B\) have determinant 1 while the two columns of \(B + I_2\) are linearly dependent?'''
+success = '''The determinant respects products, \(\det(AB) = \det A \, \det B\) (Theorem 6.19), but not sums: here \(\det(A + B) = 0\) although \(\det A + \det B = 2\). By Theorem 6.16 your \(A + B\) is not invertible.'''
+review = ["thm-det-product", "thm-det-nonzero-iff-invertible"]
+sample = { a = "[1 0; 0 1]", b = "[-1 1; 0 -1]" }
+sample_note = '''Both determinants are 1, and A + B = [0 1; 0 0] is nonzero with determinant 0.'''
+
+[[construct]]
+id = "cx6-area-length"
+topic = "det-volume"
+title = '''Keeping areas is not keeping lengths'''
+claim = '''A linear transformation of the plane with determinant 1 keeps every length.'''
+task = '''Construct a \(2 \times 2\) matrix \(A\) with four nonzero integer entries and \(\det A = 1\) such that \(T(\vec{x}) = A\vec{x}\) changes the length of \(\vec{e}_1\) and the length of \(\vec{e}_2\).'''
+hint = '''The absolute value of the determinant is the area of the parallelogram on the columns of \(A\). Can that area stay 1 while the sides get longer?'''
+success = '''\(|\det A| = 1\) says that the columns of \(A\) span a parallelogram of area 1 (Figure 6.1): \(T\) sends the unit square to it, and keeps areas. Your parallelogram has longer sides and is slanted to make up for it, so lengths are not kept.'''
+review = ["fig-det-area", "lem-image-parallelepiped"]
+sample = { a = "[2 1; 1 1]" }
+sample_note = '''det A = 2 - 1 = 1; the images of e1 and e2 have lengths sqrt(5) and sqrt(2).'''

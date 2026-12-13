@@ -8,6 +8,7 @@ import { predictExploreExplain } from "./explore.js";
 import { matrixEditor } from "./editor.js";
 import { masteryMap, evidenceText, ago, STATES } from "./mastery.js";
 import { presentChoices } from "./shuffle.js";
+import { CONSTRUCT, checkConstruction } from "./construct.js";
 
 // An example of the notes, and the kind of practice problem like it.
 export const PRACTICE_FOR = {
@@ -275,17 +276,19 @@ const quiz = {
         const { el, E } = app;
         const tabs = el("fieldset", { class: "tabs" }, el("legend", { class: "sr-only" }, "Kind of practice"),
             el("label", {}, el("input", { type: "radio", name: "quiz-kind", value: "concept" }), " Concept questions"),
-            el("label", {}, el("input", { type: "radio", name: "quiz-kind", value: "practice" }), " Practice problems"));
+            el("label", {}, el("input", { type: "radio", name: "quiz-kind", value: "practice" }), " Practice problems"),
+            el("label", {}, el("input", { type: "radio", name: "quiz-kind", value: "construct" }), " Counterexamples"));
         const area = el("div", { class: "quiz-area" });
         body.append(tabs, area);
         const pickTab = (kind) => {
             tabs.querySelector(`input[value="${kind}"]`).checked = true;
             area.textContent = "";
             if (kind === "concept") concept(app, area, payload);
+            else if (kind === "construct") construct(app, area, payload);
             else practice(app, area, payload);
         };
         tabs.querySelectorAll("input").forEach((r) => r.addEventListener("change", () => pickTab(r.value)));
-        pickTab(payload.practice ? "practice" : "concept");
+        pickTab(payload.construct ? "construct" : payload.practice ? "practice" : "concept");
     },
 };
 
@@ -543,6 +546,134 @@ function practice(app, area, payload) {
     fresh.addEventListener("click", make);
     sel.addEventListener("change", make);
     make();
+}
+
+// Construct a counterexample (construct.js): a false claim, a task, an
+// optional hint, the fields to fill in, and a check that reports every
+// condition.  Any construction that meets all the conditions is accepted.
+// A construction that cannot be read is not counted; one that fails a
+// condition is trial and error, and is never counted as a mistake.
+function construct(app, area, payload) {
+    const { el } = app;
+    const tasks = (app.content.construct || []).filter((t) => CONSTRUCT[t.id]);
+    if (!tasks.length) {
+        area.append(el("p", {}, "There are no counterexamples to construct yet for the chapters searched."));
+        return;
+    }
+    const doneAt = (id) => ((app.study.load().construct || {})[id] || {}).done || 0;
+    const chapters = [...new Set(tasks.map((t) => t.chapter))].sort((a, b) => a - b);
+    const sel = el("select", { id: "construct-task" }, ...chapters.map((c) => el("optgroup", { label: `Chapter ${c}` },
+        ...tasks.filter((t) => t.chapter === c).map((t) => el("option", { value: t.id }, plainTitle(t.title))))));
+    // The claim asked for; or the one left open here; or the first claim of
+    // the chapter being read that is not refuted yet.
+    const here = tasks.filter((t) => t.chapter === currentChapter(app));
+    const saved = tasks.find((t) => t.id === app.loadState().construct_task);
+    const start = tasks.find((t) => t.id === payload.construct)
+        || (saved && (!here.length || here.includes(saved)) ? saved : null)
+        || here.find((t) => !doneAt(t.id)) || here[0] || tasks.find((t) => !doneAt(t.id)) || tasks[0];
+    sel.value = start.id;
+    area.append(el("div", { class: "field" }, el("label", { for: "construct-task", class: "field-label" }, "A claim to refute"), sel),
+        el("p", { class: "help" }, "Every claim here is false. Build a counterexample: the companion checks it exactly, condition by condition, in this browser, and accepts any construction that works."));
+    const box = el("div", { class: "construct-box" });
+    area.append(box);
+
+    const build = async (focus) => {
+        const t = tasks.find((x) => x.id === sel.value), spec = CONSTRUCT[t.id];
+        app.saveState({ construct_task: t.id });
+        box.textContent = "";
+        const claim = el("div", { class: "claim math", tabindex: "-1" }, el("h3", {}, "The claim (it is false)"), el("p", {}, t.claim));
+        const task = el("div", { class: "construct-task math" }, el("h3", {}, "Your task"), el("p", {}, t.task));
+        box.append(claim, task);
+        if (doneAt(t.id)) box.append(el("p", { class: "help" }, "You have already refuted this claim. Another counterexample is welcome."));
+
+        const inputs = {};
+        for (const f of spec.fields) {
+            const id = `cx-${f.key}`;
+            if (f.type === "links") {
+                // A network of links: one row of checkboxes for each page.
+                const pages = Array.from({ length: f.pages }, (_, k) => k + 1);
+                const fs = el("fieldset", { class: "links" }, el("legend", {}, f.label),
+                    el("p", { class: "help" }, "Tick the pages that each page links to."),
+                    ...pages.map((from) => el("div", { class: "links-row", role: "group", "aria-label": `Page ${from} links to` },
+                        el("span", { class: "links-from", "aria-hidden": "true" }, `Page ${from} links to`),
+                        ...pages.filter((to) => to !== from).map((to) => el("label", {}, el("input", { type: "checkbox", "data-from": String(from), "data-to": String(to) }), ` page ${to}`)))));
+                box.append(fs);
+                // Entry (i, j) is 1 when page j links to page i: columns, as in the notes.
+                inputs[f.key] = () => "[" + pages.map((to) => pages.map((from) => (fs.querySelector(`input[data-from="${from}"][data-to="${to}"]:checked`) ? "1" : "0")).join(" ")).join("; ") + "]";
+                continue;
+            }
+            const lines = f.type === "matrix" || f.type === "vectors";
+            const [wrap, input] = field(app, id, f.label, f.help || null, lines ? "textarea" : "input", f.type === "matrix" ? Math.min(3, f.rows) : f.rows || 2);
+            if (f.type === "matrix") wrap.append(matrixEditor(app, input, { rows: f.rows, cols: f.cols, allowBar: !!f.bar, bar: !!f.bar }));
+            box.append(wrap);
+            inputs[f.key] = () => input.value;
+        }
+
+        const check = el("button", { type: "button", class: "primary" }, "Check my counterexample");
+        const hintButton = el("button", { type: "button", class: "small" }, "A hint");
+        const actions = el("div", { class: "actions" }, check, hintButton);
+        const feedback = el("div", { class: "feedback", "aria-live": "polite" });
+        box.append(actions, feedback);
+        hintButton.addEventListener("click", async () => {
+            const p = el("p", { class: "hint-text math", tabindex: "-1" }, el("strong", {}, "Hint. "), t.hint);
+            task.after(p);
+            hintButton.remove();
+            await app.typeset(p);
+            p.focus();
+            app.say("Hint shown below the task.");
+        });
+
+        check.addEventListener("click", async () => {
+            const values = Object.fromEntries(Object.entries(inputs).map(([k, read]) => [k, read()]));
+            let verdict;
+            try {
+                verdict = checkConstruction(t.id, values);
+            } catch (error) {
+                const kind = error && error.name === "InputError" ? error.kind || "format" : "internal";
+                if (kind === "internal") console.error((error && error.cause) || error);
+                feedback.textContent = "";
+                feedback.append(kind === "internal"
+                    ? el("p", { class: "verdict problem math", tabindex: "-1" }, "I could not check your construction: the companion ran into an error. The error is in the companion, not in your work.")
+                    : el("p", { class: "verdict format math", tabindex: "-1" }, `I could not read your construction: ${error.message}`),
+                    el("p", { class: "help" }, kind === "internal" ? "Nothing was counted." : "This is about what was typed, not about the mathematics, and nothing was counted."));
+                await app.typeset(feedback);
+                feedback.firstChild.focus();
+                app.say("Your construction could not be read; nothing was counted.");
+                return;
+            }
+            const firstTime = app.study.recordConstruct(t, verdict.ok);
+            const failing = verdict.checks.filter((c) => !c.ok).length;
+            feedback.textContent = "";
+            const title = el("p", { class: `verdict ${verdict.ok ? "good" : "bad"}`, tabindex: "-1" },
+                verdict.ok ? "\u2713 A counterexample: the claim is false." : `\u2717 Not a counterexample yet: ${failing} of the ${verdict.checks.length} conditions ${failing === 1 ? "does" : "do"} not hold.`);
+            const list = el("ul", { class: "conditions", "aria-label": "The conditions of the task" }, ...verdict.checks.map((c) =>
+                el("li", { class: `condition ${c.ok ? "good" : "bad"} math` }, el("span", { class: "mark", "aria-hidden": "true" }, c.ok ? "\u2713" : "\u2717"),
+                    el("span", { class: "condition-text" }, el("span", { class: "sr-only" }, c.ok ? "Holds: " : "Does not hold: "), c.text))));
+            feedback.append(title, list);
+            if (verdict.ok) {
+                for (const line of verdict.facts) feedback.append(el("p", { class: "math" }, line));
+                feedback.append(el("div", { class: "why math" }, el("h4", {}, "Why this refutes the claim"), el("p", {}, t.success)));
+                if ((t.review || []).length) feedback.append(el("p", { class: "ref-title" }, "In the notes:"), app.refLinks(t.review));
+                if (firstTime) feedback.append(el("p", { class: "help" }, "Recorded in My study."));
+                const open = tasks.filter((x) => x.id !== t.id && !doneAt(x.id));
+                const next = open.find((x) => x.chapter === t.chapter) || open.find((x) => x.chapter > t.chapter) || open[0];
+                if (next) {
+                    const go = el("button", { type: "button", class: "primary" }, "Another claim");
+                    go.addEventListener("click", () => { sel.value = next.id; build(true); });
+                    feedback.append(el("div", { class: "actions" }, go));
+                }
+            } else {
+                feedback.append(el("p", { class: "help" }, "Change your construction and check it again. A construction that fails is part of the search, and is not counted against you."));
+            }
+            await app.typeset(feedback);
+            title.focus();
+            app.say(verdict.ok ? "A counterexample: the claim is false." : "Not a counterexample yet. The conditions that do not hold are marked.");
+        });
+        await app.typeset(box);
+        if (focus) claim.focus();
+    };
+    sel.addEventListener("change", () => build(true));
+    build(false);
 }
 
 // ======================================================================
@@ -1063,7 +1194,7 @@ function masteryView(app, s) {
         view.append(el("p", {}, "There are no topics yet for the chapters searched."));
         return view;
     }
-    view.append(el("p", { class: "help" }, "An estimate from your answers in this browser, not a grade. First attempts count most, harder questions a little more, an answer put right later counts as progress, and recent answers count more than old ones. Predictions do not count."));
+    view.append(el("p", { class: "help" }, "An estimate from your answers in this browser, not a grade. First attempts count most, harder questions and counterexamples you construct a little more, an answer put right later counts as progress, and recent answers count more than old ones. Predictions do not count."));
     view.append(el("ul", { class: "mastery-counts", "aria-label": "Topics by state" },
         ...["demonstrated", "developing", "review", "new"].map((k) => el("li", { class: `state-${k}` }, el("span", { class: "swatch", "aria-hidden": "true" }), `${STATES[k]}: ${map.counts[k]}`))));
     if (map.next) view.append(nextStep(app, s, map.next));
@@ -1134,6 +1265,12 @@ function nextStep(app, s, next) {
         b.addEventListener("click", () => app.setMode("visualize", { explore: activity.id }));
         actions.append(b);
     }
+    const claim = (app.content.construct || []).find((c) => c.topic === t.key && CONSTRUCT[c.id] && !((s.construct || {})[c.id] || {}).done);
+    if (claim && next.kind !== "review") {
+        const b = el("button", { type: "button", class: "small" }, `Construct a counterexample: ${plainText(claim.title)}`);
+        b.addEventListener("click", () => app.setMode("quiz", { construct: claim.id }));
+        actions.append(b);
+    }
     box.append(actions);
     return box;
 }
@@ -1175,6 +1312,18 @@ const studyMode = {
                         const go = el("button", { type: "button", class: "tiny", "aria-label": `Do the activity ${a.title.replace(/\\\(|\\\)/g, "")} again` }, "Again");
                         go.addEventListener("click", () => app.setMode("visualize", { explore: a.id }));
                         return el("li", { class: "math" }, `${a.title}: done ${e.tries === 1 ? "once" : `${e.tries} times`}; your prediction matched what you saw ${e.matched} of ${e.tries} ${e.tries === 1 ? "time" : "times"} `, go);
+                    })));
+            }
+            const built = (app.content.construct || []).filter((c) => (s.construct || {})[c.id]);
+            if (built.length) {
+                body.append(el("h3", { class: "results-heading" }, "Counterexamples"),
+                    el("p", { class: "help" }, "A construction that fails a condition is part of the search and is not counted as a mistake; a counterexample that is accepted counts once in the mastery map, as a harder question of its topic."),
+                    el("ul", {}, ...built.map((c) => {
+                        const r = s.construct[c.id];
+                        const go = el("button", { type: "button", class: "tiny", "aria-label": `${r.done ? "Construct another counterexample" : "Go on"}: ${plainText(c.title)}` }, r.done ? "Again" : "Go on");
+                        go.addEventListener("click", () => app.setMode("quiz", { construct: c.id }));
+                        const after = r.after || r.tries;
+                        return el("li", { class: "math" }, `${c.title}: ${r.done ? `constructed (${after === 1 ? "at the first try" : `at try ${after}`})` : `not yet (${r.tries === 1 ? "one construction" : `${r.tries} constructions`} checked)`} `, go);
                     })));
             }
             const hinted = Object.entries(s.hints).map(([id, level]) => [app.byId.get(id), level]).filter(([u]) => u);

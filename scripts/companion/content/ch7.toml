@@ -582,3 +582,36 @@ feedback = [
 '''Not quite: the term \(p(0)x^2\) brings the \(x^2\) back: \(T(1) = x^2\), \(T(x) = 1\) and \(T(x^2) = 2x\), so every polynomial of \(\mathbb{P}_2\) is an output.''',
 ]
 review = ["def-isomorphism", "eg-derivative-linear"]
+
+# ------------------------------------------- construct a counterexample
+# Two false claims per chapter, from the "Construct a counterexample" bank of
+# December 13, 2026, checked and adapted to the notes.  The student sees the
+# claim, the task and (on request) the hint, builds the matrices and vectors,
+# and the companion checks the construction exactly (site/construct.js, by
+# id), condition by condition, accepting every valid one.  `success` is shown
+# when the construction is accepted.  `sample` and `sample_note` are for the
+# instructor and the tests: they are never sent to the browser.
+
+[[construct]]
+id = "cx7-identity-matrix"
+topic = "matrix-of-transformation"
+title = '''The identity transformation without the identity matrix'''
+claim = '''The matrix of the identity transformation is the identity matrix, whatever bases are used for the domain and the codomain.'''
+task = '''For \(T : \mathbb{P}_2 \to \mathbb{P}_2\), \(T(p) = p\), give two bases \(\mathcal{B} = \{b_1, b_2, b_3\}\) and \(\mathcal{C} = \{c_1, c_2, c_3\}\) of \(\mathbb{P}_2\) and the matrix \(M\) of \(T\) when \(\mathcal{B}\) is used for the domain and \(\mathcal{C}\) for the codomain, so that \(M\) is not a diagonal matrix.'''
+hint = '''Column \(j\) of \(M\) holds the coordinates of \(T(b_j) = b_j\) relative to \(\mathcal{C}\). What if a polynomial has different coordinates in the two bases?'''
+success = '''\(T\) leaves every polynomial as it is, and still your \(M\) is not the identity matrix: its columns are the \(\mathcal{C}\)-coordinates of the polynomials of \(\mathcal{B}\), so \(M\) is the change of basis matrix from \(\mathcal{B}\) to \(\mathcal{C}\) (Definition 7.24). The matrix of the identity transformation is \(I\) only when the same basis is used on both sides (compare Example 7.38).'''
+review = ["def-change-of-basis", "eg-four-matrices"]
+sample = { b = "1, x, x^2", c = "1 + x, x, x^2", m = "[1 0 0; -1 1 0; 0 0 1]" }
+sample_note = '''Since 1 = (1 + x) - x, the first column of M is (1, -1, 0).'''
+
+[[construct]]
+id = "cx7-agree-on-two"
+topic = "isomorphisms"
+title = '''Agreeing on two independent polynomials'''
+claim = '''Two isomorphisms of \(\mathbb{P}_2\) that agree on two linearly independent polynomials are the same transformation.'''
+task = '''Construct two different isomorphisms \(T, S : \mathbb{P}_2 \to \mathbb{P}_2\) with \(T(1 + x) = S(1 + x)\) and \(T(x + x^2) = S(x + x^2)\). Give their matrices with respect to the basis \(\{1, x, x^2\}\), and a polynomial \(p\) with \(T(p) \neq S(p)\).'''
+hint = '''Two independent polynomials are not yet a basis of \(\mathbb{P}_2\). Can you change what happens in a third direction and leave their span alone?'''
+success = '''A linear transformation is determined by its values on a basis, and a basis of \(\mathbb{P}_2\) has three polynomials: two independent ones span only a plane in it. Your \(T\) and \(S\) agree on that whole plane and differ off it, at your \(p\).'''
+review = ["def-isomorphism", "eg-rn-isomorphic-pn"]
+sample = { m = "[1 0 0; 0 1 0; 0 0 1]", n = "[2 -1 1; 0 1 0; 0 0 1]", p = "1" }
+sample_note = '''T(p) = p and S(a + bx + cx^2) = (2a - b + c) + bx + cx^2 agree where a - b + c = 0, and S(1) = 2.'''

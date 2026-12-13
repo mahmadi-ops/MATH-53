@@ -6,7 +6,7 @@
 
 import * as E from "./site/engine.js";
 import { compile, fmt } from "./site/explore.js";
-import { masteryMap, topicState, weight } from "./site/mastery.js";
+import { masteryMap, topicState, weight, evidenceText } from "./site/mastery.js";
 import { shuffledOrder, presentChoices } from "./site/shuffle.js";
 import { execFileSync } from "node:child_process";
 
@@ -228,6 +228,38 @@ ok(fmt(-0.0004) === "0" && fmt(1.23456) === "1.235" && fmt(-2) === "\u22122", "n
     // answers recorded before the log, including the older "2" for put right
     ok(state([], { answered: { b1: 0 }, quiz: { b: { right: 0, wrong: 1, last: now } } }).b === "review", "mastery: answers recorded before the log still count");
     ok(map([], { answered: { b1: 2 }, quiz: { b: { right: 0, wrong: 1, corrected: 1, last: now } } }).rows.find((r) => r.topic.key === "b").facts.corrected === 1, "mastery: the older record of a correction still counts");
+    // A topic with two items only: demonstrated when both are right, and it
+    // stays so for days, as a topic with more items does (it used to drop
+    // to "developing" minutes after the second answer).
+    {
+        const minutes = (id, topic, lv, r, m) => ({ q: id, topic, lv, r, t: now - m * 60000 });
+        ok(state([minutes("b1", "b", 1, 1, 10), minutes("b2", "b", 2, 1, 5)]).b === "demonstrated", "mastery: two items right some minutes ago, demonstrated");
+        ok(state([q("b1", "b", 1, 1, 3), q("b2", "b", 2, 1, 1)]).b === "demonstrated", "mastery: two items right on different days this week, demonstrated");
+        const weekApart = row([q("b1", "b", 1, 1, 8), q("b2", "b", 2, 1, 0)], "b");
+        ok(weekApart.state === "demonstrated" && weekApart.facts.keptDays === 8, "mastery: two items right a week apart, demonstrated and kept");
+        ok(state([q("b1", "b", 1, 1, 30), q("b2", "b", 2, 1, 30)]).b === "developing", "mastery: two items right a month ago, developing again");
+        ok(state([q("b2", "b", 2, 1, 0)]).b === "developing" && state([q("b1", "b", 1, 1, 0)]).b === "developing", "mastery: one of the two items is not enough");
+        ok(state([q("a1", "a", 1, 1, 0), q("a2", "a", 2, 1, 0)]).a === "developing", "mastery: the lower bar is only for topics with few items");
+    }
+    // counterexamples the student constructed (construct.js): a harder item
+    // of the topic, counted once, when a construction is first accepted
+    {
+        const withTasks = Object.assign({}, content, { topics: [...content.topics, { key: "d", section: "s2" }], construct: [{ id: "cxc", topic: "c" }, { id: "cxd", topic: "d" }] });
+        const mapC = (log, extra = {}) => masteryMap(Object.assign({ log, answered: {}, quiz: {}, practice: {} }, extra), withTasks, { now });
+        const rowC = (log, key, extra) => mapC(log, extra).rows.find((r) => r.topic.key === key);
+        ok(map([]).rows.every((r) => r.topic.key !== "d") && rowC([], "d").state === "new", "mastery: a topic whose only item is a counterexample is on the map");
+        ok(rowC([q("c1", "c", 1, 1, 0)], "c").state === "developing" && rowC([q("c1", "c", 1, 1, 0)], "c").notes.some((n) => /counterexample to construct/.test(n)), "mastery: one question right, the counterexample is the harder item still to do");
+        ok(row([q("c1", "c", 1, 1, 0)], "c").notes.some((n) => /only one question/.test(n)), "mastery: without the task, the topic has one question only");
+        ok(rowC([q("c1", "c", 1, 1, 0), q("cxc", "c", 2, 1, 0)], "c").state === "demonstrated", "mastery: the question and the counterexample together show mastery");
+        ok(rowC([q("cxc", "c", 2, 1, 0)], "c").state === "developing" && rowC([q("cxc", "c", 2, 1, 0)], "c").facts.harderRight === 1, "mastery: a counterexample alone is one harder item, not yet mastery");
+        ok(rowC([q("cxc", "c", 2, 1, 2), q("cxc", "c", 2, 1, 0)], "c").facts.n === 1, "mastery: a second counterexample to the same claim is not a new item");
+        ok(rowC([q("c1", "c", 1, 1, 0)], "c", { construct: { cxc: { tries: 3, done: now - DAY, last: now } } }).state === "demonstrated", "mastery: a counterexample recorded before the log's oldest entry still counts");
+        ok(rowC([q("c1", "c", 1, 1, 0)], "c", { construct: { cxc: { tries: 3, done: 0, last: now } } }).state === "developing", "mastery: constructions that failed a condition are not counted, for or against");
+        ok(rowC([q("c1", "c", 1, 1, 0), q("cxc", "c", 2, 1, 0)], "c", { construct: { cxc: { tries: 1, done: now, last: now } } }).facts.n === 2, "mastery: a counterexample in the log and in the record counts once");
+        ok(/1 right at the first attempt; a counterexample constructed/.test(evidenceText(rowC([q("c1", "c", 1, 1, 0), q("cxc", "c", 2, 1, 0)], "c"), now)), "mastery: the evidence names a counterexample as constructed, not as right at the first attempt");
+        ok(/1 different question or problem: a counterexample constructed\./.test(evidenceText(rowC([q("cxc", "c", 2, 1, 0)], "c"), now)), "mastery: the evidence of a counterexample alone");
+        ok(/2 right at the first attempt \(1 on a harder question\)/.test(evidenceText(row([q("b1", "b", 1, 1, 0), q("b2", "b", 2, 1, 0)], "b"), now)), "mastery: the evidence of questions is worded as before");
+    }
     const m = map([q("b1", "b", 1, 0, 0), q("a1", "a", 1, 1, 0)]);
     ok(m.next.kind === "review" && m.next.row.topic.key === "b" && m.counts.review === 1 && m.counts.new === 1, "mastery: a topic to review comes first");
     const m2 = masteryMap({ log: [], answered: {}, quiz: {}, practice: {} }, content, { now, section: "s2" });

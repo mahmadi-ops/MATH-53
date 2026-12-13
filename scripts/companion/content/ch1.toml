@@ -710,3 +710,36 @@ feedback = [
 '''Not quite: those are the possibilities when \(c_1v_1 + c_2v_2 + c_3v_3 = 0\) (the plane of the new equation is parallel to the line, or contains it), which is excluded here.''',
 ]
 review = ["thm-zero-one-infinitely-many", "eg-parametric-solution"]
+
+# ------------------------------------------- construct a counterexample
+# Two false claims per chapter, from the "Construct a counterexample" bank of
+# December 13, 2026, checked and adapted to the notes.  The student sees the
+# claim, the task and (on request) the hint, builds the matrices and vectors,
+# and the companion checks the construction exactly (site/construct.js, by
+# id), condition by condition, accepting every valid one.  `success` is shown
+# when the construction is accepted.  `sample` and `sample_note` are for the
+# instructor and the tests: they are never sent to the browser.
+
+[[construct]]
+id = "cx1-no-solutions"
+topic = "existence-uniqueness"
+title = '''More unknowns, no solutions'''
+claim = '''A system of linear equations with more unknowns than equations must have infinitely many solutions.'''
+task = '''Construct two linear equations in three unknowns \(x_1, x_2, x_3\), with integer coefficients and constants, each with a nonzero coefficient, that have no common solution.'''
+hint = '''What happens if the two equations describe parallel planes that do not coincide?'''
+success = '''Three unknowns, two equations, and still no solution. With more unknowns than equations a consistent system has a free variable, so it cannot have exactly one solution; but nothing makes it consistent. Whether a solution exists is read from the echelon form (Remark 1.44, Theorem 1.52), not from counting unknowns and equations.'''
+review = ["rem-inconsistency-test", "rem-free-variables-count"]
+sample = { aug = "[1 1 1 | 1; 2 2 2 | 3]" }
+sample_note = '''Doubling the first equation would give the constant 2, not 3: subtracting twice the first equation from the second leaves 0 = 1.'''
+
+[[construct]]
+id = "cx1-line-of-solutions"
+topic = "basic-free"
+title = '''Three different equations, infinitely many solutions'''
+claim = '''Three linear equations in three unknowns have exactly one solution when no two of them have proportional coefficients.'''
+task = '''Construct a consistent system of three linear equations in \(x_1, x_2, x_3\), with integer coefficients and constants, in which every equation has a nonzero coefficient and no two coefficient rows are proportional, and whose solutions form a line (exactly one free variable).'''
+hint = '''Can a third equation repeat what the first two say together, without being a multiple of either one?'''
+success = '''No two of your equations are proportional, and still the three together leave a variable free: one of them follows from the other two, so it adds no new condition. Comparing equations two at a time cannot show that; counting the pivots after row reduction does (Definition 1.33, Theorem 1.52).'''
+review = ["def-pivot", "rem-free-variables-count"]
+sample = { aug = "[1 0 1 | 1; 0 1 1 | 2; 1 1 2 | 3]" }
+sample_note = '''The third equation is the sum of the first two. The solutions are (1 - t, 2 - t, t).'''

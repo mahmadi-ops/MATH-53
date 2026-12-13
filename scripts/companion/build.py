@@ -68,7 +68,7 @@ MODEL_FILES = {
 DTYPE_FILE = {"q8": "onnx/model_quantized.onnx", "fp32": "onnx/model.onnx"}
 
 SITE_FILES = ["index.html", "companion.js", "companion.css", "core.js", "engine.js", "study.js", "explore.js", "editor.js", "mastery.js",
-              "modes.js", "launcher.js", "shuffle.js"]
+              "modes.js", "launcher.js", "shuffle.js", "construct.js"]
 # The ONNX runtime's WebAssembly is served with the book.  transformers.js
 # itself is loaded from the jsdelivr CDN (as MathJax is), at the version in
 # package-lock.json: GitHub's secret scanning mistakes a string in its
@@ -237,7 +237,8 @@ def main():
         say(f"{len(pages)} sections, {len(units)} units ({', '.join(f'{n} {k}' for k, n in sorted(kinds.items()))})")
         say(f"teaching content: {len(taught['quiz'])} quiz questions, {len(taught['hints'])} hinted examples, "
             f"{len(taught['misconceptions'])} misconceptions, {len(taught['relations'])} relations, "
-            f"{len(taught['explore'])} predict-explore-explain activities, {len(taught['graph']['edges'])} connections")
+            f"{len(taught['explore'])} predict-explore-explain activities, {len(taught['construct'])} counterexample tasks, "
+            f"{len(taught['graph']['edges'])} connections")
 
         remove(site)
         out.mkdir(parents=True)
@@ -256,6 +257,10 @@ def main():
         subprocess.run(["node", str(HERE / "engine-test.js")], check=True, stdout=subprocess.DEVNULL)
         # The checks against independent arithmetic, at random (third review).
         subprocess.run(["node", str(HERE / "independent-test.js")], check=True, stdout=subprocess.DEVNULL)
+        # The checkers of "Construct a counterexample", and their comparison
+        # with an independent implementation, at random.
+        subprocess.run(["node", str(HERE / "construct-test.js")], check=True, stdout=subprocess.DEVNULL)
+        subprocess.run([sys.executable, str(HERE / "construct-reference.py")], check=True, stdout=subprocess.DEVNULL)
         subprocess.run([sys.executable, str(HERE / "content-test.py")], check=True, stdout=subprocess.DEVNULL)
         ensure_node_modules()
         with tempfile.TemporaryDirectory() as tmp:

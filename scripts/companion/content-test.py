@@ -637,5 +637,32 @@ for u in units:
         perp = u[0] * v[0] + u[1] * v[1] == 0
         ok((mul(P, Qp) == mul(Qp, P)) == (same or perp), "q10-adv-commuting: PQ = QP exactly when the lines are equal or perpendicular")
 
+# ---------------------------------------------------------------------------
+# Construct a counterexample: twenty tasks, two per chapter.  (Their
+# conditions are tested by construct-test.js, and against an independent
+# implementation, with the sample answers below, by construct-reference.py.)
+construct_ids = []
+for chapter in range(1, 11):
+    data = tomllib.loads((FOLDER / f"ch{chapter}.toml").read_text(encoding="utf-8"))
+    topics = {t["key"] for t in data.get("topic", [])}
+    tasks = data.get("construct", [])
+    ok(len(tasks) == 2, f"Chapter {chapter}: two counterexample tasks")
+    for c in tasks:
+        name = c.get("id", "?")
+        construct_ids.append(name)
+        ok(re.fullmatch(rf"cx{chapter}-[a-z0-9-]+", name) is not None, f"{name}: the id names its chapter")
+        ok(c.get("topic") in topics, f"{name}: its topic is a topic of Chapter {chapter}")
+        ok(all(isinstance(c.get(k), str) and len(c[k].strip()) > 20 for k in ("title", "claim", "task", "hint", "success")), f"{name}: title, claim, task, hint and explanation")
+        ok("\\(" not in c.get("title", ""), f"{name}: a title without formulas (it is also shown in a menu)")
+        ok(len(c.get("review", [])) >= 2, f"{name}: at least two places to review")
+        sample = c.get("sample", {})
+        ok(sample and all(isinstance(v, str) and v.strip() for v in sample.values()) and c.get("sample_note"), f"{name}: a sample answer for the instructor, with a note")
+        # The student is shown the claim, the task and the hint: none of them
+        # may give the sample answer away.
+        shown = " ".join(c.get(k, "") for k in ("claim", "task", "hint"))
+        squeeze = lambda t: re.sub(r"\s+", "", t)
+        ok(not any(len(squeeze(v)) > 5 and squeeze(v) in squeeze(shown) for v in sample.values()), f"{name}: the sample answer is not in what the student is shown")
+ok(len(construct_ids) == len(set(construct_ids)) == 20, "twenty counterexample tasks, with different ids")
+
 print(f"content: {passed} passed, {failed} failed")
 sys.exit(1 if failed else 0)

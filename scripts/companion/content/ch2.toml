@@ -563,3 +563,36 @@ feedback = [
 '''Right: if \(\alpha\vec{u} + \beta\vec{v} = \gamma\vec{v} + \delta\vec{w}\), then \(\alpha\vec{u} + (\beta - \gamma)\vec{v} - \delta\vec{w} = \vec{0}\), and independence gives \(\alpha = \delta = 0\) and \(\beta = \gamma\): the vector is a multiple of \(\vec{v}\). And every multiple of \(\vec{v}\) lies in both planes.''',
 ]
 review = ["def-span", "thm-independence-trivial-solution"]
+
+# ------------------------------------------- construct a counterexample
+# Two false claims per chapter, from the "Construct a counterexample" bank of
+# December 13, 2026, checked and adapted to the notes.  The student sees the
+# claim, the task and (on request) the hint, builds the matrices and vectors,
+# and the companion checks the construction exactly (site/construct.js, by
+# id), condition by condition, accepting every valid one.  `success` is shown
+# when the construction is accepted.  `sample` and `sample_note` are for the
+# instructor and the tests: they are never sent to the browser.
+
+[[construct]]
+id = "cx2-pairwise"
+topic = "independence"
+title = '''Pairwise independence is not enough'''
+claim = '''Three nonzero vectors are linearly independent when no two of them are scalar multiples of each other.'''
+task = '''Give three vectors \(\vec{u}, \vec{v}, \vec{w}\) in \(\R^3\) with integer entries such that every two of them are linearly independent, but the set \(\{\vec{u}, \vec{v}, \vec{w}\}\) is linearly dependent. Give also weights \(c_1, c_2, c_3\), not all zero, with \(c_1\vec{u} + c_2\vec{v} + c_3\vec{w} = \vec{0}\).'''
+hint = '''Start with two independent vectors. How can you combine them into a third vector, in their plane, that is a multiple of neither?'''
+success = '''Every two of your vectors point in different directions, but the third lies in the plane spanned by the other two: together they span a plane, not \(\R^3\). Linear independence is a property of the whole set, tested with all the vectors at once (Definition 2.42, Theorem 2.44), not two at a time.'''
+review = ["def-linear-independence", "thm-independence-trivial-solution", "eg-one-check-enough"]
+sample = { u = "(1, 0, 0)", v = "(0, 1, 0)", w = "(1, 1, 0)", c = "(1, 1, -1)" }
+sample_note = '''Every pair is independent, but u + v - w = 0: the three vectors span a plane.'''
+
+[[construct]]
+id = "cx2-common-span"
+topic = "span"
+title = '''A common span without a common vector'''
+claim = '''If two sets of vectors have no vector in common, then their spans have only \(\vec{0}\) in common.'''
+task = '''Give two pairs of vectors in \(\R^3\) with integer entries, \(\{\vec{u}_1, \vec{u}_2\}\) and \(\{\vec{v}_1, \vec{v}_2\}\), with no vector in both pairs, each pair linearly independent, whose spans are two different planes. Then give a nonzero vector \(\vec{b}\) with integer entries that is in both spans and is none of your four vectors, with weights that show it: \(\vec{b} = c_1\vec{u}_1 + c_2\vec{u}_2 = d_1\vec{v}_1 + d_2\vec{v}_2\).'''
+hint = '''Start with the line you want the two planes to share. Then choose two different planes that contain it, each spanned by two vectors that are not on that line.'''
+success = '''Your two pairs share no vector, and their spans share a whole line: every multiple of your \(\vec{b}\). A span holds far more than the vectors that generate it (Definition 2.31), so what two spans have in common cannot be read off from the two lists. Two different planes through the origin of \(\R^3\) always meet in a line.'''
+review = ["def-span", "rem-collapse"]
+sample = { p1 = "(1, 0, 0)\n(1, 1, 0)", p2 = "(0, 0, 1)\n(0, 1, 1)", b = "(0, 1, 0)", c = "(-1, 1)", d = "(-1, 1)" }
+sample_note = '''b is the second vector minus the first in each pair. The planes are the xy-plane and the yz-plane, which meet in the y-axis.'''

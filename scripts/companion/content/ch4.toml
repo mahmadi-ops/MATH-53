@@ -660,3 +660,36 @@ feedback = [
 '''Right: \(A(B - C) = 0\). If \(A\) were invertible, multiplying on the left by \(A^{-1}\) would give \(B - C = 0\); if \(B - C\) were invertible, multiplying on the right by \((B - C)^{-1}\) would give \(A = 0\). Both contradict what is given.''',
 ]
 review = ["thm-invertible-matrix-theorem", "def-inverse"]
+
+# ------------------------------------------- construct a counterexample
+# Two false claims per chapter, from the "Construct a counterexample" bank of
+# December 13, 2026, checked and adapted to the notes.  The student sees the
+# claim, the task and (on request) the hint, builds the matrices and vectors,
+# and the companion checks the construction exactly (site/construct.js, by
+# id), condition by condition, accepting every valid one.  `success` is shown
+# when the construction is accepted.  `sample` and `sample_note` are for the
+# instructor and the tests: they are never sent to the browser.
+
+[[construct]]
+id = "cx4-zero-product"
+topic = "matrix-product"
+title = '''A zero product in only one order'''
+claim = '''For square matrices, \(AB = 0\) implies \(BA = 0\).'''
+task = '''Construct two nonzero \(2 \times 2\) matrices \(A\) and \(B\) with integer entries such that \(AB = 0\) but \(BA \neq 0\).'''
+hint = '''Think about the columns of \(B\): what must \(A\) do to each of them? Does that say anything about what \(B\) does to the columns of \(A\)?'''
+success = '''\(AB = 0\) says that \(A\) sends every column of \(B\) to \(\vec{0}\); it says nothing about what \(B\) does to the columns of \(A\). Matrix multiplication is not commutative (Example 4.19), and your pair shows that even whether a product is zero depends on the order.'''
+review = ["def-matrix-product", "eg-ab-not-ba"]
+sample = { a = "[1 0; 0 0]", b = "[0 0; 1 0]" }
+sample_note = '''AB = 0, and BA = [0 0; 1 0].'''
+
+[[construct]]
+id = "cx4-symmetric-product"
+topic = "transpose"
+title = '''Symmetric factors, a product that is not symmetric'''
+claim = '''The product of two symmetric invertible matrices is symmetric.'''
+task = '''Construct two symmetric, invertible \(2 \times 2\) matrices \(A\) and \(B\) with integer entries, neither of them a multiple of the identity matrix, whose product \(AB\) is not symmetric.'''
+hint = '''What is \((AB)^T\) when \(A\) and \(B\) are symmetric? Look for a pair that does not commute.'''
+success = '''For symmetric matrices \((AB)^T = B^TA^T = BA\), so \(AB\) is symmetric exactly when \(A\) and \(B\) commute (Remark 4.29). Yours do not commute, and being invertible does not change that.'''
+review = ["rem-is-ab-symmetric", "rem-transpose-reverses-order"]
+sample = { a = "[1 0; 0 2]", b = "[1 1; 1 0]" }
+sample_note = '''Both are symmetric and invertible, and AB = [1 1; 2 0] is not equal to BA = [1 2; 1 0], its transpose.'''

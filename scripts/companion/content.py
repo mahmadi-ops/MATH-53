@@ -136,6 +136,10 @@ STYLE_BY_KIND = {
 GRAPH_KINDS = {"definition", "theorem", "remark", "example", "figure", "passage"}
 
 
+# What the browser gets of a [[construct]] entry (never its sample answer).
+CONSTRUCT_TEXTS = ("id", "title", "claim", "task", "hint", "success")
+
+
 def _strip_math(text):
     return " ".join(re.sub(r"\\[()\[\]]", " ", text).split())
 
@@ -148,7 +152,7 @@ def load(chapters, units, warn):
         by_id.setdefault(u["id"], u)
 
     content = {"topics": [], "hints": {}, "quiz": [], "prerequisites": {}, "relations": [],
-               "misconceptions": [], "applications": [], "explore": [], "styles": {}, "graph": {}}
+               "misconceptions": [], "applications": [], "explore": [], "construct": [], "styles": {}, "graph": {}}
     extra = []
 
     sections_known = {u.get("sec") for u in units}
@@ -199,6 +203,21 @@ def load(chapters, units, warn):
             if q.get("followup") and q["followup"] not in quiz_ids:
                 warn(f"{name} quiz {q['id']}: follow-up {q['followup']!r} not found")
                 q.pop("followup")
+
+        # Construct a counterexample: the wording of each task.  Its fields
+        # and conditions are in site/construct.js, by the same id (checked
+        # by content-test.py).  The sample answer stays here: it is for the
+        # instructor and the tests, and is not sent to the browser.
+        for c in data.get("construct", []):
+            texts = all(isinstance(c.get(k), str) and c[k].strip() for k in CONSTRUCT_TEXTS)
+            if not (texts and c.get("topic") in topic_keys and re.fullmatch(r"cx\d+-[a-z0-9-]+", c["id"])):
+                warn(f"{name} construct {c.get('id')}: a text is missing, or the id or topic does not fit; left out")
+                continue
+            entry = {k: c[k] for k in CONSTRUCT_TEXTS}
+            entry["topic"] = c["topic"]
+            entry["review"] = [r for r in c.get("review", []) if known(r, f"{name} construct {c['id']}")]
+            entry["chapter"] = int(chapter)
+            content["construct"].append(entry)
 
         for m in data.get("misconception", []):
             m = dict(m)

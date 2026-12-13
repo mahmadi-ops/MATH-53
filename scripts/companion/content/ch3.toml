@@ -1188,3 +1188,36 @@ feedback = [
 '''Not quite: \(T\) twice fixes \((1, 0)\), while a half turn sends it to \((-1, 0)\).''',
 ]
 review = ["eg-mirror-from-pair", "eg-reflection-x-axis"]
+
+# ------------------------------------------- construct a counterexample
+# Two false claims per chapter, from the "Construct a counterexample" bank of
+# December 13, 2026, checked and adapted to the notes.  The student sees the
+# claim, the task and (on request) the hint, builds the matrices and vectors,
+# and the companion checks the construction exactly (site/construct.js, by
+# id), condition by condition, accepting every valid one.  `success` is shown
+# when the construction is accepted.  `sample` and `sample_note` are for the
+# instructor and the tests: they are never sent to the browser.
+
+[[construct]]
+id = "cx3-not-identity"
+topic = "linear"
+title = '''Agreeing with the identity at three points'''
+claim = '''If \(T : \R^2 \to \R^2\) satisfies \(T(\vec{0}) = \vec{0}\), \(T(\vec{e}_1) = \vec{e}_1\) and \(T(\vec{e}_2) = \vec{e}_2\), then \(T\) is the identity transformation.'''
+task = '''Construct a transformation of the form \(T(x, y) = (ax + by + cxy,\ dx + ey + fxy)\), with integers \(a, \ldots, f\), that satisfies the three conditions and is not linear. Then give two vectors \(\vec{u}, \vec{v}\) with integer entries for which \(T(\vec{u} + \vec{v}) \neq T(\vec{u}) + T(\vec{v})\).'''
+hint = '''Look for a term that is zero at the origin and at both standard basis vectors, but not everywhere.'''
+success = '''Your \(T\) agrees with the identity at \(\vec{0}\), \(\vec{e}_1\) and \(\vec{e}_2\), and it is not the identity: your two vectors show that it is not even linear. The images of \(\vec{e}_1\) and \(\vec{e}_2\) determine a transformation only when it is known to be linear (Definition 3.10), and the claim leaves that hypothesis out. Example 3.19 makes the same point with another formula.'''
+review = ["def-linear-transformation", "eg-incomplete-linearity-test"]
+sample = { formula = "T(x, y) = (x + xy, y)", u = "(1, 0)", v = "(0, 1)" }
+sample_note = '''T agrees with the identity at the three points, but T(1, 1) = (2, 1), which is not (1, 1) = T(1, 0) + T(0, 1).'''
+
+[[construct]]
+id = "cx3-onto-dependent"
+topic = "onto"
+title = '''Onto, and independence is lost'''
+claim = '''An onto linear transformation always sends linearly independent vectors to linearly independent vectors.'''
+task = '''Construct an onto linear transformation \(T : \R^3 \to \R^2\), given by its \(2 \times 3\) standard matrix \(A\) with integer entries, and two linearly independent vectors \(\vec{u}, \vec{v}\) in \(\R^3\) with integer entries whose images are equal and are not \(\vec{0}\).'''
+hint = '''Is there a nonzero vector that \(T\) sends to \(\vec{0}\)? What happens to an output when that vector is added to the input?'''
+success = '''Your \(T\) is onto, and it sends two independent vectors to the same nonzero vector, so their images are linearly dependent. Onto says that every output is reached (Definition 3.31), not that different inputs stay apart: that is one-to-one, and a transformation from \(\R^3\) to \(\R^2\) is never one-to-one (Remark 3.30).'''
+review = ["def-surjective", "rem-wide-never-injective"]
+sample = { a = "[1 0 0; 0 1 0]", u = "(1, 0, 0)", v = "(1, 0, 1)" }
+sample_note = '''A has a pivot in every row, so T is onto. The two inputs are independent, and Au = Av = (1, 0).'''

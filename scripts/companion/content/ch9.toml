@@ -515,3 +515,36 @@ feedback = [
 '''Not quite: perpendicular starting data does not stop either mode: each mode is started by its own part of the position or of the velocity.''',
 ]
 review = ["eg-coupled-oscillators-release", "rem-oscillators-bigger-picture"]
+
+# ------------------------------------------- construct a counterexample
+# Two false claims per chapter, from the "Construct a counterexample" bank of
+# December 13, 2026, checked and adapted to the notes.  The student sees the
+# claim, the task and (on request) the hint, builds the matrices and vectors,
+# and the companion checks the construction exactly (site/construct.js, by
+# id), condition by condition, accepting every valid one.  `success` is shown
+# when the construction is accepted.  `sample` and `sample_note` are for the
+# instructor and the tests: they are never sent to the browser.
+
+[[construct]]
+id = "cx9-no-convergence"
+topic = "steady-state"
+title = '''One steady state, never reached'''
+claim = '''A Markov chain with a unique steady state approaches it from every initial probability vector.'''
+task = '''Construct a \(3 \times 3\) stochastic matrix \(T\) (each column adds up to 1, as in the notes) that has exactly one steady state \(\vec{s}\), and an initial probability vector \(\vec{v}\) with \(T^3\vec{v} = \vec{v}\) but \(T\vec{v} \neq \vec{v}\). Give \(T\), \(\vec{s}\) and \(\vec{v}\).'''
+hint = '''Try a chain that moves around three states in a fixed order. Which probability vector does every move leave unchanged?'''
+success = '''Your chain has exactly one steady state, and from \(\vec{v}\) it comes back to \(\vec{v}\) every three steps without ever settling: \(\vec{v}, T\vec{v}, T^2\vec{v}, \vec{v}, \ldots\) A unique steady state is not enough for the chain to approach it. The hypothesis that gives that is that \(T\) is regular (Definition 9.5, Theorem 9.13, Example 9.16), and your \(T\) is not regular.'''
+review = ["def-regular-matrix", "thm-unique-steady-state", "eg-two-by-two-steady-state-proof"]
+sample = { t = "[0 0 1; 1 0 0; 0 1 0]", s = "(1/3, 1/3, 1/3)", v = "(1, 0, 0)" }
+sample_note = '''Ts = s forces the three entries of s to be equal, so s is the only steady state. From v the chain cycles e1, e2, e3, e1, ...'''
+
+[[construct]]
+id = "cx9-pagerank"
+topic = "pagerank"
+title = '''A uniform jump does not make PageRank uniform'''
+claim = '''If the PageRank model includes a jump to a page chosen uniformly at random, then every page gets the same steady-state probability.'''
+task = '''Construct a network of links between three pages, in which no page links to itself, every page links to at least one other page (no dangling page), and there is a path of links from every page to every other page, such that the uniform vector \((\tfrac13, \tfrac13, \tfrac13)\) is not a steady state of \(T = \tfrac12 H + \tfrac16 B\). Here \(H\) is the link matrix of your network (column \(j\) shares the probability of page \(j\) equally among the pages it links to), \(B\) is the \(3 \times 3\) matrix of ones, and the damping factor is \(\alpha = \tfrac12\), as in Section 9.4.'''
+hint = '''The jump gives every page the same amount. Following links need not: compare the links that come into each page, and where they come from.'''
+success = '''The uniform jump adds the same \(\tfrac16\) to every page, but the links do not treat the pages alike, so \(T\) moves the uniform vector. \(T\) is a regular stochastic matrix, so it has exactly one steady state (Theorem 9.13), and it is not the uniform one: PageRank still ranks the pages.'''
+review = ["eg-pagerank-q5", "eg-pagerank-q6", "thm-unique-steady-state"]
+sample = { links = "[0 1 1; 1 0 0; 1 0 0]" }
+sample_note = '''Links 1 -> 2, 3; 2 -> 1; 3 -> 1. Then T(1/3, 1/3, 1/3) = (1/2, 1/4, 1/4).'''

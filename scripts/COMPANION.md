@@ -25,7 +25,7 @@ model below); the others work without it.
 | **Ask a question** | The three parts of the notes that answer it best (definitions, theorems, remarks, proofs, paragraphs, and the authored misconceptions and applications), then up to two worked examples on the same idea. |
 | **Find a similar example** | The three examples of the notes most like the pasted problem. |
 | **Give me a hint** | Finds the closest worked example and gives its two hints, one at a time, with five minutes to think between them; then the worked example itself. Hints already given for a problem come back when the student returns to it. The five minutes are a nudge, kept in the browser: a student who clears the browser's storage starts again, so the delay is not enforced. Examples without authored hints get two hints built from the ideas they refer to. |
-| **Test my understanding** | *Concept questions* (multiple choice, with feedback on every choice and the parts of the notes to review after a wrong answer). The choices are shuffled each time a question is shown (and kept in place while the student tries again), as are those of the predictions and follow-up questions of Predict–Explore–Explain: `site/shuffle.js` gives each shown choice its index in the content, and the check, the feedback, the reveal and the record all go by that index. The topics are grouped by chapter, with "All of Chapter N" for each, and the chapter being read is chosen at first. The next question depends on the last answer: a right answer leads to its follow-up, a wrong one to an easier question on the same topic; questions on the section being read come first. *Practice problems*: made up at random, 23 kinds grouped by chapter (row reduction, solving systems, span, independence; the matrix of \(T\), images, one-to-one and onto, linear or not, rotations/reflections/projections/shears, the range; products, inverses; rank and bases of Col A and Nul A; determinants and their rules; coordinates and change of basis; eigenvalues and diagonalization; steady states; projections, Gram–Schmidt, least squares), and checked exactly, with the answer on request. An answer that cannot be read (say, a matrix with a missing entry) is reported as a format problem and not counted. The session score and the history count first attempts; a question or problem answered right after a wrong first attempt (without revealing the answer) is recorded separately as corrected. The history keeps three things apart for each question: the first attempt, where the student stands now (right after a correction), and whether the right answer was revealed. What comes next follows where the student stands now: an answer put right without revealing it leads to the question's follow-up, as a right first answer does, while the first-attempt score is unchanged; a revealed or still wrong answer leads to an easier question on the topic. *Start again* resets the questions and the session score. |
+| **Test my understanding** | *Concept questions* (multiple choice, with feedback on every choice and the parts of the notes to review after a wrong answer). The choices are shuffled each time a question is shown (and kept in place while the student tries again), as are those of the predictions and follow-up questions of Predict–Explore–Explain: `site/shuffle.js` gives each shown choice its index in the content, and the check, the feedback, the reveal and the record all go by that index. The topics are grouped by chapter, with "All of Chapter N" for each, and the chapter being read is chosen at first. The next question depends on the last answer: a right answer leads to its follow-up, a wrong one to an easier question on the same topic; questions on the section being read come first. *Practice problems*: made up at random, 23 kinds grouped by chapter (row reduction, solving systems, span, independence; the matrix of \(T\), images, one-to-one and onto, linear or not, rotations/reflections/projections/shears, the range; products, inverses; rank and bases of Col A and Nul A; determinants and their rules; coordinates and change of basis; eigenvalues and diagonalization; steady states; projections, Gram–Schmidt, least squares), and checked exactly, with the answer on request. An answer that cannot be read (say, a matrix with a missing entry) is reported as a format problem and not counted. The session score and the history count first attempts; a question or problem answered right after a wrong first attempt (without revealing the answer) is recorded separately as corrected. The history keeps three things apart for each question: the first attempt, where the student stands now (right after a correction), and whether the right answer was revealed. What comes next follows where the student stands now: an answer put right without revealing it leads to the question's follow-up, as a right first answer does, while the first-attempt score is unchanged; a revealed or still wrong answer leads to an easier question on the topic. *Start again* resets the questions and the session score. *Counterexamples* (below): twenty false claims, two per chapter, each refuted by a construction of the student's own, checked exactly, condition by condition. |
 | **Help me visualize** | The figures of the notes that match (with their text descriptions, and the interactive ones playable in the panel); **Predict, explore, explain** (below); and an explorer of \(T(\vec x) = A\vec x\) for the student's own matrix (up to \(3 \times 3\)), with a description in words of its range, pivots, and whether it is one-to-one or onto. |
 | **Connect the concepts** | For a definition, theorem or remark: the authored equivalences ("One-to-one, in five ways") and what it builds on, what uses it and which examples use it, from the cross-references of the notes. A small map shows the same, for sighted readers; the lists carry everything. |
 | **Check my work** | Exact checks, with fractions, grouped by chapter (the chapter being read chosen at first): a row reduction step by step (it checks that each matrix is row equivalent to the one before, so it finds the first arithmetic slip, and that the bar of an augmented matrix stays where it is in every step, and names the row operation of each step when it is a single elementary operation or several replacements using one unchanged row, as the book writes them; a step that combines operations is called correct but not elementary), a reduced row-echelon form, a solution of a system (particular solution and directions), a matrix–vector product, the matrix of a linear transformation from its formula (and whether the formula is linear at all), one-to-one and onto, a claim about every matrix of one size (refuted with a counterexample when it is false), a vector in a span, linear independence, a product of two matrices, an inverse, bases of Col A and Nul A, a determinant, coordinates relative to a basis, an eigenvector, a diagonalization, a steady state of a Markov chain, an orthogonal projection, a Gram–Schmidt computation, and a least-squares solution. |
@@ -85,6 +85,52 @@ under the activity's topic. There are 14 activities, all drafts:
 Every claim in them was checked numerically at every setting of the sliders
 (December 12, 2026).
 
+### Construct a counterexample
+
+The third kind of practice in Test my understanding. Each task shows a
+**false claim** ("For square matrices, \(AB = 0\) implies \(BA = 0\)"),
+**what to construct** (two nonzero \(2 \times 2\) integer matrices with
+\(AB = 0\) and \(BA \neq 0\)) and, on request, an indirect **hint**. The
+student types the matrices and vectors as everywhere else in the companion
+(`[1 2; 3 4]`, `(1, 2, 3)`, or the matrix editor, which opens at the size
+the task asks for), a formula as `T(x, y) = (x + xy, y)`, polynomials as
+`1 + x, x, x^2`; the network of the PageRank task is entered with check
+boxes. There are two tasks per chapter (the menu is grouped by chapter and
+opens at the chapter being read, on a claim not refuted yet).
+
+**Any construction that works is accepted**, not only the one the author had
+in mind. Each task is a list of conditions (`site/construct.js`), checked
+with exact fractions in the browser, and a construction is a counterexample
+exactly when all of them hold. The feedback lists every condition as held
+(✓) or not (✗), in words and with the student's own numbers: "✗ \(AB =
+\begin{bmatrix} 1 & 0 \\ 0 & 0 \end{bmatrix}\), which is not the zero
+matrix". When the construction is accepted, the companion says why it
+refutes the claim, with the places in the notes, and offers another claim.
+
+- A construction that **cannot be read** (an empty field, a matrix of
+  another size, a fraction where the task asks for integers, a term the
+  formula may not have) gets a message about what was typed; nothing is
+  judged and nothing is recorded.
+- A construction that **fails a condition** is part of the search: it is
+  never counted as a mistake. My study lists the claims tried, and at which
+  try each was refuted.
+- The **sample answer** and its note (`sample`, `sample_note` in the content
+  file) are for the instructor and the tests. They are not in what the
+  browser downloads, and the companion never shows an answer to these
+  tasks: the claim, the task, the hint, and the conditions that fail are
+  what the student gets.
+- Where a task says "explain" (why a sum is not diagonalizable), no written
+  explanation is read: the companion computes what the explanation rests on
+  (the dimensions of the eigenspaces) and gives the explanation once the
+  construction is accepted.
+
+The tasks come from the "Construct a counterexample" bank of December 13,
+2026, checked against the notes and adapted to them: the damped PageRank
+matrix is written \(T = \tfrac12 H + \tfrac16 B\) with the notes' matrix of
+ones \(B\) and damping factor \(\alpha\) (Section 9.4); the feedback of
+the Chapter 1 tasks speaks of pivots and free variables, not of rank; every
+theorem, definition, remark, example and figure named exists in the book.
+
 ### The mastery map
 
 My study opens with a map of the topics of the chapters that have teaching
@@ -100,7 +146,7 @@ the first attempt, and put right later. Last answered 3 days ago."):
 | Not started | empty, dashed | no answer on the topic yet |
 | Review next | 1 segment, wine | a missed first attempt, and either the latest answer was missed (and not put right) or the misses outweigh the rest |
 | Developing | 2 segments, mustard | answered, but not yet right at the first attempt on enough different questions or problems, or not yet on a harder (level 2) one |
-| Demonstrated | 3 segments, olive | right at the first attempt on at least three different questions or problems (on both, for a topic with only two; a topic with one question cannot be demonstrated, and says so), a harder one among them, and the latest answer right; marked *kept* once such answers are a week or more apart, *shown recently* before that |
+| Demonstrated | 3 segments, olive | right at the first attempt on at least three different questions or problems (on both, for a topic with only two; a topic with one question cannot be demonstrated, and says so), a harder one among them (a harder question, or a counterexample constructed), and the latest answer right; marked *kept* once such answers are a week or more apart, *shown recently* before that |
 
 So a topic never tried is never confused with a weak one. Above the map: how
 many topics are in each state, and a **suggested next step**, looked for in
@@ -122,12 +168,19 @@ independent attempts, difficulty, improvement and recency. The evidence is a
 set of different items, each counted once: a concept question or follow-up
 question (by its id, however often it is asked again, since a repeat can be a
 remembered answer; a repeat says only where the student stands now), or a
-practice problem (each one is made up at random, so each is a new item). An
+practice problem (each one is made up at random, so each is a new item), or
+a counterexample the student constructed (counted once, as a harder item,
+when a construction is first accepted; constructions that fail a condition
+are trial and error, and count neither for nor against). An
 item counts by its first attempt: right +1 (+1.5 for a harder question),
 missed −1 (−0.75 for a harder question), and +0.5 if a missed item is put
 right later without its answer having been revealed. Demonstrated needs, as
-well as the weighted total (2.5, or the most a topic's items can score when
-that is less), right first attempts on at least three different items (two
+well as the weighted total (2.5, or 5/7 of the most a topic's items can
+score when that is less: three items right today score 3.5 and stay above
+2.5 for about ten days, and a topic with two items is given the same
+allowance; before December 13, 2026 it was asked for its full score, which
+the weights left minutes after the second answer), right first attempts on
+at least three different items (two
 for a topic that offers only two), so the same question answered twice is
 never enough, and a single question never is; and retention is told apart from a first
 success: a topic is *kept* only when right first attempts on different items
@@ -323,7 +376,7 @@ review). So:
   orthogonal, each \(\vec{w}_k\) in
   \(\operatorname{Span}\{\vec{v}_1, \ldots, \vec{v}_k\}\).
 
-`engine-test.js` tests it (273 tests, including each kind of practice
+`engine-test.js` tests it (296 tests, including each kind of practice
 problem with 60 random seeds: the stored answer passes its own check, and
 wrong answers fail; the formulas of the Predict–Explore–Explain
 activities, which `site/explore.js` evaluates, the states of the mastery
@@ -365,8 +418,25 @@ that each other choice fails in at least one, so that no other choice is a
 second right answer in disguise, and that the special cases the feedback
 names are true. `engine-test.js` checks, for every
 question in the content, that shuffled choices keep their text, feedback
-and rightness. The build runs all three: `engine-test.js`, `independent-test.js`
-and `content-test.py`.
+and rightness.
+
+`construct-test.js` tests the conditions of the twenty counterexample tasks:
+what cannot be read is a format message and not a verdict, every condition
+of every task is seen to hold and to fail, and the formula and the
+polynomials are read as typed. `construct-reference.py` writes the
+conditions a second time, in Python and by other methods (a rank is the
+size of the largest nonzero minor, a determinant a sum over permutations,
+the characteristic polynomial is compared at four points, paths of links
+come from a matrix power), and compares the two, condition by condition, on
+the sample answers of the content files (all accepted) and on about 4,700
+constructions made at random: valid ones built in many ways, each with one
+number changed, constructions with no structure, and all 64 networks of
+links on three pages. `content-test.py` checks the wording: two tasks per
+chapter, in a topic of the chapter, and nothing the student is shown gives
+the sample answer away.
+
+The build runs all five: `engine-test.js`, `independent-test.js`,
+`construct-test.js`, `construct-reference.py` and `content-test.py`.
 
 ### What a student downloads
 
@@ -427,6 +497,7 @@ renamed id never breaks the build.
 | `[[hint]]` | Two hints for one example (`example`, `hints = [first, second]`). The first points to the idea, often as a question; the second to a method or the first step. Neither gives the answer, the scalars, the bases or the exact row operations of the example: the worked solution is in the notes, on request. |
 | `[[quiz]]` | A multiple-choice question: `topic`, `level` (1 or 2), `question`, `choices`, `answer` (index from 0), `feedback` (one per choice), `review` (ids), optional `followup` (the id of the next question after a right answer), optional `hint` (shown on request, under the choices, before answering: a question to think about or a method, not the answer). The choices are shown shuffled, so no choice or feedback may refer to a position ("the first choice", "all of the above"). State every hypothesis a formula needs ("for every", \(n \ge 2\), finite-dimensional, nonzero) and check the degenerate cases (zero, singular, equal bases, an absorbing chain), so that no distractor is also true in a special case. |
 | `[[misconception]]` | A false belief (`claim`), what is true (`truth`), a `counterexample`, its `topic` and `refs`. Searched with the notes. |
+| `[[construct]]` | A counterexample to construct: `id` (`cxN-…`, the same id as its fields and conditions in `site/construct.js`), `topic`, `title` (no formulas: it is also a menu entry), the false `claim`, the `task`, the `hint`, `success` (why an accepted construction refutes the claim), `review` (ids), and, for the instructor and the tests only, `sample` (one valid answer, field by field) and `sample_note`. A new task needs its conditions in `construct.js` and a second version of them in `construct-reference.py`. |
 | `[[prerequisite]]` | For a `section`: `needs`, each with an `id` and `why`, or a `text` for knowledge outside the notes (trigonometry). |
 | `[[relation]]` | Statements that are `equivalent` or that `leads-to` one another, with the ids that state each part. |
 | `[[application]]` | A short real-world use (`title`, `body`, `refs`). Searched with the notes. |
@@ -437,7 +508,8 @@ The ten files together: 63 topics, two hints for each of 218 examples, 132
 questions (112, and 20 advanced ones: two per chapter, from the conceptual
 challenge bank of December 12, 2026, checked and adapted to the notes, each
 with a hint), 57 misconceptions, 23 relations, 25 applications, 14
-Predict–Explore–Explain activities, and prerequisites for 44 sections. They
+Predict–Explore–Explain activities, 20 counterexamples to construct (two per
+chapter), and prerequisites for 44 sections. They
 were written by Claude from the text of the chapters in December 2026 and
 have not been checked by the author (Chapter 3 had a review, whose
 corrections are in): each is marked as a draft at its top.
@@ -504,6 +576,8 @@ To test the arithmetic, and to see how well the search finds things:
 ```sh
 node scripts/companion/engine-test.js
 SEEDS=800 node scripts/companion/independent-test.js
+node scripts/companion/construct-test.js
+python3 scripts/companion/construct-reference.py
 python3 scripts/companion/content-test.py
 node scripts/companion/check.js output/full/companion
 ```
@@ -561,6 +635,9 @@ an answer are shown from a score of 0.62.
 | `scripts/companion/engine-test.js` | Tests of the arithmetic, the practice problems, the editor's cells, the study history and the mastery map |
 | `scripts/companion/independent-test.js` | The checks and the practice problems against independent arithmetic, at random |
 | `scripts/companion/content-test.py` | Checks of content wording and of its numerical claims |
+| `scripts/companion/construct-test.js` | Tests of the counterexample tasks' conditions; also judges constructions for `construct-reference.py` |
+| `scripts/companion/construct-reference.py` | The conditions a second time, by other methods, compared with the companion's at random |
+| `scripts/companion/site/construct.js` | Construct a counterexample: the fields and the conditions of the twenty tasks |
 | `scripts/companion/site/shuffle.js` | The shuffled order of the choices of multiple-choice questions |
 | `scripts/companion/site/core.js` | Text handling and ranking, shared by build and browser |
 | `scripts/companion/site/engine.js` | Exact arithmetic: checks, claims, practice problems |
