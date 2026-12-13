@@ -196,11 +196,140 @@ function viewBox(act, fns) {
 // ---------------------------------------------------------------- picture
 
 const NS = "http://www.w3.org/2000/svg";
-function svgEl(tag, attrs = {}, text) {
+export function svgEl(tag, attrs = {}, text) {
     const node = document.createElementNS(NS, tag);
     for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
     if (text !== undefined) node.textContent = text;
     return node;
+}
+
+// A drawing with typeset names over it, shared by the pictures of the
+// activities (makePicture) and the pictures of an accepted construction
+// (figures.js).  A formula cannot be typeset inside the text of an SVG, so
+// each name is a label in HTML over the drawing, placed in fractions of its
+// width and height: it stays in its place at every size of the picture.
+//   node           the box to put in the page: the drawing and its labels
+//   begin(math)    before drawing: forget the labels; math(tex) gives the
+//                  typeset copy of a name (nameCache below)
+//   reserve(box)   a place [left, top, right, bottom] no label may cover
+//   label(...)     a name near a point (see below)
+export function makeCanvas(W, H, svg) {
+    let placed = [];   // the boxes of the labels drawn so far
+    const names = document.createElement("div");
+    names.className = "pee-labels";
+    names.setAttribute("aria-hidden", "true");
+    const node = document.createElement("div");
+    node.className = "pee-canvas";
+    node.style.setProperty("--ratio", (W / H).toFixed(4));
+    node.append(svg, names);
+    let unit = 1;              // CSS pixels in one unit of the drawing (read when it is drawn)
+    let math = null;           // gives the typeset copy of a name (set when it is drawn)
+
+    // A label near (bx, by): beyond it in the direction (ux, uy), to one
+    // side (+1 the clockwise side, -1 the other); if that lands on a label
+    // already drawn, the other side, or further out.  The name is text, or
+    // { tex } for a formula.  The label has the size of the words, whatever
+    // the size of the picture, so its box is measured in pixels.
+    // `gap`: how far to the side of the direction, in units of the drawing.
+    const label = (cls, name, bx, by, ux, uy, side, gap = 12) => {
+        const plain = typeof name === "string" ? name : untex(`\\(${name.tex}\\)`);
+        // (a typeset name has been measured; text is about 7.8px a letter)
+        const measured = typeof name !== "string" && math && math.width ? math.width(name.tex) : 0;
+        const w = ((measured || plain.length * 7.8) + 6) / unit, up = 18 / unit, down = 5 / unit;
+        const spot = (sd, out, off = gap) => {
+            const dx = ux * out - uy * sd * off, dy = uy * out + ux * sd * off;
+            const tx = Math.max(16, Math.min(W - 16, bx + dx)), ty = Math.max(up + 2, Math.min(H - 6, by + dy + 4));
+            const anchor = dx > 4 ? "start" : dx < -4 ? "end" : "middle";
+            let left = anchor === "start" ? tx : anchor === "end" ? tx - w : tx - w / 2;
+            left = Math.max(2, Math.min(W - w - 2, left));     // the whole label inside the picture
+            return { ty, box: [left, ty - up, left + w, ty + down] };
+        };
+        // How much of a box lies on what is already there.
+        const covered = (b) => placed.reduce((sum, p) => sum + Math.max(0, Math.min(b[2], p[2]) - Math.max(b[0], p[0])) * Math.max(0, Math.min(b[3], p[3]) - Math.max(b[1], p[1])), 0);
+        const other = -side || 1;
+        const tries = [spot(side, 8), spot(other, 8), spot(side, 26), spot(other, 26), spot(side, 44), spot(other, 44), spot(side, 8, gap + 18), spot(other, 8, gap + 18)];
+        // The first place that is free; if none is, the one that covers least.
+        let at = tries[0], least = covered(at.box);
+        for (const place of tries) {
+            if (!least) break;
+            const c = covered(place.box);
+            if (c < least) { at = place; least = c; }
+        }
+        placed.push(at.box);
+        const tag = document.createElement("span");
+        tag.className = `pee-label on-${cls}`;
+        // (its middle, and the line it is written on)
+        tag.style.left = `${(((at.box[0] + at.box[2]) / 2 / W) * 100).toFixed(2)}%`;
+        tag.style.top = `${((at.box[3] / H) * 100).toFixed(2)}%`;
+        tag.dataset.plain = plain;
+        tag.append(typeof name === "string" || !math ? plain : math(name.tex));
+        names.append(tag);
+    };
+    return {
+        node, svg, label,
+        reserve(box) { placed.push(box); },
+        begin(typeset) {
+            names.textContent = "";
+            placed = [];
+            math = typeset || null;
+            unit = (node.clientWidth || W) / W;
+        },
+    };
+}
+
+// Names typeset once, and copies of them.  The words and the labels of a
+// picture change with every move of a slider, so they are not sent to
+// MathJax each time: every name is typeset once, out of sight (`holder`,
+// to be put in the page and typeset), and math(tex) gives a copy, a picture
+// of the formula with its name in plain text for screen readers.  A name
+// that was not listed shows in plain text, is typeset, and `late` is called
+// to draw again.
+export function nameCache(app, late = () => {}) {
+    const { el } = app;
+    const tex = (formula) => `\\(${formula}\\)`;
+    const holder = el("span", { class: "pee-names", "aria-hidden": "true" });
+    const made = new Map();   // TeX -> its typeset element in the holder
+    const add = (formula) => {
+        if (made.has(formula)) return made.get(formula);
+        const item = el("span", {}, tex(formula));
+        holder.append(item);
+        made.set(formula, item);
+        return item;
+    };
+    let waiting = false;
+    const math = (formula) => {
+        const plain = untex(tex(formula));
+        const done = (made.get(formula) || add(formula)).querySelector("mjx-container");
+        const node = el("span", { class: "pee-math", role: "img", "aria-label": plain });
+        if (done) {
+            const copy = done.cloneNode(true);
+            copy.removeAttribute("tabindex");
+            copy.removeAttribute("role");
+            copy.removeAttribute("aria-label");
+            copy.setAttribute("aria-hidden", "true");
+            node.append(copy);
+        } else {
+            // A name nobody listed: its plain form now, typeset in a moment.
+            node.textContent = plain;
+            if (!waiting) {
+                waiting = true;
+                app.typeset(holder).then(() => { waiting = false; late(); });
+            }
+        }
+        return node;
+    };
+    // The width of a name in a picture, in pixels (0 until it is typeset).
+    const widths = new Map();
+    math.width = (formula) => {
+        if (!widths.has(formula)) {
+            const item = made.get(formula);
+            const done = item && item.querySelector("mjx-container");
+            if (!done) return 0;
+            widths.set(formula, done.getBoundingClientRect().width * 0.95);     // (labels are set a little smaller)
+        }
+        return widths.get(formula);
+    };
+    return { holder, add, math };
 }
 
 // picture "square" (the default): the unit square and its image, the
@@ -237,66 +366,15 @@ function makePicture(view, act) {
     const image = svgEl("polygon", { class: "image" });
     const extra = svgEl("g", { class: "extra" });
     const arrows = svgEl("g", { class: "arrows" });
-    let placed = [];   // the boxes of the labels drawn so far
     svg.append(grid, axes, ...(square ? [skew, squareShape] : []), lines, ...(square ? [image] : []), extra, arrows);
-    // The names in the picture are typeset like the words beside it.  A
-    // formula cannot be typeset inside the text of an SVG, so each name is a
-    // label in HTML over the drawing, placed in fractions of its width and
-    // height: it stays in its place at every size of the picture.
-    const names = document.createElement("div");
-    names.className = "pee-labels";
-    names.setAttribute("aria-hidden", "true");
-    const node = document.createElement("div");
-    node.className = "pee-canvas";
-    node.style.setProperty("--ratio", (W / H).toFixed(4));
-    node.append(svg, names);
-    let unit = 1;              // CSS pixels in one unit of the drawing (read when it is drawn)
-    let math = null;           // gives the typeset copy of a name (set when it is drawn)
-
-    // A label near (bx, by): beyond it in the direction (ux, uy), to one
-    // side (+1 the clockwise side, -1 the other); if that lands on a label
-    // already drawn, the other side, or further out.  The name is text, or
-    // { tex } for a formula.  The label has the size of the words, whatever
-    // the size of the picture, so its box is measured in pixels.
-    const label = (cls, name, bx, by, ux, uy, side) => {
-        const plain = typeof name === "string" ? name : untex(`\\(${name.tex}\\)`);
-        // (a typeset name has been measured; text is about 7.8px a letter)
-        const measured = typeof name !== "string" && math && math.width ? math.width(name.tex) : 0;
-        const w = ((measured || plain.length * 7.8) + 6) / unit, up = 18 / unit, down = 5 / unit;
-        const spot = (sd, out, off = 12) => {
-            const dx = ux * out - uy * sd * off, dy = uy * out + ux * sd * off;
-            const tx = Math.max(16, Math.min(W - 16, bx + dx)), ty = Math.max(up + 2, Math.min(H - 6, by + dy + 4));
-            const anchor = dx > 4 ? "start" : dx < -4 ? "end" : "middle";
-            let left = anchor === "start" ? tx : anchor === "end" ? tx - w : tx - w / 2;
-            left = Math.max(2, Math.min(W - w - 2, left));     // the whole label inside the picture
-            return { ty, box: [left, ty - up, left + w, ty + down] };
-        };
-        // How much of a box lies on what is already there.
-        const covered = (b) => placed.reduce((sum, p) => sum + Math.max(0, Math.min(b[2], p[2]) - Math.max(b[0], p[0])) * Math.max(0, Math.min(b[3], p[3]) - Math.max(b[1], p[1])), 0);
-        const other = -side || 1;
-        const tries = [spot(side, 8), spot(other, 8), spot(side, 26), spot(other, 26), spot(side, 44), spot(other, 44), spot(side, 8, 30), spot(other, 8, 30)];
-        // The first place that is free; if none is, the one that covers least.
-        let at = tries[0], least = covered(at.box);
-        for (const place of tries) {
-            if (!least) break;
-            const c = covered(place.box);
-            if (c < least) { at = place; least = c; }
-        }
-        placed.push(at.box);
-        const tag = document.createElement("span");
-        tag.className = `pee-label on-${cls}`;
-        // (its middle, and the line it is written on)
-        tag.style.left = `${(((at.box[0] + at.box[2]) / 2 / W) * 100).toFixed(2)}%`;
-        tag.style.top = `${((at.box[3] / H) * 100).toFixed(2)}%`;
-        tag.dataset.plain = plain;
-        tag.append(typeof name === "string" || !math ? plain : math(name.tex));
-        names.append(tag);
-    };
+    // The drawing and, over it, the typeset names (makeCanvas).
+    const canvas = makeCanvas(W, H, svg);
+    const { node, label } = canvas;
     const arrow = (from, to, cls, text, side = 0) => {
         const g = svgEl("g", { class: cls });
         const [ax, ay, bx, by] = [X(from[0]), Y(from[1]), X(to[0]), Y(to[1])];
         const L = Math.hypot(bx - ax, by - ay);
-        placed.push([bx - 7, by - 7, bx + 7, by + 7]);   // the tip: no label on it
+        canvas.reserve([bx - 7, by - 7, bx + 7, by + 7]);   // the tip: no label on it
         arrows.append(g);
         if (L < 1) {
             g.append(svgEl("circle", { cx: bx, cy: by, r: 3.5 }));
@@ -312,7 +390,7 @@ function makePicture(view, act) {
         const g = svgEl("g", { class: cls });
         const [bx, by] = [X(at[0]), Y(at[1])];
         g.append(svgEl("circle", { cx: bx, cy: by, r: 4.5 }));
-        placed.push([bx - 6, by - 6, bx + 6, by + 6]);
+        canvas.reserve([bx - 6, by - 6, bx + 6, by + 6]);
         extra.append(g);
         return () => text && label(cls, text, bx, by, 0.7, -0.7, 1);
     };
@@ -336,10 +414,7 @@ function makePicture(view, act) {
             lines.textContent = "";
             extra.textContent = "";
             arrows.textContent = "";
-            names.textContent = "";
-            placed = [];
-            math = typeset || null;
-            unit = (node.clientWidth || W) / W;
+            canvas.begin(typeset);
             const later = [];
             if (rows) {
                 const [a1, b1, a2, b2] = v.A;
@@ -398,7 +473,7 @@ function makePicture(view, act) {
                         g.append(svgEl("circle", { cx: X(q[0]), cy: Y(q[1]), r: j === 0 || j === w.orbit.length - 1 ? 4.5 : 3 }));
                         extra.append(g);
                         if (j === 0 || j === w.orbit.length - 1) {
-                            placed.push([X(q[0]) - 5, Y(q[1]) - 5, X(q[0]) + 5, Y(q[1]) + 5]);
+                            canvas.reserve([X(q[0]) - 5, Y(q[1]) - 5, X(q[0]) + 5, Y(q[1]) + 5]);
                             later.push(() => label("orbit-dot", M(`${w.tex}_{${j}}`), X(q[0]), Y(q[1]), j === 0 ? -0.7 : 0.7, j === 0 ? 0.7 : -0.7, 1));
                         }
                     });
@@ -699,52 +774,10 @@ async function explore(app, act, name, stage, guess) {
     let moved = false, timer = null;
 
     // The names, typeset once (kept out of sight), and copies of them for the
-    // lines.  A copy is a picture of the formula with its name in plain text
-    // for screen readers, as the words were before they were typeset.
-    const holder = el("span", { class: "pee-names", "aria-hidden": "true" });
-    const typesetNames = new Map();   // TeX -> its typeset element in the holder
-    const register = (formula) => {
-        if (typesetNames.has(formula)) return typesetNames.get(formula);
-        const made = el("span", {}, tex(formula));
-        holder.append(made);
-        typesetNames.set(formula, made);
-        return made;
-    };
-    namesUsed(act, names).forEach(register);
-    let late = false;
-    const mathNode = (formula) => {
-        const plain = untex(tex(formula));
-        const made = typesetNames.get(formula) || register(formula);
-        const done = made.querySelector("mjx-container");
-        const node = el("span", { class: "pee-math", role: "img", "aria-label": plain });
-        if (done) {
-            const copy = done.cloneNode(true);
-            copy.removeAttribute("tabindex");
-            copy.removeAttribute("role");
-            copy.removeAttribute("aria-label");
-            copy.setAttribute("aria-hidden", "true");
-            node.append(copy);
-        } else {
-            // A name nobody listed: its plain form now, typeset in a moment.
-            node.textContent = plain;
-            if (!late) {
-                late = true;
-                app.typeset(holder).then(() => { late = false; update(false); showValues(); });
-            }
-        }
-        return node;
-    };
-    // The width of a name in the picture, in pixels (0 until it is typeset).
-    const widths = new Map();
-    mathNode.width = (formula) => {
-        if (!widths.has(formula)) {
-            const made = typesetNames.get(formula);
-            const done = made && made.querySelector("mjx-container");
-            if (!done) return 0;
-            widths.set(formula, done.getBoundingClientRect().width * 0.95);     // (labels are set a little smaller)
-        }
-        return widths.get(formula);
-    };
+    // lines and for the picture (nameCache).
+    const cache = nameCache(app, () => { update(false); showValues(); });
+    const { holder, math: mathNode } = cache;
+    namesUsed(act, names).forEach(cache.add);
     const render = (parts) => parts.map((part) => (typeof part === "string" ? part
         : part.matrix ? el("span", { class: "pee-matrix", role: "img", "aria-label": `the matrix with rows ${part.matrix[0]}, ${part.matrix[1]} and ${part.matrix[2]}, ${part.matrix[3]}` }, ...part.matrix.map((x) => el("span", { "aria-hidden": "true" }, x)))
         : mathNode(part.tex)));

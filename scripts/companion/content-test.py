@@ -638,21 +638,28 @@ for u in units:
         ok((mul(P, Qp) == mul(Qp, P)) == (same or perp), "q10-adv-commuting: PQ = QP exactly when the lines are equal or perpendicular")
 
 # ---------------------------------------------------------------------------
-# Construct a counterexample: twenty tasks, two per chapter.  (Their
+# Construct a counterexample: twenty tasks, two per chapter; and Construct
+# an example: four pilot tasks (kind = "example").  (Their
 # conditions are tested by construct-test.js, and against an independent
 # implementation, with the sample answers below, by construct-reference.py.)
 construct_ids = []
+example_ids = []
 for chapter in range(1, 11):
     data = tomllib.loads((FOLDER / f"ch{chapter}.toml").read_text(encoding="utf-8"))
     topics = {t["key"] for t in data.get("topic", [])}
     tasks = data.get("construct", [])
-    ok(len(tasks) == 2, f"Chapter {chapter}: two counterexample tasks")
+    ok(len([c for c in tasks if c.get("kind", "counterexample") == "counterexample"]) == 2, f"Chapter {chapter}: two counterexample tasks")
     for c in tasks:
         name = c.get("id", "?")
-        construct_ids.append(name)
-        ok(re.fullmatch(rf"cx{chapter}-[a-z0-9-]+", name) is not None, f"{name}: the id names its chapter")
+        example = c.get("kind", "counterexample") == "example"
+        ok(c.get("kind", "counterexample") in ("counterexample", "example"), f"{name}: a counterexample or an example")
+        (example_ids if example else construct_ids).append(name)
+        ok(re.fullmatch(rf"{'ex' if example else 'cx'}{chapter}-[a-z0-9-]+", name) is not None, f"{name}: the id names its kind and its chapter")
         ok(c.get("topic") in topics, f"{name}: its topic is a topic of Chapter {chapter}")
-        ok(all(isinstance(c.get(k), str) and len(c[k].strip()) > 20 for k in ("title", "claim", "task", "hint", "success")), f"{name}: title, claim, task, hint and explanation")
+        texts = ("title", "task", "hint", "success") if example else ("title", "claim", "task", "hint", "success")
+        ok(all(isinstance(c.get(k), str) and len(c[k].strip()) > 20 for k in texts), f"{name}: {', '.join(texts)}")
+        # An example to construct has requirements that are true, not a claim to refute.
+        ok(("claim" in c) != example, f"{name}: a claim for a counterexample, none for an example")
         ok("\\(" not in c.get("title", ""), f"{name}: a title without formulas (it is also shown in a menu)")
         ok(len(c.get("review", [])) >= 2, f"{name}: at least two places to review")
         sample = c.get("sample", {})
@@ -662,7 +669,16 @@ for chapter in range(1, 11):
         shown = " ".join(c.get(k, "") for k in ("claim", "task", "hint"))
         squeeze = lambda t: re.sub(r"\s+", "", t)
         ok(not any(len(squeeze(v)) > 5 and squeeze(v) in squeeze(shown) for v in sample.values()), f"{name}: the sample answer is not in what the student is shown")
+ok(sorted(example_ids) == ["ex1-two-free", "ex10-plane-projection", "ex5-square-zero", "ex8-eigen-design"], "four examples to construct (a pilot: Chapters 1, 5, 8 and 10)")
 ok(len(construct_ids) == len(set(construct_ids)) == 20, "twenty counterexample tasks, with different ids")
+# cx8-diagonalizable-sum (December 13, 2026): its sample matrices share the
+# eigenvector e1, so the explanation may not say that the eigenvectors of A
+# and of B are different and that the sum keeps neither set.
+ch8_sum = next(c for c in tomllib.loads((FOLDER / "ch8.toml").read_text(encoding="utf-8"))["construct"] if c["id"] == "cx8-diagonalizable-sum")
+ok("keeps neither set" not in ch8_sum["success"] and "eigenvectors of \\(A\\) and of \\(B\\) are different" not in ch8_sum["success"], "cx8-diagonalizable-sum: no claim that the eigenvectors differ")
+ok(ch8_sum["success"].rstrip().endswith("Although both matrices have a basis of eigenvectors, their sum need not have a basis of eigenvectors."), "cx8-diagonalizable-sum: the corrected sentence")
+A8, B8 = [[1, 0], [0, 0]], [[-1, 1], [0, 0]]
+ok(all(M[1][0] == 0 for M in (A8, B8)), "cx8-diagonalizable-sum: its sample matrices do share the eigenvector e1 (both are upper triangular)")
 
 # ---------------------------------------------------------------------------
 # Mathematics is typeset (December 13, 2026).  The names in an activity (its

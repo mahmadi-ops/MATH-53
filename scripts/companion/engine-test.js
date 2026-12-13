@@ -7,6 +7,8 @@
 import * as E from "./site/engine.js";
 import { compile, fmt, wordsOf } from "./site/explore.js";
 import { untex } from "./site/core.js";
+import { figureOf, hasFigure, namesOf as figureNames, bestAngle, primitive } from "./site/figures.js";
+import { CONSTRUCT, checkConstruction } from "./site/construct.js";
 import { masteryMap, topicState, weight, evidenceText } from "./site/mastery.js";
 import { shuffledOrder, presentChoices } from "./site/shuffle.js";
 import { execFileSync } from "node:child_process";
@@ -266,7 +268,7 @@ ok(fmt(-0.0004) === "0" && fmt(1.23456) === "1.235" && fmt(-2) === "\u22122", "n
         const mapC = (log, extra = {}) => masteryMap(Object.assign({ log, answered: {}, quiz: {}, practice: {} }, extra), withTasks, { now });
         const rowC = (log, key, extra) => mapC(log, extra).rows.find((r) => r.topic.key === key);
         ok(map([]).rows.every((r) => r.topic.key !== "d") && rowC([], "d").state === "new", "mastery: a topic whose only item is a counterexample is on the map");
-        ok(rowC([q("c1", "c", 1, 1, 0)], "c").state === "developing" && rowC([q("c1", "c", 1, 1, 0)], "c").notes.some((n) => /counterexample to construct/.test(n)), "mastery: one question right, the counterexample is the harder item still to do");
+        ok(rowC([q("c1", "c", 1, 1, 0)], "c").state === "developing" && rowC([q("c1", "c", 1, 1, 0)], "c").notes.some((n) => /a construction on this topic/.test(n)), "mastery: one question right, the construction is the harder item still to do");
         ok(row([q("c1", "c", 1, 1, 0)], "c").notes.some((n) => /only one question/.test(n)), "mastery: without the task, the topic has one question only");
         ok(rowC([q("c1", "c", 1, 1, 0), q("cxc", "c", 2, 1, 0)], "c").state === "demonstrated", "mastery: the question and the counterexample together show mastery");
         ok(rowC([q("cxc", "c", 2, 1, 0)], "c").state === "developing" && rowC([q("cxc", "c", 2, 1, 0)], "c").facts.harderRight === 1, "mastery: a counterexample alone is one harder item, not yet mastery");
@@ -274,8 +276,8 @@ ok(fmt(-0.0004) === "0" && fmt(1.23456) === "1.235" && fmt(-2) === "\u22122", "n
         ok(rowC([q("c1", "c", 1, 1, 0)], "c", { construct: { cxc: { tries: 3, done: now - DAY, last: now } } }).state === "demonstrated", "mastery: a counterexample recorded before the log's oldest entry still counts");
         ok(rowC([q("c1", "c", 1, 1, 0)], "c", { construct: { cxc: { tries: 3, done: 0, last: now } } }).state === "developing", "mastery: constructions that failed a condition are not counted, for or against");
         ok(rowC([q("c1", "c", 1, 1, 0), q("cxc", "c", 2, 1, 0)], "c", { construct: { cxc: { tries: 1, done: now, last: now } } }).facts.n === 2, "mastery: a counterexample in the log and in the record counts once");
-        ok(/1 right at the first attempt; a counterexample constructed/.test(evidenceText(rowC([q("c1", "c", 1, 1, 0), q("cxc", "c", 2, 1, 0)], "c"), now)), "mastery: the evidence names a counterexample as constructed, not as right at the first attempt");
-        ok(/1 different question or problem: a counterexample constructed\./.test(evidenceText(rowC([q("cxc", "c", 2, 1, 0)], "c"), now)), "mastery: the evidence of a counterexample alone");
+        ok(/1 right at the first attempt; a construction accepted\. /.test(evidenceText(rowC([q("c1", "c", 1, 1, 0), q("cxc", "c", 2, 1, 0)], "c"), now)), "mastery: the evidence names a counterexample as constructed, not as right at the first attempt");
+        ok(/1 different question or problem: a construction accepted\. .*Assistance unknown for one of these/.test(evidenceText(rowC([q("cxc", "c", 2, 1, 0)], "c"), now)), "mastery: the evidence of an older construction says that help was not recorded");
         ok(/2 right at the first attempt \(1 on a harder question\)/.test(evidenceText(row([q("b1", "b", 1, 1, 0), q("b2", "b", 2, 1, 0)], "b"), now)), "mastery: the evidence of questions is worded as before");
     }
     const m = map([q("b1", "b", 1, 0, 0), q("a1", "a", 1, 1, 0)]);
@@ -306,6 +308,83 @@ ok(fmt(-0.0004) === "0" && fmt(1.23456) === "1.235" && fmt(-2) === "\u22122", "n
     ok(n5.kind === "start" && n5.row.topic.key === "x", "mastery: then a topic of this chapter not started, before other chapters");
 }
 
+// Help and independent evidence are kept apart (December 13, 2026).  A
+// right answer given with a hint, and a construction accepted after a hint
+// or after feedback, is recorded as helped: progress, never a penalty, and
+// not counted toward "demonstrated".
+{
+    const DAY = 864e5, now = Date.UTC(2027, 0, 20);
+    const content = {
+        topics: [{ key: "c", section: "s2" }, { key: "d", section: "s2" }, { key: "e", section: "s3", practice: ["rref"] }],
+        quiz: [{ id: "c1", topic: "c", level: 1 }, { id: "c2", topic: "c", level: 2, hint: "Think of a rotation." }, { id: "c3", topic: "c", level: 2, hint: "Another." },
+               { id: "d1", topic: "d", level: 1 }, { id: "e1", topic: "e", level: 1 }, { id: "e2", topic: "e", level: 2, hint: "A hint." }],
+        explore: [], construct: [{ id: "cxd", topic: "d" }, { id: "exd", topic: "d" }],
+    };
+    const at = (entry, daysAgo = 0) => Object.assign({ t: now - daysAgo * DAY }, entry);
+    const Q1 = (id, r, h, lv = 1) => at({ q: id, topic: id[0] === "c" && id[1] !== "x" ? "c" : id[0] === "e" && id[1] !== "x" ? "e" : "d", lv, r, h });
+    const built = (id, h, n) => at({ q: id, topic: "d", lv: 2, r: 1, h, n });
+    const history = (log, extra = {}) => Object.assign({ log, answered: {}, quiz: {}, practice: {} }, extra);
+    const rowOf = (key, log, extra) => masteryMap(history(log, extra), content, { now }).rows.find((r) => r.topic.key === key);
+
+    // concept questions
+    const alone = rowOf("c", [Q1("c1", 1, 0), Q1("c2", 1, 0, 2), Q1("c3", 1, 0, 2)]);
+    ok(alone.state === "demonstrated" && alone.facts.right === 3 && alone.facts.helped === 0, "help: three right first attempts without a hint are independent evidence");
+    const hinted = rowOf("c", [Q1("c1", 1, 0), Q1("c2", 1, 1, 2), Q1("c3", 1, 1, 2)]);
+    ok(hinted.state === "developing" && hinted.facts.right === 1 && hinted.facts.helped === 2 && hinted.facts.hinted === 2, "help: right answers given with a hint are not independent evidence");
+    ok(hinted.net > rowOf("c", [Q1("c1", 1, 0)]).net && hinted.net < alone.net, "help: they count as progress (never less than not answering), and less than answers given alone");
+    ok(/1 right at the first attempt; 2 right with a hint/.test(evidenceText(hinted, now)) && /never against you/.test(evidenceText(hinted, now)), "help: the evidence names them apart");
+    ok(hinted.notes.some((n) => /no other question yet on which to show it without help/.test(n)) && hinted.facts.exhausted === true, "help: when no other question is left, the topic says so instead of asking for more");
+    const oneHint = rowOf("c", [Q1("c1", 1, 0), Q1("c2", 1, 1, 2)]);
+    ok(oneHint.state === "developing" && oneHint.facts.exhausted === false && oneHint.notes.some((n) => /done with help: next, a different harder question/.test(n)), "help: after a hinted answer, a different harder question is asked for");
+    const twoAlone = rowOf("c", [Q1("c1", 1, 0), Q1("c2", 1, 1, 2), Q1("c3", 1, 0, 2)]);
+    ok(twoAlone.state === "demonstrated" && twoAlone.facts.right === 2 && twoAlone.facts.helped === 1 && twoAlone.facts.need === 2, "help: the item done with a hint is set aside, and the two others, answered alone (one harder), show mastery");
+    ok(rowOf("c", [Q1("c1", 1, 0), Q1("c2", 1, 1, 2), Q1("c3", 0, 0, 2)]).state !== "demonstrated", "help: but not when the other harder question was missed");
+    ok(rowOf("c", [Q1("c2", 1, 1, 2), Q1("c3", 1, 0, 2)]).state === "developing" && rowOf("c", [Q1("c2", 1, 1, 2), Q1("c3", 1, 0, 2)]).facts.need === 2, "help: one item alone is never enough, whatever was done with help");
+    ok(rowOf("c", [Q1("c1", 1, 0), Q1("c2", 0, 1, 2)]).facts.missed === 1 && rowOf("c", [Q1("c1", 1, 0), Q1("c2", 0, 1, 2)]).facts.helped === 0, "help: a missed answer is a miss, with or without a hint");
+    // hint after the first answer: the first answer was recorded without one
+    ok(rowOf("c", [Q1("c1", 1, 0), Q1("c2", 1, 0, 2), Q1("c3", 1, 0, 2), Q1("c2", 1, 1, 2)]).state === "demonstrated", "help: a hint opened later, on a question already answered alone, changes nothing");
+    // missed, then right after the feedback; and a revealed answer
+    const corrected = rowOf("c", [Q1("c1", 0, 0), at({ q: "c1", topic: "c", c: 1 })]);
+    ok(corrected.facts.missed === 1 && corrected.facts.corrected === 1 && corrected.facts.right === 0 && corrected.state !== "demonstrated", "help: right after feedback is recorded as corrected, not as independent evidence");
+    const shown = rowOf("c", [Q1("c1", 0, 0), at({ q: "c1", topic: "c", rv: 1 }), at({ q: "c1", topic: "c", c: 1 })]);
+    ok(shown.facts.corrected === 0 && shown.facts.right === 0 && shown.state === "review", "help: right after the answer was revealed is no evidence at all");
+    // older records: no h
+    const legacy = rowOf("c", [at({ q: "c1", topic: "c", lv: 1, r: 1 }), at({ q: "c2", topic: "c", lv: 2, r: 1 }), at({ q: "c3", topic: "c", lv: 2, r: 1 })]);
+    ok(legacy.state === "demonstrated" && legacy.facts.unknown === 2 && /Assistance unknown for 2 of these/.test(evidenceText(legacy, now)), "help: an older history is read as before, and says assistance unknown where a hint existed");
+    ok(rowOf("d", [at({ q: "d1", topic: "d", lv: 1, r: 1 })]).facts.unknown === 0, "help: a question without a hint was answered without one, whenever it was recorded");
+    // beyond the log: what the history keeps
+    ok(rowOf("c", [], { answered: { c2: 1 }, assist: { c2: 1 } }).facts.helped === 1 && rowOf("c", [], { answered: { c2: 1 }, assist: { c2: 0 } }).facts.right === 1 && rowOf("c", [], { answered: { c2: 1 } }).facts.unknown === 1,
+        "help: answers older than the log keep whether a hint was used");
+
+    // constructions
+    const first = rowOf("d", [Q1("d1", 1, 0), built("cxd", 0, 1)]);
+    ok(first.facts.right === 2 && first.facts.harderRight === 1 && first.facts.constructed === 1 && /a construction accepted at the first try, without a hint/.test(evidenceText(first, now)), "help: a construction accepted at the first try without a hint is independent evidence");
+    for (const [h, n, how, words] of [[1, 1, "hint", /completed with a hint/], [0, 3, "feedback", /completed after feedback on earlier tries/], [1, 4, "hint+feedback", /completed with a hint and after feedback/]]) {
+        const r = rowOf("d", [Q1("d1", 1, 0), built("cxd", h, n)]);
+        ok(r.facts.right === 1 && r.facts.harderRight === 0 && r.facts.constructedHelped[0] === how && words.test(evidenceText(r, now)) && r.state === "developing", `help: a construction accepted with ${how} is a completion, not independent evidence`);
+        ok(r.net > rowOf("d", [Q1("d1", 1, 0)]).net, `help: and it is never a penalty (${how})`);
+        ok(r.notes.some((x) => /different harder question or construction on it, on your own/.test(x)), `help: the other construction is the next step (${how})`);
+    }
+    ok(rowOf("d", [Q1("d1", 1, 0), built("cxd", 1, 2), built("exd", 0, 1)]).state === "demonstrated" && rowOf("d", [Q1("d1", 1, 0), built("cxd", 1, 2), built("exd", 0, 1)]).facts.harderRight === 1, "help: a fresh construction done alone is the independent harder item");
+    ok(rowOf("d", [Q1("d1", 1, 0), built("cxd", 1, 2), built("exd", 1, 1)]).state === "developing" && rowOf("d", [Q1("d1", 1, 0), built("cxd", 1, 2), built("exd", 1, 1)]).facts.exhausted === true, "help: both constructions done with help: progress, and nothing left to show it alone");
+    ok(rowOf("d", [Q1("d1", 1, 0), built("cxd", 0, 1), built("exd", 0, 1)]).state === "demonstrated", "help: three different items alone show mastery");
+    ok(rowOf("d", [Q1("d1", 1, 0), built("cxd", 1, 1), built("cxd", 0, 1)]).facts.n === 2, "help: completing the same construction again adds nothing");
+    // older construction records
+    ok(rowOf("d", [at({ q: "cxd", topic: "d", lv: 2, r: 1 })], { construct: { cxd: { tries: 3, done: now, after: 3, last: now } } }).facts.constructedHelped[0] === "feedback", "help: an older construction accepted at its third try is known to have followed feedback");
+    ok(rowOf("d", [at({ q: "cxd", topic: "d", lv: 2, r: 1 })], { construct: { cxd: { tries: 1, done: now, after: 1, last: now } } }).facts.constructedUnknown === 1, "help: an older construction accepted at its first try: hint use unknown");
+    ok(rowOf("d", [], { construct: { cxd: { tries: 2, done: now, after: 2, h: 1, last: now } } }).facts.constructedHelped[0] === "hint+feedback", "help: a construction older than the log keeps how it was reached");
+    // a topic with practice problems never runs out of fresh items
+    ok(rowOf("e", [Q1("e2", 1, 1, 2)]).facts.exhausted === true && rowOf("e", [Q1("e2", 1, 1, 2)]).facts.fresh === Infinity, "help: practice problems cannot replace a harder item done with help (none other is left)");
+    // the next step does not send the student back to a topic with nothing left
+    const next = masteryMap(history([Q1("c1", 1, 0), Q1("c2", 1, 1, 2), Q1("c3", 1, 1, 2)]), content, { now }).next;
+    ok(next && next.row.topic.key !== "c", "help: the suggested next step skips a topic with nothing left to answer alone");
+    // reload: the history read back from its saved form gives the same map
+    const saved = history([Q1("c1", 1, 0), Q1("c2", 1, 1, 2), built("cxd", 1, 2)], { assist: { c1: 0, c2: 1 }, construct: { cxd: { tries: 2, done: now, after: 2, h: 1, hint: now, last: now } } });
+    const again = JSON.parse(JSON.stringify(saved));
+    const states = (h) => masteryMap(h, content, { now }).rows.map((r) => `${r.topic.key}:${r.state}:${r.facts.right}:${r.facts.helped}`).join(" ");
+    ok(states(saved) === states(again) && /c:developing:1:1 d:developing:0:1/.test(states(again)), "help: a history saved and read back gives the same map");
+}
+
 // the study history keeps the first attempt, the current standing and reveals apart
 {
     const store = new Map();
@@ -322,6 +401,43 @@ ok(fmt(-0.0004) === "0" && fmt(1.23456) === "1.235" && fmt(-2) === "\u22122", "n
     ok(st.answered.x2 === 0 && st.current.x2 === 0 && st.revealed.x2 === true, "history: a revealed answer is recorded as revealed");
     study.recordQuiz(qq, true);
     ok(study.load().answered.x1 === 0, "history: asking again does not overwrite the very first attempt");
+    study.clear();
+
+    // hints and help (December 13, 2026)
+    const hq = { id: "h1", topic: "x", level: 2 };
+    study.recordQuiz(hq, true, { hint: true });
+    st = study.load();
+    ok(st.assist.h1 === 1 && st.answered.h1 === 1 && st.quiz.x.right === 1 && st.quiz.x.hinted === 1 && st.log[st.log.length - 1].h === 1, "history: a right answer with a hint keeps the first-attempt count and records the hint");
+    study.recordQuiz(hq, true);
+    ok(study.load().assist.h1 === 1, "history: answering it again without the hint does not erase that the first answer had one");
+    study.recordQuiz({ id: "h2", topic: "x", level: 1 }, true);
+    study.recordQuiz({ id: "h3", topic: "x", level: 1 }, false, { hint: true });
+    st = study.load();
+    ok(st.assist.h2 === 0 && st.log.find((e) => e.q === "h2").h === 0 && st.assist.h3 === 1 && st.quiz.x.hinted === 1, "history: no hint is recorded as no hint; a missed answer after a hint is a miss");
+    const task = { id: "cxt", topic: "x" };
+    let rec = study.recordConstruct(task, false);
+    ok(rec.first === false && rec.done === false && study.load().construct.cxt.tries === 1 && !study.load().log.some((e) => e.q === "cxt"), "history: a construction that fails a condition is a try, and logs nothing");
+    study.recordConstructHint(task);
+    rec = study.recordConstruct(task, true);
+    st = study.load();
+    ok(rec.first === true && rec.hint === true && rec.tries === 2 && st.construct.cxt.h === 1 && st.construct.cxt.after === 2, "history: the first accepted construction records the hint and the tries");
+    ok(st.log.filter((e) => e.q === "cxt").length === 1 && st.log.find((e) => e.q === "cxt").h === 1 && st.log.find((e) => e.q === "cxt").n === 2, "history: and is logged once, with both");
+    const before = JSON.stringify(study.load().log);
+    rec = study.recordConstruct(task, true);
+    ok(rec.first === false && rec.hint === true && rec.tries === 2 && JSON.stringify(study.load().log) === before && study.load().construct.cxt.tries === 3, "history: completing the same construction again adds no evidence");
+    const lone = { id: "cxu", topic: "x" };
+    rec = study.recordConstruct(lone, true);
+    ok(rec.first && !rec.hint && rec.tries === 1 && study.load().construct.cxu.h === 0, "history: a construction accepted at the first try without a hint");
+    study.recordConstructHint(lone);
+    ok(study.load().construct.cxu.h === 0 && study.load().construct.cxu.hint > 0, "history: a hint opened after the acceptance does not change how it was reached");
+    study.recordConstructHint({ id: "cxv", topic: "x" });
+    ok(study.load().construct.cxv.tries === 0 && study.load().construct.cxv.done === 0, "history: opening a hint is not a try");
+    // an older history, without the new fields, still loads
+    study.save({ bookmarks: [], quiz: { x: { right: 1, wrong: 0 } }, answered: { x1: 1 }, current: { x1: 1 }, revealed: {}, hints: {}, practice: {}, explore: {}, construct: { cxt: { tries: 2, done: 5, after: 2, last: 5 } }, log: [{ q: "x1", topic: "x", lv: 1, r: 1, t: 5 }] });
+    st = study.load();
+    ok(st.assist && Object.keys(st.assist).length === 0 && st.construct.cxt.after === 2 && st.log.length === 1, "history: an older history loads, with no help recorded");
+    study.recordQuiz({ id: "x9", topic: "x", level: 1 }, true);
+    ok(study.load().assist.x9 === 0 && study.load().answered.x1 === 1, "history: and goes on from there");
     study.clear();
 }
 
@@ -542,6 +658,7 @@ print(json.dumps(out))`;
         ["Subspaces of \\(\\R^n\\)", "Subspaces of Rⁿ"], ["A basis of \\(\\operatorname{Nul} A\\)", "A basis of Nul A"],
         ["\\(\\{1, x, x^2\\}\\)", "{1, x, x²}"], ["\\(Q\\vec{x} = -\\vec{x}\\)", "Qx = −x"], ["\\(A^T A\\)", "Aᵀ A"],
         ["a - b, as typed: T(x, y) = (x - y, 2x)", "a - b, as typed: T(x, y) = (x - y, 2x)"], ["", ""],
+        ["\\(\\|T(\\vec{e}_1)\\| = \\sqrt{5}\\)", "‖T(e₁)‖ = √5"], ["\\(\\sqrt{a + b}\\)", "√(a + b)"], ["\\((\\tfrac13, \\frac{1}{3})\\)", "(1/3, 1/3)"], ["\\(\\tfrac12 H + \\tfrac16 B\\)", "1/2 H + 1/6 B"], ["\\(\\frac{3}{2}\\)", "3/2"],
     ];
     for (const [tex, want] of cases) ok(untex(tex) === want, `plain text of ${tex}: ${untex(tex)} (wanted ${want})`);
     ok(untex(null) === "" && untex(undefined) === "" && untex(12) === "12", "plain text of nothing, and of a number");
@@ -579,6 +696,101 @@ print(json.dumps(out))`;
     const plainAct = { id: "d", matrix: ["1", "0", "0", "1"], params: [{ name: "k", label: "\\(k\\)", min: 0, max: 1, step: 1, start: 0 }], vectors: [{ at: ["1", "k"] }], show: ["images", "vectors"] };
     const d = wordsOf(plainAct);
     ok(d.unknown.length === 0 && d.first[0][1] === "T(e₁) = (1, 0), T(e₂) = (0, 1)" && d.first[1][0] === "x and T(x)" && /T\(x\) = x: it stays where it is/.test(d.first[1][1]), "activity words: the default names");
+}
+
+// Pictures of an accepted construction (figures.js, December 13, 2026):
+// the picture as data.  It is drawn from the student's own numbers, its
+// summary is exact, and it never decides anything: for values that cannot
+// make a picture there is none.
+{
+    const samples = {
+        "cx2-common-span": { p1: "(1, 0, 0)\n(1, 1, 0)", p2: "(0, 0, 1)\n(0, 1, 1)", b: "(0, 1, 0)", c: "(-1, 1)", d: "(-1, 1)" },
+        "cx3-onto-dependent": { a: "[1 0 0; 0 1 0]", u: "(1, 0, 0)", v: "(1, 0, 1)" },
+        "cx5-same-nul": { a: "[1 0 0; 0 1 0; 0 0 0]", b: "[1 0 0; 0 0 0; 0 1 0]" },
+        "cx6-area-length": { a: "[2 1; 1 1]" },
+        "cx9-no-convergence": { t: "[0 0 1; 1 0 0; 0 1 0]", s: "(1/3, 1/3, 1/3)", v: "(1, 0, 0)" },
+        "cx10-oblique-projection": { p: "[1 1; 0 0]", b: "(0, 1)", w: "(1, 0)" },
+    };
+    ok(Object.keys(CONSTRUCT).filter(hasFigure).sort().join(" ") === Object.keys(samples).sort().join(" "), "figures: the six tasks of the brief have a picture, and no other");
+    const text = (fig) => fig.words.map(([term, line]) => `${term}: ${line}`).join(" | ");
+    for (const [id, values] of Object.entries(samples)) {
+        ok(checkConstruction(id, values).ok, `figures: the sample of ${id} is an accepted construction`);
+        const fig = figureOf(id, values);
+        ok(fig && fig.caption && fig.panels.length >= 1 && fig.words.length >= 3, `figures: ${id} has a picture, a caption and a description in words`);
+        if (!fig) continue;
+        const all = [fig.caption, ...fig.panels.map((p) => p.heading), ...fig.words.flat()];
+        ok(all.every((t) => (t.match(/\\\(/g) || []).length === (t.match(/\\\)/g) || []).length), `figures: ${id}: formulas are closed`);
+        ok(all.every((t) => !/[\\{}]|NaN|undefined|Infinity/.test(untex(t).replace(/\{[^{}]*\}/g, ""))), `figures: ${id}: the words have a plain form for screen readers`);
+        ok(figureNames(fig).every((n) => n && !n.includes("\\(")) && figureNames(fig).length >= 2, `figures: ${id}: its labels are names in TeX`);
+        const coords = JSON.stringify(fig.panels);
+        ok(!/null|NaN/.test(coords), `figures: ${id}: every coordinate is a number`);
+        // Domain and codomain are never in the same axes.
+        ok(fig.panels.every((p) => ["plane", "space", "simplex", "graph"].includes(p.kind) && p.heading), `figures: ${id}: each panel is a space with a heading`);
+    }
+    // Chapter 10, the example drawn in the brief: P = [1 1; 0 0], b = (1, 2).
+    const oblique = figureOf("cx10-oblique-projection", { p: "[1 1; 0 0]", b: "(1, 2)", w: "(1, 0)" });
+    const P10 = oblique.panels[0];
+    ok(JSON.stringify(P10.vectors.map((a) => a.to)) === "[[1,2],[3,0]]" && JSON.stringify(P10.points[0].at) === "[1,0]" && JSON.stringify(P10.lines[0].dir) === "[1,0]", "figures: oblique projection: b = (1, 2), Pb = (3, 0), the foot of the perpendicular (1, 0), the line W");
+    ok(JSON.stringify(P10.segments.map((x) => [x.from, x.to, x.cls])) === '[[[1,2],[3,0],"fc"],[[1,2],[1,0],"fe"]]', "figures: oblique projection: the residual segment, and the perpendicular drop beside it");
+    ok(/P\\vec\{b\} = \(3, 0\)/.test(text(oblique)) && /\\vec\{b\} - P\\vec\{b\} = \(-2, 2\)/.test(text(oblique)) && /= -2\\\), not 0/.test(text(oblique)) && /\\vec\{b\}_\{\\parallel\} = \(1, 0\)/.test(text(oblique)), "figures: oblique projection: the exact numbers of the brief's figure");
+    // a slanted line, with fractions: P projects onto Span{(1, 1)} along (1, 0)
+    const slanted = figureOf("cx10-oblique-projection", { p: "[0 1; 0 1]", b: "(3, 0)", w: "(1, 1)" });
+    ok(/\\vec\{b\}_\{\\parallel\} = \(\\frac\{3\}\{2\}, \\frac\{3\}\{2\}\)/.test(text(slanted)) && /P\\vec\{b\} = \(0, 0\)/.test(text(slanted)), "figures: oblique projection: an exact foot with fractions");
+    // Chapter 2: the common line is the cross product of the two normals, and b is on it.
+    const spans = figureOf("cx2-common-span", { p1: "(1, 0, 0)\n(0, 1, 0)", p2: "(1, 1, 1)\n(1, 1, 2)", b: "(2, 2, 0)", c: "(2, 2)", d: "(4, -2)" });
+    ok(/plane \\\(x_3 = 0/.test(text(spans)) && /plane \\\(x_1 - x_2 = 0/.test(text(spans)) && /Span\}\\\{\(1, 1, 0\)\\\}/.test(text(spans)) && /\(2, 2, 0\) = 2\\,\(1, 1, 0\)/.test(text(spans)), "figures: common span: the two planes, their line, and b as a multiple of its direction");
+    ok(spans.panels[0].planes.length === 2 && spans.panels[0].vectors.length === 5 && JSON.stringify(spans.panels[0].lines[0].dir) === "[1,1,0]", "figures: common span: two planes, four generators and b, the common line");
+    // Chapter 3: the difference of the inputs is on the null line; two panels.
+    const onto = figureOf("cx3-onto-dependent", { a: "[1 2 0; 0 0 1]", u: "(3, 0, 1)", v: "(1, 1, 1)" });
+    ok(onto.panels.length === 2 && onto.panels[0].kind === "space" && onto.panels[1].kind === "plane" && /domain/.test(onto.panels[0].heading) && /codomain/.test(onto.panels[1].heading), "figures: onto, not one-to-one: the domain and the codomain apart");
+    ok(/Nul\} A = \\operatorname\{Span\}\\\{\(2, -1, 0\)/.test(text(onto)) && /\(2, -1, 0\)\\\) is on that line/.test(text(onto)) && /= \(3, 1\)/.test(text(onto)) && JSON.stringify(onto.panels[1].vectors[0].to) === "[3,1]", "figures: onto, not one-to-one: the null line, the difference on it, the common output");
+    // Chapter 5: one null line, two planes, and a column of B outside Col A.
+    const nul = figureOf("cx5-same-nul", samples["cx5-same-nul"]);
+    ok(/Span\}\\\{\(0, 0, 1\)/.test(text(nul)) && /plane \\\(x_3 = 0/.test(text(nul)) && /plane \\\(x_2 = 0/.test(text(nul)) && /Column 2 of \\\(B\\\), \\\(\(0, 0, 1\)/.test(text(nul)), "figures: same null space: the line, the two planes, and a witness column");
+    ok(nul.panels.length === 2 && nul.panels[1].planes.length === 2 && /domain/.test(nul.panels[0].heading) && /codomain/.test(nul.panels[1].heading), "figures: same null space: inputs and outputs apart");
+    // Chapter 6: the exact area and squared lengths.
+    const area = figureOf("cx6-area-length", { a: "[2 1; 1 1]" });
+    ok(/= 1\\\)\./.test(area.words[0][1]) && /= 5\\\), so .* = \\sqrt\{5\}/.test(area.words[1][1]) && /= 2\\\), so .* = \\sqrt\{2\}/.test(area.words[1][1]), "figures: area and length: area 1, squared lengths 5 and 2");
+    ok(/= 25\\\), so [^;]* = 5\\\)/.test(figureOf("cx6-area-length", { a: "[3 2; 4 3]" }).words[1][1]), "figures: area and length: a whole length is written as a whole number");
+    ok(JSON.stringify(area.panels[0].polygons[1].points) === "[[0,0],[2,1],[3,2],[1,1]]", "figures: area and length: the image of the unit square");
+    // Chapter 9: the transitions, the orbit of three points, the steady state.
+    const chain = figureOf("cx9-no-convergence", samples["cx9-no-convergence"]);
+    ok(chain.panels[0].kind === "graph" && JSON.stringify(chain.panels[0].edges) === '[{"from":0,"to":1,"name":"1"},{"from":1,"to":2,"name":"1"},{"from":2,"to":0,"name":"1"}]', "figures: Markov cycle: the three moves, each with its probability");
+    ok(JSON.stringify(chain.panels[1].orbit.map((p) => p.at)) === "[[1,0,0],[0,1,0],[0,0,1]]" && chain.panels[1].points[0].at.every((x) => Math.abs(x - 1 / 3) < 1e-12), "figures: Markov cycle: the orbit of v and the fixed distribution");
+    const lazy = figureOf("cx9-no-convergence", { t: "[0 0 1; 1 0 0; 0 1 0]", s: "(1/3, 1/3, 1/3)", v: "(1/2, 1/2, 0)" });
+    ok(/T\\vec\{v\} = \(0, \\frac\{1\}\{2\}, \\frac\{1\}\{2\}\)/.test(text(lazy)), "figures: Markov cycle: the orbit of another starting vector, exactly");
+    // No picture, never an error: other tasks, unreadable values, degenerate ones.
+    ok(figureOf("cx1-no-solutions", { aug: "[1 0 0 | 1; 1 0 0 | 2]" }) === null && figureOf("nothing", {}) === null, "figures: a task without a picture has none");
+    ok(figureOf("cx10-oblique-projection", { p: "junk", b: "(1, 2)" }) === null && figureOf("cx10-oblique-projection", {}) === null && figureOf("cx10-oblique-projection", { p: "[0 0; 0 0]", b: "(1, 2)", w: "(1, 0)" }) === null, "figures: values that cannot make a picture give none (unreadable, missing, a zero matrix)");
+    ok(figureOf("cx5-same-nul", { a: "[1 0 0; 0 1 0; 0 0 1]", b: "[1 0 0; 0 1 0; 0 0 1]" }) === null && figureOf("cx2-common-span", { p1: "(1, 0, 0)\n(2, 0, 0)", p2: "(0, 0, 1)\n(0, 1, 1)", b: "(0, 1, 0)" }) === null, "figures: degenerate constructions (no null line, a pair that spans no plane) give none");
+    // helpers
+    ok(primitive([E.Q.parse("2/3"), E.Q.parse("-4/3"), E.Q.parse("0")]).map(String).join(",") === "1,-2,0" && primitive([E.Q.parse("-2"), E.Q.parse("4")]).map(String).join(",") === "1,-2", "figures: a direction with whole entries, no common factor, first entry positive");
+    const angle = bestAngle(spans.panels[0]);
+    ok(angle % 10 === 0 && angle >= 10 && angle < 360, "figures: a starting angle for a picture of R^3");
+    // random accepted constructions of the oblique projection: the geometry holds
+    let seed = 7, bad = 0, drawn = 0;
+    const rnd = (n) => { seed = (seed * 1103515245 + 12345) % 2147483648; return (seed % (2 * n + 1)) - n; };
+    for (let trial = 0; trial < 400; trial++) {
+        // P = u w^T / (w . u): a projection onto Span{u} (rank 1, P^2 = P), integer when w . u is 1 or -1
+        const u = [rnd(3), rnd(3)], w = [rnd(3), rnd(3)], s = u[0] * w[0] + u[1] * w[1];
+        if (Math.abs(s) !== 1) continue;
+        const P = [[u[0] * w[0] * s, u[0] * w[1] * s], [u[1] * w[0] * s, u[1] * w[1] * s]];
+        const b = [rnd(4), rnd(4)];
+        const values = { p: `[${P[0].join(" ")}; ${P[1].join(" ")}]`, b: `(${b.join(", ")})`, w: `(${u.join(", ")})` };
+        let accepted = false;
+        try { accepted = checkConstruction("cx10-oblique-projection", values).ok; } catch (error) { accepted = false; }
+        if (!accepted) continue;
+        const fig = figureOf("cx10-oblique-projection", values);
+        if (!fig) { bad++; continue; }
+        drawn++;
+        const panel = fig.panels[0], d = panel.lines[0].dir, foot = panel.points[0].at, Pb = panel.vectors[1].to;
+        const cross2 = (a, c) => a[0] * c[1] - a[1] * c[0];
+        if (Math.abs(cross2(foot, d)) > 1e-9 || Math.abs(cross2(Pb, d)) > 1e-9) bad++;                                  // both on W
+        if (Math.abs((b[0] - foot[0]) * d[0] + (b[1] - foot[1]) * d[1]) > 1e-9) bad++;                                 // the drop is perpendicular
+        if (Math.abs((b[0] - Pb[0]) * d[0] + (b[1] - Pb[1]) * d[1]) < 1e-9) bad++;                                     // the residual is not
+        if (Math.abs(Pb[0] - (P[0][0] * b[0] + P[0][1] * b[1])) > 1e-9 || Math.abs(Pb[1] - (P[1][0] * b[0] + P[1][1] * b[1])) > 1e-9) bad++;
+    }
+    ok(drawn >= 40 && bad === 0, `figures: oblique projection: ${drawn} accepted constructions made at random are drawn, each with the right geometry (${bad} wrong)`);
 }
 
 console.log(`engine: ${passed} passed, ${failed} failed`);

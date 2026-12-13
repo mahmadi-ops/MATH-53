@@ -93,6 +93,9 @@ export function untex(text) {
     return String(text === null || text === undefined ? "" : text).replace(/\\\(([\s\S]*?)\\\)/g, (whole, tex) => {
         let s = tex.replace(/\\\{/g, "\u0001").replace(/\\\}/g, "\u0002");
         for (let k = 0; k < 3; k++) s = s.replace(/\\(vec|mathcal|mathbb|mathbf|mathrm|operatorname|text|overline|hat)\s*\{([^{}]*)\}/g, "$2");
+        // a root, a norm, a fraction: \sqrt{5} is √5, \|x\| is ‖x‖, \frac{1}{2} is 1/2
+        s = s.replace(/\\sqrt\s*\{([^{}]*)\}/g, (m, x) => (/^[\w.]+$/.test(x.trim()) ? `√${x.trim()}` : `√(${x.trim()})`)).replace(/\\\|/g, "‖");
+        s = s.replace(/\\[td]?frac\s*\{([^{}]*)\}\s*\{([^{}]*)\}/g, "$1/$2").replace(/\\[td]?frac\s*(\d)\s*(\d)/g, "$1/$2");
         for (const [pattern, to] of UNTEX) s = s.replace(pattern, to);
         s = s.replace(/_\{?\s*([∥⊥])\s*\}?/g, "$1").replace(/\^\{?\s*°\s*\}?/g, "°");
         s = s.replace(/\^\{?-1\}?/g, "⁻¹").replace(/\^\{?T\}?/g, "ᵀ").replace(/\^\{?n\}?/g, "ⁿ").replace(/\^\{?\*\}?/g, "*");

@@ -5,14 +5,15 @@
 //   node scripts/companion/construct-test.js --judge    judge constructions read from stdin
 //
 // --judge reads a JSON list [{ id, values }] and prints, for each,
-// { ok, checks: [true | false, ...] } or { error: "format" | "internal" }.
+// { ok, checks: [true | false | null, ...] } (null: a condition that was not
+// evaluated) or { error: "format" | "internal" }.
 // content-test.py uses it to check the sample answers of content/chN.toml
 // and to compare the checkers, on thousands of random constructions, with
 // an independent implementation in Python (other methods: ranks from
 // minors, determinants from permutations).  build.py runs both.
 
 import { readFileSync } from "node:fs";
-import { CONSTRUCT, checkConstruction } from "./site/construct.js";
+import { CONSTRUCT, checkConstruction, kindOf } from "./site/construct.js";
 
 // (No process.exit() after printing: it can cut a long output short.)
 const mode = process.argv[2] || "";
@@ -23,7 +24,7 @@ if (mode === "--fields") {
     const out = cases.map(({ id, values }) => {
         try {
             const r = checkConstruction(id, values);
-            return { ok: r.ok, checks: r.checks.map((c) => c.ok) };
+            return { ok: r.ok, checks: r.checks.map((c) => (c.pending ? null : c.ok)) };
         } catch (error) {
             return { error: error && error.name === "InputError" ? error.kind || "format" : "internal", message: String(error && error.message) };
         }
@@ -40,14 +41,16 @@ function ok(cond, name) {
     else { failed++; console.log("FAIL:", name); }
 }
 const verdict = (id, values) => checkConstruction(id, values);
-const pattern = (id, values) => verdict(id, values).checks.map((c) => (c.ok ? "1" : "0")).join("");
+// One character for each condition: 1 holds, 0 does not, - was not evaluated.
+const pattern = (id, values) => verdict(id, values).checks.map((c) => (c.pending ? "-" : c.ok ? "1" : "0")).join("");
 // The kind of error a construction that cannot be read gives ("" if none).
 function errorOf(id, values) {
     try { verdict(id, values); return ""; } catch (error) { return error && error.name === "InputError" ? error.kind || "format" : `internal: ${error}`; }
 }
 
 // ---------------------------------------------------------------- shape
-ok(Object.keys(CONSTRUCT).length === 20, "twenty tasks");
+ok(Object.keys(CONSTRUCT).filter((id) => kindOf(id) === "counterexample").length === 20, "twenty counterexample tasks");
+ok(Object.keys(CONSTRUCT).filter((id) => kindOf(id) === "example").join(" ") === "ex1-two-free ex5-square-zero ex8-eigen-design ex10-plane-projection", "four examples to construct");
 for (const chapter of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]) {
     ok(Object.keys(CONSTRUCT).filter((id) => id.startsWith(`cx${chapter}-`)).length === 2, `two tasks for Chapter ${chapter}`);
 }
@@ -85,6 +88,26 @@ ok(errorOf("cx9-pagerank", { links: "[0 2 1; 1 0 0; 1 0 0]" }) === "format", "li
 ok(errorOf("cx9-pagerank", { links: "[1 1 1; 1 0 0; 1 0 0]" }) === "format", "links: no page links to itself");
 
 // ------------------------------------- the formula is read as it is typed
+// The order of the arguments (December 13, 2026).  T(y, x) = (x + xy, y)
+// with (1, 0) and (0, 1) was accepted: the checker read x as the first
+// coordinate whatever the head said.  Under T(y, x) the first coordinate is
+// y, so T(1, 0) = (0, 1) and e1 is not fixed.  A head that is not (x, y) is
+// now asked for again, and nothing is judged.
+for (const [head, why] of [["T(y, x)", "reversed"], ["T(x, x)", "repeated"], ["T(y, y)", "repeated y"], ["T(x)", "one variable"], ["T(x, y, z)", "three variables"], ["T(y)", "y alone"], ["T(X, Y)", "capitals"]]) {
+    ok(errorOf("cx3-not-identity", { formula: `${head} = (x + xy, y)`, u: "(1, 0)", v: "(0, 1)" }) === "format", `formula: ${head} is not judged (${why})`);
+    ok(errorOf("cx3-not-identity", { formula: `${head} = (x, y)`, u: "(1, 0)", v: "(0, 1)" }) === "format", `formula: ${head} with a linear formula is not judged either`);
+}
+{
+    let message = "";
+    try { verdict("cx3-not-identity", { formula: "T(y, x) = (x + xy, y)", u: "(1, 0)", v: "(0, 1)" }); } catch (error) { message = error.message; }
+    ok(/T\(y, x\)/.test(message) && /other way round/.test(message) && /T\(x, y\) =/.test(message), "formula: the message about T(y, x) says what to write");
+}
+ok(verdict("cx3-not-identity", { formula: "T(x, y) = (x + xy, y)", u: "(1, 0)", v: "(0, 1)" }).ok === true, "formula: the intended T(x, y) = (x + xy, y) is accepted");
+ok(verdict("cx3-not-identity", { formula: "T(x,y)=(x+xy,y)", u: "(1, 0)", v: "(0, 1)" }).ok === true, "formula: without spaces");
+ok(verdict("cx3-not-identity", { formula: "S[x; y] = (x + xy, y)", u: "(1, 0)", v: "(0, 1)" }).ok === true, "formula: another letter and brackets, x then y");
+ok(verdict("cx3-not-identity", { formula: "(x + xy, y)", u: "(1, 0)", v: "(0, 1)" }).ok === true, "formula: without a head, x is the first coordinate");
+ok(pattern("cx3-not-identity", { formula: "T(x, y) = (y + xy, x)", u: "(1, 0)", v: "(0, 1)" })[0] === "0", "formula: the swap (y + xy, x) does not fix e1");
+
 const formula = (f, u = "(1, 0)", v = "(0, 1)") => pattern("cx3-not-identity", { formula: f, u, v });
 ok(formula("T(x, y) = (x + xy, y)") === "111", "formula: x + xy");
 ok(formula("(x + x*y, y)") === "111", "formula: without T(x, y) =, with a star");
@@ -145,7 +168,7 @@ ok(pattern("cx8-same-charpoly", { a: "[2 0 0; 0 2 0; 0 0 -1]", b: "[2 1 0; 0 2 0
 ok(pattern("cx8-same-charpoly", { a: "[2 1 0; 0 2 0; 0 0 -1]", b: "[2 0 0; 0 2 0; 0 0 -1]" }) === "111", "characteristic polynomial: in either order");
 ok(pattern("cx8-same-charpoly", { a: "[2 0 0; 0 2 0; 0 0 -1]", b: "[-1 0 0; 0 2 0; 0 0 2]" }) === "110", "characteristic polynomial: both diagonalizable");
 ok(pattern("cx8-same-charpoly", { a: "[2 1 0; 0 2 0; 0 0 -1]", b: "[2 5 0; 0 2 0; 0 0 -1]" }) === "110", "characteristic polynomial: neither diagonalizable");
-ok(pattern("cx8-same-charpoly", { a: "[2 0 0; 0 2 0; 0 0 1]", b: "[2 1 0; 0 2 0; 0 0 -1]" }) === "010", "characteristic polynomial: A has another one, so the eigenspaces are not compared");
+ok(pattern("cx8-same-charpoly", { a: "[2 0 0; 0 2 0; 0 0 1]", b: "[2 1 0; 0 2 0; 0 0 -1]" }) === "01-", "characteristic polynomial: A has another one, so the eigenspaces are not compared");
 ok(pattern("cx8-diagonalizable-sum", { a: "[1 0; 0 0]", b: "[-1 1; 0 0]" }) === "1111", "sum: accepted");
 ok(pattern("cx8-diagonalizable-sum", { a: "[1 0; 0 0]", b: "[-1 0; 0 0]" }) === "1101", "sum: zero");
 ok(pattern("cx8-diagonalizable-sum", { a: "[0 1; 0 0]", b: "[1 0; 0 2]" }) === "0110", "sum: A has one repeated eigenvalue, and the square is not 0");
@@ -161,8 +184,8 @@ ok(pattern("cx9-no-convergence", { t: "[0 0 2; 1 0 0; 0 1 -1]", s: "(1/3, 1/3, 1
 ok(pattern("cx9-pagerank", { links: "[0 1 1; 1 0 0; 1 0 0]" }) === "111", "PageRank: accepted");
 ok(pattern("cx9-pagerank", { links: "[0 0 1; 1 0 0; 0 1 0]" }) === "110", "PageRank: in a cycle the uniform vector is a steady state");
 ok(pattern("cx9-pagerank", { links: "[0 1 1; 1 0 1; 1 1 0]" }) === "110", "PageRank: every page links to both others");
-ok(pattern("cx9-pagerank", { links: "[0 1 0; 1 0 0; 1 1 0]" }) === "001", "PageRank: a dangling page, which nothing leaves");
-ok(pattern("cx9-pagerank", { links: "[0 1 0; 1 0 1; 0 0 0]" }) === "101", "PageRank: no path to page 3");
+ok(pattern("cx9-pagerank", { links: "[0 1 0; 1 0 0; 1 1 0]" }) === "00-", "PageRank: a dangling page, which nothing leaves: the steady state is not computed");
+ok(pattern("cx9-pagerank", { links: "[0 1 0; 1 0 1; 0 0 0]" }) === "10-", "PageRank: no path to page 3: the steady state is not computed");
 ok(pattern("cx10-oblique-projection", { p: "[1 1; 0 0]", b: "(0, 1)", w: "(1, 0)" }) === "1111", "projection: accepted");
 ok(pattern("cx10-oblique-projection", { p: "[1 0; 0 0]", b: "(0, 1)", w: "(1, 0)" }) === "1110", "projection: an orthogonal projection");
 ok(pattern("cx10-oblique-projection", { p: "[1 1; 0 0]", b: "(0, 1)", w: "(0, 1)" }) === "1101", "projection: w is not in Col P");
@@ -183,6 +206,50 @@ const rejected = verdict("cx4-zero-product", { a: "[1 0; 0 0]", b: "[1 0; 0 0]" 
 ok(!rejected.ok && rejected.checks.every((c) => c.text && c.text.length > 5), "every condition has its text, held or not");
 const page = verdict("cx9-pagerank", { links: "[0 1 1; 1 0 0; 1 0 0]" });
 ok(/\\frac\{1\}\{2\}, \\frac\{1\}\{4\}, \\frac\{1\}\{4\}/.test(page.checks[2].text), "PageRank: T(1/3, 1/3, 1/3) = (1/2, 1/4, 1/4) for the sample network");
+
+// ------------------------------------------------- Construct an example
+// Chapter 8: eigenvalues 1, 2, 3; not triangular; (1, 1, 1) an eigenvector for 2.
+ok(pattern("ex8-eigen-design", { a: "[2 -1 1; -1 2 1; 1 -1 2]" }) === "111", "eigen design: the sample of the brief is accepted");
+// (S D S^{-1} for D = diag(1, 2, 3) and three integer matrices S of determinant 1 or -1 with (1, 1, 1) as second column)
+ok(pattern("ex8-eigen-design", { a: "[2 1 -1; -1 2 1; -1 1 2]" }) === "111" && pattern("ex8-eigen-design", { a: "[3 -1 0; 4 0 -2; 0 -1 3]" }) === "111" && pattern("ex8-eigen-design", { a: "[2 -1 1; 1 2 -1; 1 -1 2]" }) === "111", "eigen design: other valid matrices are accepted");
+ok(pattern("ex8-eigen-design", { a: "[1 1 0; 0 2 0; 0 -1 3]" }) === "111", "eigen design: a valid matrix with zeros, in two blocks");
+ok(pattern("ex8-eigen-design", { a: "[1 1 0; 0 2 0; 0 1 3]" }) === "110", "eigen design: the eigenvalues are right, but (1, 1, 1) is not an eigenvector for 2");
+ok(pattern("ex8-eigen-design", { a: "[1 1 0; 0 2 0; 0 0 3]" }) === "100" && pattern("ex8-eigen-design", { a: "[1 0 0; 0 2 0; 0 0 3]" }) === "100", "eigen design: upper triangular, and diagonal");
+ok(pattern("ex8-eigen-design", { a: "[1 0 0; 1 2 0; 0 0 3]" }) === "100", "eigen design: lower triangular");
+ok(/upper triangular/.test(verdict("ex8-eigen-design", { a: "[1 1 0; 0 2 0; 0 0 3]" }).checks[1].text) && /lower triangular/.test(verdict("ex8-eigen-design", { a: "[1 0 0; 1 2 0; 0 0 3]" }).checks[1].text)
+    && /diagonal/.test(verdict("ex8-eigen-design", { a: "[1 0 0; 0 2 0; 0 0 3]" }).checks[1].text), "eigen design: it says which triangular form");
+ok(pattern("ex8-eigen-design", { a: "[2 -1 1; -1 2 1; 1 -1 3]" }) === "010", "eigen design: one entry changed: other eigenvalues, another row sum");
+ok(pattern("ex8-eigen-design", { a: "[1 1 0; 1 1 0; 0 0 2]" }) === "011", "eigen design: every row adds up to 2 and it is not triangular, but the eigenvalues are 0, 2, 2");
+ok(/\\lambda\^3 - 4\\lambda\^2 \+ 4\\lambda/.test(verdict("ex8-eigen-design", { a: "[1 1 0; 1 1 0; 0 0 2]" }).checks[0].text), "eigen design: the characteristic polynomial found is shown");
+ok(errorOf("ex8-eigen-design", { a: "[2 -1 1; -1 2 1; 1 -1 3/2]" }) === "format" && errorOf("ex8-eigen-design", { a: "[2 -1; -1 2]" }) === "format", "eigen design: a fraction or another size is not judged");
+// Chapter 1: three equations, four unknowns, consistent, two free variables, no proportional rows.
+ok(pattern("ex1-two-free", { aug: "[1 0 1 0 | 1; 0 1 0 1 | 1; 1 1 1 1 | 2]" }) === "111", "two free variables: accepted");
+ok(pattern("ex1-two-free", { aug: "[1 2 0 -1 | 3; 2 1 1 0 | 0; 3 3 1 -1 | 3]" }) === "111", "two free variables: another valid system");
+ok(pattern("ex1-two-free", { aug: "[1 0 1 0 | 1; 0 1 0 1 | 1; 1 1 1 1 | 3]" }) === "101", "two free variables: inconsistent");
+ok(pattern("ex1-two-free", { aug: "[1 0 1 0 | 1; 2 0 2 0 | 2; 1 1 1 1 | 2]" }) === "011", "two free variables: two proportional coefficient rows");
+ok(pattern("ex1-two-free", { aug: "[1 0 1 0 | 1; 0 0 0 0 | 0; 1 1 1 1 | 2]" }) === "011", "two free variables: a row of zeros is proportional to every row");
+ok(pattern("ex1-two-free", { aug: "[1 0 0 0 | 1; 0 1 0 0 | 1; 0 0 1 0 | 2]" }) === "110", "two free variables: three pivots leave one free variable");
+ok(/one variable is free, not two/.test(verdict("ex1-two-free", { aug: "[1 0 0 0 | 1; 0 1 0 0 | 1; 0 0 1 0 | 2]" }).checks[2].text), "two free variables: it counts the free variables");
+ok(pattern("ex1-two-free", { aug: "[1 1 1 1 | 1; 2 2 2 2 | 2; 3 3 3 3 | 3]" }) === "010", "two free variables: one pivot leaves three");
+ok(/\(1, 1, 0, 0\) \+ s\\,\(-1, 0, 1, 0\) \+ t\\,\(0, -1, 0, 1\)/.test(verdict("ex1-two-free", { aug: "[1 0 1 0 | 1; 0 1 0 1 | 1; 1 1 1 1 | 2]" }).facts[0]), "two free variables: the solutions, with two parameters");
+ok(errorOf("ex1-two-free", { aug: "[1 0 1 0 1; 0 1 0 1 1; 1 1 1 1 2]" }) === "" && errorOf("ex1-two-free", { aug: "[1 0 1 | 1; 0 1 0 | 1; 1 1 1 | 2]" }) === "format", "two free variables: the bar may be left out; three unknowns are not judged");
+// Chapter 5: 4 x 4, rank 2, square zero.
+ok(pattern("ex5-square-zero", { a: "[0 0 1 0; 0 0 0 1; 0 0 0 0; 0 0 0 0]" }) === "11", "square zero: accepted");
+ok(pattern("ex5-square-zero", { a: "[1 -1 0 0; 1 -1 0 0; 0 0 2 -4; 0 0 1 -2]" }) === "11", "square zero: another valid matrix, in two blocks");
+ok(pattern("ex5-square-zero", { a: "[0 0 1 0; 0 0 0 0; 0 0 0 0; 0 0 0 0]" }) === "01", "square zero: rank 1");
+ok(pattern("ex5-square-zero", { a: "[0 1 0 0; 0 0 1 0; 0 0 0 0; 0 0 0 0]" }) === "10", "square zero: rank 2, but the square is not zero");
+ok(pattern("ex5-square-zero", { a: "[1 0 0 0; 0 1 0 0; 0 0 1 0; 0 0 0 0]" }) === "00", "square zero: neither");
+ok(/Col} A = \\operatorname{Span}\\{\(1, 0, 0, 0\), \(0, 1, 0, 0\)\\}/.test(verdict("ex5-square-zero", { a: "[0 0 1 0; 0 0 0 1; 0 0 0 0; 0 0 0 0]" }).facts[0]), "square zero: the two spaces are shown");
+ok(errorOf("ex5-square-zero", { a: "[0 1; 0 0]" }) === "format", "square zero: a 2 x 2 matrix is not judged");
+// Chapter 10: symmetric, P^2 = P, rank 2, P(1, 1, 1) = 0.
+ok(pattern("ex10-plane-projection", { p: "[2/3 -1/3 -1/3; -1/3 2/3 -1/3; -1/3 -1/3 2/3]" }) === "1111", "plane projection: accepted");
+ok(pattern("ex10-plane-projection", { p: "[4/6 -2/6 -2/6; -1/3 2/3 -1/3; -1/3 -1/3 2/3]" }) === "1111", "plane projection: fractions not in lowest terms");
+ok(pattern("ex10-plane-projection", { p: "[1 0 0; 0 1 0; 0 0 0]" }) === "1110", "plane projection: onto another plane");
+ok(pattern("ex10-plane-projection", { p: "[1 0 -1; 0 1 -1; 0 0 0]" }) === "1011", "plane projection: along (1, 1, 1) but oblique: not symmetric");
+ok(pattern("ex10-plane-projection", { p: "[1/2 -1/2 0; -1/2 1/2 0; 0 0 0]" }) === "1101", "plane projection: onto a line of the plane: rank 1");
+ok(pattern("ex10-plane-projection", { p: "[2 -1 -1; -1 2 -1; -1 -1 2]" }) === "0111", "plane projection: three times the right matrix is not its own square");
+ok(pattern("ex10-plane-projection", { p: "[1 0 0; 0 1 0; 0 0 1]" }) === "1100", "plane projection: the identity");
+ok(errorOf("ex10-plane-projection", { p: "[1 0; 0 1]" }) === "format", "plane projection: a 2 x 2 matrix is not judged");
 
 console.log(`construct: ${passed} passed, ${failed} failed`);
 process.exitCode = failed ? 1 : 0;

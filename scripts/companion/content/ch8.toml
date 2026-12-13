@@ -461,7 +461,20 @@ title = '''Two diagonalizable matrices, a sum that is not'''
 claim = '''The sum of two diagonalizable matrices is diagonalizable.'''
 task = '''Construct two \(2 \times 2\) matrices \(A\) and \(B\) with integer entries, each with two different real eigenvalues, whose sum is not the zero matrix and satisfies \((A + B)^2 = 0\).'''
 hint = '''Start from a nonzero matrix whose square is zero. Can you split it into two triangular matrices, each with two different entries on its diagonal?'''
-success = '''Each of your matrices has two different eigenvalues, so each is diagonalizable (Remark 8.23). Their sum \(N\) is not. From \(N^2 = 0\), every eigenvalue of \(N\) is 0; if \(N\) were diagonalizable it would be \(P\,0\,P^{-1} = 0\), and \(N \neq 0\). The eigenvectors of \(A\) and of \(B\) are different, and the sum keeps neither set.'''
+success = '''Each of your matrices has two different eigenvalues, so each is diagonalizable (Remark 8.23). Their sum \(N\) is not. From \(N^2 = 0\), every eigenvalue of \(N\) is 0; if \(N\) were diagonalizable it would be \(P\,0\,P^{-1} = 0\), and \(N \neq 0\). Although both matrices have a basis of eigenvectors, their sum need not have a basis of eigenvectors.'''
 review = ["rem-distinct-eigenvalues-diagonalizable", "def-diagonalizable"]
 sample = { a = "[1 0; 0 0]", b = "[-1 1; 0 0]" }
 sample_note = '''A has eigenvalues 1 and 0, B has -1 and 0, and A + B = [0 1; 0 0] squares to zero.'''
+
+# Construct an example (DRAFT; site/construct.js, ex8-eigen-design).
+[[construct]]
+id = "ex8-eigen-design"
+kind = "example"
+topic = "diagonalization"
+title = '''A matrix designed from its eigenvalues'''
+task = '''Construct a \(3 \times 3\) matrix \(A\) with integer entries whose eigenvalues are 1, 2 and 3, which is neither upper triangular nor lower triangular, and for which \((1, 1, 1)\) is an eigenvector with eigenvalue 2.'''
+hint = '''Rather than finding the eigenvalues of a given matrix, choose three linearly independent eigenvectors first and build the matrix from them, as \(A = PDP^{-1}\). When \(P\) has integer entries and \(\det P\) is 1 or \(-1\), its inverse has integer entries too.'''
+success = '''Your matrix has the characteristic polynomial \((\lambda - 1)(\lambda - 2)(\lambda - 3)\), so its eigenvalues are 1, 2 and 3; they are different, so \(A\) is diagonalizable (Remark 8.23). Every row of \(A\) adds up to 2, which says exactly that \(A\,(1, 1, 1) = 2\,(1, 1, 1)\). A triangular matrix shows its eigenvalues on its diagonal; yours is not triangular, and you put them there by design, going from eigenvalues and eigenvectors to the matrix instead of the other way.'''
+review = ["def-diagonalizable", "thm-diagonalizable-iff", "def-characteristic-polynomial"]
+sample = { a = "[2 -1 1; -1 2 1; 1 -1 2]" }
+sample_note = '''Characteristic polynomial (x - 1)(x - 2)(x - 3); every row adds up to 2; nonzero entries above and below the diagonal.'''

@@ -325,6 +325,54 @@ iframe.explorer { display: block; width: 100%; height: 520px; border: 1px solid 
 .pee-matrix::before { left: 0; border-right: 0; }
 .pee-matrix::after { right: 0; border-left: 0; }
 
+/* A condition that was not checked (it rests on one that does not hold). */
+.condition.pending { border-left-style: dashed; color: var(--muted); }
+.condition.pending .mark { color: var(--muted); }
+.hint-note { margin: 2px 0 6px; }
+
+/* A picture of an accepted construction (figures.js): panels, each a space
+   of its own, with the styles of the activities' pictures.  fa, fb: the two
+   objects compared; fc: what the picture is about; fd: the student's
+   vector; fe: for comparison. */
+.construct-figure { margin: 12px 0; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); }
+.construct-figure > h4 { margin: 0 0 4px; }
+.figure-panels { display: grid; gap: 10px; }
+@media (min-width: 760px) { .figure-panels.two { grid-template-columns: 1fr 1fr; } }
+.figure-panel { margin: 0; min-width: 0; }
+.panel-title { margin: 6px 0 4px; font-size: 0.95em; }
+.construct-figure .pee-legend { margin: 4px 0 0; }
+.construct-figure .readouts-title { margin: 12px 0 2px; }
+.construct-figure > .help { margin: 8px 0 0; }
+.figure-turn { grid-template-columns: auto 1fr 0; margin-bottom: 4px; }
+.figure-turn label { font-weight: 400; font-size: 0.9em; }
+.fig-picture { --fa: var(--olive); --fb: var(--mustard-text); --fc: var(--wine); --fd: var(--fg); --fe: var(--muted); }
+.fig-picture .fa { --c: var(--fa); } .fig-picture .fb { --c: var(--fb); } .fig-picture .fc { --c: var(--fc); } .fig-picture .fd { --c: var(--fd); } .fig-picture .fe { --c: var(--fe); }
+.fig-picture .fig-plane { fill: var(--c); fill-opacity: 0.15; stroke: var(--c); stroke-width: 1.5; stroke-linejoin: round; }
+.fig-picture .fig-line { stroke: var(--c); stroke-width: 2; fill: none; }
+.fig-picture .fig-line.fc, .fig-picture .fig-line.fe { stroke-dasharray: 8 5; }
+.fig-picture .fig-seg { stroke: var(--c); stroke-width: 2; stroke-dasharray: 4 3; fill: none; }
+.fig-picture .fig-vec line { stroke: var(--c); stroke-width: 3; stroke-linecap: round; }
+.fig-picture .fig-vec .head, .fig-picture .fig-vec circle { fill: var(--c); }
+.fig-picture .fig-pt { fill: var(--c); }
+.fig-picture .fig-pt.fe, .fig-picture .fig-pt.ring { fill: var(--bg); stroke: var(--c); stroke-width: 2.5; }
+.fig-picture .fig-axes line { stroke: var(--muted); stroke-width: 1; }
+.fig-picture .fig-simplex { fill: var(--olive-bg); stroke: var(--muted); stroke-width: 1.5; stroke-linejoin: round; }
+.fig-picture .fig-node { fill: var(--olive-bg); stroke: var(--olive); stroke-width: 2; }
+.fig-picture .fig-node-name { font-family: var(--font); font-size: 15px; font-weight: 700; fill: var(--fg); }
+.fig-picture .fig-edge { fill: none; stroke: var(--fg); stroke-width: 1.8; }
+.fig-picture .fig-edge-head { fill: var(--fg); }
+.pee-label.on-fa { color: var(--olive-dark); }
+.pee-label.on-fb { color: var(--mustard-text); }
+.pee-label.on-fc { color: var(--wine); }
+.pee-label.on-fe { color: var(--muted); }
+.pee-legend .fig-key.fa { --c: var(--olive); } .pee-legend .fig-key.fb { --c: var(--mustard-text); } .pee-legend .fig-key.fc { --c: var(--wine); } .pee-legend .fig-key.fd { --c: var(--fg); } .pee-legend .fig-key.fe { --c: var(--muted); }
+.pee-legend .key.fig-key-plane::before { background: color-mix(in srgb, var(--c) 18%, transparent); border: 1.5px solid var(--c); }
+.pee-legend .key.fig-key-line::before { height: 0; border-top: 2px solid var(--c); }
+.pee-legend .key.fig-key-line.fc::before, .pee-legend .key.fig-key-line.fe::before { border-top-style: dashed; }
+.pee-legend .key.fig-key-seg::before { height: 0; border-top: 2px dashed var(--c); }
+.pee-legend .key.fig-key-vec::before { height: 0; border-top: 3px solid var(--c); }
+.pee-legend .key.fig-key-pt::before { width: 0.75em; border: 2.5px solid var(--c); border-radius: 50%; }
+
 /* Construct a counterexample: the claim, the task, and the conditions. */
 .claim { margin: 10px 0 6px; padding: 8px 12px; border: 1px solid var(--line); border-left: 5px solid var(--mustard); border-radius: 6px; background: var(--olive-bg); }
 .claim h3, .construct-task h3 { margin: 0 0 4px; font-size: 1em; }

@@ -743,3 +743,18 @@ success = '''No two of your equations are proportional, and still the three toge
 review = ["def-pivot", "rem-free-variables-count"]
 sample = { aug = "[1 0 1 | 1; 0 1 1 | 2; 1 1 2 | 3]" }
 sample_note = '''The third equation is the sum of the first two. The solutions are (1 - t, 2 - t, t).'''
+
+# Construct an example (DRAFT): the reverse of a calculation.  The student
+# designs a system from its solution set; any system that meets the
+# conditions is accepted (site/construct.js, ex1-two-free).
+[[construct]]
+id = "ex1-two-free"
+kind = "example"
+topic = "basic-free"
+title = '''A system with exactly two free variables'''
+task = '''Construct a system of three linear equations in four unknowns, with integer coefficients, that is consistent, has exactly two free variables, and in which no two equations have proportional coefficient rows (no coefficient row is a multiple of another).'''
+hint = '''How many pivots leave two of the four variables free? Three equations can give fewer than three pivots, even when no equation is a multiple of another.'''
+success = '''Row reduction of your system gives two pivots, so two of the four variables are basic and the other two are free. The system is consistent, so it has infinitely many solutions, with one parameter for each free variable (Theorem 1.52). No equation is a multiple of another, and yet the three equations give only two pivots: one of them is a sum of multiples of the other two, and row reduction turns it into a row of zeros.'''
+review = ["eg-identifying-pivots", "rem-free-variables-count"]
+sample = { aug = "[1 0 1 0 | 1; 0 1 0 1 | 1; 1 1 1 1 | 2]" }
+sample_note = '''Row 3 = row 1 + row 2: two pivots, the third and fourth variables free.'''

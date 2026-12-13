@@ -534,3 +534,16 @@ success = '''Your \(\vec{y}\) is in \(\operatorname{Col} A\) (it is \(A\vec{x}\)
 review = ["def-null-space", "def-column-space"]
 sample = { a = "[0 1 0; 0 0 0; 0 0 1]", x = "(0, 1, 0)", y = "(1, 0, 0)" }
 sample_note = '''A e2 = e1 and A e1 = 0, so e1 is in both subspaces; but A^2 e3 = e3.'''
+
+# Construct an example (DRAFT; site/construct.js, ex5-square-zero).
+[[construct]]
+id = "ex5-square-zero"
+kind = "example"
+topic = "rank-nullity"
+title = '''A matrix whose column space is its null space'''
+task = '''Construct a \(4 \times 4\) matrix \(A\) with integer entries, of rank 2, with \(A^2 = 0\).'''
+hint = '''\(A^2 = 0\) says that \(A\) sends each of its own columns to \(\vec{0}\). Decide where \(A\) sends \(\vec{e}_1\), \(\vec{e}_2\), \(\vec{e}_3\) and \(\vec{e}_4\): these are its columns.'''
+success = '''Since \(A^2 = 0\), \(A\) sends every column of \(A\) to \(\vec{0}\), so \(\operatorname{Col} A\) is contained in \(\operatorname{Nul} A\). By the Rank and Nullity theorem (Theorem 5.37), \(\dim \operatorname{Nul} A = 4 - \operatorname{rank} A = 2\), the dimension of \(\operatorname{Col} A\). A plane contained in a plane is all of it, so \(\operatorname{Col} A = \operatorname{Nul} A\): the outputs of \(A\) are exactly the inputs that \(A\) sends to \(\vec{0}\).'''
+review = ["thm-rank-nullity", "def-column-space", "def-null-space"]
+sample = { a = "[0 0 1 0; 0 0 0 1; 0 0 0 0; 0 0 0 0]" }
+sample_note = '''A sends e3 to e1 and e4 to e2, and e1, e2 to 0: rank 2, A^2 = 0, Col A = Nul A = Span{e1, e2}.'''

@@ -2,7 +2,8 @@
 
     python3 scripts/companion/construct-reference.py
 
-The conditions of the twenty tasks are written here a second time, in
+The conditions of the tasks (twenty counterexamples and four examples to
+construct) are written here a second time, in
 Python with exact fractions and by other methods than the companion's (a
 rank is the size of the largest nonzero minor, a determinant a sum over
 permutations, a characteristic polynomial is compared at four points, paths
@@ -243,7 +244,8 @@ def agree_on_two(x):
 def same_charpoly(x):
     A, B = x["a"], x["b"]
     ca, cb = has_charpoly(A), has_charpoly(B)
-    return [ca, cb, ca and cb and rank(minus(A, 2)) != rank(minus(B, 2))]
+    # (None: not evaluated, until both have the characteristic polynomial)
+    return [ca, cb, rank(minus(A, 2)) != rank(minus(B, 2)) if ca and cb else None]
 
 
 def diagonalizable_sum(x):
@@ -263,8 +265,41 @@ def pagerank(x):
     out = [sum(L[i][j] for i in range(3)) for j in range(3)]
     walk = [[int(i == j) + L[i][j] for j in range(3)] for i in range(3)]
     two = mm(walk, walk)                # paths of at most two links
-    Tu = [Fr(1, 6) + Fr(1, 2) * sum(Fr(L[i][j], out[j]) * Fr(1, 3) for j in range(3) if out[j]) for i in range(3)]
-    return [all(out), all(two[i][j] > 0 for i in range(3) for j in range(3)), Tu != [Fr(1, 3)] * 3]
+    linked, connected = all(out), all(two[i][j] > 0 for i in range(3) for j in range(3))
+    if not (linked and connected):
+        # Not a network the task allows: T is not computed (with a dangling
+        # page it is not even stochastic), and the third condition is None.
+        return [linked, connected, None]
+    T = [[Fr(1, 6) + Fr(1, 2) * Fr(L[i][j], out[j]) for j in range(3)] for i in range(3)]
+    assert all(sum(T[i][j] for i in range(3)) == 1 for j in range(3)), "T is stochastic"
+    Tu = [sum(T[i][j] * Fr(1, 3) for j in range(3)) for i in range(3)]
+    return [linked, connected, Tu != [Fr(1, 3)] * 3]
+
+
+# Construct an example: the four pilot tasks.
+def two_free(x):
+    A, b = [row[:4] for row in x["aug"]], [row[4] for row in x["aug"]]
+    pairs = all(rank([A[i], A[j]]) == 2 for i, j in ((0, 1), (0, 2), (1, 2)))
+    return [pairs, rank(A) == rank(x["aug"]), rank(A) == 2]
+
+
+def square_zero(x):
+    A = x["a"]
+    return [rank(A) == 2, zero_m(mm(A, A))]
+
+
+def eigen_design(x):
+    A = x["a"]
+    # det(tI - A) = (t - 1)(t - 2)(t - 3), compared at four points (a cubic).
+    char = all(det(minus([[-a for a in row] for row in A], -t)) == (t - 1) * (t - 2) * (t - 3) for t in (0, 4, 5, 7))
+    below = any(A[i][j] != 0 for i in range(3) for j in range(i))
+    above = any(A[i][j] != 0 for i in range(3) for j in range(i + 1, 3))
+    return [char, below and above, [sum(row) for row in A] == [2, 2, 2]]
+
+
+def plane_projection(x):
+    P = x["p"]
+    return [mm(P, P) == P, tp(P) == P, rank(P) == 2, [sum(row) for row in P] == [0, 0, 0]]
 
 
 def oblique_projection(x):
@@ -290,6 +325,7 @@ REFERENCE = {
     "cx8-same-charpoly": same_charpoly, "cx8-diagonalizable-sum": diagonalizable_sum,
     "cx9-no-convergence": no_convergence, "cx9-pagerank": pagerank,
     "cx10-oblique-projection": oblique_projection, "cx10-many-best-fits": many_best_fits,
+    "ex1-two-free": two_free, "ex5-square-zero": square_zero, "ex8-eigen-design": eigen_design, "ex10-plane-projection": plane_projection,
 }
 
 # What each task's fields hold: how a construction is written for the
@@ -316,11 +352,15 @@ SCHEMA = {
     "cx9-pagerank": {"links": ("links", 3, 3)},
     "cx10-oblique-projection": {"p": (MAT, 2, 2), "b": (VEC, 2), "w": (VEC, 2)},
     "cx10-many-best-fits": {"a": (MAT, 3, 2), "b": (VEC, 3), "x1": (VEC, 2), "x2": (VEC, 2)},
+    "ex1-two-free": {"aug": ("aug", 3, 5)},
+    "ex5-square-zero": {"a": (MAT, 4, 4)},
+    "ex8-eigen-design": {"a": (MAT, 3, 3)},
+    "ex10-plane-projection": {"p": (MAT, 3, 3)},
 }
 # Fields where fractions are allowed (everything else is integers).
 FRACTIONS = {("cx2-pairwise", "c"), ("cx2-common-span", "c"), ("cx2-common-span", "d"), ("cx7-identity-matrix", "m"),
              ("cx7-agree-on-two", "m"), ("cx7-agree-on-two", "n"), ("cx9-no-convergence", "t"), ("cx9-no-convergence", "s"),
-             ("cx9-no-convergence", "v"), ("cx10-many-best-fits", "x1"), ("cx10-many-best-fits", "x2")}
+             ("cx9-no-convergence", "v"), ("cx10-many-best-fits", "x1"), ("cx10-many-best-fits", "x2"), ("ex10-plane-projection", "p")}
 
 
 # --------------------------------------------------------------- writing
@@ -606,6 +646,77 @@ def made_many_best_fits():
     return {"a": [[a * d[0], a * d[1]] for a in c], "b": b, "x1": x1, "x2": add(x1, [-k * d[1], k * d[0]])}
 
 
+def made_two_free():
+    """Two independent equations and a third that is a sum of nonzero
+    multiples of them (sometimes with a constant that does not fit)."""
+    while True:
+        r1, r2 = nzvec(4, -2, 2), nzvec(4, -2, 2)
+        if rank([r1, r2]) == 2:
+            break
+    a, b = nz(-2, 2), nz(-2, 2)
+    c1, c2 = ri(), ri()
+    r3 = [a * p + b * q for p, q in zip(r1, r2)]
+    c3 = a * c1 + b * c2 + (nz() if R.random() < 0.15 else 0)
+    rows = [r1 + [c1], r2 + [c2], r3 + [c3]]
+    R.shuffle(rows)
+    return {"aug": rows}
+
+
+def made_square_zero():
+    """S N S^{-1} for a 4 x 4 matrix N of rank 2 with N^2 = 0 (sometimes of
+    rank 1, or with a square that is not zero)."""
+    kind = R.random()
+    if kind < 0.75:
+        N = [[0, 0, nz(), ri()], [0, 0, 0, nz()], [0, 0, 0, 0], [0, 0, 0, 0]]
+        if rank(N) < 2:
+            N[0][3] = 0
+    elif kind < 0.88:
+        N = [[0, 0, nz(), 0], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]]               # rank 1, square zero
+    else:
+        N = [[0, nz(), 0, 0], [0, 0, nz(), 0], [0, 0, 0, 0], [0, 0, 0, 0]]            # rank 2, square not zero
+    return {"a": conjugate(unimodular(4, 4), N)}
+
+
+def made_eigen_design():
+    """S D S^{-1} with D diagonal and (1, 1, 1) the second column of S."""
+    W = [[1, 1, 0], [0, 1, 0], [0, 1, 1]]            # unimodular; its second column is (1, 1, 1)
+    while True:
+        a, b, e, f = ri(-2, 2), ri(-2, 2), ri(-2, 2), ri(-2, 2)
+        if a * f - b * e in (1, -1):
+            break
+    G = [[a, 0, b], [ri(-2, 2), 1, ri(-2, 2)], [e, 0, f]]     # unimodular, and G e2 = e2
+    S = mm(W, G)
+    kind = R.random()
+    d = R.choice([(1, 2, 3), (3, 2, 1)]) if kind < 0.8 else R.choice([(1, 2, 2), (0, 2, 3), (1, 3, 2), (2, 1, 3)])
+    D = [[d[0], 0, 0], [0, d[1], 0], [0, 0, d[2]]]
+    return {"a": conjugate(S, D)}
+
+
+def made_plane_projection():
+    """The projection onto the plane orthogonal to (1, 1, 1), and its near
+    relatives: another plane, a line, an oblique projection along (1, 1, 1)."""
+    kind = R.random()
+    third = Fr(1, 3)
+    if kind < 0.5:
+        return {"p": [[Fr(int(i == j)) - third for j in range(3)] for i in range(3)]}
+    if kind < 0.65:                                  # orthogonal projection onto the plane orthogonal to another vector
+        n = R.choice([[1, 0, 0], [1, 1, 0], [1, -1, 0], [1, 2, 2], [0, 1, 1]])
+        nn = sum(a * a for a in n)
+        return {"p": [[Fr(int(i == j)) - Fr(n[i] * n[j], nn) for j in range(3)] for i in range(3)]}
+    if kind < 0.8:                                   # along (1, 1, 1), onto a plane that is not orthogonal to it
+        while True:
+            w = nzvec(3, -2, 2)
+            if sum(w) != 0:
+                break
+        return {"p": [[Fr(int(i == j)) - Fr(w[j], sum(w)) for j in range(3)] for i in range(3)]}
+    if kind < 0.9:                                   # the projection onto the line of (1, 1, 1), and onto another line in the plane
+        v = R.choice([[1, 1, 1], [1, -1, 0], [1, 1, -2]])
+        vv = sum(a * a for a in v)
+        return {"p": [[Fr(v[i] * v[j], vv) for j in range(3)] for i in range(3)]}
+    k = R.choice([Fr(1, 2), Fr(2), Fr(-1)])          # symmetric, rank 2, kills (1, 1, 1), but not its own square
+    return {"p": [[k * (Fr(int(i == j)) - third) for j in range(3)] for i in range(3)]}
+
+
 MADE = {
     "cx1-no-solutions": made_no_solutions, "cx1-line-of-solutions": made_line,
     "cx2-pairwise": made_pairwise, "cx2-common-span": made_common_span,
@@ -617,6 +728,7 @@ MADE = {
     "cx8-same-charpoly": made_same_charpoly, "cx8-diagonalizable-sum": made_diagonalizable_sum,
     "cx9-no-convergence": made_no_convergence,
     "cx10-oblique-projection": made_oblique_projection, "cx10-many-best-fits": made_many_best_fits,
+    "ex1-two-free": made_two_free, "ex5-square-zero": made_square_zero, "ex8-eigen-design": made_eigen_design, "ex10-plane-projection": made_plane_projection,
 }
 
 
@@ -736,7 +848,7 @@ def judge(cases):
 
 
 fields = json.loads(subprocess.run(["node", str(HERE / "construct-test.js"), "--fields"], capture_output=True, text=True, check=True).stdout)
-ok(set(fields) == set(REFERENCE) == set(SCHEMA), "the companion and the reference know the same twenty tasks")
+ok(set(fields) == set(REFERENCE) == set(SCHEMA) and len(REFERENCE) == 24, "the companion and the reference know the same tasks: twenty counterexamples and four examples")
 for task in sorted(set(fields) & set(SCHEMA)):
     ok([f["key"] for f in fields[task]] == list(SCHEMA[task]), f"{task}: the same fields, in the same order")
 
@@ -746,7 +858,7 @@ for path in sorted((HERE / "content").glob("ch*.toml")):
     data = tomllib.loads(path.read_text(encoding="utf-8"))
     for c in data.get("construct", []):
         samples.append((c["id"], c.get("sample") or {}))
-ok(sorted(i for i, _ in samples) == sorted(REFERENCE), "the content files have the twenty tasks, each once")
+ok(sorted(i for i, _ in samples) == sorted(REFERENCE), "the content files have the same tasks, each once")
 for (task, values), verdict in zip(samples, judge([{"id": i, "values": v} for i, v in samples])):
     ok(set(values) == set(SCHEMA.get(task, {})), f"{task}: the sample answer fills every field")
     ok(verdict.get("ok") is True and all(verdict.get("checks", [False])), f"{task}: the sample answer is accepted, with every condition ({verdict})")
@@ -757,15 +869,17 @@ verdicts = judge([{"id": task, "values": write(task, x)} for task, x in batch])
 accepted = {task: 0 for task in REFERENCE}
 rejected = {task: 0 for task in REFERENCE}
 seen = {task: set() for task in REFERENCE}
+not_evaluated = {task: 0 for task in REFERENCE}
 differences = 0
 for (task, x), verdict in zip(batch, verdicts):
-    expected = [bool(c) for c in REFERENCE[task](x)]
+    expected = [None if c is None else bool(c) for c in REFERENCE[task](x)]
     if verdict.get("checks") != expected:
         differences += 1
         if differences <= 12:
             print("DIFFERENT:", task, write(task, x), "companion:", verdict, "reference:", expected)
     (accepted if all(expected) else rejected)[task] += 1
     seen[task].update((k, c) for k, c in enumerate(expected))
+    not_evaluated[task] += expected.count(None)
 ok(differences == 0, f"the companion and the reference agree on all {len(batch)} constructions ({differences} differences)")
 for task in sorted(REFERENCE):
     need = 6 if task == "cx9-pagerank" else 40

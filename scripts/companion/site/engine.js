@@ -486,6 +486,13 @@ function splitTop(s) {
 
 const STANDARD_ORDER = ["x", "y", "z", "w", "u", "v", "s", "t", "a", "b", "c", "d"];
 
+// The variables a formula declares in its head, in the order written:
+// ["x", "y"] for "T(x, y) = ...", and null for a formula without a head.
+export function declaredVariables(text) {
+    const head = String(text || "").trim().match(/^[A-Za-z]\w*\s*[([]\s*([^)\]]*)[)\]]\s*=/s);
+    return head ? head[1].split(/[\s,;]+/).filter(Boolean).map((v) => v.replace("_", "")) : null;
+}
+
 export function parseTransformation(text) {
     let s = String(text || "").replace(/[−–]/g, "-").replace(/·|×/g, "*").trim();
     if (!s) throw new InputError("Type the formula of \\(T\\), for example T(x, y) = (x + 2y, x - y).");

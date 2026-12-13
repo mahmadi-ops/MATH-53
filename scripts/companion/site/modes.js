@@ -8,7 +8,8 @@ import { predictExploreExplain } from "./explore.js";
 import { matrixEditor } from "./editor.js";
 import { masteryMap, evidenceText, ago, STATES } from "./mastery.js";
 import { presentChoices } from "./shuffle.js";
-import { CONSTRUCT, checkConstruction } from "./construct.js";
+import { CONSTRUCT, checkConstruction, kindOf } from "./construct.js";
+import { hasFigure, renderFigure } from "./figures.js";
 import { untex } from "./core.js";
 
 // An example of the notes, and the kind of practice problem like it.
@@ -274,6 +275,8 @@ const hint = {
 // ======================================================================
 
 const QUIZ_STATE = "m53-companion-quiz";
+// Said beside every hint button of a question or a construction.
+const HINT_NOTE = "A hint is free. What you answer after opening it is recorded as done with a hint: progress, but not yet shown on your own.";
 
 const quiz = {
     title: "Test my understanding",
@@ -282,18 +285,21 @@ const quiz = {
         const tabs = el("fieldset", { class: "tabs" }, el("legend", { class: "sr-only" }, "Kind of practice"),
             el("label", {}, el("input", { type: "radio", name: "quiz-kind", value: "concept" }), " Concept questions"),
             el("label", {}, el("input", { type: "radio", name: "quiz-kind", value: "practice" }), " Practice problems"),
-            el("label", {}, el("input", { type: "radio", name: "quiz-kind", value: "construct" }), " Counterexamples"));
+            el("label", {}, el("input", { type: "radio", name: "quiz-kind", value: "construct" }), " Counterexamples"),
+            el("label", {}, el("input", { type: "radio", name: "quiz-kind", value: "example" }), " Construct an example"));
         const area = el("div", { class: "quiz-area" });
         body.append(tabs, area);
-        const pickTab = (kind) => {
+        // `given`: what the tab is opened with (a topic, a task); the tabs
+        // themselves open with what the mode was given.
+        const pickTab = (kind, given = payload) => {
             tabs.querySelector(`input[value="${kind}"]`).checked = true;
             area.textContent = "";
-            if (kind === "concept") concept(app, area, payload);
-            else if (kind === "construct") construct(app, area, payload);
-            else practice(app, area, payload);
+            if (kind === "concept") concept(app, area, given);
+            else if (kind === "construct" || kind === "example") construct(app, area, given, kind === "example" ? "example" : "counterexample", pickTab);
+            else practice(app, area, given);
         };
-        tabs.querySelectorAll("input").forEach((r) => r.addEventListener("change", () => pickTab(r.value)));
-        pickTab(payload.construct ? "construct" : payload.practice ? "practice" : "concept");
+        tabs.querySelectorAll("input").forEach((r) => r.addEventListener("change", () => pickTab(r.value, {})));
+        pickTab(payload.construct ? (kindOf(payload.construct) === "example" ? "example" : "construct") : payload.practice ? "practice" : "concept");
     },
 };
 
@@ -325,6 +331,9 @@ function concept(app, area, payload) {
     state.right = state.right || 0;
     state.total = state.total || 0;
     const save = () => writeJSON(QUIZ_STATE, state, sessionStorage);
+    // The first-attempt score of the session; right answers given with a
+    // hint are part of it, and are counted beside it.
+    const scoreText = () => `This session: ${state.right} of ${state.total} right at the first attempt${state.hinted ? ` (${state.hinted} with a hint)` : ""}.`;
 
     const choose = () => {
         const v = sel.value;
@@ -341,6 +350,13 @@ function concept(app, area, payload) {
         // that was revealed, or is still wrong, to an easier question.
         const last = state.last;
         const understood = last && (last.now !== undefined ? last.now : last.right) && !last.revealed;
+        // Right, but with a hint: a different question on the same topic, to
+        // answer alone (one never answered before first, a harder one first).
+        if (understood && last.hinted) {
+            const answered = app.study.load().answered;
+            const same = fresh.filter((q) => q.topic === last.topic && q.id !== last.id);
+            if (same.length) return same.sort((a, b) => ((a.id in answered) - (b.id in answered)) || b.level - a.level)[0];
+        }
         if (understood) {
             const prev = app.content.quiz.find((q) => q.id === last.id);
             if (prev && prev.followup && fresh.some((q) => q.id === prev.followup)) return fresh.find((q) => q.id === prev.followup);
@@ -360,11 +376,11 @@ function concept(app, area, payload) {
     const ask = async () => {
         qbox.textContent = "";
         const q = choose();
-        score.textContent = state.total ? `This session: ${state.right} of ${state.total} right at the first attempt.` : "";
+        score.textContent = state.total ? scoreText() : "";
         if (!q) {
             const again = el("button", { type: "button", class: "small" }, "Start again");
             again.addEventListener("click", () => {
-                state.asked = []; state.last = null; state.right = 0; state.total = 0;
+                state.asked = []; state.last = null; state.right = 0; state.total = 0; state.hinted = 0;
                 save(); ask();
             });
             qbox.append(el("p", {}, `You have answered every question ${sel.value ? "on this topic" : "here"} this session.`), again);
@@ -383,36 +399,45 @@ function concept(app, area, payload) {
         // An optional hint (the advanced questions have one): shown on
         // request, under the choices, before the student answers.
         const actions = el("div", { class: "actions" }, check);
+        // The first attempt is what the history and the session score count;
+        // a right answer after a wrong first attempt is recorded separately.
+        // hintBefore: the hint was opened before that first attempt.  A hint
+        // is free; the answer is then recorded as given with a hint, which is
+        // progress, and is not taken for an answer given alone (mastery.js).
+        let first = true, missed = false, corrected = false, revealed = false, hintBefore = false;
+        let hintNote = null;
         if (q.hint) {
-            const hintButton = el("button", { type: "button", class: "small" }, "A hint");
+            const hintButton = el("button", { type: "button", class: "small", "aria-describedby": "hint-note" }, "A hint");
+            hintNote = el("p", { class: "help hint-note", id: "hint-note" }, HINT_NOTE);
             hintButton.addEventListener("click", async () => {
+                if (first) hintBefore = true;
                 const p = el("p", { class: "hint-text math", tabindex: "-1" }, el("strong", {}, "Hint. "), q.hint);
                 fs.after(p);
                 hintButton.remove();
+                hintNote.remove();
                 await app.typeset(p);
                 p.focus();
                 app.say("Hint shown below the choices.");
             });
             actions.append(hintButton);
         }
-        qbox.append(el("p", { class: "topic-line math names" }, `${topic ? topic.name : ""} · level ${q.level}`), fs, actions, feedback);
+        qbox.append(el("p", { class: "topic-line math names" }, `${topic ? topic.name : ""} · level ${q.level}`), fs, actions, ...(hintNote ? [hintNote] : []), feedback);
         await app.typeset(qbox);
-        // The first attempt is what the history and the session score count;
-        // a right answer after a wrong first attempt is recorded separately.
-        let first = true, missed = false, corrected = false, revealed = false;
         check.addEventListener("click", async () => {
             const chosen = fs.querySelector("input:checked");
             if (!chosen) { app.say("Choose an answer first."); return; }
             const i = Number(chosen.value), right = i === q.answer;
+            const firstNow = first;
             if (first) {
-                app.study.recordQuiz(q, right);
+                app.study.recordQuiz(q, right, { hint: hintBefore });
                 state.total++;
                 if (right) state.right++;
+                if (right && hintBefore) state.hinted = (state.hinted || 0) + 1;
                 state.asked.push(q.id);
                 // first: the first attempt (what the score counts); now: where
                 // the student stands after any correction; revealed: whether
-                // the right answer was shown.
-                state.last = { id: q.id, topic: q.topic, first: right, now: right, revealed: false };
+                // the right answer was shown; hinted: right, with a hint.
+                state.last = { id: q.id, topic: q.topic, first: right, now: right, revealed: false, hinted: right && hintBefore };
                 save();
                 first = false;
                 missed = !right;
@@ -423,8 +448,12 @@ function concept(app, area, payload) {
                 save();
             }
             feedback.textContent = "";
-            feedback.append(el("p", { class: `verdict ${right ? "good" : "bad"}` }, right ? "✓ Right." : "✗ Not this one."),
+            const withHint = right && hintBefore && !missed;
+            feedback.append(el("p", { class: `verdict ${right ? "good" : "bad"}` }, right ? (withHint ? "✓ Right, with a hint." : "✓ Right.") : "✗ Not this one."),
                 el("p", { class: "math" }, q.feedback[i]));
+            // Another question of the topic to answer alone, if one is left.
+            const another = withHint && app.content.quiz.some((x) => x.topic === q.topic && x.id !== q.id && !state.asked.includes(x.id));
+            if (withHint && firstNow) feedback.append(el("p", { class: "help" }, `Recorded in My study as right with a hint: progress, and never counted against you, but not yet shown on your own.${another ? " The next question is on the same topic: a chance to answer one without a hint." : ""}`));
             const buttons = el("div", { class: "actions" });
             if (!right) {
                 feedback.append(el("p", { class: "ref-title" }, "Review first:"), app.refLinks(q.review));
@@ -444,11 +473,11 @@ function concept(app, area, payload) {
                 });
                 buttons.append(retry, reveal);
             }
-            const next = el("button", { type: "button", class: right ? "primary" : "small" }, right && q.followup ? "A follow-up question" : "Next question");
+            const next = el("button", { type: "button", class: right ? "primary" : "small" }, another ? "A new question on this topic" : right && q.followup ? "A follow-up question" : "Next question");
             next.addEventListener("click", () => { ask().then(() => { const lg = qbox.querySelector("legend"); if (lg) { lg.setAttribute("tabindex", "-1"); lg.focus(); } }); });
             buttons.append(next);
             feedback.append(buttons);
-            score.textContent = `This session: ${state.right} of ${state.total} right at the first attempt.`;
+            score.textContent = scoreText();
             if (corrected && right) feedback.prepend(el("p", { class: "help" }, "Recorded in My study as corrected: right on a later attempt."));
             await app.typeset(feedback);
             app.say(right ? "Right." : "Not this one. See the feedback below.");
@@ -553,43 +582,66 @@ function practice(app, area, payload) {
     make();
 }
 
-// Construct a counterexample (construct.js): a false claim, a task, an
-// optional hint, the fields to fill in, and a check that reports every
-// condition.  Any construction that meets all the conditions is accepted.
-// A construction that cannot be read is not counted; one that fails a
-// condition is trial and error, and is never counted as a mistake.
-function construct(app, area, payload) {
+// Constructions (construct.js), of two kinds, with the same interface.
+// A counterexample: a false claim, a task, an optional hint, the fields to
+// fill in, and a check that reports every condition.  An example to
+// construct: the same without a claim; its requirements are true, and the
+// student designs an object that meets them.  Any construction that meets
+// all the conditions is accepted.  A construction that cannot be read is
+// not counted; one that fails a condition is trial and error, and is never
+// counted as a mistake.  How an accepted construction was reached (alone,
+// with the hint, after feedback on earlier tries) is recorded with it:
+// study.js, mastery.js.
+const CONSTRUCT_WORDS = {
+    counterexample: {
+        state: "construct_task", pick: "A claim to refute", none: "There are no counterexamples to construct yet for the chapters searched.",
+        intro: "Every claim here is false. Build a counterexample: the companion checks it exactly, condition by condition, in this browser, and accepts any construction that works.",
+        done: "You have already refuted this claim. Another counterexample is welcome.", check: "Check my counterexample",
+        accepted: "A counterexample: the claim is false.", notYet: "Not a counterexample yet", why: "Why this refutes the claim", another: "Another claim",
+        picture: "A picture of my counterexample",
+    },
+    example: {
+        state: "example_task", pick: "An example to construct", none: "There are no examples to construct yet for the chapters searched.",
+        intro: "Each task asks for an object with given properties: the reverse of a calculation. Build one: the companion checks it exactly, condition by condition, in this browser, and accepts any construction that works.",
+        done: "You have already built an example for this task. Another one is welcome.", check: "Check my example",
+        accepted: "Your example meets every requirement.", notYet: "Not there yet", why: "Why it works", another: "Another task",
+        picture: "A picture of my example",
+    },
+};
+
+function construct(app, area, payload, kind = "counterexample", openTab = null) {
     const { el } = app;
-    const tasks = (app.content.construct || []).filter((t) => CONSTRUCT[t.id]);
+    const W = CONSTRUCT_WORDS[kind];
+    const tasks = (app.content.construct || []).filter((t) => CONSTRUCT[t.id] && kindOf(t.id) === kind);
     if (!tasks.length) {
-        area.append(el("p", {}, "There are no counterexamples to construct yet for the chapters searched."));
+        area.append(el("p", {}, W.none));
         return;
     }
     const doneAt = (id) => ((app.study.load().construct || {})[id] || {}).done || 0;
     const chapters = [...new Set(tasks.map((t) => t.chapter))].sort((a, b) => a - b);
     const sel = el("select", { id: "construct-task" }, ...chapters.map((c) => el("optgroup", { label: `Chapter ${c}` },
         ...tasks.filter((t) => t.chapter === c).map((t) => el("option", { value: t.id }, plainTitle(t.title))))));
-    // The claim asked for; or the one left open here; or the first claim of
-    // the chapter being read that is not refuted yet.
+    // The task asked for; or the one left open here; or the first task of
+    // the chapter being read that is not done yet.
     const here = tasks.filter((t) => t.chapter === currentChapter(app));
-    const saved = tasks.find((t) => t.id === app.loadState().construct_task);
+    const saved = tasks.find((t) => t.id === app.loadState()[W.state]);
     const start = tasks.find((t) => t.id === payload.construct)
         || (saved && (!here.length || here.includes(saved)) ? saved : null)
         || here.find((t) => !doneAt(t.id)) || here[0] || tasks.find((t) => !doneAt(t.id)) || tasks[0];
     sel.value = start.id;
-    area.append(el("div", { class: "field" }, el("label", { for: "construct-task", class: "field-label" }, "A claim to refute"), sel),
-        el("p", { class: "help" }, "Every claim here is false. Build a counterexample: the companion checks it exactly, condition by condition, in this browser, and accepts any construction that works."));
+    area.append(el("div", { class: "field" }, el("label", { for: "construct-task", class: "field-label" }, W.pick), sel), el("p", { class: "help" }, W.intro));
     const box = el("div", { class: "construct-box" });
     area.append(box);
 
     const build = async (focus) => {
         const t = tasks.find((x) => x.id === sel.value), spec = CONSTRUCT[t.id];
-        app.saveState({ construct_task: t.id });
+        app.saveState({ [W.state]: t.id });
         box.textContent = "";
-        const claim = el("div", { class: "claim math", tabindex: "-1" }, el("h3", {}, "The claim (it is false)"), el("p", {}, t.claim));
-        const task = el("div", { class: "construct-task math" }, el("h3", {}, "Your task"), el("p", {}, t.task));
-        box.append(claim, task);
-        if (doneAt(t.id)) box.append(el("p", { class: "help" }, "You have already refuted this claim. Another counterexample is welcome."));
+        const claim = kind === "counterexample" ? el("div", { class: "claim math", tabindex: "-1" }, el("h3", {}, "The claim (it is false)"), el("p", {}, t.claim)) : null;
+        const task = el("div", { class: "construct-task math", tabindex: "-1" }, el("h3", {}, "Your task"), el("p", {}, t.task));
+        const top = claim || task;
+        box.append(...(claim ? [claim] : []), task);
+        if (doneAt(t.id)) box.append(el("p", { class: "help" }, W.done));
 
         const inputs = {};
         for (const f of spec.fields) {
@@ -608,21 +660,26 @@ function construct(app, area, payload) {
                 continue;
             }
             const lines = f.type === "matrix" || f.type === "vectors";
-            const [wrap, input] = field(app, id, f.label, f.help || null, lines ? "textarea" : "input", f.type === "matrix" ? Math.min(3, f.rows) : f.rows || 2);
+            const [wrap, input] = field(app, id, f.label, f.help || null, lines ? "textarea" : "input", f.type === "matrix" ? Math.min(4, f.rows) : f.rows || 2);
             if (f.type === "matrix") wrap.append(matrixEditor(app, input, { rows: f.rows, cols: f.cols, allowBar: !!f.bar, bar: !!f.bar }));
             box.append(wrap);
             inputs[f.key] = () => input.value;
         }
 
-        const check = el("button", { type: "button", class: "primary" }, "Check my counterexample");
-        const hintButton = el("button", { type: "button", class: "small" }, "A hint");
+        const check = el("button", { type: "button", class: "primary" }, W.check);
+        const hintButton = el("button", { type: "button", class: "small", "aria-describedby": "construct-hint-note" }, "A hint");
+        const hintNote = el("p", { class: "help hint-note", id: "construct-hint-note" }, HINT_NOTE);
         const actions = el("div", { class: "actions" }, check, hintButton);
         const feedback = el("div", { class: "feedback", "aria-live": "polite" });
-        box.append(actions, feedback);
+        box.append(actions, hintNote, feedback);
         hintButton.addEventListener("click", async () => {
+            // Free, and never a penalty; recorded, so that a construction
+            // completed after it is not taken for one made alone.
+            app.study.recordConstructHint(t);
             const p = el("p", { class: "hint-text math", tabindex: "-1" }, el("strong", {}, "Hint. "), t.hint);
             task.after(p);
             hintButton.remove();
+            hintNote.remove();
             await app.typeset(p);
             p.focus();
             app.say("Hint shown below the task.");
@@ -634,48 +691,82 @@ function construct(app, area, payload) {
             try {
                 verdict = checkConstruction(t.id, values);
             } catch (error) {
-                const kind = error && error.name === "InputError" ? error.kind || "format" : "internal";
-                if (kind === "internal") console.error((error && error.cause) || error);
+                const problem = error && error.name === "InputError" ? error.kind || "format" : "internal";
+                if (problem === "internal") console.error((error && error.cause) || error);
                 feedback.textContent = "";
-                feedback.append(kind === "internal"
+                feedback.append(problem === "internal"
                     ? el("p", { class: "verdict problem math", tabindex: "-1" }, "I could not check your construction: the companion ran into an error. The error is in the companion, not in your work.")
                     : el("p", { class: "verdict format math", tabindex: "-1" }, `I could not read your construction: ${error.message}`),
-                    el("p", { class: "help" }, kind === "internal" ? "Nothing was counted." : "This is about what was typed, not about the mathematics, and nothing was counted."));
+                    el("p", { class: "help" }, problem === "internal" ? "Nothing was counted." : "This is about what was typed, not about the mathematics, and nothing was counted: it is not a try."));
                 await app.typeset(feedback);
                 feedback.firstChild.focus();
                 app.say("Your construction could not be read; nothing was counted.");
                 return;
             }
-            const firstTime = app.study.recordConstruct(t, verdict.ok);
-            const failing = verdict.checks.filter((c) => !c.ok).length;
+            const rec = app.study.recordConstruct(t, verdict.ok);
+            const failing = verdict.checks.filter((c) => !c.ok && !c.pending).length, waiting = verdict.checks.filter((c) => c.pending).length;
             feedback.textContent = "";
             const title = el("p", { class: `verdict ${verdict.ok ? "good" : "bad"}`, tabindex: "-1" },
-                verdict.ok ? "\u2713 A counterexample: the claim is false." : `\u2717 Not a counterexample yet: ${failing} of the ${verdict.checks.length} conditions ${failing === 1 ? "does" : "do"} not hold.`);
+                verdict.ok ? `✓ ${W.accepted}` : `✗ ${W.notYet}: ${failing} of the ${verdict.checks.length} conditions ${failing === 1 ? "does" : "do"} not hold${waiting ? `, and ${waiting === 1 ? "one was" : `${waiting} were`} not checked` : ""}.`);
+            // A condition holds, does not hold, or was not checked (it rests
+            // on another one that does not hold: nothing is computed for it).
             const list = el("ul", { class: "conditions", "aria-label": "The conditions of the task" }, ...verdict.checks.map((c) =>
-                el("li", { class: `condition ${c.ok ? "good" : "bad"} math` }, el("span", { class: "mark", "aria-hidden": "true" }, c.ok ? "\u2713" : "\u2717"),
-                    el("span", { class: "condition-text" }, el("span", { class: "sr-only" }, c.ok ? "Holds: " : "Does not hold: "), c.text))));
+                el("li", { class: `condition ${c.pending ? "pending" : c.ok ? "good" : "bad"} math` }, el("span", { class: "mark", "aria-hidden": "true" }, c.pending ? "–" : c.ok ? "✓" : "✗"),
+                    el("span", { class: "condition-text" }, el("span", { class: "sr-only" }, c.pending ? "Not checked: " : c.ok ? "Holds: " : "Does not hold: "), c.text))));
             feedback.append(title, list);
             if (verdict.ok) {
                 for (const line of verdict.facts) feedback.append(el("p", { class: "math" }, line));
-                feedback.append(el("div", { class: "why math" }, el("h4", {}, "Why this refutes the claim"), el("p", {}, t.success)));
+                feedback.append(el("div", { class: "why math" }, el("h4", {}, W.why), el("p", {}, t.success)));
                 if ((t.review || []).length) feedback.append(el("p", { class: "ref-title" }, "In the notes:"), app.refLinks(t.review));
-                if (firstTime) feedback.append(el("p", { class: "help" }, "Recorded in My study."));
+                // How it was reached: alone, or with help (never a penalty).
+                const alone = !rec.hint && rec.tries === 1;
+                const how = [rec.hint ? "with a hint" : "", rec.tries > 1 ? `after feedback on ${rec.tries === 2 ? "an earlier try" : `${rec.tries - 1} earlier tries`}` : ""].filter(Boolean).join(" and ");
+                if (rec.first) {
+                    feedback.append(el("p", { class: "help recorded" }, alone ? "Recorded in My study: accepted at the first try, without a hint."
+                        : `Recorded in My study as completed ${how}: progress, and never counted against you, but not yet shown on your own.`));
+                } else {
+                    feedback.append(el("p", { class: "help recorded" }, "This task was already completed: it counts once in My study, however often it is done again."));
+                }
+                const more = el("div", { class: "actions" });
+                // The picture is optional, and drawn from what was just accepted.
+                if (hasFigure(t.id)) {
+                    const show = el("button", { type: "button", class: "small" }, W.picture);
+                    show.addEventListener("click", async () => {
+                        const figure = await renderFigure(app, t.id, values);
+                        if (!figure) { app.say("No picture could be drawn for this construction."); return; }
+                        show.remove();
+                        more.after(figure);
+                        await app.typeset(figure);
+                        figure.draw();
+                        figure.focus();
+                        app.say("A picture of your construction is shown, with its description in words.");
+                    });
+                    more.append(show);
+                }
+                // After a construction completed with help: something else on
+                // the topic to do alone.
+                if (rec.first && !alone && openTab && app.content.quiz.some((q) => q.topic === t.topic)) {
+                    const own = el("button", { type: "button", class: "small" }, "A question on this topic, on your own");
+                    own.addEventListener("click", () => openTab("concept", { topic: t.topic }));
+                    more.append(own);
+                }
                 const open = tasks.filter((x) => x.id !== t.id && !doneAt(x.id));
                 const next = open.find((x) => x.chapter === t.chapter) || open.find((x) => x.chapter > t.chapter) || open[0];
                 if (next) {
-                    const go = el("button", { type: "button", class: "primary" }, "Another claim");
+                    const go = el("button", { type: "button", class: "primary" }, W.another);
                     go.addEventListener("click", () => { sel.value = next.id; build(true); });
-                    feedback.append(el("div", { class: "actions" }, go));
+                    more.append(go);
                 }
+                if (more.children.length) feedback.append(more);
             } else {
                 feedback.append(el("p", { class: "help" }, "Change your construction and check it again. A construction that fails is part of the search, and is not counted against you."));
             }
             await app.typeset(feedback);
             title.focus();
-            app.say(verdict.ok ? "A counterexample: the claim is false." : "Not a counterexample yet. The conditions that do not hold are marked.");
+            app.say(verdict.ok ? W.accepted : `${W.notYet}. The conditions that do not hold are marked.`);
         });
         await app.typeset(box);
-        if (focus) claim.focus();
+        if (focus) top.focus();
     };
     sel.addEventListener("change", () => build(true));
     build(false);
@@ -1201,7 +1292,7 @@ function masteryView(app, s) {
         view.append(el("p", {}, "There are no topics yet for the chapters searched."));
         return view;
     }
-    view.append(el("p", { class: "help" }, "An estimate from your answers in this browser, not a grade. First attempts count most, harder questions and counterexamples you construct a little more, an answer put right later counts as progress, and recent answers count more than old ones. Predictions do not count."));
+    view.append(el("p", { class: "help" }, "An estimate from your answers in this browser, not a grade. First attempts count most, harder questions and constructions a little more, and recent answers count more than old ones. What you do with help (a hint, or the companion's feedback on earlier tries) and an answer put right later count as progress, never against you; \u201cDemonstrated\u201d asks for different questions answered on your own. Predictions do not count."));
     view.append(el("ul", { class: "mastery-counts", "aria-label": "Topics by state" },
         ...["demonstrated", "developing", "review", "new"].map((k) => el("li", { class: `state-${k}` }, el("span", { class: "swatch", "aria-hidden": "true" }), `${STATES[k]}: ${map.counts[k]}`))));
     if (map.next) view.append(nextStep(app, s, map.next));
@@ -1274,7 +1365,7 @@ function nextStep(app, s, next) {
     }
     const claim = (app.content.construct || []).find((c) => c.topic === t.key && CONSTRUCT[c.id] && !((s.construct || {})[c.id] || {}).done);
     if (claim && next.kind !== "review") {
-        const b = el("button", { type: "button", class: "small" }, `Construct a counterexample: ${plainText(claim.title)}`);
+        const b = el("button", { type: "button", class: "small" }, `${kindOf(claim.id) === "example" ? "Construct an example" : "Construct a counterexample"}: ${plainText(claim.title)}`);
         b.addEventListener("click", () => app.setMode("quiz", { construct: claim.id }));
         actions.append(b);
     }
@@ -1300,9 +1391,11 @@ const studyMode = {
             if (tried.length || practiced.length) {
                 const behind = el("details", { class: "behind" }, el("summary", {}, "The answers behind the map"));
                 if (tried.length) {
+                    // "Right at first" is the first-attempt accuracy, hints or not;
+                    // how many of those were given with a hint is beside it.
                     behind.append(el("table", { class: "progress-table" }, el("caption", {}, "Concept questions by topic"),
-                        el("thead", {}, el("tr", {}, el("th", { scope: "col" }, "Topic"), el("th", { scope: "col" }, "Right at first"), el("th", { scope: "col" }, "Missed at first"), el("th", { scope: "col" }, "Corrected later"))),
-                        el("tbody", {}, ...tried.map((t) => el("tr", {}, el("th", { scope: "row", class: "math names" }, t.name), el("td", {}, String(s.quiz[t.key].right)), el("td", {}, String(s.quiz[t.key].wrong)), el("td", {}, String(s.quiz[t.key].corrected || 0)))))));
+                        el("thead", {}, el("tr", {}, el("th", { scope: "col" }, "Topic"), el("th", { scope: "col" }, "Right at first"), el("th", { scope: "col" }, "Of these, with a hint"), el("th", { scope: "col" }, "Missed at first"), el("th", { scope: "col" }, "Corrected later"))),
+                        el("tbody", {}, ...tried.map((t) => el("tr", {}, el("th", { scope: "row", class: "math names" }, t.name), el("td", {}, String(s.quiz[t.key].right)), el("td", {}, String(s.quiz[t.key].hinted || 0)), el("td", {}, String(s.quiz[t.key].wrong)), el("td", {}, String(s.quiz[t.key].corrected || 0)))))));
                 }
                 if (practiced.length) {
                     behind.append(el("h4", {}, "Practice problems"),
@@ -1321,16 +1414,23 @@ const studyMode = {
                         return el("li", { class: "math" }, `${a.title}: done ${e.tries === 1 ? "once" : `${e.tries} times`}; your prediction matched what you saw ${e.matched} of ${e.tries} ${e.tries === 1 ? "time" : "times"} `, go);
                     })));
             }
-            const built = (app.content.construct || []).filter((c) => (s.construct || {})[c.id]);
+            // Constructions that were checked at least once (a hint alone is not a try).
+            const built = (app.content.construct || []).filter((c) => ((s.construct || {})[c.id] || {}).tries);
             if (built.length) {
-                body.append(el("h3", { class: "results-heading" }, "Counterexamples"),
-                    el("p", { class: "help" }, "A construction that fails a condition is part of the search and is not counted as a mistake; a counterexample that is accepted counts once in the mastery map, as a harder question of its topic."),
+                body.append(el("h3", { class: "results-heading" }, "Constructions"),
+                    el("p", { class: "help" }, "Counterexamples and examples you built. A construction that fails a condition is part of the search and is not counted as a mistake. One accepted at the first try, without a hint, counts in the mastery map as a harder question answered on your own; one completed with a hint, or after feedback on earlier tries, counts as progress. Each task counts once."),
                     el("ul", {}, ...built.map((c) => {
                         const r = s.construct[c.id];
-                        const go = el("button", { type: "button", class: "tiny", "aria-label": `${r.done ? "Construct another counterexample" : "Go on"}: ${plainText(c.title)}` }, r.done ? "Again" : "Go on");
+                        const example = kindOf(c.id) === "example";
+                        const go = el("button", { type: "button", class: "tiny", "aria-label": `${r.done ? "Construct another one" : "Go on"}: ${plainText(c.title)}` }, r.done ? "Again" : "Go on");
                         go.addEventListener("click", () => app.setMode("quiz", { construct: c.id }));
                         const after = r.after || r.tries;
-                        return el("li", { class: "math" }, `${c.title}: ${r.done ? `constructed (${after === 1 ? "at the first try" : `at try ${after}`})` : `not yet (${r.tries === 1 ? "one construction" : `${r.tries} constructions`} checked)`} `, go);
+                        // How the first accepted construction was reached; an
+                        // older record does not say whether the hint was open.
+                        const hint = r.h === 1 ? ", with a hint" : r.h === 0 ? ", without a hint" : after === 1 ? "; assistance unknown (recorded before hints were recorded)" : "";
+                        const how = r.done ? `${example ? "completed" : "constructed"} (${after === 1 ? "at the first try" : `at try ${after}, after feedback`}${hint})`
+                            : `not yet (${r.tries === 1 ? "one construction" : `${r.tries} constructions`} checked${r.hint ? ", hint opened" : ""})`;
+                        return el("li", { class: "math" }, `${example ? "Example" : "Counterexample"}: ${c.title}: ${how} `, go);
                     })));
             }
             const hinted = Object.entries(s.hints).map(([id, level]) => [app.byId.get(id), level]).filter(([u]) => u);

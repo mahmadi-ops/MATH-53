@@ -21,9 +21,24 @@ function write(key, value) {
 // current: where the student stands on it now (1 right, 0 not); revealed:
 // the questions whose right answer was shown.  (An older history may have
 // answered = 2 for "missed, then put right"; mastery.js still reads it.)
-// construct: the counterexamples (construct.js), by task: how many
+// construct: the constructions (construct.js), by task: how many
 // constructions were checked, and when the first one was accepted.
-const empty = () => ({ bookmarks: [], quiz: {}, answered: {}, current: {}, revealed: {}, hints: {}, practice: {}, explore: {}, construct: {}, log: [] });
+//
+// Help is recorded apart from the answers (December 13, 2026).  Asking for
+// a hint is free and never counts against the student; it is recorded so
+// that an answer given with help is not taken for one given alone
+// (mastery.js):
+//   assist[id]         a concept question: 1 if its hint was open at the
+//                      first answer ever given to it, 0 if not.  Absent for
+//                      an answer older than this record: when the question
+//                      has a hint, whether it was used is then unknown.
+//   construct[id].hint when the hint of a construction was first opened;
+//   construct[id].h    1 if it was open when the first construction was
+//                      accepted, 0 if not (absent in an older record);
+//   construct[id].after how many readable constructions had been checked
+//                      by then, the accepted one included.
+// A construction that cannot be read (a format message) is never recorded.
+const empty = () => ({ bookmarks: [], quiz: {}, answered: {}, current: {}, revealed: {}, assist: {}, hints: {}, practice: {}, explore: {}, construct: {}, log: [] });
 
 // Every answer, with its time, for the mastery map (mastery.js), which
 // weighs recent answers more.  The oldest entries go beyond this many.
@@ -54,15 +69,24 @@ export const study = {
     // The first attempt at a question each time it is asked: `right` and
     // `wrong` count these (what the student could do unaided).  `answered`
     // keeps the very first one; `current` the latest standing.
-    recordQuiz(question, right) {
+    // help.hint: the question's hint was open before this first attempt.
+    // The count of right first attempts is not changed by a hint (it is
+    // the first-attempt accuracy); `hinted` counts those given with one.
+    recordQuiz(question, right, help = {}) {
         const s = this.load();
+        const hinted = !!help.hint;
         const t = (s.quiz[question.topic] = s.quiz[question.topic] || { right: 0, wrong: 0, corrected: 0, last: 0, lastRight: true });
         if (right) t.right++; else t.wrong++;
+        if (right && hinted) t.hinted = (t.hinted || 0) + 1;
         t.last = Date.now();
         t.lastRight = right;
-        if (!(question.id in s.answered)) s.answered[question.id] = right ? 1 : 0;
+        if (!(question.id in s.answered)) {
+            s.answered[question.id] = right ? 1 : 0;
+            s.assist = s.assist || {};
+            s.assist[question.id] = hinted ? 1 : 0;
+        }
         s.current[question.id] = right ? 1 : 0;
-        logIt(s, { q: question.id, topic: question.topic, lv: question.level || 1, r: right ? 1 : 0 });
+        logIt(s, { q: question.id, topic: question.topic, lv: question.level || 1, r: right ? 1 : 0, h: hinted ? 1 : 0 });
         this.save(s);
     },
 
@@ -122,23 +146,34 @@ export const study = {
     },
 
     // A construction that was checked (one that could not be read is not
-    // recorded).  Building a counterexample is trial and error, so a
-    // construction that fails a condition is never counted as a mistake;
-    // the first one accepted counts once, as a harder item of its topic
-    // (mastery.js).  Returns true when this is that first one.
+    // recorded).  Building a construction is trial and error, so one that
+    // fails a condition is never counted as a mistake.  The first one
+    // accepted is logged once, with how it was reached: whether the hint had
+    // been opened (h) and how many readable constructions were checked (n).
+    // Later acceptances of the same task add nothing.  Returns
+    // { first, hint, tries }: whether this is that first acceptance, and how
+    // the first acceptance was reached.
     recordConstruct(task, accepted) {
         const s = this.load();
         const c = (s.construct[task.id] = s.construct[task.id] || { tries: 0, done: 0, last: 0 });
         c.tries++;
         c.last = Date.now();
-        const first = accepted && !c.done;
+        const first = !!accepted && !c.done;
         if (first) {
             c.done = c.last;
             c.after = c.tries;
-            logIt(s, { q: task.id, topic: task.topic, lv: 2, r: 1 });
+            c.h = c.hint ? 1 : 0;
+            logIt(s, { q: task.id, topic: task.topic, lv: 2, r: 1, h: c.h, n: c.tries });
         }
         this.save(s);
-        return first;
+        return { first, hint: c.h === 1, tries: c.after || c.tries, done: !!c.done };
+    },
+    // The hint of a construction was opened (free, and never a penalty).
+    recordConstructHint(task) {
+        const s = this.load();
+        const c = (s.construct[task.id] = s.construct[task.id] || { tries: 0, done: 0, last: 0 });
+        if (!c.hint) c.hint = Date.now();
+        this.save(s);
     },
 
     recordHint(exampleId, level) {

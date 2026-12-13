@@ -793,3 +793,16 @@ success = '''Both of your vectors solve the normal equations \(A^TA\vec{x} = A^T
 review = ["def-normal-equations", "thm-least-squares-independent", "rem-least-squares-dependent-columns"]
 sample = { a = "[1 2; 0 0; 0 0]", b = "(3, 1, 0)", x1 = "(3, 0)", x2 = "(1, 1)" }
 sample_note = '''Both fitted vectors are (3, 0, 0), the projection of b; every x with x1 + 2 x2 = 3 is a least-squares solution.'''
+
+# Construct an example (DRAFT; site/construct.js, ex10-plane-projection).
+[[construct]]
+id = "ex10-plane-projection"
+kind = "example"
+topic = "projections"
+title = '''A projection matrix from its properties'''
+task = '''Construct a \(3 \times 3\) matrix \(P\) of rank 2, with rational entries, that is symmetric (\(P^T = P\)), satisfies \(P^2 = P\), and sends \((1, 1, 1)\) to \(\vec{0}\).'''
+hint = '''The matrix of an orthogonal projection is symmetric and equal to its own square. Onto which plane does \(P\) project, if it sends \((1, 1, 1)\) to \(\vec{0}\)?'''
+success = '''Your \(P\) is the matrix of the orthogonal projection onto the plane \(W\) of the vectors orthogonal to \((1, 1, 1)\). Indeed, for all \(\vec{b}\) and \(\vec{c}\), \((P\vec{c}) \cdot (\vec{b} - P\vec{b}) = \vec{c}^{\,T} P^T (\vec{b} - P\vec{b}) = \vec{c}^{\,T}(P\vec{b} - P^2\vec{b}) = 0\): the residual \(\vec{b} - P\vec{b}\) is orthogonal to \(\operatorname{Col} P\), so \(P\vec{b}\) is the orthogonal projection of \(\vec{b}\) onto \(\operatorname{Col} P\). Since \(P\,(1, 1, 1) = \vec{0}\), the vector \((1, 1, 1)\) is its own residual: it is orthogonal to the plane \(\operatorname{Col} P\). These properties leave no choice: there is exactly one such matrix, \(P = I - \tfrac13 B\), where \(B\) is the matrix of ones (compare Theorem 10.66).'''
+review = ["thm-projection-matrix", "eg-projection-matrix-plane", "def-symmetric"]
+sample = { p = "[2/3 -1/3 -1/3; -1/3 2/3 -1/3; -1/3 -1/3 2/3]" }
+sample_note = '''P = I - (1/3)B, the projection onto the plane x1 + x2 + x3 = 0. It is the only matrix that meets the four conditions.'''

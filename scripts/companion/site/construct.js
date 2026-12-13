@@ -1,9 +1,17 @@
-// "Construct a counterexample" (scripts/COMPANION.md): twenty false claims,
-// two per chapter.  The student builds matrices and vectors that refute a
-// claim, and the companion checks the construction exactly, with fractions,
+// Constructions (scripts/COMPANION.md), of two kinds.
+//
+// "Construct a counterexample": twenty false claims, two per chapter (ids
+// cxN-...).  The student builds matrices and vectors that refute a claim.
+//
+// "Construct an example": the reverse of a calculation (ids exN-...; four
+// pilot tasks).  The student designs an object that meets a list of true
+// requirements: a matrix with given eigenvalues and a given eigenvector,
+// instead of the eigenvalues of a given matrix.
+//
+// In both, the companion checks the construction exactly, with fractions,
 // in this browser.  Every valid construction is accepted, not only the one
 // the author had in mind: each task is a list of conditions, and a
-// construction is a counterexample exactly when all of them hold.
+// construction is accepted exactly when all of them hold.
 //
 // The wording of the claims, tasks and hints is in content/chN.toml
 // ([[construct]], by the same id); what is here is what each task asks the
@@ -18,7 +26,7 @@
 // independent implementation (Python) by content-test.py.
 
 import {
-    Q, InputError, parseMatrix, parseVector, parseVectors, parseTransformation, coefficientOf, monomialsOf,
+    Q, InputError, parseMatrix, parseVector, parseVectors, parseTransformation, declaredVariables, coefficientOf, monomialsOf,
     polynomialIn, polynomialsIn, rref, solve, mulMat, mulVec, det, transpose, texMatrix, shape,
 } from "./engine.js";
 
@@ -61,6 +69,10 @@ const plural = (n, one, many = one + "s") => `${n} ${n === 1 ? one : many}`;
 const good = (text) => ({ ok: true, text });
 const bad = (text) => ({ ok: false, text });
 const cond = (ok, yes, no) => (ok ? good(yes) : bad(no));
+// A condition that is not evaluated, because one it rests on does not hold
+// (the PageRank of a network that is not one the task allows).  It is
+// neither held nor failed: the companion says so, and computes nothing.
+const notChecked = (text) => ({ ok: false, pending: true, text });
 
 // ------------------------------------------------------- reading the fields
 
@@ -226,6 +238,17 @@ export const CONSTRUCT = {
         ],
         check(val) {
             filled(val.formula, "The formula");
+            // The task writes T(x, y): x is the first coordinate, y the second,
+            // and T(e1) means x = 1, y = 0.  A formula that declares its
+            // variables must declare exactly these, in this order: under
+            // T(y, x) = (x + xy, y) the first coordinate is y, and T(1, 0) is
+            // (0, 1).  Such a formula is asked for again, not judged.
+            const declared = declaredVariables(val.formula);
+            if (declared && declared.join(",") !== "x,y") {
+                throw new InputError(declared.join(",") === "y,x"
+                    ? "This task writes \\(T(x, y)\\), with \\(x\\) first and \\(y\\) second; your formula starts with T(y, x), which names the coordinates the other way round. Write it as T(x, y) = ( … , … )."
+                    : "Write the formula with the two variables \\(x\\) and \\(y\\), in this order, as in T(x, y) = ( … , … ).");
+            }
             const T = parseTransformation(val.formula);
             if (T.vars.some((x) => x !== "x" && x !== "y")) throw new InputError("Write the formula with the variables \\(x\\) and \\(y\\), as in T(x, y) = ( … , … ).");
             if (T.entries !== 2) throw new InputError(`\\(T\\) goes from \\(\\R^2\\) to \\(\\R^2\\), so its formula has two entries, as in T(x, y) = ( … , … ); yours has ${T.entries}.`);
@@ -444,9 +467,9 @@ export const CONSTRUCT = {
                 checks: [
                     charText("A", cA),
                     charText("B", cB),
-                    cond(both && a2 !== b2, `One is diagonalizable and the other is not: the eigenspace for \\(\\lambda = 2\\) has dimension ${a2} for \\(A\\) and ${b2} for \\(B\\).`,
-                        both ? `The eigenspace for \\(\\lambda = 2\\) has dimension ${a2} for \\(A\\) and ${b2} for \\(B\\): ${a2 === 2 ? "both matrices are diagonalizable" : "neither matrix is diagonalizable"}. The task asks for one of each.`
-                            : "One diagonalizable and the other not: this is read from the eigenspaces for \\(\\lambda = 2\\), once both matrices have the characteristic polynomial asked for."),
+                    !both ? notChecked("One diagonalizable and the other not: this is read from the eigenspaces for \\(\\lambda = 2\\), once both matrices have the characteristic polynomial asked for.")
+                        : cond(a2 !== b2, `One is diagonalizable and the other is not: the eigenspace for \\(\\lambda = 2\\) has dimension ${a2} for \\(A\\) and ${b2} for \\(B\\).`,
+                            `The eigenspace for \\(\\lambda = 2\\) has dimension ${a2} for \\(A\\) and ${b2} for \\(B\\): ${a2 === 2 ? "both matrices are diagonalizable" : "neither matrix is diagonalizable"}. The task asks for one of each.`),
                 ],
             };
         },
@@ -515,15 +538,105 @@ export const CONSTRUCT = {
             for (const k of [0, 1, 2]) for (const j of [0, 1, 2]) for (const i of [0, 1, 2]) if (reach[j][k] && reach[k][i]) reach[j][i] = true;
             const missing = [];
             for (const j of [0, 1, 2]) for (const i of [0, 1, 2]) if (!reach[j][i]) missing.push(`from page ${j + 1} to page ${i + 1}`);
-            const H = L.map((row) => row.map((x, j) => (out[j] ? x.div(out[j]) : ZERO)));
+            // The PageRank matrix T = ½H + ⅙B is computed only for a network the
+            // task allows.  With a dangling page a column of H is zero and T is
+            // not a stochastic matrix, so T(⅓, ⅓, ⅓) would not be a probability
+            // vector, and a verdict on it would mislead.
+            const allowed = !dangling.length && !missing.length;
+            const H = allowed ? L.map((row) => row.map((x, j) => x.div(out[j]))) : null;
             const third = new Q(1n, 3n), u = [third, third, third];
-            const Tu = mulVec(H, u).map((x) => x.div(2).add(new Q(1n, 6n)));   // ½Hu + ⅙B u, and B u = (1, 1, 1)
+            const Tu = allowed ? mulVec(H, u).map((x) => x.div(2).add(new Q(1n, 6n))) : null;   // ½Hu + ⅙B u, and B u = (1, 1, 1)
             return {
                 checks: [
                     cond(!dangling.length, "Every page links to at least one other page.", `Page${dangling.length > 1 ? "s" : ""} ${words(dangling.map((j) => j + 1))} ${dangling.length > 1 ? "have" : "has"} no link: a dangling page.`),
                     cond(!missing.length, "There is a path of links from every page to every other page.", `There is no path of links ${missing[0]}.`),
-                    cond(!eqV(Tu, u), `For your network \\(H = ${tm(H)}\\) and \\(T\\,(\\tfrac13, \\tfrac13, \\tfrac13) = ${tv(Tu)}\\): the uniform vector is not a steady state.`,
+                    !allowed ? notChecked(`Whether the uniform vector is a steady state: not computed, because this is not a network the task allows${dangling.length ? " (with a dangling page a column of \\(H\\) is \\(\\vec{0}\\), and \\(T = \\tfrac12 H + \\tfrac16 B\\) is not a stochastic matrix)" : ""}. It is computed once the conditions above hold.`)
+                    : cond(!eqV(Tu, u), `For your network \\(H = ${tm(H)}\\) and \\(T\\,(\\tfrac13, \\tfrac13, \\tfrac13) = ${tv(Tu)}\\): the uniform vector is not a steady state.`,
                         `For your network \\(H = ${tm(H)}\\) and \\(T\\,(\\tfrac13, \\tfrac13, \\tfrac13) = (\\tfrac13, \\tfrac13, \\tfrac13)\\): here the uniform vector is a steady state.`),
+                ],
+            };
+        },
+    },
+
+    // ------------------------------------------------- Construct an example
+    // Chapter 1: a consistent system of three equations in four unknowns
+    // with exactly two free variables and no two proportional equations.
+    "ex1-two-free": {
+        fields: [matrixField("aug", "The augmented matrix of your three equations", 3, 5, { bar: true, help: "One row for each equation: its four coefficients, then its constant after the bar <kbd>|</kbd>, or use the matrix editor." })],
+        check(v) {
+            const M = readMatrix(v.aug, "The augmented matrix", 3, 5, { bar: true });
+            const A = M.map((r) => r.slice(0, 4)), b = col(M, 4);
+            const pairs = [[0, 1], [0, 2], [1, 2]].filter(([i, j]) => rank([A[i], A[j]]) < 2);
+            const sol = solve(A, b);
+            const pivots = rank(A), free = 4 - pivots;
+            const facts = [];
+            if (sol.consistent && pivots === 2) facts.push(`The solutions of your system: \\((x_1, x_2, x_3, x_4) = ${tv(sol.particular)} + s\\,${tv(sol.basis[0])} + t\\,${tv(sol.basis[1])}\\), one for each pair of real numbers \\(s\\), \\(t\\).`);
+            return {
+                checks: [
+                    cond(!pairs.length, "No two coefficient rows are proportional.", `The coefficient rows of equations ${words(pairs.map(([i, j]) => `${i + 1} and ${j + 1}`))} are proportional (one is a multiple of the other, or is all zeros).`),
+                    cond(sol.consistent, "The system is consistent.", "The system has no solution: row reduction gives a row \\(\\left[\\begin{array}{cccc|c} 0 & 0 & 0 & 0 & d \\end{array}\\right]\\) with \\(d \\neq 0\\)."),
+                    cond(pivots === 2, "The coefficient matrix has two pivots, so exactly two of the four variables are free.",
+                        `The coefficient matrix has ${plural(pivots, "pivot")}, so ${free === 1 ? "one variable is" : `${free} variables are`} free, not two.`),
+                ],
+                facts,
+            };
+        },
+    },
+    // Chapter 5: a 4 × 4 matrix of rank 2 with A² = 0 (then Col A = Nul A).
+    "ex5-square-zero": {
+        fields: [matrixField("a", "The matrix \\(A\\)", 4, 4)],
+        check(v) {
+            const A = readMatrix(v.a, "The matrix \\(A\\)", 4, 4);
+            const reduced = rref(A), r = reduced.rank, AA = mulMat(A, A);
+            const facts = [];
+            if (r === 2 && zeroM(AA)) {
+                facts.push(`For your matrix, \\(\\operatorname{Col} A = \\operatorname{Span}\\{${reduced.pivots.map((j) => tv(col(A, j))).join(", ")}\\}\\) (its pivot columns) and \\(\\operatorname{Nul} A = \\operatorname{Span}\\{${solve(A, null).basis.map(tv).join(", ")}\\}\\): two descriptions of the same plane in \\(\\R^4\\).`);
+            }
+            return {
+                checks: [
+                    cond(r === 2, "\\(A\\) has rank 2.", `\\(\\operatorname{rank} A = ${r}\\); the task asks for rank 2.`),
+                    cond(zeroM(AA), "\\(A^2 = 0\\).", `\\(A^2 = ${tm(AA)}\\), which is not the zero matrix.`),
+                ],
+                facts,
+            };
+        },
+    },
+    // Chapter 8: a 3 × 3 integer matrix with eigenvalues 1, 2, 3, neither
+    // upper nor lower triangular, with (1, 1, 1) an eigenvector for 2.  The
+    // eigenvalues are checked exactly, on the characteristic polynomial.
+    "ex8-eigen-design": {
+        fields: [matrixField("a", "The matrix \\(A\\)", 3, 3)],
+        check(v) {
+            const A = readMatrix(v.a, "The matrix \\(A\\)", 3, 3);
+            const target = [Q.of(-6), Q.of(11), Q.of(-6), ONE];   // (λ - 1)(λ - 2)(λ - 3) = λ³ - 6λ² + 11λ - 6
+            const c = characteristic3(A);
+            const below = [[1, 0], [2, 0], [2, 1]].some(([i, j]) => !A[i][j].isZero()), above = [[0, 1], [0, 2], [1, 2]].some(([i, j]) => !A[i][j].isZero());
+            const ones = [ONE, ONE, ONE], image = mulVec(A, ones), two = Q.of(2);
+            return {
+                checks: [
+                    cond(eqV(c, target), "The characteristic polynomial of \\(A\\) is \\((\\lambda - 1)(\\lambda - 2)(\\lambda - 3)\\): its eigenvalues are 1, 2 and 3.",
+                        `The characteristic polynomial of \\(A\\) is \\(${texPoly(c, "\\lambda", true)}\\), not \\((\\lambda - 1)(\\lambda - 2)(\\lambda - 3) = \\lambda^3 - 6\\lambda^2 + 11\\lambda - 6\\).`),
+                    cond(below && above, "\\(A\\) is neither upper nor lower triangular: it has a nonzero entry above the diagonal and one below it.",
+                        !below && !above ? "\\(A\\) is diagonal: every entry off the diagonal is 0." : !below ? "\\(A\\) is upper triangular: every entry below the diagonal is 0." : "\\(A\\) is lower triangular: every entry above the diagonal is 0."),
+                    cond(eqV(image, [two, two, two]), "\\(A\\,(1, 1, 1) = (2, 2, 2) = 2\\,(1, 1, 1)\\): every row of \\(A\\) adds up to 2.", `\\(A\\,(1, 1, 1) = ${tv(image)}\\), not \\(2\\,(1, 1, 1) = (2, 2, 2)\\).`),
+                ],
+            };
+        },
+    },
+    // Chapter 10: a 3 × 3 symmetric matrix of rank 2 with P² = P and
+    // P(1, 1, 1) = 0: the orthogonal projection onto the plane orthogonal
+    // to (1, 1, 1).  (There is only one; it is still checked by conditions.)
+    "ex10-plane-projection": {
+        fields: [matrixField("p", "The matrix \\(P\\)", 3, 3, { help: "Fractions like <kbd>3/4</kbd> are fine. " + MATRIX })],
+        check(v) {
+            const P = readMatrix(v.p, "The matrix \\(P\\)", 3, 3, { integer: false });
+            const PP = mulMat(P, P), r = rank(P), image = mulVec(P, [ONE, ONE, ONE]);
+            return {
+                checks: [
+                    cond(eqM(PP, P), "\\(P^2 = P\\).", `\\(P^2 = ${tm(PP)}\\), which is not \\(P\\).`),
+                    cond(eqM(P, transpose(P)), "\\(P^T = P\\): \\(P\\) is symmetric.", "\\(P\\) is not symmetric: it is not equal to its transpose."),
+                    cond(r === 2, "\\(P\\) has rank 2: \\(\\operatorname{Col} P\\) is a plane.", `\\(\\operatorname{rank} P = ${r}\\); the task asks for rank 2.`),
+                    cond(zeroV(image), "\\(P\\,(1, 1, 1) = \\vec{0}\\).", `\\(P\\,(1, 1, 1) = ${tv(image)}\\), not \\(\\vec{0}\\).`),
                 ],
             };
         },
@@ -578,8 +691,13 @@ export const CONSTRUCT = {
     },
 };
 
-// The verdict on a construction: { ok, checks, facts }.  Throws an
-// InputError when something typed cannot be read (never a verdict).
+// The kind of a task, from its id: a claim to refute, or an example to build.
+export const kindOf = (id) => (String(id).startsWith("ex") ? "example" : "counterexample");
+
+// The verdict on a construction: { ok, checks, facts }.  Each check is
+// { ok, text }, with pending: true (and ok: false) for one that was not
+// evaluated.  Throws an InputError when something typed cannot be read
+// (never a verdict).
 export function checkConstruction(id, values) {
     const task = CONSTRUCT[id];
     if (!task) throw new Error(`no construction ${id}`);
