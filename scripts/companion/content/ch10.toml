@@ -631,7 +631,7 @@ items = [
   { id = "def-dot-product-rn", text = '''the dot product gives lengths and right angles;''' },
   { id = "thm-col-perp-nul-transpose", text = '''\((\operatorname{Col} A)^\perp = \operatorname{Nul} A^T\);''' },
   { id = "thm-orthogonal-decomposition", text = '''every \(\vec{b}\) splits into a part in \(W\) and a part orthogonal to it;''' },
-  { id = "thm-least-squares-independent", text = '''the closest solution of an inconsistent system solves the normal equations.''' },
+  { id = "thm-least-squares-independent", text = '''a least-squares solution minimizes \(\| A\vec{x} - \vec{b} \|\) and solves the normal equations; there is exactly one when the columns of \(A\) are independent.''' },
 ]
 
 # ---------------------------------------------------------- applications
@@ -645,7 +645,7 @@ refs = ["eg-least-squares-line-four-points", "eg-least-squares-periodic", "def-n
 [[application]]
 id = "app10-numerics"
 title = '''Stable computation'''
-text = '''Orthogonal matrices never stretch vectors, so in exact arithmetic they keep the size of any error already in the data, and computed with rounding they add only small new errors. That is why software solves least-squares problems, and finds eigenvalues, with \(QR\) factorizations rather than with row reduction or the normal equations, which can magnify errors when the columns are nearly dependent (Remark 10.94).'''
+text = '''Orthogonal matrices never stretch vectors, so in exact arithmetic they keep the size of any error already in the data, and carefully implemented \(QR\) methods introduce only small rounding errors of their own. That is why software usually solves least-squares problems, and finds eigenvalues, with \(QR\) factorizations rather than with row reduction or the normal equations, which can magnify errors when the columns are nearly dependent (Remark 10.94).'''
 refs = ["thm-qr-factorization", "rem-why-qr"]
 
 [[application]]

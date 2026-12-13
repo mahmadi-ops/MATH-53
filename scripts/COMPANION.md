@@ -357,7 +357,13 @@ chains' regularity and probability vectors, the zero residual of the
 projection activity, hints that gave the answer away), checks each new
 numerical claim with exact fractions (the heights of the two images in the
 order activity, the counterexamples), and checks that no choice or
-feedback refers to a choice's position. `engine-test.js` checks, for every
+feedback refers to a choice's position. For the questions corrected after
+the follow-up report (q8-powers, q3-reflect-twice, q3-rotation-matrix,
+q7-inverse, q5-col-basis), whose stems now say "for every", it checks with
+exact fractions that the right choice holds in every random case tried and
+that each other choice fails in at least one, so that no other choice is a
+second right answer in disguise, and that the special cases the feedback
+names are true. `engine-test.js` checks, for every
 question in the content, that shuffled choices keep their text, feedback
 and rightness. The build runs all three: `engine-test.js`, `independent-test.js`
 and `content-test.py`.

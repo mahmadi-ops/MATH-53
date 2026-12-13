@@ -309,13 +309,13 @@ review = ["alg-change-of-basis", "eg-change-of-basis-three-ways"]
 id = "q7-inverse"
 topic = "change-of-basis"
 level = 1
-question = '''\(\left(P_{\mathcal{B}_2 \leftarrow \mathcal{B}_1}\right)^{-1}\) is'''
-choices = ['''\(P_{\mathcal{B}_1 \leftarrow \mathcal{B}_2}\)''', '''\(P_{\mathcal{B}_2 \leftarrow \mathcal{B}_1}^T\)''', '''\(P_{\mathcal{B}_2 \leftarrow \mathcal{B}_1}\)''', '''not always defined''']
+question = '''For any two bases \(\mathcal{B}_1\) and \(\mathcal{B}_2\) of the same space, which is always true?'''
+choices = ['''\(\left(P_{\mathcal{B}_2 \leftarrow \mathcal{B}_1}\right)^{-1} = P_{\mathcal{B}_1 \leftarrow \mathcal{B}_2}\)''', '''\(\left(P_{\mathcal{B}_2 \leftarrow \mathcal{B}_1}\right)^{-1} = P_{\mathcal{B}_2 \leftarrow \mathcal{B}_1}^T\)''', '''\(\left(P_{\mathcal{B}_2 \leftarrow \mathcal{B}_1}\right)^{-1} = P_{\mathcal{B}_2 \leftarrow \mathcal{B}_1}\)''', '''\(P_{\mathcal{B}_2 \leftarrow \mathcal{B}_1}\) may have no inverse''']
 answer = 0
 feedback = [
 '''Right: converting back undoes converting there (Theorem 7.32).''',
 '''Not quite: the transpose is the inverse exactly when \(P\) is an orthogonal matrix (Definition 10.73), which two orthonormal bases guarantee; for most changes of basis it is not.''',
-'''Not quite: that needs \(P^2 = I\), which is not true for every change of basis.''',
+'''Not quite: that needs \(P^2 = I\), as when the two bases are the same, and it is not true for every pair of bases.''',
 '''Not quite: change of basis matrices are always invertible.''',
 ]
 review = ["thm-change-of-basis-inverse"]
@@ -443,8 +443,8 @@ needs = [
 
 [[relation]]
 kind = "leads-to"
-title = '''From any finite-dimensional vector space to \(\R^n\)'''
-statement = '''Why everything learned in \(\R^n\) works in other finite-dimensional vector spaces:'''
+title = '''From any finite-dimensional real vector space to \(\R^n\)'''
+statement = '''Why everything learned in \(\R^n\) works in other finite-dimensional real vector spaces:'''
 items = [
   { id = "thm-coordinates-unique", text = '''a basis of \(n\) vectors, in a fixed order, gives each vector unique coordinates in \(\R^n\);''' },
   { id = "def-coordinate-vector", text = '''the coordinate mapping is linear, one-to-one and onto;''' },

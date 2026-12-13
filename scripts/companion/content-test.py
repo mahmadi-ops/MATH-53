@@ -107,7 +107,7 @@ ok("only interchanges" not in item(6, "mc6-replacement")["truth"] and "only scal
 ok("rank" in item(6, "app6-orientation")["text"], "app6-orientation: loss of rank")
 fb = text(item(7, "q7-inverse")["feedback"])
 ok("only for orthonormal bases" not in fb and "same coordinates" not in fb and "orthogonal matrix" in fb and "P^2 = I" in fb, "q7-inverse: the two false explanations corrected")
-ok("finite-dimensional" in item(7, "finite-dimensional vector space to")["title"], "relation: finite-dimensional vector spaces")
+ok("finite-dimensional real" in item(7, "finite-dimensional real vector space to")["title"], "relation: finite-dimensional real vector spaces")
 ok("finite-dimensional" in item(7, "mc7-same-dimension")["claim"], "mc7-same-dimension: finite-dimensional")
 ok("nonzero" in item(8, "eg-eigenvector-check")["hints"][0], "eg-eigenvector-check: an eigenvector is nonzero")
 ok("in general" in item(8, "mc8-row-reduce")["truth"], "mc8-row-reduce: not in general")
@@ -193,6 +193,211 @@ ok(all(det2([[A[0][0] - l, A[0][1]], [A[1][0], A[1][1] - l]]) == 0 for l in (1, 
 # eg-owls: a' = a/2 + j/4, j' = 2a has eigenvalues 1 and -1/2.
 O = mat([[Fr(1, 2), Fr(1, 4)], [2, 0]])
 ok(all(det2([[O[0][0] - l, O[0][1]], [O[1][0], O[1][1] - l]]) == 0 for l in (1, Fr(-1, 2))), "eg-owls: eigenvalues 1 and -1/2")
+
+# ---------------------------------------------------------------------------
+# The follow-up report (December 12, 2026): the wording of each correction,
+# and, for each question that asks for a formula, that the right choice holds
+# for every case tried and every other choice fails for at least one (so no
+# other choice is a hidden second right answer), with exact fractions.
+
+import random
+
+rnd = random.Random(53)
+
+q = item(9, "q9-growth")
+ok(r"2 \times 2" in q["question"] and "two independent eigenvectors" in q["feedback"][q["answer"]], "q9-growth: a 2 x 2 matrix, so two eigenvectors")
+ok("real vector space" in item(7, "real vector space to")["title"], "Chapter 7 relation: real vector spaces")
+q = item(5, "q5-col-basis")
+ok("For every matrix" in q["question"] and "only when the columns" in q["feedback"][3] and "special cases" in q["feedback"][0], "q5-col-basis: for every matrix; the special cases named")
+q = item(8, "q8-powers")
+ok("every such" in q["question"] and "need not be equal" in q["feedback"][2] and "diagonal" in q["feedback"][0], "q8-powers: for every P; similar, not necessarily equal")
+q = item(3, "q3-reflect-twice")
+ok("For every vector" in q["question"] and "half turn" in q["feedback"][1] and "on the mirror" in q["feedback"][3], "q3-reflect-twice: for every x")
+ok("For every angle" in item(3, "q3-rotation-matrix")["question"], "q3-rotation-matrix: for every angle")
+ok("inconsistent, it is empty" in item(2, "mc2-solution-set-subspace")["truth"], "mc2-solution-set-subspace: the inconsistent case")
+last = item(10, "From the dot product to least squares")["items"][-1]["text"]
+ok("closest solution" not in last and "minimizes" in last and "exactly one when the columns" in last, "Chapter 10 relation: least-squares solutions minimize the distance")
+q = item(7, "q7-inverse")
+ok("always true" in q["question"] and "the same" in q["feedback"][2], "q7-inverse: which identity always holds")
+ok("only small new errors" not in item(10, "app10-numerics")["text"] and "carefully implemented" in item(10, "app10-numerics")["text"], "app10-numerics: errors depend on the method")
+
+
+def inv(A):
+    n = len(A)
+    M = [list(r) + [Fr(int(i == j)) for j in range(n)] for i, r in enumerate(A)]
+    for c in range(n):
+        p = next(i for i in range(c, n) if M[i][c] != 0)
+        M[c], M[p] = M[p], M[c]
+        M[c] = [x / M[c][c] for x in M[c]]
+        for i in range(n):
+            if i != c and M[i][c] != 0:
+                f = M[i][c]
+                M[i] = [x - f * y for x, y in zip(M[i], M[c])]
+    return [r[n:] for r in M]
+
+
+def power(A, k):
+    out = [[Fr(int(i == j)) for j in range(len(A))] for i in range(len(A))]
+    for _ in range(k):
+        out = mul(out, A)
+    return out
+
+
+def tr(A):
+    return [list(r) for r in zip(*A)]
+
+
+def rank(A):
+    M = [list(r) for r in A]
+    r = 0
+    for c in range(len(M[0]) if M else 0):
+        p = next((i for i in range(r, len(M)) if M[i][c] != 0), None)
+        if p is None:
+            continue
+        M[r], M[p] = M[p], M[r]
+        for i in range(len(M)):
+            if i != r and M[i][c] != 0:
+                f = M[i][c] / M[r][c]
+                M[i] = [x - f * y for x, y in zip(M[i], M[r])]
+        r += 1
+    return r
+
+
+def rref(A):
+    M = [list(r) for r in A]
+    r, piv = 0, []
+    for c in range(len(M[0])):
+        p = next((i for i in range(r, len(M)) if M[i][c] != 0), None)
+        if p is None:
+            continue
+        M[r], M[p] = M[p], M[r]
+        M[r] = [x / M[r][c] for x in M[r]]
+        for i in range(len(M)):
+            if i != r and M[i][c] != 0:
+                f = M[i][c]
+                M[i] = [x - f * y for x, y in zip(M[i], M[r])]
+        piv.append(c)
+        r += 1
+    return M, piv
+
+
+def rand_matrix(m, n, lo=-3, hi=3):
+    return [[Fr(rnd.randint(lo, hi)) for _ in range(n)] for _ in range(m)]
+
+
+def rand_invertible(n):
+    while True:
+        P = rand_matrix(n, n)
+        if rank(P) == n:
+            return P
+
+
+def holds_and_fails(name, cases, right, wrong):
+    """right(case) must be True for every case; each wrong[k](case) False for some case."""
+    ok(all(right(c) for c in cases), f"{name}: the right choice holds in every case")
+    for label, w in wrong.items():
+        ok(any(not w(c) for c in cases), f"{name}: '{label}' fails in some case")
+
+
+# q8-powers: A = P D P^-1; the right formula for every P and D; the others fail for some.
+cases = []
+for _ in range(40):
+    n = rnd.choice([2, 3])
+    P = rand_invertible(n)
+    D = [[Fr(rnd.randint(-3, 3)) if i == j else Fr(0) for j in range(n)] for i in range(n)]
+    cases.append((P, D, mul(mul(P, D), inv(P))))
+A5 = lambda c: power(c[2], 5)
+holds_and_fails("q8-powers", cases, lambda c: A5(c) == mul(mul(c[0], power(c[1], 5)), inv(c[0])), {
+    "P^5 D^5 P^-5": lambda c: A5(c) == mul(mul(power(c[0], 5), power(c[1], 5)), power(inv(c[0]), 5)),
+    "D^5": lambda c: A5(c) == power(c[1], 5),
+    "5 P D P^-1": lambda c: A5(c) == [[5 * x for x in r] for r in c[2]],
+})
+# The special cases the feedback names: P = I gives A^5 = D^5; a diagonal P gives P^5 D^5 P^-5 = A^5.
+D = mat([[2, 0], [0, -1]])
+I2 = mat([[1, 0], [0, 1]])
+ok(power(mul(mul(I2, D), inv(I2)), 5) == power(D, 5), "q8-powers: with P = I, A^5 = D^5")
+Pd = mat([[3, 0], [0, -2]])
+A = mul(mul(Pd, D), inv(Pd))
+ok(power(A, 5) == mul(mul(power(Pd, 5), power(D, 5)), power(inv(Pd), 5)), "q8-powers: with a diagonal P, P^5 D^5 P^-5 = A^5")
+
+# q3-reflect-twice: Q, the reflection in the line spanned by (a, b): Q = (1/(a^2+b^2)) [a^2-b^2 2ab; 2ab b^2-a^2].
+cases = []
+for _ in range(40):
+    a, b = rnd.randint(-4, 4), rnd.randint(-4, 4)
+    if a == b == 0:
+        continue
+    s2 = Fr(a * a + b * b)
+    Qm = [[(a * a - b * b) / s2, 2 * a * b / s2], [2 * a * b / s2, (b * b - a * a) / s2]]
+    x = [Fr(rnd.randint(-3, 3)), Fr(rnd.randint(-3, 3))]
+    cases.append((Qm, x, (a, b)))
+app = lambda M, v: [M[0][0] * v[0] + M[0][1] * v[1], M[1][0] * v[0] + M[1][1] * v[1]]
+holds_and_fails("q3-reflect-twice", cases, lambda c: app(c[0], app(c[0], c[1])) == c[1], {
+    "-x": lambda c: app(c[0], app(c[0], c[1])) == [-v for v in c[1]],
+    "0": lambda c: app(c[0], app(c[0], c[1])) == [0, 0],
+    "Q(x)": lambda c: app(c[0], app(c[0], c[1])) == app(c[0], c[1]),
+})
+Qm, _, (a, b) = cases[0]
+ok(app(Qm, [Fr(a), Fr(b)]) == [a, b], "q3-reflect-twice: Q(x) = x for x on the mirror (so 'Q(x)' agrees there)")
+
+# q3-rotation-matrix: exact angles with rational cosine and sine (Pythagorean triples), and 0 and pi.
+angles = [(Fr(1), Fr(0)), (Fr(-1), Fr(0))] + [(Fr(p, h) * sx, Fr(q, h) * sy) for p, q, h in [(3, 4, 5), (5, 12, 13), (8, 15, 17), (4, 3, 5)] for sx in (1, -1) for sy in (1, -1)]
+rot = [lambda c, s: [[c, -s], [s, c]], lambda c, s: [[c, s], [-s, c]], lambda c, s: [[s, c], [c, -s]], lambda c, s: [[c, -s], [-s, c]]]
+# The rotation through theta sends e1 to (cos, sin) and e2 to (-sin, cos), and keeps lengths and the orientation.
+is_rotation = lambda M, c, s: [M[0][0], M[1][0]] == [c, s] and [M[0][1], M[1][1]] == [-s, c]
+cases = angles
+holds_and_fails("q3-rotation-matrix", cases, lambda a: is_rotation(rot[0](*a), *a), {
+    "transpose": lambda a: is_rotation(rot[1](*a), *a),
+    "sin and cos swapped": lambda a: is_rotation(rot[2](*a), *a),
+    "a sign wrong": lambda a: is_rotation(rot[3](*a), *a),
+})
+ok(rot[0](Fr(1), Fr(0)) == rot[1](Fr(1), Fr(0)) == rot[3](Fr(1), Fr(0)) and rot[0](Fr(-1), Fr(0)) == rot[1](Fr(-1), Fr(0)) == rot[3](Fr(-1), Fr(0)),
+   "q3-rotation-matrix: at 0 and pi three of the choices agree (so 'for every angle' is needed)")
+
+# q7-inverse: P_{B2<-B1} = B2^-1 B1 for bases of R^2 or R^3 (the columns of B1, B2).
+cases = []
+for _ in range(40):
+    n = rnd.choice([2, 3])
+    B1, B2 = rand_invertible(n), rand_invertible(n)
+    cases.append((B1, B2, mul(inv(B2), B1)))
+holds_and_fails("q7-inverse", cases, lambda c: inv(c[2]) == mul(inv(c[0]), c[1]), {
+    "the transpose": lambda c: inv(c[2]) == tr(c[2]),
+    "P itself": lambda c: inv(c[2]) == c[2],
+})
+B = rand_invertible(2)
+ok(mul(inv(B), B) == inv(mul(inv(B), B)), "q7-inverse: with the same basis twice, P = I is its own inverse")
+
+# q5-col-basis: for every A, the columns of A at the pivot positions of R are a basis of Col A;
+# the columns of R, or all the columns of A, are not always.
+cases = []
+for _ in range(40):
+    m, n = rnd.choice([(3, 4), (3, 3), (2, 3), (3, 2)])
+    k = rnd.randint(1, min(m, n))
+    A = mul(rand_matrix(m, k, -2, 2), rand_matrix(k, n, -2, 2))
+    if rank(A) == 0:
+        continue
+    R, piv = rref(A)
+    cases.append((A, R, piv))
+col = lambda M, j: [r[j] for r in M]
+in_col = lambda A, v: rank(A) == rank([r + [x] for r, x in zip(A, v)])
+is_basis = lambda A, vs: len(vs) == rank(A) and rank(tr(vs)) == len(vs) and all(len(v) == len(A) and in_col(A, v) for v in vs)
+holds_and_fails("q5-col-basis", cases, lambda c: is_basis(c[0], [col(c[0], j) for j in c[2]]), {
+    "pivot columns of R": lambda c: is_basis(c[0], [col(c[1], j) for j in c[2]]),
+    "all the columns of A": lambda c: is_basis(c[0], [col(c[0], j) for j in range(len(c[0][0]))]),
+})
+A = mat([[2, 1], [1, 1]])
+R, piv = rref(A)
+ok(is_basis(A, [col(R, j) for j in piv]) and is_basis(A, [col(A, j) for j in range(2)]), "q5-col-basis: for an invertible A both special cases do give a basis")
+
+# q9-growth: a 2 x 2 matrix with eigenvalues 0.9 and -0.3 has two independent eigenvectors, and x_k -> 0.
+for _ in range(10):
+    P = rand_invertible(2)
+    D = mat([[Fr(9, 10), 0], [0, Fr(-3, 10)]])
+    A = mul(mul(P, D), inv(P))
+    vs = [col(P, 0), col(P, 1)]
+    ok(all(mul(A, [[x] for x in v]) == [[lam * x] for x in v] for v, lam in zip(vs, (Fr(9, 10), Fr(-3, 10)))) and rank(tr(vs)) == 2,
+       "q9-growth: two independent eigenvectors")
+    x = [[Fr(rnd.randint(-5, 5))], [Fr(rnd.randint(-5, 5))]]
+    ok(all(abs(float(v[0])) < 1e-6 for v in mul(power(A, 200), x)), "q9-growth: x_k tends to 0")
 
 print(f"content: {passed} passed, {failed} failed")
 sys.exit(1 if failed else 0)
