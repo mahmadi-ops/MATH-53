@@ -289,7 +289,10 @@ iframe.explorer { display: block; width: 100%; height: 520px; border: 1px solid 
 .tabs { border: 0; padding: 0; margin: 0 0 8px; display: flex; gap: 14px; flex-wrap: wrap; }
 .tabs label { display: inline-flex; gap: 6px; align-items: center; font-weight: 700; }
 .question { border: 1px solid var(--line); border-radius: 6px; padding: 8px 12px; margin: 8px 0; }
-.question legend { font-weight: 700; padding: 0 4px; }
+/* The question sits inside its box (a tall question, with a matrix in it,
+   would otherwise be cut through by the box's top border). */
+.question legend { font-weight: 700; padding: 0; float: left; width: 100%; margin: 2px 0 8px; }
+.question legend + * { clear: both; }
 .choice { display: flex; gap: 8px; align-items: baseline; padding: 6px 4px; border-radius: 4px; cursor: pointer; }
 .choice:hover { background: var(--olive-bg); }
 .choice.correct { background: var(--olive-bg); outline: 2px solid var(--olive); }
@@ -310,6 +313,7 @@ iframe.explorer { display: block; width: 100%; height: 520px; border: 1px solid 
 .prompt h3 { margin: 0 0 4px; font-size: 1em; }
 .prompt p { margin: 0; overflow-x: auto; }
 .solution { margin-top: 8px; padding: 6px 10px; border: 1px dashed var(--line); border-radius: 6px; }
+.hint-text { margin: 6px 0 2px; padding: 6px 10px; border-left: 4px solid var(--mustard); background: var(--olive-bg); border-radius: 4px; }
 .solution h3 { margin: 0 0 4px; font-size: 1em; }
 .small-link { font-size: 0.9em; }
 

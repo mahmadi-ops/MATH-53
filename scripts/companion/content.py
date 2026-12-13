@@ -188,6 +188,9 @@ def load(chapters, units, warn):
                 warn(f"{name} quiz {q.get('id')}: choices, feedback, answer or topic do not fit; left out")
                 continue
             q = dict(q)
+            if "hint" in q and not (isinstance(q["hint"], str) and q["hint"].strip()):
+                warn(f"{name} quiz {q['id']}: the hint is not a nonempty string; left out")
+                q.pop("hint")
             q["review"] = [r for r in q.get("review", []) if known(r, f"{name} quiz {q['id']}")]
             q["chapter"] = int(chapter)
             content["quiz"].append(q)

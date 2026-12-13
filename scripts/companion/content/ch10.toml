@@ -712,3 +712,51 @@ feedback = [
 '''Not quite: the projection is \((\vec{b} \cdot \vec{u})\vec{u}\), and \(\vec{b} \cdot \vec{u} = 0\) here.''',
 ]
 review = ["def-orthogonal-projection", "thm-orthogonal-decomposition"]
+
+# ------------------------------------------------- advanced questions
+#
+# Two advanced questions (deductions, counterexamples, connections), from the
+# conceptual challenge bank of December 12, 2026, checked and adapted to the
+# notes. Level 2. The hint is shown on request before answering.
+
+[[quiz]]
+id = "q10-adv-two-minimizers"
+topic = "least-squares"
+level = 2
+question = '''\(A\) is a \(4 \times 3\) matrix of rank 2, \(\vec{b}\) is in \(\R^4\), and \(\vec{x}_1\), \(\vec{x}_2\) are two least-squares solutions of \(A\vec{x} = \vec{b}\). What must be true?'''
+choices = [
+'''\(\vec{x}_1 = \vec{x}_2\)''',
+'''\(\vec{x}_1 - \vec{x}_2\) is in \(\operatorname{Col} A\)''',
+'''\(A\vec{x}_1 = A\vec{x}_2 = \vec{b}\), even if the system is inconsistent''',
+'''\(A\vec{x}_1 = A\vec{x}_2\), and \(\vec{x}_1 - \vec{x}_2\) is in \(\operatorname{Nul} A\)''',
+]
+answer = 3
+hint = '''\(A\vec{x}_1\) and \(A\vec{x}_2\) are both the vector of \(\operatorname{Col} A\) closest to \(\vec{b}\). How many such vectors are there?'''
+feedback = [
+'''Not quite: the rank is 2, so \(\operatorname{Nul} A\) is a line (Theorem 5.37), and adding a nonzero vector of \(\operatorname{Nul} A\) to a least-squares solution gives another one (Remark 10.111).''',
+'''Not quite: \(\vec{x}_1 - \vec{x}_2\) is in \(\R^3\), the input space, while \(\operatorname{Col} A\) lies in \(\R^4\).''',
+'''Not quite: \(A\vec{x}_1 = \vec{b}\) would make \(\vec{x}_1\) a solution, and an inconsistent system has none.''',
+'''Right: \(A\vec{x}_1\) and \(A\vec{x}_2\) are both the orthogonal projection of \(\vec{b}\) onto \(\operatorname{Col} A\), the one vector of \(\operatorname{Col} A\) closest to \(\vec{b}\) (Remark 10.110). So \(A(\vec{x}_1 - \vec{x}_2) = \vec{0}\): two least-squares solutions differ by a vector of \(\operatorname{Nul} A\), a line here.''',
+]
+review = ["rem-closest-point-projection", "rem-least-squares-dependent-columns", "def-least-squares-solution"]
+
+[[quiz]]
+id = "q10-adv-commuting"
+topic = "projections"
+level = 2
+question = '''\(P\) and \(Q\) are the matrices of the orthogonal projections of \(\R^2\) onto lines \(L\) and \(M\) through the origin. When is \(PQ = QP\)?'''
+choices = [
+'''Only when \(L = M\)''',
+'''Exactly when \(L = M\) or \(L\) is perpendicular to \(M\)''',
+'''Always, since both matrices are symmetric''',
+'''Exactly when the lines are different and not perpendicular''',
+]
+answer = 1
+hint = '''Write \(P = \vec{u}\vec{u}^T\) and \(Q = \vec{v}\vec{v}^T\) with unit vectors \(\vec{u}\), \(\vec{v}\) along the lines. When the lines are different, compare the column spaces of \(PQ\) and \(QP\).'''
+feedback = [
+'''Not quite: for perpendicular lines \(PQ = QP = 0\): projecting onto one line and then onto the perpendicular line gives \(\vec{0}\), in either order.''',
+'''Right: with unit vectors \(\vec{u}\), \(\vec{v}\) along \(L\), \(M\), \(P = \vec{u}\vec{u}^T\) and \(Q = \vec{v}\vec{v}^T\) (Theorem 10.66), so \(PQ = (\vec{u} \cdot \vec{v})\vec{u}\vec{v}^T\) and \(QP = (\vec{u} \cdot \vec{v})\vec{v}\vec{u}^T\). Perpendicular lines make both \(0\), and \(L = M\) makes \(P = Q\). Otherwise both are nonzero, with column spaces \(L\) and \(M\), which differ, so \(PQ \neq QP\).''',
+'''Not quite: two symmetric matrices need not commute. \(QP = (PQ)^T\), so \(PQ = QP\) exactly when \(PQ\) is symmetric, which fails for lines that are neither equal nor perpendicular.''',
+'''Not quite: that is exactly when they do not commute: \(PQ\) and \(QP\) are then nonzero, with different column spaces.''',
+]
+review = ["thm-projection-matrix", "def-orthogonal-projection"]

@@ -417,3 +417,51 @@ feedback = [
 '''Not quite: \(3A\) stretches every area by \(3 \times 3 = 9\).''',
 ]
 review = ["thm-det-scalar-multiple", "thm-row-ops-determinant"]
+
+# ------------------------------------------------- advanced questions
+#
+# Two advanced questions (deductions, counterexamples, connections), from the
+# conceptual challenge bank of December 12, 2026, checked and adapted to the
+# notes. Level 2. The hint is shown on request before answering.
+
+[[quiz]]
+id = "q6-adv-square-root"
+topic = "det-rules"
+level = 2
+question = '''Can a \(3 \times 3\) matrix \(A\) with real entries satisfy \(A^2 = -I_3\)?'''
+choices = [
+'''Yes: the quarter turn about the \(z\)-axis does''',
+'''Yes, because \(-I_3\) is invertible''',
+'''No, because it would need \((\det A)^2 = -1\)''',
+'''No, because squaring a matrix makes all its entries nonnegative''',
+]
+answer = 2
+hint = '''Take the determinant of both sides, without trying to find the entries of \(A\).'''
+feedback = [
+'''Not quite: that quarter turn, done twice, is the half turn about the \(z\)-axis, which fixes the vectors on the axis, so it is not \(-I_3\). (In \(\R^2\) the quarter turn does square to \(-I_2\): the obstruction comes from the odd size.)''',
+'''Not quite: being invertible does not give \(-I_3\) a square root with real entries; the determinant rules one out.''',
+'''Right: \(\det(A^2) = (\det A)^2 \ge 0\) (Theorem 6.19), but \(\det(-I_3) = (-1)^3 = -1\) (Theorem 6.14), and no real number squares to \(-1\). The same argument works for every odd size.''',
+'''Not quite: multiplying matrices does not square the entries one by one; the quarter turn \(\begin{bmatrix} 0 & -1 \\ 1 & 0 \end{bmatrix}\) squares to \(-I_2\), which has negative entries.''',
+]
+review = ["thm-det-product", "thm-det-scalar-multiple"]
+
+[[quiz]]
+id = "q6-adv-no-entries"
+topic = "det-rules"
+level = 2
+question = '''\(A\) and \(B\) are \(3 \times 3\) matrices with \(A\) invertible, \(\det A = 2\), \(\det B = -1\) and \(\det(B + I) = 3\). What is \(\det(2ABA^{-1} + 2I)\)?'''
+choices = [
+'''\(6\)''',
+'''\(-8\)''',
+'''\(48\)''',
+'''\(24\)''',
+]
+answer = 3
+hint = '''The determinant of a sum is not the sum of the determinants. Take out the factor 2 first, then write what is left as a product of three matrices.'''
+feedback = [
+'''Not quite: the factor 2 multiplies all three rows, so it contributes \(2^3\), not \(2\) (Theorem 6.14).''',
+'''Not quite: \(\det B\) does not tell you \(\det(B + I)\), which is given as 3; the matrix to look at is \(A(B + I)A^{-1}\).''',
+'''Not quite: \(\det A\) and \(\det(A^{-1}) = 1/\det A\) cancel (Corollary 6.20).''',
+'''Right: \(2ABA^{-1} + 2I = 2(ABA^{-1} + AA^{-1}) = 2A(B + I)A^{-1}\), so its determinant is \(2^3 \det A \det(B + I) \det(A^{-1}) = 8 \cdot 2 \cdot 3 \cdot \tfrac{1}{2} = 24\) (Theorems 6.14 and 6.19, Corollary 6.20).''',
+]
+review = ["thm-det-product", "thm-det-scalar-multiple", "cor-det-inverse"]

@@ -1140,3 +1140,51 @@ intuitive = [
 rigorous = [
   "eg-incomplete-linearity-test", "eg-half-turn-twice",
 ]
+
+# ------------------------------------------------- advanced questions
+#
+# Two advanced questions (deductions, counterexamples, connections), from the
+# conceptual challenge bank of December 12, 2026, checked and adapted to the
+# notes. Level 2. The hint is shown on request before answering.
+
+[[quiz]]
+id = "q3-adv-two-outputs"
+topic = "pivots"
+level = 2
+question = '''\(T : \R^3 \to \R^2\) is linear, and two vectors \(\vec{u}\), \(\vec{v}\) have \(T(\vec{u}) = (1, 2)\) and \(T(\vec{v}) = (2, 1)\). Without knowing \(T\) anywhere else, what can you conclude?'''
+choices = [
+'''\(T\) is onto, but not one-to-one''',
+'''\(T\) is one-to-one, but may not be onto''',
+'''\(T\) is both one-to-one and onto''',
+'''Neither property can be decided''',
+]
+answer = 0
+hint = '''What do the two known outputs span, and why is every vector of that span an output? Separately, compare the sizes of the domain and the codomain.'''
+feedback = [
+'''Right: \((1, 2)\) and \((2, 1)\) are not multiples of each other, so they span \(\R^2\), and every combination \(a(1, 2) + b(2, 1) = T(a\vec{u} + b\vec{v})\) is an output: \(T\) is onto. Its matrix is \(2 \times 3\), with more columns than rows, so \(T\) is not one-to-one (Remark 3.30).''',
+'''Not quite: a linear transformation from \(\R^3\) to \(\R^2\) is never one-to-one: its \(2 \times 3\) matrix has a column without a pivot (Remark 3.30).''',
+'''Not quite: being onto does not make \(T\) one-to-one when its matrix is not square; here the \(2 \times 3\) matrix has a column without a pivot.''',
+'''Not quite: the two outputs already show that \(T\) is onto, and the sizes show that it is not one-to-one.''',
+]
+review = ["rem-wide-never-injective", "eg-neither-injective-nor-surjective"]
+
+[[quiz]]
+id = "q3-adv-not-mirror"
+topic = "reflection"
+level = 2
+question = '''A linear transformation \(T : \R^2 \to \R^2\) has \(T(1, 0) = (1, 0)\) and \(T(1, 1) = (-1, -1)\). Which description is correct?'''
+choices = [
+'''\(T\) is the reflection in the \(x\)-axis, because it fixes that axis''',
+'''\(T(T(\vec{x})) = \vec{x}\) for every \(\vec{x}\), but \(T\) is not a reflection in a line''',
+'''\(T\) is the projection into the \(x\)-axis''',
+'''\(T(T(\vec{x})) = -\vec{x}\) for every \(\vec{x}\): doing \(T\) twice is a half turn''',
+]
+answer = 1
+hint = '''Write \(\vec{e}_2\) as a combination of \((1, 0)\) and \((1, 1)\) to find \(T(\vec{e}_2)\). Then compare lengths, and apply \(T\) twice to \((1, 0)\) and to \((1, 1)\).'''
+feedback = [
+'''Not quite: the reflection in the \(x\)-axis sends \((1, 1)\) to \((1, -1)\), not to \((-1, -1)\). Fixing the mirror is not enough.''',
+'''Right: \(T\) fixes \((1, 0)\) and reverses \((1, 1)\), so \(T\) twice fixes both, and every vector is a combination of these two. But \(T(\vec{e}_2) = T(1, 1) - T(1, 0) = (-2, -1)\), of length \(\sqrt{5}\), while a reflection in a line keeps lengths: it would send \(\vec{e}_2\) to a vector of length 1.''',
+'''Not quite: the projection into the \(x\)-axis sends \((1, 1)\) to \((1, 0)\), not to \((-1, -1)\).''',
+'''Not quite: \(T\) twice fixes \((1, 0)\), while a half turn sends it to \((-1, 0)\).''',
+]
+review = ["eg-mirror-from-pair", "eg-reflection-x-axis"]

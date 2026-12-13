@@ -467,3 +467,51 @@ feedback = [
 '''Not quite. With \(p = 1\) the system always leaves state 1: \(\vec{S}_1 = \begin{bmatrix} 0 \\ 1 \end{bmatrix}\).''',
 ]
 review = ["def-regular-matrix", "eg-not-regular"]
+
+# ------------------------------------------------- advanced questions
+#
+# Two advanced questions (deductions, counterexamples, connections), from the
+# conceptual challenge bank of December 12, 2026, checked and adapted to the
+# notes. Level 2. The hint is shown on request before answering.
+
+[[quiz]]
+id = "q9-adv-absorbing"
+topic = "regular-stochastic"
+level = 2
+question = '''With columns adding up to 1, as in the notes, let \(T = \begin{bmatrix} 1 & 0 & \tfrac{1}{2} \\ 0 & 1 & \tfrac{1}{2} \\ 0 & 0 & 0 \end{bmatrix}\) and \(\vec{S}_{k+1} = T\vec{S}_k\), starting from a probability vector \(\vec{S}_0\). Which statement holds?'''
+choices = [
+'''\(T\) is regular, because every start settles''',
+'''The unique steady state is \((\tfrac{1}{2}, \tfrac{1}{2}, 0)\)''',
+'''After one step every start is at a steady state, but which one depends on the start''',
+'''The chain never reaches a steady state''',
+]
+answer = 2
+hint = '''Compute \(T\vec{S}_0\) for \(\vec{S}_0 = (a, b, c)\), then apply \(T\) once more.'''
+feedback = [
+'''Not quite: every power of \(T\) is \(T\) itself (\(T^2 = T\)), which has zero entries, so \(T\) is not regular (Definition 9.5).''',
+'''Not quite: \((1, 0, 0)\) and \((0, 1, 0)\) are steady states too; without regularity a steady state need not be unique.''',
+'''Right: \(T(a, b, c) = (a + \tfrac{c}{2},\ b + \tfrac{c}{2},\ 0)\), and \(T\) leaves every probability vector with last entry \(0\) where it is, so \(T^2 = T\) and \(\vec{S}_1\) is already a steady state. But it depends on \(\vec{S}_0\): \((1, 0, 0)\) stays at \((1, 0, 0)\), and \((0, 1, 0)\) at \((0, 1, 0)\).''',
+'''Not quite: after one step the probability of the third state has moved into the first two, and the chain stays at \(\vec{S}_1\) from then on.''',
+]
+review = ["def-regular-matrix", "def-stochastic-matrix", "eg-not-regular"]
+
+[[quiz]]
+id = "q9-adv-modes"
+topic = "oscillators"
+level = 2
+question = '''Two identical carts on identical springs satisfy \(\vec{u}\,'' = -\frac{k}{m}A\vec{u}\) with \(A = \begin{bmatrix} 2 & -1 \\ -1 & 2 \end{bmatrix}\), as in Section 9.5. They start at \(\vec{u}(0) = (1, 1)\) with velocity \(\vec{u}\,'(0) = (1, -1)\). Which normal modes are in the motion?'''
+choices = [
+'''Both, with frequencies \(\sqrt{k/m}\) and \(\sqrt{3k/m}\)''',
+'''Only the mode in which the carts move together, because they start at the same place''',
+'''Only the mode in which they move in opposite directions, because their starting velocities are opposite''',
+'''Neither, because the starting position and velocity are perpendicular''',
+]
+answer = 0
+hint = '''Write the starting position and the starting velocity in the eigenvector basis of \(A\). Each mode has two starting conditions.'''
+feedback = [
+'''Right: \((1, 1)\) is an eigenvector for \(\lambda = 1\) (the carts move together) and \((1, -1)\) one for \(\lambda = 3\) (they move in opposite directions). The starting position starts the first mode and the starting velocity the second: \(\vec{u}(t) = \cos(\omega_1 t)(1, 1) + \tfrac{1}{\omega_2}\sin(\omega_2 t)(1, -1)\), with \(\omega_1 = \sqrt{k/m}\) and \(\omega_2 = \sqrt{3k/m}\).''',
+'''Not quite: the starting velocity \((1, -1)\) starts the other mode, even though the carts start at the same place.''',
+'''Not quite: the starting position \((1, 1)\) starts the mode in which the carts move together.''',
+'''Not quite: perpendicular starting data does not stop either mode: each mode is started by its own part of the position or of the velocity.''',
+]
+review = ["eg-coupled-oscillators-release", "rem-oscillators-bigger-picture"]

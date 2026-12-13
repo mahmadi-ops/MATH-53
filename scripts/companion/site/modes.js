@@ -372,7 +372,22 @@ function concept(app, area, payload) {
         }
         const check = el("button", { type: "button", class: "primary" }, "Check");
         const feedback = el("div", { class: "feedback", "aria-live": "polite" });
-        qbox.append(el("p", { class: "topic-line" }, `${topic ? topic.name : ""} · level ${q.level}`), fs, el("div", { class: "actions" }, check), feedback);
+        // An optional hint (the advanced questions have one): shown on
+        // request, under the choices, before the student answers.
+        const actions = el("div", { class: "actions" }, check);
+        if (q.hint) {
+            const hintButton = el("button", { type: "button", class: "small" }, "A hint");
+            hintButton.addEventListener("click", async () => {
+                const p = el("p", { class: "hint-text math", tabindex: "-1" }, el("strong", {}, "Hint. "), q.hint);
+                fs.after(p);
+                hintButton.remove();
+                await app.typeset(p);
+                p.focus();
+                app.say("Hint shown below the choices.");
+            });
+            actions.append(hintButton);
+        }
+        qbox.append(el("p", { class: "topic-line" }, `${topic ? topic.name : ""} · level ${q.level}`), fs, actions, feedback);
         await app.typeset(qbox);
         // The first attempt is what the history and the session score count;
         // a right answer after a wrong first attempt is recorded separately.

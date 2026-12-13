@@ -515,3 +515,51 @@ feedback = [
 '''Not quite. The weights can be any numbers, so \(s\vec{u} + t\vec{w} = (s + 2t)\vec{u}\) is any multiple of \(\vec{u}\): a whole line.''',
 ]
 review = ["def-span", "eg-span-adding-vector"]
+
+# ------------------------------------------------- advanced questions
+#
+# Two advanced questions (deductions, counterexamples, connections), from the
+# conceptual challenge bank of December 12, 2026, checked and adapted to the
+# notes. Level 2. The hint is shown on request before answering.
+
+[[quiz]]
+id = "q2-adv-redundancy"
+topic = "independence"
+level = 2
+question = '''\(\vec{u}, \vec{v}, \vec{w}\) are linearly independent, and \(\vec{a} = \vec{u} + \vec{v}\), \(\vec{b} = \vec{v} + \vec{w}\), \(\vec{c} = \vec{u} - \vec{w}\). Which statement must be true?'''
+choices = [
+'''\(\vec{a}, \vec{b}, \vec{c}\) are linearly independent, because \(\vec{u}, \vec{v}, \vec{w}\) are''',
+'''\(\operatorname{Span}\{\vec{a}, \vec{b}, \vec{c}\} = \operatorname{Span}\{\vec{u}, \vec{v}, \vec{w}\}\)''',
+'''\(\vec{a}, \vec{b}, \vec{c}\) span a plane, and \(\vec{a}\) can be written in infinitely many ways as a combination of them''',
+'''\(\vec{a}, \vec{b}, \vec{c}\) span a line''',
+]
+answer = 2
+hint = '''Compare \(\vec{a} - \vec{b}\) with \(\vec{c}\). Then ask whether \(\vec{a}\) and \(\vec{b}\) alone are independent.'''
+feedback = [
+'''Not quite: \(\vec{a} - \vec{b} - \vec{c} = \vec{0}\), a nontrivial relation. Combinations of independent vectors need not be independent.''',
+'''Not quite: \(\vec{u}, \vec{v}, \vec{w}\) span three independent directions, but \(\vec{a}, \vec{b}, \vec{c}\) only two: \(\vec{c} = \vec{a} - \vec{b}\) adds nothing.''',
+'''Right: \(\vec{c} = \vec{a} - \vec{b}\), and \(\alpha\vec{a} + \beta\vec{b} = \alpha\vec{u} + (\alpha + \beta)\vec{v} + \beta\vec{w} = \vec{0}\) forces \(\alpha = \beta = 0\) (Theorem 2.44). So \(\vec{a}\) and \(\vec{b}\) are independent and span a plane, which contains \(\vec{c}\). Since \(\vec{a} - \vec{b} - \vec{c} = \vec{0}\), adding any multiple of this relation to \(\vec{a} = 1\vec{a} + 0\vec{b} + 0\vec{c}\) gives another way to write \(\vec{a}\).''',
+'''Not quite: \(\vec{a}\) and \(\vec{b}\) are not multiples of each other: \(\alpha\vec{a} + \beta\vec{b} = \vec{0}\) forces \(\alpha = \beta = 0\), because \(\vec{u}, \vec{v}, \vec{w}\) are independent.''',
+]
+review = ["def-linear-independence", "thm-independence-trivial-solution", "def-span"]
+
+[[quiz]]
+id = "q2-adv-two-planes"
+topic = "span"
+level = 2
+question = '''\(\vec{u}, \vec{v}, \vec{w}\) are linearly independent vectors in \(\R^3\). Which vectors lie in both planes \(U = \operatorname{Span}\{\vec{u}, \vec{v}\}\) and \(W = \operatorname{Span}\{\vec{v}, \vec{w}\}\)?'''
+choices = [
+'''Those of \(\operatorname{Span}\{\vec{u}, \vec{w}\}\)''',
+'''Only \(\vec{0}\)''',
+'''Those of \(\operatorname{Span}\{\vec{u}, \vec{v}, \vec{w}\}\), all of \(\R^3\)''',
+'''Those of \(\operatorname{Span}\{\vec{v}\}\), a line''',
+]
+answer = 3
+hint = '''A vector in both planes can be written as \(\alpha\vec{u} + \beta\vec{v}\) and as \(\gamma\vec{v} + \delta\vec{w}\). Set the two equal and use the independence.'''
+feedback = [
+'''Not quite: \(\vec{u}\) is not in \(W\), since \(\vec{u} = \gamma\vec{v} + \delta\vec{w}\) would be a nontrivial relation among \(\vec{u}, \vec{v}, \vec{w}\); in the same way \(\vec{w}\) is not in \(U\).''',
+'''Not quite: \(\vec{v}\) lies in both planes, and it is not \(\vec{0}\).''',
+'''Not quite: \(\vec{u}, \vec{v}, \vec{w}\) span all of \(\R^3\), but the two planes are different (\(\vec{u}\) is in \(U\) and not in \(W\)), so they share less than either of them.''',
+'''Right: if \(\alpha\vec{u} + \beta\vec{v} = \gamma\vec{v} + \delta\vec{w}\), then \(\alpha\vec{u} + (\beta - \gamma)\vec{v} - \delta\vec{w} = \vec{0}\), and independence gives \(\alpha = \delta = 0\) and \(\beta = \gamma\): the vector is a multiple of \(\vec{v}\). And every multiple of \(\vec{v}\) lies in both planes.''',
+]
+review = ["def-span", "thm-independence-trivial-solution"]

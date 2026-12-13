@@ -453,3 +453,51 @@ feedback = [
 '''Not quite. Move \(k\): the two lines are different except for one value of \(k\).''',
 ]
 review = ["def-null-space", "eg-null-space"]
+
+# ------------------------------------------------- advanced questions
+#
+# Two advanced questions (deductions, counterexamples, connections), from the
+# conceptual challenge bank of December 12, 2026, checked and adapted to the
+# notes. Level 2. The hint is shown on request before answering.
+
+[[quiz]]
+id = "q5-adv-col-nul"
+topic = "rank-nullity"
+level = 2
+question = '''\(A\) is a \(6 \times 6\) matrix with \(A^2 = 0\) and \(\operatorname{rank} A = 3\). Which must be true?'''
+choices = [
+'''\(\operatorname{Col} A = \operatorname{Nul} A\)''',
+'''\(\operatorname{Col} A\) and \(\operatorname{Nul} A\) have only \(\vec{0}\) in common''',
+'''\(\dim \operatorname{Nul} A = 6\)''',
+'''\(A\) is invertible, because it has pivots''',
+]
+answer = 0
+hint = '''Take any vector \(\vec{y} = A\vec{x}\) of \(\operatorname{Col} A\): what is \(A\vec{y}\)? Then compare the dimensions of the two subspaces.'''
+feedback = [
+'''Right: every \(\vec{y} = A\vec{x}\) has \(A\vec{y} = A^2\vec{x} = \vec{0}\), so \(\operatorname{Col} A\) lies inside \(\operatorname{Nul} A\). By Theorem 5.37, \(\dim \operatorname{Nul} A = 6 - 3 = 3 = \dim \operatorname{Col} A\). A basis of \(\operatorname{Col} A\) is then 3 independent vectors in \(\operatorname{Nul} A\), which has dimension 3, so they span it too: otherwise \(\operatorname{Nul} A\) would hold 4 independent vectors, more than a basis of 3 (Theorem 5.19).''',
+'''Not quite: every vector of \(\operatorname{Col} A\) is in \(\operatorname{Nul} A\), since \(A(A\vec{x}) = A^2\vec{x} = \vec{0}\): they share a subspace of dimension 3.''',
+'''Not quite: \(\dim \operatorname{Nul} A = 6 - \operatorname{rank} A = 3\) (Theorem 5.37). Dimension 6 would make \(A\) the zero matrix.''',
+'''Not quite: a \(6 \times 6\) matrix is invertible only with 6 pivots; this one has 3.''',
+]
+review = ["thm-rank-nullity", "thm-spanning-vs-independent"]
+
+[[quiz]]
+id = "q5-adv-stacked"
+topic = "nul-ker"
+level = 2
+question = '''\(A\) and \(B\) are \(2 \times 4\) matrices of rank 2, and the only vector in both \(\operatorname{Nul} A\) and \(\operatorname{Nul} B\) is \(\vec{0}\). \(M\) is the \(4 \times 4\) matrix whose first two rows are the rows of \(A\) and whose last two rows are the rows of \(B\). Which is guaranteed?'''
+choices = [
+'''\(\operatorname{rank} M = 2\), because \(A\) and \(B\) each have rank 2''',
+'''\(\operatorname{rank} M = 4\), and \(M\) is invertible''',
+'''\(\operatorname{rank} M = 3\), because one equation must be redundant''',
+'''\(\operatorname{rank} M\) cannot be determined''',
+]
+answer = 1
+hint = '''Write \(M\vec{x} = \vec{0}\) as two systems at once. Which vectors solve both?'''
+feedback = [
+'''Not quite: the rows of \(B\) need not be combinations of the rows of \(A\). Here \(M\vec{x} = \vec{0}\) has only the solution \(\vec{0}\), so all four columns of \(M\) have pivots.''',
+'''Right: \(M\vec{x} = \vec{0}\) says \(A\vec{x} = \vec{0}\) and \(B\vec{x} = \vec{0}\), so \(\operatorname{Nul} M\) is the set of vectors in both null spaces, \(\{\vec{0}\}\). By Theorem 5.37, \(\operatorname{rank} M = 4 - 0 = 4\), and a square matrix with 4 pivots is invertible (Theorem 4.68).''',
+'''Not quite: a redundant equation would leave fewer than 4 pivots, hence a free variable and a nonzero solution of \(M\vec{x} = \vec{0}\), which would lie in both null spaces.''',
+'''Not quite: \(\operatorname{Nul} M\) is exactly the set of vectors in both null spaces, \(\{\vec{0}\}\), and that settles the rank.''',
+]
+review = ["def-null-space", "thm-rank-nullity", "thm-invertible-matrix-theorem"]

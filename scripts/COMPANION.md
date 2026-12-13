@@ -425,7 +425,7 @@ renamed id never breaks the build.
 | --- | --- |
 | `[[topic]]` | A concept of the chapter (`key`, `name`, `section`, `units` to review, best first, and `practice`: the kinds of practice problem that count as evidence for it in the mastery map, as `special/rotation` for the rotations among the special transformations). The quiz, the misconceptions and the mastery map are organized by topic. |
 | `[[hint]]` | Two hints for one example (`example`, `hints = [first, second]`). The first points to the idea, often as a question; the second to a method or the first step. Neither gives the answer, the scalars, the bases or the exact row operations of the example: the worked solution is in the notes, on request. |
-| `[[quiz]]` | A multiple-choice question: `topic`, `level` (1 or 2), `question`, `choices`, `answer` (index from 0), `feedback` (one per choice), `review` (ids), optional `followup` (the id of the next question after a right answer). The choices are shown shuffled, so no choice or feedback may refer to a position ("the first choice", "all of the above"). State every hypothesis a formula needs ("for every", \(n \ge 2\), finite-dimensional, nonzero) and check the degenerate cases (zero, singular, equal bases, an absorbing chain), so that no distractor is also true in a special case. |
+| `[[quiz]]` | A multiple-choice question: `topic`, `level` (1 or 2), `question`, `choices`, `answer` (index from 0), `feedback` (one per choice), `review` (ids), optional `followup` (the id of the next question after a right answer), optional `hint` (shown on request, under the choices, before answering: a question to think about or a method, not the answer). The choices are shown shuffled, so no choice or feedback may refer to a position ("the first choice", "all of the above"). State every hypothesis a formula needs ("for every", \(n \ge 2\), finite-dimensional, nonzero) and check the degenerate cases (zero, singular, equal bases, an absorbing chain), so that no distractor is also true in a special case. |
 | `[[misconception]]` | A false belief (`claim`), what is true (`truth`), a `counterexample`, its `topic` and `refs`. Searched with the notes. |
 | `[[prerequisite]]` | For a `section`: `needs`, each with an `id` and `why`, or a `text` for knowledge outside the notes (trigonometry). |
 | `[[relation]]` | Statements that are `equivalent` or that `leads-to` one another, with the ids that state each part. |
@@ -433,8 +433,10 @@ renamed id never breaks the build.
 | `[[explore]]` | A Predict–Explore–Explain activity: `topic`, `section`, `title`, `setup`, the prediction (`predict`, `choices`, `answer`, `feedback` for each choice), the sliders (`params`: `name` (one letter), `label`, `min`, `max`, `step`, `start`, and `unit = "°"` for an angle in degrees), the `matrix` (its four entries, row by row, as formulas in the sliders: numbers, `+ - * / ^`, parentheses, `sin cos tan sqrt abs`, `pi`, and `deg` for \(\pi/180\), as in `cos(t*deg)`), the `picture` (`square`, the default; `rows`, the row picture of \(A\vec x = \vec b\) with `rhs` = the two right-hand sides; or `plain`), an optional fixed `view` = [xmin, xmax, ymin, ymax] (needed for `rows`), what the explorer reports (`show`: `matrix`, `images`, `area`, `det`, `lengths`, `angle`, `shape`, `solutions`, `vectors` (with \(\lambda\) when \(T(\vec x)\) is a multiple of \(\vec x\)), `outputs`, `target`, `residual`, `orbit`), optional `lines` (`through` a direction; `color` mustard, olive or wine), `points` (`at`, with a `label`) and `vectors` (`at`; `label`; `image`, the name of its image; `hide_input`; `steps` for the orbit \(\vec x, A\vec x, A^2\vec x, \ldots\)), `grid = true` for the image of the whole grid, names for the columns (`columns`), the letter of the transformation (`name`, default `T`), the `explore` instructions, the `explain`ation and its `refs`, and a `[explore.followup]` question as in the quiz. The build checks every formula at the ends of the sliders and leaves out an activity it cannot draw. |
 | `[styles]` | Ids whose kind of explanation differs from the default for their kind (proofs and theorems rigorous, figures geometric, remarks and paragraphs intuitive, definitions algebraic, examples algebraic). |
 
-The ten files together: 63 topics, two hints for each of 218 examples, 112
-questions, 57 misconceptions, 23 relations, 25 applications, 14
+The ten files together: 63 topics, two hints for each of 218 examples, 132
+questions (112, and 20 advanced ones: two per chapter, from the conceptual
+challenge bank of December 12, 2026, checked and adapted to the notes, each
+with a hint), 57 misconceptions, 23 relations, 25 applications, 14
 Predict–Explore–Explain activities, and prerequisites for 44 sections. They
 were written by Claude from the text of the chapters in December 2026 and
 have not been checked by the author (Chapter 3 had a review, whose
@@ -442,27 +444,28 @@ corrections are in): each is marked as a draft at its top.
 
 | Chapter | Topics | Examples with hints | Questions | Misconceptions | Activities |
 | --- | --- | --- | --- | --- | --- |
-| 1 | 8 | 30 | 12 | 6 | 1 |
-| 2 | 6 | 19 | 10 | 5 | 1 |
-| 3 | 9 | 30 | 21 | 11 | 5 |
-| 4 | 6 | 28 | 11 | 6 | 1 |
-| 5 | 5 | 12 | 10 | 5 | 1 |
-| 6 | 4 | 11 | 9 | 5 | 1 |
-| 7 | 7 | 20 | 10 | 5 | 1 |
-| 8 | 5 | 9 | 8 | 5 | 1 |
-| 9 | 6 | 18 | 9 | 4 | 1 |
-| 10 | 7 | 41 | 12 | 5 | 1 |
+| 1 | 8 | 30 | 14 | 6 | 1 |
+| 2 | 6 | 19 | 12 | 5 | 1 |
+| 3 | 9 | 30 | 23 | 11 | 5 |
+| 4 | 6 | 28 | 13 | 6 | 1 |
+| 5 | 5 | 12 | 12 | 5 | 1 |
+| 6 | 4 | 11 | 11 | 5 | 1 |
+| 7 | 7 | 20 | 12 | 5 | 1 |
+| 8 | 5 | 9 | 10 | 5 | 1 |
+| 9 | 6 | 18 | 11 | 4 | 1 |
+| 10 | 7 | 41 | 14 | 5 | 1 |
 
 Sections with no worked example get no authored hints (9.3, 7.6 and 7.7);
 the hint mode builds two from the ideas an example refers to instead.
 
 **Thin topics.** The mastery map needs at least two different questions or
 problems on a topic. Outside Chapter 3, many topics have fewer than three
-concept questions and no practice problems: 14 have only one question
+concept questions and no practice problems: 11 have only one question
 (elementary operations, basic and free variables, interpolation, solution
-structure, the transpose, vector spaces, subspaces of vector spaces, the
-matrix of a transformation, pictures, multiplicity, the long run, PageRank,
-coupled oscillators, dot product and length), and 2 have none (vector
+structure, the transpose, vector spaces, subspaces of vector spaces,
+pictures, the long run, PageRank, dot product and length; the matrix of a
+transformation, multiplicity and coupled oscillators have two since the
+advanced questions), and 2 have none (vector
 algebra, matrix arithmetic). A topic with one question shows *Developing:
 this topic has only one question so far*; a topic with none is left out of
 the map and of the quiz's list, and the map says how many. Writing a second

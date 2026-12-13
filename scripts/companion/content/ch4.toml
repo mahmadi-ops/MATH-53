@@ -612,3 +612,51 @@ feedback = [
 '''Not quite. \(R\) and \(S\) here are both invertible, and \(RS \neq SR\) for \(k \neq 0\).''',
 ]
 review = ["eg-ab-not-ba", "def-commute"]
+
+# ------------------------------------------------- advanced questions
+#
+# Two advanced questions (deductions, counterexamples, connections), from the
+# conceptual challenge bank of December 12, 2026, checked and adapted to the
+# notes. Level 2. The hint is shown on request before answering.
+
+[[quiz]]
+id = "q4-adv-one-sided"
+topic = "inverse"
+level = 2
+question = '''\(A\) is \(2 \times 3\), \(B\) is \(3 \times 2\), and \(AB = I_2\). Which statement must hold?'''
+choices = [
+'''\(BA = I_3\)''',
+'''\(BA\) is the \(3 \times 3\) zero matrix''',
+'''\((BA)^2 = BA\), but \(BA \neq I_3\)''',
+'''\(BA\) is invertible, because \(AB\) is''',
+]
+answer = 2
+hint = '''Regroup \((BA)(BA)\) as \(B(AB)A\). Then think about \(A\vec{x} = \vec{0}\): can a \(2 \times 3\) matrix send a nonzero vector to \(\vec{0}\)?'''
+feedback = [
+'''Not quite: for square matrices a one-sided inverse is two-sided (Remark 4.69), but \(A\) and \(B\) are not square. \(A\vec{x} = \vec{0}\) has a nonzero solution, and then \(BA\vec{x} = \vec{0} \neq \vec{x}\).''',
+'''Not quite: if \(BA = 0\), then \(I_2 = (AB)(AB) = A(BA)B = 0\), which is false.''',
+'''Right: \((BA)^2 = B(AB)A = BI_2A = BA\). And \(A\) has more columns than rows, so \(A\vec{x} = \vec{0}\) for some \(\vec{x} \neq \vec{0}\) (a free variable); then \(BA\vec{x} = \vec{0}\), so \(BA \neq I_3\), and \(BA\) is not invertible.''',
+'''Not quite: \(BA\) sends a nonzero vector to \(\vec{0}\) (any nonzero solution of \(A\vec{x} = \vec{0}\)), so it is not invertible.''',
+]
+review = ["def-inverse", "rem-imt-one-sided"]
+
+[[quiz]]
+id = "q4-adv-cancellation"
+topic = "imt"
+level = 2
+question = '''\(A\), \(B\) and \(C\) are \(n \times n\) matrices with \(A \neq 0\), \(B \neq C\) and \(AB = AC\). Which must be true?'''
+choices = [
+'''Neither \(B\) nor \(C\) is invertible''',
+'''\(A\) is invertible''',
+'''\(B - C\) is invertible''',
+'''Neither \(A\) nor \(B - C\) is invertible''',
+]
+answer = 3
+hint = '''Rewrite \(AB = AC\) as a product equal to \(0\). What would happen if one of its two factors were invertible?'''
+feedback = [
+'''Not quite: \(A = \begin{bmatrix} 1 & 0 \\ 0 & 0 \end{bmatrix}\), \(B = I_2\) and \(C = \begin{bmatrix} 1 & 0 \\ 0 & 2 \end{bmatrix}\) have \(AB = AC\) and \(B \neq C\), and \(B\) and \(C\) are both invertible.''',
+'''Not quite: if \(A\) were invertible, multiplying \(AB = AC\) on the left by \(A^{-1}\) would give \(B = C\).''',
+'''Not quite: if \(B - C\) were invertible, multiplying \(A(B - C) = 0\) on the right by \((B - C)^{-1}\) would give \(A = 0\).''',
+'''Right: \(A(B - C) = 0\). If \(A\) were invertible, multiplying on the left by \(A^{-1}\) would give \(B - C = 0\); if \(B - C\) were invertible, multiplying on the right by \((B - C)^{-1}\) would give \(A = 0\). Both contradict what is given.''',
+]
+review = ["thm-invertible-matrix-theorem", "def-inverse"]

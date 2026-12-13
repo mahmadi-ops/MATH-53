@@ -384,3 +384,51 @@ feedback = [
 '''Not quite: that is the half turn, \(-I\), which sends every vector to its negative.''',
 ]
 review = ["def-eigenvalue", "def-characteristic-polynomial"]
+
+# ------------------------------------------------- advanced questions
+#
+# Two advanced questions (deductions, counterexamples, connections), from the
+# conceptual challenge bank of December 12, 2026, checked and adapted to the
+# notes. Level 2. The hint is shown on request before answering.
+
+[[quiz]]
+id = "q8-adv-multiplicity"
+topic = "multiplicity"
+level = 2
+question = '''A \(5 \times 5\) matrix \(A\) has characteristic polynomial \((\lambda - 2)^3(\lambda + 1)^2\), \(\operatorname{rank}(A - 2I) = 2\) and \(\operatorname{rank}(A + I) = 3\). Which is true?'''
+choices = [
+'''\(A\) is not diagonalizable, because an eigenvalue repeats''',
+'''\(A\) is diagonalizable''',
+'''\(A\) has only two independent eigenvectors, because it has two eigenvalues''',
+'''There is not enough information to decide''',
+]
+answer = 1
+hint = '''Use Theorem 5.37 to find the dimension of each eigenspace, and compare it with the multiplicity of the eigenvalue.'''
+feedback = [
+'''Not quite: a repeated eigenvalue is fine when its eigenspace is as large as its multiplicity (Theorem 8.22).''',
+'''Right: the eigenspace for \(2\) is \(\operatorname{Nul}(A - 2I)\), of dimension \(5 - 2 = 3\), and the one for \(-1\) is \(\operatorname{Nul}(A + I)\), of dimension \(5 - 3 = 2\) (Theorem 5.37). These equal the multiplicities 3 and 2, so \(A\) is diagonalizable (Theorem 8.22): the two bases together give 5 independent eigenvectors (Theorem 8.21).''',
+'''Not quite: an eigenspace can have dimension more than 1; here the two have dimensions 3 and 2.''',
+'''Not quite: the ranks give the dimensions of both eigenspaces, and that is all Theorem 8.22 needs.''',
+]
+review = ["thm-characterizing-diagonalizable", "thm-eigenspace-bases", "thm-rank-nullity"]
+
+[[quiz]]
+id = "q8-adv-involution"
+topic = "diagonalization"
+level = 2
+question = '''\(A\) is an \(n \times n\) matrix with \(A^2 = I\). Which is guaranteed?'''
+choices = [
+'''\(A = I\)''',
+'''\(A\) keeps lengths, like a reflection''',
+'''\(A\) has both \(1\) and \(-1\) as eigenvalues''',
+'''\(A\) is diagonalizable, and its eigenvalues are among \(1\) and \(-1\)''',
+]
+answer = 3
+hint = '''For any vector \(\vec{x}\), look at \(\vec{x} + A\vec{x}\) and \(\vec{x} - A\vec{x}\). What does \(A\) do to each?'''
+feedback = [
+'''Not quite: \(A = -I\) has \(A^2 = I\) too.''',
+'''Not quite: \(A = \begin{bmatrix} 1 & -2 \\ 0 & -1 \end{bmatrix}\) has \(A^2 = I\), but it sends \(\vec{e}_2\) to \((-2, -1)\), of length \(\sqrt{5}\).''',
+'''Not quite: \(A = I\) has only the eigenvalue \(1\).''',
+'''Right: \(\vec{x} = \tfrac{1}{2}(\vec{x} + A\vec{x}) + \tfrac{1}{2}(\vec{x} - A\vec{x})\), where \(A(\vec{x} + A\vec{x}) = \vec{x} + A\vec{x}\) and \(A(\vec{x} - A\vec{x}) = -(\vec{x} - A\vec{x})\). So the eigenspaces for \(1\) and \(-1\) (one of them may be \(\{\vec{0}\}\)) together span \(\R^n\), and their bases together are independent (Theorem 8.21): \(n\) independent eigenvectors, so \(A\) is diagonalizable. An eigenvalue \(\lambda\) has \(\lambda^2 = 1\).''',
+]
+review = ["thm-eigenspace-bases", "def-diagonalizable"]

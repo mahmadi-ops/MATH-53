@@ -662,3 +662,51 @@ feedback = [
 '''Not quite. Repeated equations can give infinitely many solutions, never exactly two: from two solutions, every point on the line through them is a solution too.''',
 ]
 review = ["thm-zero-one-infinitely-many", "eg-family-of-lines"]
+
+# ------------------------------------------------- advanced questions
+#
+# Two advanced questions (deductions, counterexamples, connections), from the
+# conceptual challenge bank of December 12, 2026, checked and adapted to the
+# notes. Level 2. The hint is shown on request before answering.
+
+[[quiz]]
+id = "q1-adv-combining"
+topic = "linear-systems"
+level = 2
+question = '''\((p_1, \ldots, p_n)\) and \((q_1, \ldots, q_n)\) are two different solutions of a system of linear equations whose right-hand sides are not all \(0\). Combining \(s\) times the first with \(t\) times the second, coordinate by coordinate, gives \((sp_1 + tq_1, \ldots, sp_n + tq_n)\). For which pair \((s, t)\) is this guaranteed to be a solution?'''
+choices = [
+'''\((s, t) = (2, 1)\)''',
+'''\((s, t) = (2, -1)\)''',
+'''\((s, t) = (-1, -1)\)''',
+'''\((s, t) = (0, 0)\)''',
+]
+answer = 1
+hint = '''Put the combination into one equation \(a_1x_1 + \cdots + a_nx_n = b\) of the system. What does its left side become, and when is that equal to \(b\)?'''
+feedback = [
+'''Not quite: an equation \(a_1x_1 + \cdots + a_nx_n = b\) gets the left side \(2b + b = 3b\), which is not \(b\) when \(b \neq 0\).''',
+'''Right: an equation \(a_1x_1 + \cdots + a_nx_n = b\) gets the left side \(sb + tb = (s + t)b\). Some right-hand side \(b\) is not \(0\), so the combination solves every equation exactly when \(s + t = 1\), and \(2 + (-1) = 1\) (compare Example 1.17).''',
+'''Not quite: an equation \(a_1x_1 + \cdots + a_nx_n = b\) gets the left side \(-b - b = -2b\), which is not \(b\) when \(b \neq 0\).''',
+'''Not quite: \((0, \ldots, 0)\) makes every left side \(0\), and some right-hand side is not \(0\).''',
+]
+review = ["eg-combining-solutions", "def-solution"]
+
+[[quiz]]
+id = "q1-adv-new-equation"
+topic = "solution-sets"
+level = 2
+question = '''A consistent system of linear equations in \(x_1, x_2, x_3\) has the solutions \(x_1 = p_1 + tv_1\), \(x_2 = p_2 + tv_2\), \(x_3 = p_3 + tv_3\), one for each real \(t\), with \(v_1, v_2, v_3\) not all \(0\): a line. A new equation \(c_1x_1 + c_2x_2 + c_3x_3 = d\) is added, where \(c_1v_1 + c_2v_2 + c_3v_3 \neq 0\). What is guaranteed, whatever \(d\) is?'''
+choices = [
+'''The new system is inconsistent''',
+'''The line is still the whole solution set''',
+'''The new system has exactly one solution''',
+'''The new system has either no solution or infinitely many''',
+]
+answer = 2
+hint = '''Put the solutions of the old system into the new equation. What is the coefficient of \(t\)?'''
+feedback = [
+'''Not quite: putting the line into the new equation gives \((c_1v_1 + c_2v_2 + c_3v_3)t = d - (c_1p_1 + c_2p_2 + c_3p_3)\), with a coefficient of \(t\) that is not \(0\): it has a solution for every \(d\).''',
+'''Not quite: only one value of \(t\) satisfies the new equation, so only one point of the line is left.''',
+'''Right: the solutions of the new system are the points of the line that satisfy the new equation, and putting the line into it gives \((c_1v_1 + c_2v_2 + c_3v_3)t = d - (c_1p_1 + c_2p_2 + c_3p_3)\): exactly one \(t\), since the coefficient is not \(0\). Geometrically, the plane of the new equation meets the line in one point.''',
+'''Not quite: those are the possibilities when \(c_1v_1 + c_2v_2 + c_3v_3 = 0\) (the plane of the new equation is parallel to the line, or contains it), which is excluded here.''',
+]
+review = ["thm-zero-one-infinitely-many", "eg-parametric-solution"]

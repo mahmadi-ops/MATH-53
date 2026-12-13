@@ -399,5 +399,243 @@ for _ in range(10):
     x = [[Fr(rnd.randint(-5, 5))], [Fr(rnd.randint(-5, 5))]]
     ok(all(abs(float(v[0])) < 1e-6 for v in mul(power(A, 200), x)), "q9-growth: x_k tends to 0")
 
+# ---------------------------------------------------------------------------
+# The twenty advanced questions (the conceptual challenge bank, checked and
+# adapted, December 12, 2026): their shape, and their mathematics with exact
+# fractions, on the examples the feedback names and on random cases.
+
+ADVANCED = {1: ["q1-adv-combining", "q1-adv-new-equation"], 2: ["q2-adv-redundancy", "q2-adv-two-planes"],
+            3: ["q3-adv-two-outputs", "q3-adv-not-mirror"], 4: ["q4-adv-one-sided", "q4-adv-cancellation"],
+            5: ["q5-adv-col-nul", "q5-adv-stacked"], 6: ["q6-adv-square-root", "q6-adv-no-entries"],
+            7: ["q7-adv-two-bases", "q7-adv-cycle"], 8: ["q8-adv-multiplicity", "q8-adv-involution"],
+            9: ["q9-adv-absorbing", "q9-adv-modes"], 10: ["q10-adv-two-minimizers", "q10-adv-commuting"]}
+for n, ids in ADVANCED.items():
+    keys = {t["key"] for t in ALL[n]["topic"]}
+    for ident in ids:
+        q = item(n, ident)
+        ok(q["level"] == 2 and len(q["choices"]) == 4 == len(q["feedback"]) and 0 <= q["answer"] < 4 and q["topic"] in keys
+           and q.get("hint", "").strip() and q["feedback"][q["answer"]].startswith("Right")
+           and all(f.startswith("Not quite") for i, f in enumerate(q["feedback"]) if i != q["answer"]) and q["review"],
+           f"{ident}: level 2, four choices with feedback, a hint, a topic of Chapter {n}, review links")
+
+
+def det(A):
+    M = [list(r) for r in A]
+    n, d = len(M), Fr(1)
+    for c in range(n):
+        p = next((i for i in range(c, n) if M[i][c] != 0), None)
+        if p is None:
+            return Fr(0)
+        if p != c:
+            M[c], M[p] = M[p], M[c]
+            d = -d
+        d *= M[c][c]
+        for i in range(c + 1, n):
+            f = M[i][c] / M[c][c]
+            M[i] = [x - f * y for x, y in zip(M[i], M[c])]
+    return d
+
+
+def null_basis(A):
+    R, piv = rref(A)
+    n = len(A[0])
+    out = []
+    for f in [j for j in range(n) if j not in piv]:
+        v = [Fr(0)] * n
+        v[f] = Fr(1)
+        for i, c in enumerate(piv):
+            v[c] = -R[i][f]
+        out.append(v)
+    return out
+
+
+mv = lambda A, x: [sum(a * b for a, b in zip(r, x)) for r in A]
+eye = lambda n: [[Fr(int(i == j)) for j in range(n)] for i in range(n)]
+sc = lambda k, A: [[k * x for x in r] for r in A]
+add = lambda A, B: [[x + y for x, y in zip(r, t)] for r, t in zip(A, B)]
+
+# 1.1: for every system with some right-hand side not 0, s p + t q solves it exactly when s + t = 1.
+for _ in range(30):
+    A = rand_matrix(2, 4)
+    if rank(A) < 2:
+        continue
+    p = [Fr(rnd.randint(-3, 3)) for _ in range(4)]
+    b = mv(A, p)
+    if all(x == 0 for x in b):
+        continue
+    nb = null_basis(A)
+    qv = [x + y for x, y in zip(p, nb[0])]
+    for (s_, t_), right in [((2, 1), False), ((2, -1), True), ((-1, -1), False), ((0, 0), False)]:
+        ok((mv(A, [s_ * x + t_ * y for x, y in zip(p, qv)]) == b) == right, f"q1-adv-combining: ({s_}, {t_}) solves the system exactly when s + t = 1")
+# 1.2: with c.v != 0 the line meets the new equation in exactly one point; with c.v = 0, in none or all of it.
+for _ in range(30):
+    p, v, c = ([Fr(rnd.randint(-3, 3)) for _ in range(3)] for _ in range(3))
+    d = Fr(rnd.randint(-5, 5))
+    cv, cp = sum(x * y for x, y in zip(c, v)), sum(x * y for x, y in zip(c, p))
+    if cv != 0:
+        sols = [t for t in [(d - cp) / cv] if sum(ci * (pi + t * vi) for ci, pi, vi in zip(c, p, v)) == d]
+        ok(len(sols) == 1, "q1-adv-new-equation: exactly one t when c.v is not 0")
+# 2.1 and 2.2: random independent u, v, w.
+for _ in range(20):
+    u, v, w = ([Fr(rnd.randint(-3, 3)) for _ in range(4)] for _ in range(3))
+    if rank([u, v, w]) < 3:
+        continue
+    a = [x + y for x, y in zip(u, v)]
+    b = [x + y for x, y in zip(v, w)]
+    c = [x - y for x, y in zip(u, w)]
+    ok(rank([a, b, c]) == 2 and rank([a, b]) == 2 and all(x - y - z == 0 for x, y, z in zip(a, b, c)) and rank([a, b, c, u, v, w]) == 3,
+       "q2-adv-redundancy: a, b, c span a plane, with a - b - c = 0, inside a 3-dimensional span")
+for _ in range(20):
+    u, v, w = ([Fr(rnd.randint(-3, 3)) for _ in range(3)] for _ in range(3))
+    if rank([u, v, w]) < 3:
+        continue
+    in_span = lambda vs, x: rank(vs) == rank(vs + [x])
+    # dim(U and W) = dim U + dim W - dim(U + W) = 2 + 2 - 3 = 1, and v is in both.
+    ok(in_span([u, v], v) and in_span([v, w], v) and not in_span([v, w], u) and not in_span([u, v], w) and 2 + 2 - rank([u, v, w]) == 1,
+       "q2-adv-two-planes: the planes meet in the line of v")
+# 3.1: the outputs (1, 2), (2, 1) span R^2; a 2 x 3 matrix has a free variable.
+ok(rank([[1, 2], [2, 1]]) == 2, "q3-adv-two-outputs: (1, 2) and (2, 1) span R^2")
+for _ in range(10):
+    A = rand_matrix(2, 3)
+    ok(len(null_basis(A)) >= 1, "q3-adv-two-outputs: a 2 x 3 matrix sends a nonzero vector to 0")
+# 3.2 and 8.2: T = [1 -2; 0 -1].
+T = mat([[1, -2], [0, -1]])
+ok(mv(T, [1, 0]) == [1, 0] and mv(T, [1, 1]) == [-1, -1] and mul(T, T) == eye(2) and sum(x * x for x in mv(T, [0, 1])) == 5,
+   "q3-adv-not-mirror, q8-adv-involution: T fixes (1, 0), reverses (1, 1), T^2 = I, and |T e2|^2 = 5")
+ok(mv(mat([[1, 0], [0, -1]]), [1, 1]) == [1, -1], "q3-adv-not-mirror: the reflection in the x-axis sends (1, 1) to (1, -1)")
+# 4.1: right inverses of 2 x 3 matrices.
+for _ in range(20):
+    A = rand_matrix(2, 3)
+    if rank(A) < 2:
+        continue
+    B = mul(tr(A), inv(mul(A, tr(A))))
+    BA = mul(B, A)
+    ok(mul(A, B) == eye(2) and mul(BA, BA) == BA and BA != eye(3) and rank(BA) == 2 and any(x != 0 for r in BA for x in r),
+       "q4-adv-one-sided: AB = I2, (BA)^2 = BA, BA is not I3 and not 0")
+# 4.2: the counterexample, and random cases.
+A, B, C = mat([[1, 0], [0, 0]]), eye(2), mat([[1, 0], [0, 2]])
+ok(mul(A, B) == mul(A, C) and B != C and det(B) != 0 and det(C) != 0, "q4-adv-cancellation: the counterexample of the feedback")
+for _ in range(20):
+    A = mul(rand_matrix(3, 2), rand_matrix(2, 3))
+    if all(x == 0 for r in A for x in r) or not null_basis(A):
+        continue
+    B = rand_matrix(3, 3)
+    N = [[x * k for x in null_basis(A)[0]] for k in [rnd.randint(1, 3) for _ in range(3)]]
+    C = add(B, tr(N))
+    if B == C:
+        continue
+    ok(mul(A, B) == mul(A, C) and det(A) == 0 and det(add(B, sc(-1, C))) == 0, "q4-adv-cancellation: A and B - C are singular")
+# 5.1: A = S N S^-1 with N = [0 I3; 0 0].
+N6 = [[Fr(int(j == i + 3)) for j in range(6)] for i in range(6)]
+for _ in range(5):
+    S = rand_invertible(6)
+    A = mul(mul(S, N6), inv(S))
+    cols = tr(A)
+    ok(mul(A, A) == [[0] * 6 for _ in range(6)] and rank(A) == 3 and len(null_basis(A)) == 3
+       and all(all(x == 0 for x in mv(A, c)) for c in cols) and rank(cols + null_basis(A)) == 3,
+       "q5-adv-col-nul: A^2 = 0, rank 3, and Col A = Nul A")
+# 5.2: stacking two 2 x 4 matrices of rank 2: rank 4 exactly when the null spaces meet only in 0.
+for _ in range(30):
+    A, B = rand_matrix(2, 4), rand_matrix(2, 4)
+    if rank(A) < 2 or rank(B) < 2:
+        continue
+    M = A + B
+    both = null_basis(M)  # Nul M is the set of vectors in both null spaces
+    ok(all(all(x == 0 for x in mv(A, v)) and all(x == 0 for x in mv(B, v)) for v in both) and ((rank(M) == 4) == (not both)),
+       "q5-adv-stacked: Nul M is the intersection, and rank M = 4 exactly when it is {0}")
+ok(rank(mat([[1, 0, 0, 0], [0, 1, 0, 0], [0, 0, 1, 0], [0, 0, 0, 1]])) == 4, "q5-adv-stacked: such A and B exist")
+# 6.1
+Rz = mat([[0, -1, 0], [1, 0, 0], [0, 0, 1]])
+ok(mul(Rz, Rz) == mat([[-1, 0, 0], [0, -1, 0], [0, 0, 1]]) and det(sc(-1, eye(3))) == -1 and mul(mat([[0, -1], [1, 0]]), mat([[0, -1], [1, 0]])) == sc(-1, eye(2)),
+   "q6-adv-square-root: the quarter turn about z squares to a half turn, det(-I3) = -1, and in R^2 the quarter turn squares to -I2")
+# 6.2: B = diag(2, -1/2, 1) has det B = -1 and det(B + I) = 3; det A = 2.
+B = mat([[2, 0, 0], [0, Fr(-1, 2), 0], [0, 0, 1]])
+ok(det(B) == -1 and det(add(B, eye(3))) == 3, "q6-adv-no-entries: the data are consistent")
+for _ in range(10):
+    L = [[Fr(rnd.randint(-2, 2)) if j < i else Fr(int(i == j)) for j in range(3)] for i in range(3)]
+    A = mul(mul(L, mat([[2, 0, 0], [0, 1, 0], [0, 0, 1]])), tr(L))
+    S = rand_invertible(3)
+    Bs = mul(mul(S, B), inv(S))
+    ok(det(A) == 2 and det(add(sc(2, mul(mul(A, Bs), inv(A))), sc(2, eye(3)))) == 24, "q6-adv-no-entries: the determinant is 24")
+# 7.1: random bases of R^n (domain) and R^m (codomain).
+for _ in range(20):
+    n, m = rnd.choice([2, 3]), rnd.choice([2, 3])
+    Astd = rand_matrix(m, n)
+    Bb, Bn, Cb, Cn = rand_invertible(n), rand_invertible(n), rand_invertible(m), rand_invertible(m)
+    M = mul(mul(inv(Cb), Astd), Bb)
+    P, Qm = mul(inv(Bb), Bn), mul(inv(Cb), Cn)
+    new = mul(mul(inv(Cn), Astd), Bn)
+    ok(new == mul(mul(inv(Qm), M), P), "q7-adv-two-bases: the new matrix is Q^-1 M P")
+wrongs = {"Q M P^-1": 0, "Q^-1 M P^-1": 0}
+for _ in range(20):
+    n = 2
+    Astd, Bb, Bn, Cb, Cn = rand_matrix(2, 2), rand_invertible(2), rand_invertible(2), rand_invertible(2), rand_invertible(2)
+    M, P, Qm = mul(mul(inv(Cb), Astd), Bb), mul(inv(Bb), Bn), mul(inv(Cb), Cn)
+    new = mul(mul(inv(Cn), Astd), Bn)
+    wrongs["Q M P^-1"] += new != mul(mul(Qm, M), inv(P))
+    wrongs["Q^-1 M P^-1"] += new != mul(mul(inv(Qm), M), inv(P))
+ok(all(v > 0 for v in wrongs.values()), f"q7-adv-two-bases: the other formulas fail in some case {wrongs}")
+# 7.2: T on the coefficients (a, b, c) of a + bx + cx^2.
+Tm = mat([[0, 1, 0], [0, 0, 2], [1, 0, 0]])
+ok(mv(Tm, [1, 0, 0]) == [0, 0, 1] and mv(Tm, [0, 1, 0]) == [1, 0, 0] and mv(Tm, [0, 0, 1]) == [0, 2, 0], "q7-adv-cycle: T(1) = x^2, T(x) = 1, T(x^2) = 2x")
+ok(mul(mul(Tm, Tm), Tm) == sc(2, eye(3)) and det(Tm) != 0, "q7-adv-cycle: T^3 = 2I, so T is an isomorphism")
+# 8.1: A = S diag(2, 2, 2, -1, -1) S^-1; and a matrix with the same polynomial that is not diagonalizable has rank(A - 2I) = 3.
+D5 = [[Fr([2, 2, 2, -1, -1][i]) if i == j else Fr(0) for j in range(5)] for i in range(5)]
+S = rand_invertible(5)
+A = mul(mul(S, D5), inv(S))
+ok(rank(add(A, sc(-2, eye(5)))) == 2 and rank(add(A, eye(5))) == 3, "q8-adv-multiplicity: the ranks of the diagonalizable example")
+J = [r[:] for r in D5]
+J[0][1] = Fr(1)
+ok(rank(add(J, sc(-2, eye(5)))) == 3, "q8-adv-multiplicity: a Jordan block for 2 gives rank 3, so the ranks do decide")
+# 8.2: random A with A^2 = I; the two parts of x.
+for _ in range(10):
+    S = rand_invertible(3)
+    A = mul(mul(S, [[Fr(rnd.choice([1, -1])) if i == j else Fr(0) for j in range(3)] for i in range(3)]), inv(S))
+    x = [Fr(rnd.randint(-3, 3)) for _ in range(3)]
+    Ax = mv(A, x)
+    pl, mi = [a + b for a, b in zip(x, Ax)], [a - b for a, b in zip(x, Ax)]
+    ok(mul(A, A) == eye(3) and mv(A, pl) == pl and mv(A, mi) == [-y for y in mi], "q8-adv-involution: x + Ax is fixed, x - Ax reversed")
+# 9.1
+T3 = mat([[1, 0, Fr(1, 2)], [0, 1, Fr(1, 2)], [0, 0, 0]])
+ok(all(sum(T3[i][j] for i in range(3)) == 1 for j in range(3)) and mul(T3, T3) == T3 and mv(T3, [1, 0, 0]) == [1, 0, 0] and mv(T3, [0, 1, 0]) == [0, 1, 0]
+   and mv(T3, [Fr(1, 3)] * 3) == [Fr(1, 2), Fr(1, 2), 0], "q9-adv-absorbing: stochastic, T^2 = T, e1 and e2 fixed, a start moves in one step")
+# 9.2: u(t) = cos(w1 t)(1, 1) + sin(w2 t)/w2 (1, -1) solves u'' = -(k/m) A u with the starting data (k/m = 2).
+import math
+A2 = [[2, -1], [-1, 2]]
+ok(mv(mat(A2), [1, 1]) == [1, 1] and mv(mat(A2), [1, -1]) == [3, -3], "q9-adv-modes: (1, 1) and (1, -1) are eigenvectors for 1 and 3")
+km = 2.0
+w1, w2 = math.sqrt(km), math.sqrt(3 * km)
+u = lambda t: [math.cos(w1 * t) + math.sin(w2 * t) / w2, math.cos(w1 * t) - math.sin(w2 * t) / w2]
+h = 1e-4
+for t in (0.0, 0.7, 2.3):
+    upp = [(a - 2 * b + c) / h / h for a, b, c in zip(u(t + h), u(t), u(t - h))]
+    rhs = [-km * (A2[i][0] * u(t)[0] + A2[i][1] * u(t)[1]) for i in range(2)]
+    ok(all(abs(x - y) < 1e-4 for x, y in zip(upp, rhs)), f"q9-adv-modes: the motion solves the equation at t = {t}")
+ok(all(abs(x - y) < 1e-9 for x, y in zip(u(0), [1, 1])) and all(abs((a - b) / (2 * h) - c) < 1e-6 for a, b, c in zip(u(h), u(-h), [1, -1])),
+   "q9-adv-modes: u(0) = (1, 1) and u'(0) = (1, -1)")
+# 10.1: random 4 x 3 matrices of rank 2: two least-squares solutions.
+for _ in range(15):
+    A = mul(rand_matrix(4, 2), rand_matrix(2, 3))
+    if rank(A) != 2:
+        continue
+    b = [Fr(rnd.randint(-4, 4)) for _ in range(4)]
+    N, rhs = mul(tr(A), A), mv(tr(A), b)
+    R, piv = rref([r + [y] for r, y in zip(N, rhs)])
+    x1 = [Fr(0)] * 3
+    for i, c in enumerate(piv):
+        x1[c] = R[i][3]
+    x2 = [a + 2 * z for a, z in zip(x1, null_basis(A)[0])]
+    ok(mv(N, x1) == rhs and mv(N, x2) == rhs and x1 != x2 and mv(A, x1) == mv(A, x2) and len(null_basis(A)) == 1,
+       "q10-adv-two-minimizers: two least-squares solutions, the same Ax, differing in Nul A")
+# 10.2: lines through unit vectors with rational entries.
+units = [(Fr(1), Fr(0)), (Fr(0), Fr(1))] + [(Fr(a, c) * sx, Fr(b, c) * sy) for a, b, c in [(3, 4, 5), (4, 3, 5), (5, 12, 13)] for sx in (1, -1) for sy in (1, -1)]
+proj = lambda u: [[u[0] * u[0], u[0] * u[1]], [u[1] * u[0], u[1] * u[1]]]
+for u in units:
+    for v in units:
+        P, Qp = proj(u), proj(v)
+        same = P == Qp
+        perp = u[0] * v[0] + u[1] * v[1] == 0
+        ok((mul(P, Qp) == mul(Qp, P)) == (same or perp), "q10-adv-commuting: PQ = QP exactly when the lines are equal or perpendicular")
+
 print(f"content: {passed} passed, {failed} failed")
 sys.exit(1 if failed else 0)

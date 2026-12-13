@@ -534,3 +534,51 @@ feedback = [
 '''Not quite: \(\begin{bmatrix} 1 \\ 0 \end{bmatrix}\) is \([\vec{b}_1]_{\mathcal{B}}\).''',
 ]
 review = ["def-coordinate-vector"]
+
+# ------------------------------------------------- advanced questions
+#
+# Two advanced questions (deductions, counterexamples, connections), from the
+# conceptual challenge bank of December 12, 2026, checked and adapted to the
+# notes. Level 2. The hint is shown on request before answering.
+
+[[quiz]]
+id = "q7-adv-two-bases"
+topic = "matrix-of-transformation"
+level = 2
+question = '''\(T : V \to W\) is linear, where \(V\) and \(W\) are finite-dimensional real vector spaces. With the basis \(\mathcal{B}\) of \(V\) for the domain and \(\mathcal{C}\) of \(W\) for the codomain, the matrix of \(T\) is \(M\). New bases \(\mathcal{B}'\) and \(\mathcal{C}'\) are chosen, and \(P = P_{\mathcal{B} \leftarrow \mathcal{B}'}\), \(Q = P_{\mathcal{C} \leftarrow \mathcal{C}'}\). Which formula always gives the matrix of \(T\) with \(\mathcal{B}'\) for the domain and \(\mathcal{C}'\) for the codomain?'''
+choices = [
+'''\(Q^{-1}MP\)''',
+'''\(QMP^{-1}\)''',
+'''\(P^{-1}MP\)''',
+'''\(Q^{-1}MP^{-1}\)''',
+]
+answer = 0
+hint = '''Start from the \(\mathcal{B}'\)-coordinates of a vector. Turn them into the coordinates that \(M\) expects, apply \(M\), and turn the result into \(\mathcal{C}'\)-coordinates.'''
+feedback = [
+'''Right: \([\vec{x}]_{\mathcal{B}} = P[\vec{x}]_{\mathcal{B}'}\), then \([T(\vec{x})]_{\mathcal{C}} = M[\vec{x}]_{\mathcal{B}}\), and \([T(\vec{x})]_{\mathcal{C}'} = Q^{-1}[T(\vec{x})]_{\mathcal{C}}\), since \(Q^{-1} = P_{\mathcal{C}' \leftarrow \mathcal{C}}\) (Theorem 7.32). Together: \(Q^{-1}MP\), as in Example 7.38.''',
+'''Not quite: both conversions go the wrong way: \(P^{-1}\) turns \(\mathcal{B}\)-coordinates into \(\mathcal{B}'\)-coordinates, and \(Q\) turns \(\mathcal{C}'\)-coordinates into \(\mathcal{C}\)-coordinates.''',
+'''Not quite: the output must be converted with the bases of \(W\), so \(Q\) must appear, not \(P\); when \(V\) and \(W\) have different dimensions, \(P^{-1}MP\) is not even defined.''',
+'''Not quite: \(P^{-1}\) turns \(\mathcal{B}\)-coordinates into \(\mathcal{B}'\)-coordinates, the wrong way for the input, which needs \(P\).''',
+]
+review = ["eg-four-matrices", "thm-change-of-basis-inverse"]
+
+[[quiz]]
+id = "q7-adv-cycle"
+topic = "isomorphisms"
+level = 2
+question = '''\(T : \mathbb{P}_2 \to \mathbb{P}_2\) is defined by \(T(p) = p' + p(0)x^2\). Which is true?'''
+choices = [
+'''\(T\) is not linear, because it uses both a derivative and an evaluation''',
+'''\(T\) is linear and onto, but not one-to-one''',
+'''\(T\) is an isomorphism, and \(T(T(T(p))) = 2p\) for every \(p\)''',
+'''\(T\) is linear but not onto, because differentiating lowers the degree''',
+]
+answer = 2
+hint = '''Write \(p = a + bx + cx^2\) and follow what happens to its three coefficients each time \(T\) is applied.'''
+feedback = [
+'''Not quite: \(p \mapsto p'\) and \(p \mapsto p(0)x^2\) are both linear, and so is their sum.''',
+'''Not quite: \(T(a + bx + cx^2) = b + 2cx + ax^2\) is \(0\) only when \(a = b = c = 0\), so \(T\) is one-to-one.''',
+'''Right: \(T(a + bx + cx^2) = b + 2cx + ax^2\), so \(T\) is linear and sends the coefficients \((a, b, c)\) to \((b, 2c, a)\). Twice gives \((2c, 2a, b)\), and three times \((2a, 2b, 2c)\): \(T(T(T(p))) = 2p\). So \(T\) is onto (\(q\) is the image of \(\tfrac{1}{2}T(T(q))\)) and one-to-one: an isomorphism.''',
+'''Not quite: the term \(p(0)x^2\) brings the \(x^2\) back: \(T(1) = x^2\), \(T(x) = 1\) and \(T(x^2) = 2x\), so every polynomial of \(\mathbb{P}_2\) is an output.''',
+]
+review = ["def-isomorphism", "eg-derivative-linear"]
