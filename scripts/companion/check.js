@@ -74,6 +74,8 @@ const ASK = [
     ["what is the codomain and range of a transformation", ["def-transformation", "rem-what-is-a-function"]],
     // Chapters 4 to 10
     ["how do I find the inverse of a matrix", ["alg-matrix-inversion", "thm-two-by-two-inverse", "thm-matrix-inverses-equivalences"]],
+    // From the student walkthrough of December 13, 2026: "3x3" is the 3 × 3 of the notes.
+    ["How do you compute the inverse of a 3x3 matrix", ["alg-matrix-inversion", "eg-inversion-algorithm-3x3", "thm-matrix-inverses-equivalences"]],
     ["is matrix multiplication commutative", ["def-commute", "mc4-commute", "rem-images-noncommutative", "thm-matrix-product-properties"]],
     ["what is a symmetric matrix", ["def-symmetric"]],
     ["what is the transpose of a product of two matrices", ["thm-transpose-properties", "rem-transpose-reverses-order"]],

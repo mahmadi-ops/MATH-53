@@ -142,7 +142,7 @@ export function parseMatrix(text) {
     if (barred && barred !== out.length) throw new InputError("The bar | must be in every row of an augmented matrix (or in none).");
     const n = out[0].length;
     out.forEach((row, i) => {
-        if (row.length !== n) throw new InputError(`Row ${i + 1} has ${row.length} entries; row 1 has ${n}.`);
+        if (row.length !== n) throw new InputError(`Row ${i + 1} has ${entries(row.length)}; row 1 has ${entries(n)}.`);
     });
     out.bar = bar;
     return out;
@@ -150,8 +150,20 @@ export function parseMatrix(text) {
 
 // A vector: (1, 2, 3)  [1; 2; 3]  1 2 3   (a column, returned as a list)
 export function parseVector(text) {
-    const s = String(text || "").trim().replace(/^[[(]|[\])]$/g, "");
+    const s = String(text || "").trim().replace(/^[[(]|[\])]$/g, "").trim();
     if (!s) throw new InputError("The vector is empty.");
+    // With commas, an entry sits between two commas: nothing there is a slip
+    // in the typing, not a shorter vector, so it is a format problem (as a
+    // missing entry of a matrix is), never a wrong answer of another size.
+    if (s.includes(",")) {
+        const parts = s.split(",").map((t) => t.trim());
+        const k = parts.findIndex((t) => !t);
+        if (k >= 0) {
+            throw new InputError(k === parts.length - 1
+                ? "The vector ends with a comma: an entry is missing after it."
+                : `Entry ${k + 1} of the vector is empty: there is nothing between two commas.`);
+        }
+    }
     return s.split(/[\s,;]+/).filter(Boolean).map((t) => Q.parse(t));
 }
 
@@ -577,6 +589,22 @@ function multipleOf(u, v) {
     return u.every((x, t) => x.eq(v[t].mul(k))) ? k : null;
 }
 const coef = (k) => (k.eq(ONE) ? "" : k.eq(ONE.neg()) ? "-" : k.tex());
+// A sum written term by term, as the notes write it: c₁s₁ + c₂s₂ + ...,
+// with no term for a zero coefficient, no 1 in front of a symbol, and a
+// minus sign in place of "+ (-c)".  terms: [[Q, symbol TeX], ...]; a
+// constant term has the symbol "".
+function sumTex(terms, zero = "0") {
+    let out = "";
+    for (const [c, sym] of terms) {
+        if (c.isZero()) continue;
+        const neg = c.n < 0n, a = neg ? c.neg() : c;
+        const num = a.eq(ONE) && sym ? "" : a.tex();
+        out += (out ? (neg ? " - " : " + ") : (neg ? "-" : "")) + num + sym;
+    }
+    return out || zero;
+}
+// The factor λ - l of a characteristic polynomial, with its sign: (λ + 4).
+const lambdaFactor = (l) => (Number(l) === 0 ? "\\lambda" : `(\\lambda ${Number(l) < 0 ? "+" : "-"} ${Math.abs(Number(l))})`);
 export function describeStep(B, C) {
     const m = B.length;
     const changed = [];
@@ -738,7 +766,7 @@ export function checkMatrixOfT(formula, mText) {
     const T = parseTransformation(formula);
     const lines = [];
     if (!T.linear) {
-        return { ok: false, title: "\\(T\\) is not linear, so it has no matrix", lines: [`In your formula, ${listWords(T.problems)}. A matrix transformation has neither (Theorem 3.14 and Theorem 3.12).`] };
+        return { ok: false, title: "\\(T\\) is not linear, so it has no matrix", lines: [`In your formula, ${listWords(T.problems)}. A matrix transformation has no constant term and no term of degree 2 or more (Theorem 3.14 and Theorem 3.12).`] };
     }
     const truth = T.matrix;
     lines.push(`With the variables in the order ${T.vars.join(", ")}: \\(T(\\vec{e}_1), \\ldots\\) are the columns.`);
@@ -1291,7 +1319,10 @@ export function checkIndependence(vText, claim, relText) {
     let ok = true;
     if (asked) {
         ok = claim === independent;
-        lines.push(`${ok ? "✓" : "✗"} The set is ${independent ? "linearly independent: only the trivial combination gives \\(\\vec{0}\\) (Theorem 2.44)" : "linearly dependent"}.`);
+        const truth = independent ? "linearly independent: only the trivial combination gives \\(\\vec{0}\\) (Theorem 2.44)" : "linearly dependent";
+        // The mark is for the student's answer: a cross never stands in front
+        // of a true statement alone, where it would read as its negation.
+        lines.push(ok ? `✓ The set is ${truth}.` : `✗ You answered that the set is ${claim ? "independent" : "dependent"}; it is ${truth}.`);
         if (!independent && k > n) lines.push(`There are ${k} vectors in \\(\\mathbb{R}^${n}\\), more than ${n} (Theorem 2.47).`);
     }
     if (given) {
@@ -1370,13 +1401,13 @@ export function checkBasis(aText, which, vText) {
         return { ok, title: ok ? "Correct" : "Not quite", lines: [`${name} is \\(\\{\\vec{0}\\}\\), whose basis is empty (dimension 0).`] };
     }
     if (!vs.length) return { ok: false, title: "Give the basis vectors", lines: [`${name} has dimension ${dim}, so a basis has ${dim} vector${dim === 1 ? "" : "s"}.`] };
-    if (vs.some((v) => v.length !== size)) return { ok: false, title: "The vectors have the wrong size", lines: [`Vectors of ${name} have ${size} entries.`] };
+    if (vs.some((v) => v.length !== size)) return { ok: false, title: "The vectors have the wrong size", lines: [`Vectors of ${name} have ${entries(size)}.`] };
     const inside = vs.map((v) => (which === "col" ? solve(A, v).consistent : isZeroVec(mulVec(A, v))));
     const outside = inside.map((x, i) => (x ? -1 : i)).filter((i) => i >= 0);
-    if (outside.length) return { ok: false, title: "Not every vector is in " + (which === "col" ? "\\(\\operatorname{Col} A\\)" : "\\(\\operatorname{Nul} A\\)"), lines: [`Vector${outside.length > 1 ? "s" : ""} ${listWords(outside.map((i) => String(i + 1)))} ${which === "col" ? "is not a combination of the columns of \\(A\\)" : "does not satisfy \\(A\\vec{x} = \\vec{0}\\)"}.`] };
+    if (outside.length) return { ok: false, title: "Not every vector is in " + (which === "col" ? "\\(\\operatorname{Col} A\\)" : "\\(\\operatorname{Nul} A\\)"), lines: [`Vector${outside.length > 1 ? "s" : ""} ${listWords(outside.map((i) => String(i + 1)))} ${which === "col" ? (outside.length > 1 ? "are not combinations" : "is not a combination") + " of the columns of \\(A\\)" : (outside.length > 1 ? "do not satisfy" : "does not satisfy") + " \\(A\\vec{x} = \\vec{0}\\)"}.`] };
     if (rankOf(vs) < vs.length) return { ok: false, title: "Your vectors are dependent", lines: ["A basis must be linearly independent (Definition 5.15)."] };
     if (vs.length !== dim) return { ok: false, title: "Not the whole subspace", lines: [`${name} has dimension ${dim} (${which === "col" ? "the number of pivots, Observation 5.28" : "the number of free variables, Theorem 5.37"}); you gave ${vs.length} vector${vs.length === 1 ? "" : "s"}.`] };
-    return { ok: true, title: "Correct", lines: [`Your ${dim} vector${dim === 1 ? " is" : "s are"} in ${name}, independent, and as many as its dimension, so they form a basis.`] };
+    return { ok: true, title: "Correct", lines: [dim === 1 ? `Your vector is in ${name}, it is not \\(\\vec{0}\\), and ${name} has dimension 1, so it forms a basis.` : `Your ${dim} vectors are in ${name}, independent, and as many as its dimension, so they form a basis.`] };
 }
 
 // Coordinates relative to a basis: the basis vectors all of one size, the
@@ -1675,7 +1706,7 @@ const MORE = {
             solution: sol.consistent
                 ? [`The reduced form is \\(${texMatrix(Object.assign(rref(aug).R, { bar: n }))}\\).`,
                    sol.basis.length ? `\\(\\vec{x} = ${texVector(sol.particular)} + ${sol.basis.map((v, i) => `t_${i + 1}${texVector(v)}`).join(" + ")}\\) (Theorem 1.52, one parameter for each free variable).` : `The unique solution is \\(${texVector(sol.particular)}\\).`]
-                : [`The reduced form \\(${texMatrix(Object.assign(rref(aug).R, { bar: n }))}\\) has a row \\(\\left[\\,0\;0\;0 \\mid 1\\,\\right]\\): no solution.`],
+                : [`The reduced form \\(${texMatrix(Object.assign(rref(aug).R, { bar: n }))}\\) has a row \\(\\left[\\,0\\;0\\;0 \\mid 1\\,\\right]\\): no solution.`],
             answer: { cons: sol.consistent ? "yes" : "no", p: sol.consistent ? fmtVec(sol.particular) : "", dirs: sol.consistent ? sol.basis.map((v) => `(${fmtVec(v)})`).join("\n") : "" },
             data: { A, b },
             related: sol.consistent ? (sol.basis.length ? "eg-infinitely-many-rr" : "eg-unique-solution") : "eg-no-solution-rr",
@@ -1701,7 +1732,7 @@ const MORE = {
                 return [true, "Correct."];
             }),
             solution: sol.consistent
-                ? [`Row reducing \\(\\left[\\,${vs.map((_, i) => `\\vec{v}_${i + 1}`).join("\;")} \\mid \\vec{b}\\,\\right]\\) gives a consistent system; one solution is \\(${sol.particular.map((c, i) => `${c.n < 0n ? "(" + c.tex() + ")" : c.tex()}\\vec{v}_${i + 1}`).join(" + ")} = \\vec{b}\\)${sol.basis.length ? " (there are others, since the vectors are dependent)" : ""}.`]
+                ? [`Row reducing \\(\\left[\\,${vs.map((_, i) => `\\vec{v}_${i + 1}`).join("\\;")} \\mid \\vec{b}\\,\\right]\\) gives a consistent system; one solution is \\(${sumTex(sol.particular.map((c, i) => [c, `\\vec{v}_${i + 1}`]), "\\vec{0}")} = \\vec{b}\\)${sol.basis.length ? " (there are others, since the vectors are dependent)" : ""}.`]
                 : ["Row reducing the augmented matrix gives a row \\(\\left[\\,0 \\cdots 0 \\mid d\\,\\right]\\) with \\(d \\neq 0\\), so \\(\\vec{b}\\) is not in the span (Remark 2.16)."],
             answer: { ins: sol.consistent ? "yes" : "no", w: sol.consistent ? fmtVec(sol.particular) : "" },
             data: { vs, b },
@@ -1732,7 +1763,7 @@ const MORE = {
                 return [true, "Correct."];
             }),
             solution: rankOf(vs) === k
-                ? [`The matrix \\(\\left[\\,${vs.map((_, i) => `\\vec{v}_${i + 1}`).join("\;")}\\,\\right]\\) has a pivot in every column, so \\(A\\vec{x} = \\vec{0}\\) has only the trivial solution (Theorem 2.44).`]
+                ? [`The matrix \\(\\left[\\,${vs.map((_, i) => `\\vec{v}_${i + 1}`).join("\\;")}\\,\\right]\\) has a pivot in every column, so \\(A\\vec{x} = \\vec{0}\\) has only the trivial solution (Theorem 2.44).`]
                 : [`${k > n ? `There are ${k} vectors in \\(\\mathbb{R}^${n}\\) (Theorem 2.47). ` : ""}A column without a pivot gives a nontrivial solution, such as the weights \\((${fmtVec(sol.basis[0])})\\).`],
             answer: { ind: rankOf(vs) === k ? "yes" : "no", w: rankOf(vs) === k ? "" : fmtVec(sol.basis[0]) },
             data: { vs },
@@ -1855,7 +1886,7 @@ const MORE = {
             prompt: `Let \\(\\mathcal{B} = \\{${bs.map((_, i) => `\\vec{b}_${i + 1}`).join(", ")}\\}\\) with ${texVecs(bs, "b")}, a basis of \\(\\mathbb{R}^${n}\\). Find \\([\\vec{x}]_{\\mathcal{B}}\\) for \\(\\vec{x} = ${texVector(x)}\\).`,
             inputs: [{ name: "c", label: `The coordinates (${n} numbers)`, type: "vector" }],
             check: safe((ans) => verdictOf(checkCoordinates(bs.map((v) => `(${fmtVec(v)})`).join("\n"), fmtVec(x), ans.c))),
-            solution: [`Solve \\(${bs.map((_, i) => `c_${i + 1}\\vec{b}_${i + 1}`).join(" + ")} = \\vec{x}\\), that is, row reduce \\(\\left[\\,${bs.map((_, i) => `\\vec{b}_${i + 1}`).join("\;")} \\mid \\vec{x}\\,\\right]\\) (Corollary 7.28): \\([\\vec{x}]_{\\mathcal{B}} = ${texVector(c)}\\).`],
+            solution: [`Solve \\(${bs.map((_, i) => `c_${i + 1}\\vec{b}_${i + 1}`).join(" + ")} = \\vec{x}\\), that is, row reduce \\(\\left[\\,${bs.map((_, i) => `\\vec{b}_${i + 1}`).join("\\;")} \\mid \\vec{x}\\,\\right]\\) (Corollary 7.28): \\([\\vec{x}]_{\\mathcal{B}} = ${texVector(c)}\\).`],
             answer: { c: fmtVec(c) },
             data: { bs, x },
             related: "eg-change-of-basis-three-ways",
@@ -1873,9 +1904,9 @@ const MORE = {
                 if (shape(M).join() !== "2,2") return [false, `Your matrix is ${sizeTex(M)}; a change of basis matrix of \\(\\mathbb{R}^2\\) is \\(2 \\times 2\\).`];
                 if (equal(M, P)) return [true, "Correct."];
                 if (equal(M, inverse(P) || [[ZERO]])) return [false, "That is \\(P_{\\mathcal{B}_1 \\leftarrow \\mathcal{B}_2}\\), the other direction (Theorem 7.32). The columns of \\(P_{\\mathcal{B}_2 \\leftarrow \\mathcal{B}_1}\\) are the \\(\\mathcal{B}_2\\)-coordinates of \\(\\vec{u}_1, \\vec{u}_2\\)."];
-                return [false, "Not quite. Row reduce \\(\\left[\\,\\vec{v}_1\;\\vec{v}_2 \\mid \\vec{u}_1\;\\vec{u}_2\\,\\right]\\), new basis on the left (Algorithm 7.31)."];
+                return [false, "Not quite. Row reduce \\(\\left[\\,\\vec{v}_1\\;\\vec{v}_2 \\mid \\vec{u}_1\\;\\vec{u}_2\\,\\right]\\), new basis on the left (Algorithm 7.31)."];
             }),
-            solution: [`\\(\\left[\\,\\vec{v}_1\;\\vec{v}_2 \\mid \\vec{u}_1\;\\vec{u}_2\\,\\right] \\sim \\left[\\,I \\mid P\\,\\right]\\) with \\(P_{\\mathcal{B}_2 \\leftarrow \\mathcal{B}_1} = ${texMatrix(P)}\\) (Algorithm 7.31).`],
+            solution: [`\\(\\left[\\,\\vec{v}_1\\;\\vec{v}_2 \\mid \\vec{u}_1\\;\\vec{u}_2\\,\\right] \\sim \\left[\\,I \\mid P\\,\\right]\\) with \\(P_{\\mathcal{B}_2 \\leftarrow \\mathcal{B}_1} = ${texMatrix(P)}\\) (Algorithm 7.31).`],
             answer: { P: plainMatrix(P) },
             data: { u, v },
             related: "eg-change-of-basis-three-ways",
@@ -1892,9 +1923,9 @@ const MORE = {
             inputs: [{ name: "l", label: "The two eigenvalues, as in 2, -5", type: "vector" }],
             check: safe((ans) => {
                 const ls = parseVector(ans.l).map(String).sort();
-                return ls.length === 2 && ls.join() === [String(l1), String(l2)].sort().join() ? [true, "Correct."] : [false, `Not quite. Solve \\(\\det(\\lambda I - A) = \\lambda^2 - ${tr.n < 0n ? "(" + tr.tex() + ")" : tr.tex()}\\lambda + ${dt.n < 0n ? "(" + dt.tex() + ")" : dt.tex()} = 0\\) (Definition 8.11).`];
+                return ls.length === 2 && ls.join() === [String(l1), String(l2)].sort().join() ? [true, "Correct."] : [false, `Not quite. Solve \\(\\det(\\lambda I - A) = ${sumTex([[ONE, "\\lambda^2"], [tr.neg(), "\\lambda"], [dt, ""]])} = 0\\) (Definition 8.11).`];
             }),
-            solution: [`\\(\\det(\\lambda I - A) = \\lambda^2 - (${tr.tex()})\\lambda + (${dt.tex()}) = (\\lambda - ${l1 < 0 ? "(" + l1 + ")" : l1})(\\lambda - ${l2 < 0 ? "(" + l2 + ")" : l2})\\), so \\(\\lambda = ${l1}\\) and \\(\\lambda = ${l2}\\).`],
+            solution: [`\\(\\det(\\lambda I - A) = ${sumTex([[ONE, "\\lambda^2"], [tr.neg(), "\\lambda"], [dt, ""]])} = ${lambdaFactor(l1)}${lambdaFactor(l2)}\\), so \\(\\lambda = ${l1}\\) and \\(\\lambda = ${l2}\\).`],
             answer: { l: `${l1}, ${l2}` },
             data: { A },
             related: "eg-characteristic-polynomial",

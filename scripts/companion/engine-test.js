@@ -955,6 +955,94 @@ print(json.dumps(out))`;
     ok(drawn >= 40 && bad === 0, `figures: oblique projection: ${drawn} accepted constructions made at random are drawn, each with the right geometry (${bad} wrong)`);
 }
 
+// The student walkthrough of December 13, 2026 (build d3e7e2f): one test
+// for each error it found in the engine, the page helpers and the mastery map.
+{
+    const { verdictParts, ROUNDED, Keywords, words } = await import("./site/core.js");
+    const fmtErr = (f) => { try { f(); return null; } catch (e) { return e; } };
+    // 1. An empty entry of a vector is a format problem, not a shorter vector.
+    for (const t of ["(0, , 0)", "(, -1, 0)", "(1, 2,)", "1, , 2"]) {
+        const e = fmtErr(() => E.parseVector(t));
+        ok(e && e.name === "InputError", `walkthrough 1: "${t}" is a format problem (${e && e.message})`);
+    }
+    ok(E.parseVector("(0 -4 0)").length === 3 && E.parseVector("[0; -4; 0]").length === 3 && E.parseVector("0, -4, 0").length === 3, "walkthrough 1: vectors without an empty entry are read as before");
+    {
+        const p = E.makeProblem("image", 3);
+        const e = fmtErr(() => p.check({ y: "(0, , 0)" }));
+        ok(e && e.name === "InputError", "walkthrough 1: a practice answer with an empty entry is a format message, never a verdict");
+    }
+    // 2. No literal semicolon between two vectors or two numbers in what a practice problem shows.
+    {
+        let bad = [];
+        for (const k of Object.keys(E.PRACTICE_KINDS)) for (let seed = 1; seed <= 40; seed++) {
+            const p = E.makeProblem(k, seed);
+            const shown = [p.prompt, ...p.solution].join(" ");
+            if (/[}\d];(\\vec|\d|0)/.test(shown)) bad.push(`${k}/${seed}`);
+            const wrong = Object.fromEntries(p.inputs.map((i) => [i.name, i.type === "yesno" ? "yes" : i.type === "matrix" ? "[1]" : "(1)"]));
+            try { const v = p.check(wrong); if (/[}\d];(\\vec|\d)/.test(v[1])) bad.push(`${k}/${seed}: feedback`); } catch (e) { /* a format problem */ }
+        }
+        ok(!bad.length, `walkthrough 2: no "v1;v2" or "0;0" in prompts, answers or feedback (${bad.slice(0, 3).join(", ")})`);
+        ok(/\;/.test(E.makeProblem("change-of-basis", 3).solution[0]), "walkthrough 2: the change of basis answer keeps its TeX spaces");
+    }
+    // 5-8. Wording of the checks.
+    {
+        const A = "[1 2 1; 2 4 3; 3 6 4]";
+        const two = E.checkBasis(A, "col", "(1, 0, 0)\n(0, 1, 0)");
+        const twoText = (two.lines || []).join(" ");
+        ok(/are not combinations/.test(twoText) && !/is not a combination/.test(twoText), `walkthrough 5: "Vectors 1 and 2 are not combinations" (${twoText})`);
+        const one = E.checkBasis(A, "col", "(1, 0, 0)\n(1, 2, 3)");
+        ok(/Vector 1 is not a combination/.test((one.lines || []).join(" ")), "walkthrough 5: one vector, singular verb");
+        const nul2 = E.checkBasis("[1 0 0; 0 0 0; 0 0 0]", "nul", "(1, 0, 0)\n(1, 1, 0)");
+        ok(/do not satisfy/.test((nul2.lines || []).join(" ")), "walkthrough 5: two vectors do not satisfy Ax = 0");
+        const nl = E.checkMatrixOfT("T(x, y) = (x + 1, y)", "");
+        ok(!/neither/.test(nl.lines.join(" ")) && /no constant term/.test(nl.lines.join(" ")), "walkthrough 6: no dangling “neither”");
+        const nb = E.checkBasis(A, "nul", "(-2, 1, 0)");
+        ok(nb.ok === true && /it forms a basis/.test(nb.lines[0]) && !/they/.test(nb.lines[0]), `walkthrough 7: one vector forms a basis (${nb.lines[0]})`);
+        const short = fmtErr(() => E.parseMatrix("[1 2; 3]"));
+        ok(short && /has 1 entry; row 1 has 2 entries/.test(short.message), `walkthrough 7: "1 entry" (${short && short.message})`);
+        const ind = E.checkIndependence("(1, 2, 3)\n(4, 5, 6)\n(7, 8, 9)", true, "");
+        ok(/^✗ You answered that the set is independent; it is linearly dependent/.test(ind.lines[0]), `walkthrough 8: the cross goes with the student's answer (${ind.lines[0]})`);
+    }
+    // 9. The characteristic polynomial and combinations as the notes write them.
+    {
+        let bad = [];
+        for (let seed = 1; seed <= 60; seed++) {
+            const p = E.makeProblem("eigenvalues", seed), t = p.solution[0];
+            if (/- \(|\+ \(-|\(\\lambda - \(|\\lambda - 0\)|1\\lambda|\+ -/.test(t)) bad.push(`${seed}: ${t}`);
+            const w = p.check({ l: "100, 200" })[1];
+            if (/- \(|\+ \(-/.test(w)) bad.push(`${seed} feedback: ${w}`);
+            const sp = E.makeProblem("span", seed).solution.join(" ");
+            if (/\(-[^)]*\)\\vec|[^\d]1\\vec|[^\d.]0\\vec/.test(sp)) bad.push(`span ${seed}: ${sp}`);
+        }
+        ok(!bad.length, `walkthrough 9: λ² + λ - 12 = (λ - 3)(λ + 4), -2v₁ + v₂ (${bad.slice(0, 2).join(" | ")})`);
+    }
+    // 10. One verdict, said once.
+    {
+        const v = (r, t, w) => { const x = verdictParts(r, t, w); return x.merged ? x.head + x.rest : x.head + " | " + x.rest; };
+        ok(v(true, "Right (Definition 1.5).") === "✓ Right (Definition 1.5).", "walkthrough 10: Right said once");
+        ok(v(false, "Not quite: xy is a product.") === "✗ Not quite: xy is a product.", "walkthrough 10: Not quite said once");
+        ok(v(true, "Right: (BA)^2 = BA.", "Right, with a hint") === "✓ Right, with a hint: (BA)^2 = BA.", "walkthrough 10: with a hint");
+        ok(v(false, "It is both.") === "✗ Not this one. | It is both.", "walkthrough 10: feedback without the word keeps its own sentence");
+        ok(ROUNDED.test("(0.7143, 0.2857)") && !ROUNDED.test("(0.5, 1.25)") && !ROUNDED.test("[0.9 0.2; 0.1 0.8]"), "walkthrough 4: rounded decimals are recognized");
+    }
+    // 11. Sizes typed as 3x3 match the 3 × 3 of the notes; "inversion" is "inverse".
+    {
+        const w = words("How do you compute the inverse of a 3x3 matrix?").join(" ");
+        ok(/\b3 3\b/.test(w) && /\binverse\b/.test(w), `walkthrough 11: query words (${w})`);
+        ok(words("The Matrix Inversion Algorithm").includes("inverse"), "walkthrough 11: inversion is read as inverse");
+    }
+    // 14. One right answer and one miss put right is Developing, not Review next.
+    {
+        const DAY = 864e5, now = Date.UTC(2027, 0, 20);
+        const content = { topics: [{ key: "a", section: "s1" }], quiz: [{ id: "a1", topic: "a", level: 1 }, { id: "a2", topic: "a", level: 1 }, { id: "a3", topic: "a", level: 2 }], explore: [] };
+        const st = (log) => masteryMap({ log, answered: {}, quiz: {}, practice: {} }, content, { now }).rows[0].state;
+        const q = (id, r, daysAgo) => ({ q: id, topic: "a", lv: 1, r, t: now - daysAgo * DAY });
+        ok(st([q("a1", 1, 1), q("a2", 0, 0), { q: "a2", topic: "a", c: 1, t: now }]) === "developing", "walkthrough 14: one right and one miss put right is developing");
+        ok(st([q("a1", 1, 1), q("a2", 0, 0)]) === "review", "walkthrough 14: one right and one miss left wrong is still review next");
+        ok(st([q("a2", 0, 0), { q: "a2", topic: "a", c: 1, t: now }]) === "review", "walkthrough 14: a single miss put right is still review next");
+    }
+}
+
 console.log(`engine: ${passed} passed, ${failed} failed`);
 process.exitCode = failed ? 1 : 0;
 }

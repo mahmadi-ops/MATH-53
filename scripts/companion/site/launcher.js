@@ -455,6 +455,11 @@
             if (!picked) return;
             var message = { action: "ask-about", how: a[0], text: picked.text, blockId: picked.blockId };
             hideBar();
+            // The question is asked: let the selection go, so that a new drag
+            // (on the same text too) makes a new selection and brings the
+            // actions back, rather than dragging the selected text away.
+            try { window.getSelection().removeAllRanges(); } catch (e) {}
+            picked = null;
             openPanel(false);
             if (ready) frame.focus();
             send(message);
@@ -476,15 +481,39 @@
         return block ? block.id : null;
     }
 
-    // The text of a selection, with the TeX of any typeset math in it.
+    // The TeX of the typeset formulas of the page, by their containers.
+    // MathJax 4 sets no data-tex attribute; its list of math items keeps the
+    // TeX of each formula and the element it was typeset into.
+    function texByContainer() {
+        var map = new Map();
+        try {
+            var doc = window.MathJax && window.MathJax.startup && window.MathJax.startup.document;
+            if (doc && doc.math) for (var item of doc.math) if (item.typesetRoot) map.set(item.typesetRoot, item.math);
+        } catch (e) {}
+        return map;
+    }
+
+    // The text of a selection, with the TeX of any typeset math in it, in
+    // \( \): what the search reads best, and what a student can read and
+    // edit (the text of the assistive MathML put each arrow before its
+    // letter, and the book's permalink icons came along).
     function selectedText(range) {
+        var node = range.commonAncestorContainer;
+        var root = node.nodeType === 1 ? node : node.parentElement;
+        var originals = root ? Array.prototype.filter.call(root.querySelectorAll("mjx-container"), function (m) { return range.intersectsNode(m); }) : [];
+        var tex = originals.length ? texByContainer() : new Map();
         var div = document.createElement("div");
         div.appendChild(range.cloneContents());
-        Array.prototype.forEach.call(div.querySelectorAll("mjx-container"), function (m) {
-            var tex = m.getAttribute("data-tex") || (m.querySelector("mjx-assistive-mml") || m).textContent;
-            m.replaceWith(document.createTextNode(" " + tex + " "));
+        Array.prototype.forEach.call(div.querySelectorAll(".autopermalink"), function (n) { n.remove(); });
+        Array.prototype.forEach.call(div.querySelectorAll("mjx-container"), function (m, i) {
+            var t = (originals[i] && tex.get(originals[i])) || m.getAttribute("data-tex");
+            // The book puts a sentence's punctuation inside its last formula
+            // (\\text{.}): it goes back outside, after the formula.
+            var punct = "";
+            if (t) t = t.replace(/\\text\{([.,;:!?])\}\s*$/, function (all, p) { punct = p; return ""; });
+            m.replaceWith(document.createTextNode(t ? " \\(" + t.trim() + "\\)" + punct + " " : " " + (m.querySelector("mjx-assistive-mml") || m).textContent + " "));
         });
-        return div.textContent.replace(/\s+/g, " ").trim();
+        return div.textContent.replace(/\s+/g, " ").replace(/\s+([,.;:])/g, "$1").trim();
     }
 
     var timer = null;

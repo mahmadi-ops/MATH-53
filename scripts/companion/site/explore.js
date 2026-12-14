@@ -10,7 +10,7 @@
 // in content/chN.toml ([[explore]]).
 
 import { presentChoices } from "./shuffle.js";
-import { untex } from "./core.js";
+import { untex, verdictParts } from "./core.js";
 
 // ------------------------------------------------------------- formulas
 //
@@ -906,7 +906,12 @@ function followUp(app, act) {
             corrected = true;
         }
         feedback.textContent = "";
-        feedback.append(el("p", { class: `verdict ${right ? "good" : "bad"}` }, right ? "✓ Right." : "✗ Not this one."), el("p", { class: "math" }, f.feedback[i]));
+        // The verdict and the authored feedback in one sentence (as in the
+        // concept questions, modes.js verdictLine).
+        const v = verdictParts(right, f.feedback[i]);
+        const said = v.merged ? el("p", { class: "verdict-line math" }, el("span", { class: `verdict ${right ? "good" : "bad"}` }, v.head), v.rest)
+            : el("p", { class: `verdict ${right ? "good" : "bad"}` }, v.head);
+        feedback.append(said, ...(v.merged ? [] : [el("p", { class: "math" }, v.rest)]));
         if (!right) {
             feedback.append(el("p", { class: "ref-title" }, "Review first:"), app.refLinks(f.review));
             const reveal = el("button", { type: "button", class: "small" }, "Show the right answer");
@@ -914,13 +919,14 @@ function followUp(app, act) {
                 revealed = true;
                 app.study.recordReveal(q);
                 fs.querySelector(`input[value="${f.answer}"]`).closest("label").classList.add("correct");
-                feedback.append(el("p", { class: "math" }, f.feedback[f.answer]));
+                const shown = verdictParts(true, f.feedback[f.answer], "The right answer", false);
+                reveal.parentElement.before(el("p", { class: "verdict-line revealed math" }, el("strong", {}, shown.head), shown.merged ? shown.rest : ": " + shown.rest));
                 reveal.remove();
                 await app.typeset(feedback);
             });
             feedback.append(el("div", { class: "actions" }, reveal));
         }
-        if (corrected && right) feedback.prepend(el("p", { class: "help" }, "Recorded in My study as corrected: right on a later attempt."));
+        if (corrected && right) said.after(el("p", { class: "help" }, "Recorded in My study as corrected: right on a later attempt."));
         await app.typeset(feedback);
         app.say(right ? "Right." : "Not this one. See the feedback below.");
     });

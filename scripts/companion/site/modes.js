@@ -10,7 +10,7 @@ import { masteryMap, evidenceText, ago, STATES } from "./mastery.js";
 import { presentChoices } from "./shuffle.js";
 import { CONSTRUCT, checkConstruction, kindOf } from "./construct.js";
 import { hasFigure, renderFigure } from "./figures.js";
-import { untex } from "./core.js";
+import { untex, verdictParts, ROUNDED, ROUNDED_NOTE } from "./core.js";
 
 // An example of the notes, and the kind of practice problem like it.
 export const PRACTICE_FOR = {
@@ -133,6 +133,21 @@ async function findFinal(app, job, query, opts, howMany = 3) {
 // failed) or "info" (nothing to check: a result shown on request, or no
 // answer).  Only true shows a check mark.
 const NEUTRAL = ["format", "problem", "info"];
+
+// A multiple-choice verdict with its authored feedback, in one paragraph
+// when the feedback begins with "Right" or "Not quite" (core.js).
+export function verdictLine(app, right, text, word = null) {
+    const { el } = app;
+    const v = verdictParts(right, text, word);
+    if (!v.merged) return [el("p", { class: `verdict ${right ? "good" : "bad"}` }, v.head), el("p", { class: "math" }, v.rest)];
+    return [el("p", { class: "verdict-line math" }, el("span", { class: `verdict ${right ? "good" : "bad"}` }, v.head), v.rest)];
+}
+// The right choice's feedback, shown on request after a wrong answer.
+export function revealedLine(app, text) {
+    const { el } = app;
+    const v = verdictParts(true, text, "The right answer", false);
+    return el("p", { class: "verdict-line revealed math" }, el("strong", {}, v.head), v.merged ? v.rest : ": " + v.rest);
+}
 function outcome(app, ok, title, lines) {
     const { el } = app;
     const state = NEUTRAL.includes(ok) ? ok : ok === true ? "good" : "bad";
@@ -461,8 +476,8 @@ function concept(app, area, payload) {
             }
             feedback.textContent = "";
             const withHint = right && hintBefore && !missed;
-            feedback.append(el("p", { class: `verdict ${right ? "good" : "bad"}` }, right ? (withHint ? "✓ Right, with a hint." : "✓ Right.") : "✗ Not this one."),
-                el("p", { class: "math" }, q.feedback[i]));
+            const said = verdictLine(app, right, q.feedback[i], withHint ? "Right, with a hint" : null);
+            feedback.append(...said);
             // Another question of the topic to answer alone, if one is left.
             const another = withHint && app.content.quiz.some((x) => x.topic === q.topic && x.id !== q.id && !state.asked.includes(x.id));
             // (a question answered before counts once, by its first answer)
@@ -480,8 +495,9 @@ function concept(app, area, payload) {
                     state.last.now = false;
                     save();
                     fs.querySelector(`input[value="${q.answer}"]`).closest("label").classList.add("correct");
-                    feedback.append(el("p", { class: "math" }, q.feedback[q.answer]));
+                    buttons.before(revealedLine(app, q.feedback[q.answer]));
                     reveal.remove();
+                    retry.remove();
                     await app.typeset(feedback);
                 });
                 buttons.append(retry, reveal);
@@ -491,7 +507,7 @@ function concept(app, area, payload) {
             buttons.append(next);
             feedback.append(buttons);
             score.textContent = scoreText();
-            if (corrected && right) feedback.prepend(el("p", { class: "help" }, "Recorded in My study as corrected: right on a later attempt."));
+            if (corrected && right) said[said.length - 1].after(el("p", { class: "help" }, "Recorded in My study as corrected: right on a later attempt."));
             await app.typeset(feedback);
             app.say(right ? "Right." : "Not this one. See the feedback below.");
         });
@@ -575,7 +591,8 @@ function practice(app, area, payload) {
                 corrected = true;
             }
             feedback.textContent = "";
-            feedback.append(el("p", { class: `verdict ${verdict[0] ? "good" : "bad"} math` }, (verdict[0] ? "✓ " : "✗ ") + verdict[1]));
+            feedback.append(...practiceVerdict(app, verdict[0], verdict[1]));
+            if (!verdict[0] && Object.values(ans).some((a) => ROUNDED.test(String(a)))) feedback.append(el("p", { class: "help" }, ROUNDED_NOTE));
             answer.hidden = shown;
             await app.typeset(feedback);
             app.say(verdict[0] ? "Correct." : "Not yet. See the feedback below.");
@@ -593,6 +610,27 @@ function practice(app, area, payload) {
     fresh.addEventListener("click", make);
     sel.addEventListener("change", make);
     make();
+}
+
+// The verdict of a practice problem.  A message that checks several
+// conditions marks each with ✓ or ✗ (engine.js): they are shown as the list
+// the constructions use, under a short verdict, and never run together after
+// one mark for the whole answer.
+function practiceVerdict(app, ok, message) {
+    const { el } = app;
+    const text = String(message || "");
+    const parts = text.split(/\s+(?=[✓✗] )/);
+    const marked = parts.filter((t) => /^[✓✗] /.test(t));
+    if (!marked.length) return [el("p", { class: `verdict ${ok ? "good" : "bad"} math` }, (ok ? "✓ " : "✗ ") + text)];
+    const out = [el("p", { class: `verdict ${ok ? "good" : "bad"}` }, ok ? "✓ Correct." : "✗ Not yet: the parts marked ✗ do not hold.")];
+    if (!/^[✓✗] /.test(parts[0])) out.push(el("p", { class: "math" }, parts.shift()));
+    out.push(el("ul", { class: "conditions", "aria-label": "What was checked" }, ...parts.map((t) => {
+        const good = t.startsWith("✓"), bad = t.startsWith("✗");
+        return el("li", { class: `condition ${good ? "good" : bad ? "bad" : ""} math` },
+            el("span", { class: "mark", "aria-hidden": "true" }, good ? "✓" : bad ? "✗" : ""),
+            el("span", { class: "condition-text" }, el("span", { class: "sr-only" }, good ? "Holds: " : bad ? "Does not hold: " : ""), t.replace(/^[✓✗] /, "")));
+    })));
+    return out;
 }
 
 // Constructions (construct.js), of two kinds, with the same interface.
@@ -1224,6 +1262,9 @@ const check = {
                 const v = Object.fromEntries(Object.entries(values).map(([k, f]) => [k, f()]));
                 let r;
                 try { r = c.run(E, v); } catch (error) { r = failure(error); }
+                // (only the student's own answers: the fields labelled "Your ...")
+                const answers = c.fields.filter(([, label]) => label.startsWith("Your")).map(([key]) => v[key]);
+                if (r.ok === false && answers.some((a) => ROUNDED.test(String(a || "")))) r = { ...r, lines: [...(r.lines || []), ROUNDED_NOTE] };
                 await show(app, result, outcome(app, r.ok, r.title, r.lines));
                 app.say(r.title + ".");
             });

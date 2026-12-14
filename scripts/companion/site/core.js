@@ -30,7 +30,16 @@ const TUNED = { ask: "ask", similar: "similar", visualize: "ask", theorem: "ask"
 // Nudges: a unit of the section being read, or in the explanation style the
 // student chose, moves up a little (cosine scores of close matches differ by
 // a few hundredths).
-export const BOOST = { section: 0.02, style: 0.025 };
+export const BOOST = { section: 0.02, style: 0.05 };
+// A question that states a claim to test ("Is it true that ...", "Can a ...",
+// "... always ...?"): a misconception may then come first.  For any other
+// question it comes after the first part of the notes, unless its score is
+// higher by more than this margin.
+export const CLAIM = /\b(true|false|always|never|must|every|all|any|can (a|an|the|two|three|four|some|every)|could|is it|are they|does (a|an|every|the)|do all|whenever|possible)\b/i;
+export const MISCONCEPTION_MARGIN = 0.08;
+// How far below the last result a result in the preferred style may be and
+// still take its place (Settings, "Explanations I prefer").
+export const STYLE_REACH = 0.08;
 
 // How much the shared words count next to the meaning (0 = meaning only).
 // The blended score is  meaning + weight * words,  where meaning is the
@@ -89,6 +98,29 @@ const UNTEX = [
     [/\\det(?![a-zA-Z])/g, "det"], [/\\dim(?![a-zA-Z])/g, "dim"], [/\\R(?![a-zA-Z])/g, "R"], [/\\in(?![a-zA-Z])/g, "∈"],
     [/\\parallel(?![a-zA-Z])/g, "∥"], [/\\perp(?![a-zA-Z])/g, "⊥"], [/\\tfrac\{(\d+)\}\{(\d+)\}|\\frac\{(\d+)\}\{(\d+)\}/g, (m, a, b, c, d) => `${a || c}/${b || d}`],
 ];
+// The verdict of a multiple-choice answer and its authored feedback, as one
+// sentence: the authored feedback begins with "Right" or "Not quite", so the
+// verdict takes that word instead of saying it a second time.
+//   verdictParts(true, "Right (Definition 1.5).")  -> { head: "✓ Right", rest: " (Definition 1.5)." }
+//   verdictParts(true, "Right: ...", "Right, with a hint") -> { head: "✓ Right, with a hint", rest: ": ..." }
+// merged is false for feedback that does not begin with either word: the
+// verdict is then a sentence of its own, and the feedback follows it.
+export function verdictParts(right, text, word = null, mark = true) {
+    const t = String(text || "");
+    const m = t.match(/^(Right|Not quite)\b/);
+    const sign = mark ? (right ? "✓ " : "✗ ") : "";
+    if (!m) return { head: `${sign}${word || (right ? "Right" : "Not this one")}.`, rest: t, merged: false };
+    let rest = t.slice(m[0].length);
+    if (rest && !/^[\s.,:;(]/.test(rest)) rest = ". " + rest;
+    return { head: `${sign}${word || m[1]}`, rest, merged: true };
+}
+
+// A typed answer with a decimal of three or more digits after the point is
+// almost always rounded; the checks are exact, so it is never equal to the
+// answer, and the student should be told so.
+export const ROUNDED = /\d\.\d{3,}/;
+export const ROUNDED_NOTE = "Your answer has rounded decimals. The companion checks exactly, so a rounded value is never equal to the answer: type fractions instead, as in 5/7.";
+
 export function untex(text) {
     return String(text === null || text === undefined ? "" : text).replace(/\\\(([\s\S]*?)\\\)/g, (whole, tex) => {
         let s = tex.replace(/\\\{/g, "\u0001").replace(/\\\}/g, "\u0002");
@@ -146,6 +178,7 @@ const SAME = {
     soln: "solution", solns: "solutions", vars: "variables", var: "variable",
     gaussian: "row reduction", gauss: "row reduction", elimination: "row reduction",
     inconsistant: "inconsistent", consistant: "consistent",
+    inversion: "inverse", inverting: "inverse", invert: "inverse",
 };
 
 function stem(w) {
@@ -156,7 +189,9 @@ function stem(w) {
 
 export function words(text) {
     const out = [];
-    for (let w of plain(text).toLowerCase().split(/[^a-z0-9]+/)) {
+    // Sizes typed as 3x3 or 2 x 3 are the 3 × 3 of the notes.
+    const t = plain(text).toLowerCase().replace(/(\d)\s*[x×]\s*(?=\d)/g, "$1 ");
+    for (let w of t.split(/[^a-z0-9]+/)) {
         if (!w) continue;
         if (SAME[w]) {
             for (const v of SAME[w].split(" ")) out.push(stem(v));
@@ -336,15 +371,35 @@ export function search(index, keywords, job, query, qvec, howMany = 3, opts = {}
     scored.sort((a, b) => b.score - a.score);
 
     // One result per place in the book: a proof does not crowd out its
-    // theorem's neighbour, two runs of one subsection count once.
+    // theorem's neighbour, and passages of one subsection count once (the
+    // best of them stands for the subsection).
     const out = [];
     const seen = new Set();
+    let misconceptions = 0;
     for (const r of scored) {
-        const key = r.unit.kind === "passage" ? r.unit.page + "|" + r.unit.label + "|" + r.unit.id : r.unit.id;
+        const key = r.unit.kind === "passage" ? r.unit.page + "|" + r.unit.label : r.unit.id;
         if (seen.has(key)) continue;
+        // One misconception among the results is enough: the others would
+        // crowd out the notes.
+        if (r.unit.kind === "misconception" && misconceptions++ >= 1) continue;
         seen.add(key);
         out.push(r);
         if (out.length >= howMany) break;
+    }
+    // A misconception answers "is it true that ...?"; for a question that asks
+    // how or why, it comes after the first part of the notes unless it is
+    // clearly the better match.
+    if (out.length > 1 && out[0].unit.kind === "misconception" && !CLAIM.test(query)) {
+        const k = out.findIndex((r) => r.unit.kind !== "misconception");
+        if (k > 0 && out[0].score - out[k].score < MISCONCEPTION_MARGIN) out.unshift(...out.splice(k, 1));
+    }
+    // A preferred kind of explanation (Settings) that none of the results has:
+    // the best result of that kind takes the last place, if it is close.
+    const prefers = (r) => opts.styles && opts.styles[r.unit.id] === opts.style;
+    if (opts.style && opts.style !== "any" && out.length && !out.some(prefers)) {
+        const last = out[out.length - 1];
+        const alt = scored.find((r) => prefers(r) && !out.includes(r) && !(r.unit.kind === "passage" && out.some((o) => o.unit.kind === "passage" && o.unit.page === r.unit.page && o.unit.label === r.unit.label)));
+        if (alt && last.score - alt.score <= STYLE_REACH) out[out.length - 1] = alt;
     }
     const unknown = keywords.unknown(query);
     const later = laterHits(index.later, query);

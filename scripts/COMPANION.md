@@ -244,7 +244,7 @@ the first attempt, and put right later. Last answered 3 days ago."):
 | State | Meter | When |
 | --- | --- | --- |
 | Not started | empty, dashed | no answer on the topic yet |
-| Review next | 1 segment, wine | a missed first attempt, and either the latest answer was missed (and not put right) or the misses outweigh the rest |
+| Review next | 1 segment, wine | a missed first attempt, and either the latest answer was missed (and not put right) or the misses come close to outweighing the rest (a weighted total of 0.25 or less; a miss put right counts as half a miss, so one right answer and one miss put right is Developing) |
 | Developing | 2 segments, mustard | answered, but not yet right at the first attempt on enough different questions or problems, or not yet on a harder (level 2) one |
 | Demonstrated | 3 segments, olive | right at the first attempt, **without help**, on at least three different questions or problems (on both, for a topic with only two; a topic with one question cannot be demonstrated, and says so), a harder one among them (a harder question, or a construction accepted at the first try without a hint), and the latest answer right; marked *kept* once such answers are a week or more apart, *shown recently* before that |
 
@@ -365,6 +365,31 @@ validated model**, which is why the map shows states and evidence, never a
 percentage. They could be checked against students' later results before
 they are trusted further.
 
+### Feedback, said once (December 13, 2026)
+
+- **Concept and follow-up questions.** The authored feedback begins with
+  "Right" or "Not quite", so the verdict takes that word and the feedback in
+  one sentence ("✓ Right (Definition 1.5).", "✗ Not quite: …"; with a hint,
+  "✓ Right, with a hint: …"); `verdictParts` in `core.js`. "Recorded in My
+  study as corrected" comes after the verdict, and "Show the right answer"
+  puts "The right answer: …" above the buttons and removes "Try again".
+- **Practice problems with several conditions** (a steady state, a span,
+  independence, a projection, Gram–Schmidt): the engine marks each
+  condition ✓ or ✗; the page shows a short verdict and the conditions as the
+  list the constructions use (`practiceVerdict` in `modes.js`), instead of
+  one bold line starting "✗ ✓".
+- **Rounded decimals.** Decimals are read exactly, so a rounded value is
+  never equal to the answer. When a wrong answer has a decimal with three or
+  more digits after the point (`ROUNDED` in `core.js`; in Check my work only
+  in the fields labelled "Your …"), a line says so and asks for fractions.
+- **Engine wording.** The TeX thick space is written `\\;` in the source
+  (a bare `\;` in a JavaScript string is a semicolon: "[v₁;v₂ | b]" was shown
+  in six answers and messages); characteristic polynomials and combinations
+  are written as the notes write them, "λ² + λ − 12 = (λ − 3)(λ + 4)",
+  "−2v₁ + v₂"; number agreement ("1 entry", "Vectors 1 and 2 are not…", "it
+  forms a basis"); a wrong answer about independence says "✗ You answered
+  that the set is independent; it is linearly dependent".
+
 ### Typing matrices: text or the matrix editor
 
 Every matrix field (practice answers, the checks, the explorer) takes plain
@@ -397,7 +422,13 @@ this true?**, **Show geometrically** and **Find a related theorem**. They
 open the panel on that question, with the block the selection is in
 (example, theorem, figure, paragraph) as context. The panel shows which
 section is being read, with the same requests for the whole section, so the
-actions do not depend on a mouse.
+actions do not depend on a mouse. The selected text goes into the question box with
+each formula as its TeX in `\( \)` (from MathJax's list of math items: MathJax 4
+sets no `data-tex`), the sentence's punctuation put back outside the formula,
+and without the book's permalink icons; after an action the selection is let go,
+so that selecting the same text again brings the actions back. (Before
+December 13, 2026 the box showed the text of the assistive MathML, with each
+arrow before its letter, and a "🔗".)
 
 Results carry **Save**, **Why is this true?** (the proof, shown under the
 theorem), **How it connects**, **Practice one like this** (for examples with
@@ -600,13 +631,35 @@ file, `site/core.js`, does the text handling and the ranking at build time
 and in the browser, so both sides treat text alike. If the model cannot
 start on a device, the companion falls back to matching words.
 
+Three rules shape the list of results (December 13, 2026, after the
+student walkthrough of build d3e7e2f):
+
+- **One place in the book, one result.** The passages of one subsection
+  count once (the best stands for the subsection); before, "What is a
+  shear?" showed the same heading, 4.5.4, three times.
+- **Misconceptions answer claims.** At most one misconception is among the
+  results, and it comes first only for a question that states a claim to
+  test ("Is it true…", "Can a…", "…always…": `CLAIM` in `core.js`) or
+  when it scores more than `MISCONCEPTION_MARGIN` (0.08) above the best
+  part of the notes; otherwise it comes after it. "How do you compute the
+  inverse of a 3x3 matrix" used to open with "A 2 × 3 matrix can have an
+  inverse".
+- **The preferred kind of explanation** (Settings) nudges by 0.05, and when
+  none of the results has that kind, the best result that has it takes the
+  last place if it is within 0.08 (`STYLE_REACH`). With the nudge alone
+  (0.025) the setting changed nothing a student could see.
+
+The words of a question are read as the notes write them: a size typed as
+`3x3` or `2 x 3` is the notes' \(3 \times 3\), and *inversion*,
+*inverting* and *invert* are *inverse* (`SAME` in `core.js`).
+
 When the best match is weak, the results are still shown, under a line
 that says so.
 
 `site/engine.js` is the exact arithmetic (fractions with `BigInt`): row
 reduction, products, solutions, the parser of formulas such as
 `T(x, y) = (x + 2y, 3x - y)`, the checks, the claims, and the practice
-problems. Text that cannot be read raises an `InputError`, which the page reports as a format problem rather than a wrong answer: a matrix whose rows are not all the same length, or an augmented matrix whose bar is missing from some rows, moves from row to row, or has no entry on one side of it (`[1 2 | 3; 4 5 6]`, `[| 1 2; | 3 4]`, `[1 2 |; 3 4 |]`, `[|; |]`). A check that has no answer to check says so, without a verdict: one-to-one and onto with neither question answered, a span or independence question with neither the yes/no nor weights, ask for an answer (without giving it away), and a result shown on request (the matrix of \(T\), a product, a determinant, coordinates, a projection or a least-squares solution with the answer left empty) is shown in a neutral box, not as "Correct".
+problems. Text that cannot be read raises an `InputError`, which the page reports as a format problem rather than a wrong answer: a vector with an empty entry between two commas or a comma at its end (`(0, , 0)`, `(1, 2,)`; before December 13, 2026 the empty entry was dropped and the shorter vector marked wrong), a matrix whose rows are not all the same length, or an augmented matrix whose bar is missing from some rows, moves from row to row, or has no entry on one side of it (`[1 2 | 3; 4 5 6]`, `[| 1 2; | 3 4]`, `[1 2 |; 3 4 |]`, `[|; |]`). A check that has no answer to check says so, without a verdict: one-to-one and onto with neither question answered, a span or independence question with neither the yes/no nor weights, ask for an answer (without giving it away), and a result shown on request (the matrix of \(T\), a product, a determinant, coordinates, a projection or a least-squares solution with the answer left empty) is shown in a neutral box, not as "Correct".
 
 The checks never call a wrong answer right; that comes first (the third
 review). So:
@@ -656,7 +709,7 @@ review). So:
   orthogonal, each \(\vec{w}_k\) in
   \(\operatorname{Span}\{\vec{v}_1, \ldots, \vec{v}_k\}\).
 
-`engine-test.js` tests it (296 tests, including each kind of practice
+`engine-test.js` tests it (526 tests, a test for each error of the student walkthrough of December 13, 2026 among them, including each kind of practice
 problem with 60 random seeds: the stored answer passes its own check, and
 wrong answers fail; the formulas of the Predict–Explore–Explain
 activities, which `site/explore.js` evaluates, the states of the mastery
@@ -863,10 +916,11 @@ node scripts/companion/check.js output/full/companion
 ```
 
 `check.js` prints, for each sample question and problem, where the expected
-unit landed. On the whole book, with the published model (December 12,
-2026): 70 of 81 questions and 55 of 68 problems have an expected unit in the
-top three (54 and 44 in first place), and 6 of the 7 off-topic queries come
-out weak. (On Chapters 1 to 3 alone it was 43 of 48 and 41 of 47: with four
+unit landed. On the whole book, with the published model (December 13,
+2026, with the three rules above): 74 of 82 questions and 55 of 68 problems
+have an expected unit in the top three (57 and 45 in first place), and 6 of
+the 7 off-topic queries come out weak. (Before the rules, December 12: 71 of
+81 and 55 of 68, 53 and 44 in first place.) (On Chapters 1 to 3 alone it was 43 of 48 and 41 of 47: with four
 times as many parts to choose from, the search is a little less sure.) Most
 misses return a relevant part all the same, such as the section "6.1
 Cofactor Expansion" for "How do I compute the determinant of a 3x3 matrix?"

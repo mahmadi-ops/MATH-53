@@ -315,7 +315,13 @@ export function topicState(topic, items, content, now = Date.now()) {
     const harderOk = facts.harderRight > 0 || !hasHarder;
     const demonstratedBy = (sc) => sc >= bar && enough && harderOk && !latestMissed;
     let state;
-    if (facts.missed > 0 && (net <= 0.5 || latestMissed)) state = "review";
+    // Review next when the misses come close to outweighing the rest (net at
+    // most 0.25; a miss put right counts as half a miss, so one right answer
+    // and one miss put right, 1 - 1 + 0.5 = 0.5, is Developing, and stays so
+    // as the right answer ages for a week or so), or when the latest answer
+    // was missed and not put right.  (Before December 13, 2026 the line was
+    // 0.5, which sent that balanced record to review.)
+    if (facts.missed > 0 && (net <= 0.25 || latestMissed)) state = "review";
     else if (latestMissed) state = "review";
     else if (demonstratedBy(netAlone)) state = "demonstrated";
     else state = "developing";

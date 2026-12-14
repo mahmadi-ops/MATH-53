@@ -658,7 +658,7 @@ function setContext(page, title) {
 // A request from the book: a selected passage, or the section bar.
 function askAbout({ how, text, blockId }) {
     const block = blockId ? app.byId.get(blockId) : null;
-    const words = String(text || "").replace(/\s+/g, " ").trim().slice(0, 400);
+    const words = String(text || "").replace(/\s+/g, " ").trim().slice(0, 400).replace(/[\s.]+$/, "");
     const query = [words, block && block.title && !words.includes(block.title) ? block.title : ""].filter(Boolean).join(". ") ||
         (block ? block.text.slice(0, 400) : plain(app.ctx.title));
     const exclude = block ? [block.id] : [];
