@@ -478,3 +478,56 @@ success = '''Your matrix has the characteristic polynomial \((\lambda - 1)(\lamb
 review = ["def-diagonalizable", "thm-diagonalizable-iff", "def-characteristic-polynomial"]
 sample = { a = "[2 -1 1; -1 2 1; 1 -1 2]" }
 sample_note = '''Characteristic polynomial (x - 1)(x - 2)(x - 3); every row adds up to 2; nonzero entries above and below the diagonal.'''
+
+# Construct an example (DRAFT, December 2026): one task for each topic of the
+# chapter that had none, medium and hard, no applications.  The conditions
+# are in site/construct.js, by the same id; `success` ships to the browser,
+# so it holds for every accepted answer and quotes no sample.  The sample
+# and its note are for the instructor and the tests only.
+[[construct]]
+id = "ex8-eigenvalue-and-singular"
+kind = "example"
+topic = "eigen-basics"
+title = '''An eigenvector given, an inverse missing'''
+task = '''Construct a \(2 \times 2\) matrix \(A\) with integer entries, none of them zero, such that \((1, 1)\) is an eigenvector of \(A\) with eigenvalue \(2\) and \(A\) is not invertible. Then give an eigenvector of \(A\) for its other eigenvalue (its entries may be fractions).'''
+hint = '''\(A(1, 1) = (2, 2)\) says something about each row of \(A\). And which number is an eigenvalue of every matrix that is not invertible?'''
+success = '''\(A(1, 1) = (2, 2)\) means that each row adds up to \(2\): \(A = \left[\begin{smallmatrix} a & 2 - a \\ c & 2 - c \end{smallmatrix}\right]\). Its determinant is \(2(a - c)\), so \(A\) is not invertible exactly when the two rows are equal. A matrix that is not invertible has \(0\) as an eigenvalue (Theorem 8.28, Section 8.2): some nonzero \(\vec{x}\) has \(A\vec{x} = \vec{0}\). So the eigenvalues are \(2\) and \(0\), and your \(\vec{v}\) is an eigenvector for \(0\).'''
+review = ["def-eigenvalue", "thm-imt-eigenvalue"]
+sample = { a = "[3 -1; 3 -1]", v = "(1, 3)" }
+sample_note = '''For the sample, \(A(1, 3) = \vec{0}\).'''
+
+[[construct]]
+id = "ex8-triple-eigenvalue"
+kind = "example"
+topic = "characteristic"
+title = '''One eigenvalue, three times, and no zero entries'''
+task = '''Construct a \(3 \times 3\) matrix \(A\) with integer entries, none of them zero, whose characteristic polynomial is \(c_A(\lambda) = (\lambda - 2)^3\).'''
+hint = '''\(2I\) has this characteristic polynomial but many zero entries. Try \(A = 2I + N\): then \(c_A(\lambda) = c_N(\lambda - 2)\), so you need \(c_N(\lambda) = \lambda^3\). One way: choose two vectors \(\vec{u}\) and \(\vec{r}\) with \(\vec{r} \cdot \vec{u} = 0\), and let row \(i\) of \(N\) be \(u_i\,\vec{r}\).'''
+success = '''Your matrix has the single eigenvalue \(2\), of multiplicity 3 (Definition 8.15). Its eigenspace \(\operatorname{Nul}(A - 2I)\) has dimension 1 or 2, never 3, because \(A \ne 2I\) (\(2I\) has zero entries). So \(A\) is not diagonalizable (Theorem 8.22, Section 8.2); the only diagonalizable matrix with this characteristic polynomial is \(2I\). The hint's method: if row \(i\) of \(N = A - 2I\) is \(u_i\,\vec{r}\), with \(\vec{r} \cdot \vec{u} = 0\), then \(N\vec{x} = (\vec{r} \cdot \vec{x})\,\vec{u}\), so \(N^2 = 0\), \(c_N(\lambda) = \lambda^3\) and \(c_A(\lambda) = c_N(\lambda - 2) = (\lambda - 2)^3\) (Definition 8.11). That way is sufficient, not necessary: some answers have \(\operatorname{rank}(A - 2I) = 2\), and then \((A - 2I)^2 \ne 0\), although \((A - 2I)^3 = 0\).'''
+review = ["def-characteristic-polynomial", "def-multiplicity", "thm-characterizing-diagonalizable"]
+sample = { a = "[3 1 -1; 2 4 -2; 3 3 -1]" }
+sample_note = '''The sample has \(N = A - 2I = \left[\begin{smallmatrix} 1 & 1 & -1 \\ 2 & 2 & -2 \\ 3 & 3 & -3 \end{smallmatrix}\right]\), rank 1, eigenspace of dimension 2. Another accepted answer, \(\left[\begin{smallmatrix} -2 & -1 & -3 \\ -2 & 1 & -1 \\ 7 & 2 & 7 \end{smallmatrix}\right]\), has \(\operatorname{rank}(A - 2I) = 2\) and a 1-dimensional eigenspace.'''
+
+[[construct]]
+id = "ex8-plane-of-eigenvectors"
+kind = "example"
+topic = "multiplicity"
+title = '''A plane of eigenvectors'''
+task = '''Construct a \(3 \times 3\) matrix \(A\) with integer entries, none of them zero, whose eigenvalues are \(3\), \(3\) and \(0\) (that is, \(c_A(\lambda) = \lambda(\lambda - 3)^2\)), and whose eigenspace for the eigenvalue \(3\) is the plane \(x_1 + x_2 + x_3 = 0\).'''
+hint = '''Choose an eigenvector for \(0\) that is not in the plane, and build \(A = PDP^{-1}\) from eigenvectors. Or look for a matrix of the form \(3I - (\text{something})\) that sends every vector of the plane to three times itself.'''
+success = '''Your matrix sends every vector of the plane to three times itself, so the eigenspace for \(3\) contains the plane; its dimension is at most the multiplicity 2, so it is the plane. With the eigenvalue \(0\) as well, \(A\) has three linearly independent eigenvectors and is diagonalizable (Theorems 8.21 and 8.22). Every answer has the same form: \(3I - A\) sends every vector of the plane to \(\vec{0}\), so all its columns are one vector \(\vec{u}\), and \(A\vec{x} = 3\vec{x} - (x_1 + x_2 + x_3)\,\vec{u}\). The trace of \(A\) is \(3 + 3 + 0 = 6\), so the entries of \(\vec{u}\) add up to \(3\); then \(A\vec{u} = \vec{0}\), and \(\operatorname{Nul} A\) is the line through \(\vec{u}\). With integer entries and none of them zero, each entry of \(\vec{u}\) is an integer other than \(0\) and \(3\).'''
+review = ["def-multiplicity", "thm-eigenspace-bases", "thm-characterizing-diagonalizable"]
+sample = { a = "[2 -1 -1; -1 2 -1; -1 -1 2]" }
+sample_note = '''The sample is \(A = 3I - B\), where \(B\) is the matrix of ones: \(A\vec{v} = 3\vec{v} - (v_1 + v_2 + v_3)(1, 1, 1)\), and \(\operatorname{Nul} A = \operatorname{Span}\{(1, 1, 1)\}\). The line through \(\vec{e}_1\) gives \(\left[\begin{smallmatrix} 0 & -3 & -3 \\ 0 & 3 & 0 \\ 0 & 0 & 3 \end{smallmatrix}\right]\).'''
+
+[[construct]]
+id = "ex8-similar-to-jordan"
+kind = "example"
+topic = "similarity"
+title = '''Similar to a matrix that is not diagonalizable'''
+task = '''Construct a \(2 \times 2\) matrix \(B\) with integer entries, none of them zero, and an invertible matrix \(P\) with integer entries, such that \(B = P^{-1}JP\) for \(J = \left[\begin{smallmatrix} 2 & 1 \\ 0 & 2 \end{smallmatrix}\right]\).'''
+hint = '''When \(\det P = \pm 1\), the inverse \(P^{-1}\) has integer entries (Theorem 4.36). Try a few such \(P\).'''
+success = '''\(B\) and \(J\) are similar (Definition 8.24), so they have the same characteristic polynomial, \((\lambda - 2)^2\) (Theorem 8.26): your \(B\) has trace \(4\) and determinant \(4\). Like \(J\), \(B\) is not diagonalizable: \(B - 2I = P^{-1}(J - 2I)P\) is not zero, but \((B - 2I)^2 = P^{-1}(J - 2I)^2P = 0\), so \(B - 2I\) has rank 1 and the eigenspace for \(2\) is a line. The same characteristic polynomial does not make matrices similar: \(2I\) has it too, and \(2I\) is similar only to itself (compare the counterexample “The same characteristic polynomial, and not similar”). The hint's \(\det P = \pm 1\) guarantees that \(P^{-1}\) has integer entries; it is one way to get an integer \(B\), not the only one.'''
+review = ["def-similar", "thm-similar-same-eigenvalues", "thm-characterizing-diagonalizable"]
+sample = { p = "[1 1; 2 3]", b = "[8 9; -4 -4]" }
+sample_note = '''The sample has trace \(4\), determinant \(-32 + 36 = 4\), and \(B - 2I = \left[\begin{smallmatrix} 6 & 9 \\ -4 & -6 \end{smallmatrix}\right]\).'''

@@ -806,3 +806,80 @@ success = '''Your \(P\) is the matrix of the orthogonal projection onto the plan
 review = ["thm-projection-matrix", "eg-projection-matrix-plane", "def-symmetric"]
 sample = { p = "[2/3 -1/3 -1/3; -1/3 2/3 -1/3; -1/3 -1/3 2/3]" }
 sample_note = '''P = I - (1/3)B, the projection onto the plane x1 + x2 + x3 = 0. It is the only matrix that meets the four conditions.'''
+
+# Construct an example (DRAFT, December 2026): one task for each topic of the
+# chapter that had none, medium and hard, no applications.  The conditions
+# are in site/construct.js, by the same id; `success` ships to the browser,
+# so it holds for every accepted answer and quotes no sample.  The sample
+# and its note are for the instructor and the tests only.
+[[construct]]
+id = "ex10-sixty-degrees"
+kind = "example"
+topic = "dot-length"
+title = '''Sixty degrees with whole numbers'''
+task = '''Construct two vectors \(\vec{u}\) and \(\vec{v}\) in \(\R^3\) with integer entries, none of them zero, such that the angle between them is \(\tfrac{\pi}{3}\) (\(60^\circ\)).'''
+hint = '''The angle is \(\tfrac{\pi}{3}\) exactly when \(\vec{u} \cdot \vec{v} = \tfrac12\|\vec{u}\|\,\|\vec{v}\|\). If \(\|\vec{u}\| = \|\vec{v}\|\), what must \(\vec{u} \cdot \vec{v}\) be?'''
+success = '''For your vectors \(\vec{u} \cdot \vec{v} = \tfrac12\|\vec{u}\|\,\|\vec{v}\|\), so \(\cos\theta = \tfrac12\) and \(\theta = \tfrac{\pi}{3}\) (Definition 10.14); the positive dot product rules out \(\tfrac{2\pi}{3}\). When \(\|\vec{u}\| = \|\vec{v}\|\), the triangle with corners \(\vec{0}\), \(\vec{u}\), \(\vec{v}\) is equilateral, since \(\|\vec{u} - \vec{v}\|^2 = \|\vec{u}\|^2 - 2\,\vec{u} \cdot \vec{v} + \|\vec{v}\|^2 = \|\vec{u}\|^2\); when the lengths differ, it is not. (Optional: not every pair of lengths is possible with integer entries. With \(\|\vec{u}\| = 3\) and \(\|\vec{v}\| = 6\) it cannot be done, because \(\vec{u} \cdot \vec{v}\) would have to be \(9\), an odd number, while the only integer vectors of length 6 with no zero entry have entries \(\pm 2, \pm 4, \pm 4\), so \(\vec{u} \cdot \vec{v}\) is even.)'''
+review = ["def-dot-product-rn", "thm-dot-product-rules", "def-angle-rn"]
+sample = { u = "(1, -1, 2)", v = "(2, 1, 1)" }
+sample_note = '''The sample has \(\|\vec{u}\|^2 = \|\vec{v}\|^2 = 6\), \(\vec{u} \cdot \vec{v} = 3\); its triangle is equilateral. \((1, -1, 2)\) and \((4, 2, 2)\) are also accepted, with unequal lengths.'''
+
+[[construct]]
+id = "ex10-three-orthogonal-length-two"
+kind = "example"
+topic = "orthogonality"
+title = '''Three orthogonal vectors of length 2'''
+task = '''Construct three vectors \(\vec{u}\), \(\vec{v}\), \(\vec{w}\) in \(\R^4\) with integer entries, none of them zero, each of length \(2\), that are orthogonal to each other.'''
+hint = '''A vector in \(\R^4\) of length 2 with four nonzero integer entries leaves very little choice for the entries. Then play with the signs.'''
+success = '''\(\|\vec{u}\|^2 = 4\) with four nonzero integer entries forces every entry to be \(\pm 1\). Two such vectors are orthogonal exactly when their signs agree in two places and differ in two. And without adding the vectors: by the Pythagorean theorem (Theorem 10.11), applied to \(\vec{u} + \vec{v}\) and \(\vec{w}\) and then to \(\vec{u}\) and \(\vec{v}\), \(\|\vec{u} + \vec{v} + \vec{w}\|^2 = 4 + 4 + 4 = 12\), so \(\|\vec{u} + \vec{v} + \vec{w}\| = 2\sqrt3\) for every answer. (Optional: the vector whose entries are the products \(u_iv_iw_i\) also has entries \(\pm 1\) and is orthogonal to all three, completing an orthogonal basis of \(\R^4\).)'''
+review = ["def-dot-product-rn", "thm-pythagorean-rn", "def-orthogonal-vectors"]
+sample = { vs = "(1, 1, 1, 1)\n(1, -1, 1, -1)\n(1, 1, -1, -1)" }
+sample_note = '''For the sample, \(\vec{u} + \vec{v} + \vec{w} = (3, 1, 1, -1)\).'''
+
+[[construct]]
+id = "ex10-null-space-is-complement"
+kind = "example"
+topic = "complements"
+title = '''A null space equal to a given orthogonal complement'''
+task = '''Let \(W = \operatorname{Span}\{(1, 1, 0, 1),\ (0, 1, 1, 1)\}\) in \(\R^4\). Construct a \(3 \times 4\) matrix \(A\) with integer entries, none of them zero, such that \(\operatorname{Nul} A = W^{\perp}\).'''
+hint = '''\(\operatorname{Nul} A\) is the set of vectors orthogonal to every row of \(A\). Which subspace must the rows of \(A\) span for that set to be \(W^{\perp}\)?'''
+success = '''By Corollary 10.42, \((\operatorname{Nul} A)^{\perp} = \operatorname{Col} A^T\), so \(\operatorname{Nul} A = W^{\perp}\) exactly when \(\operatorname{Col} A^T = (W^{\perp})^{\perp} = W\) (Corollary 10.41): the rows of \(A\) must span \(W\). The vectors of \(W\) are \(a(1, 1, 0, 1) + b(0, 1, 1, 1) = (a, a + b, b, a + b)\), with no zero entry when \(a \ne 0\), \(b \ne 0\), \(a \ne -b\). Directly: every vector of \(W^{\perp}\) is orthogonal to your rows, which lie in \(W\), so \(W^{\perp} \subseteq \operatorname{Nul} A\); with rank 2, \(\dim \operatorname{Nul} A = 4 - 2 = 2 = \dim W^{\perp}\) (Theorems 5.37 and 10.39), so the two subspaces are equal. Three rows were asked for, so one of yours is redundant.'''
+review = ["def-orthogonal-complement", "thm-dim-complement", "cor-double-complement", "cor-nul-perp"]
+sample = { a = "[1 2 1 2; 1 3 2 3; 2 1 -1 1]" }
+sample_note = '''The sample's rows have \((a, b) = (1, 1), (1, 2), (2, -1)\).'''
+
+[[construct]]
+id = "ex10-integer-orthogonal-basis"
+kind = "example"
+topic = "orthogonal-bases"
+title = '''An orthogonal basis of whole numbers'''
+task = '''Construct an orthogonal basis \(\{\vec{w}_1, \vec{w}_2, \vec{w}_3\}\) of \(\R^3\) made of vectors with integer entries, none of them zero. Then give the coordinates of \((1, 1, 1)\) in this basis.'''
+hint = '''Start with one vector \(\vec{w}_1\). The other two lie in the plane of vectors orthogonal to it, and must be orthogonal to each other with no zero entries; vectors whose lengths are whole numbers make this easier. For the coordinates, Theorem 10.48 needs no system of equations.'''
+success = '''Nonzero orthogonal vectors are linearly independent (Theorem 10.48), so your three vectors form a basis of \(\R^3\). The coordinates are ratios of dot products: taking the dot product of \((1, 1, 1) = c_1\vec{w}_1 + c_2\vec{w}_2 + c_3\vec{w}_3\) with \(\vec{w}_i\) kills every term but one, so \(c_i = \tfrac{(1, 1, 1) \cdot \vec{w}_i}{\vec{w}_i \cdot \vec{w}_i}\). Dividing each vector by its length gives an orthonormal basis, and the matrix with these columns is an orthogonal matrix (Definition 10.73).'''
+review = ["def-orthogonal-orthonormal-sets", "thm-orthogonal-sets-independent", "def-orthogonal-matrix"]
+sample = { vs = "(1, 2, 2)\n(2, 1, -2)\n(2, -2, 1)", c = "(5/9, 1/9, 1/9)" }
+sample_note = '''For the sample, \((1, 1, 1) \cdot \vec{w}_i = 5, 1, 1\) and \(\vec{w}_i \cdot \vec{w}_i = 9\): \((1, 1, 1) = \tfrac59\vec{w}_1 + \tfrac19\vec{w}_2 + \tfrac19\vec{w}_3\). Dividing by 3 gives an orthogonal matrix with rational entries. Instructor note: given \(\vec{w}_1\) and \(\vec{w}_2\), the cross product \(\vec{w}_1 \times \vec{w}_2\) (Section 6.4, an application section the course plan skips) gives a third orthogonal vector; it is not in the student text.'''
+
+[[construct]]
+id = "ex10-qr-chosen-in-advance"
+kind = "example"
+topic = "gram-schmidt"
+title = '''The triangular factor chosen in advance'''
+task = '''Construct a \(3 \times 2\) matrix \(A\) with integer entries, none of them zero, whose \(QR\) factorization (Theorem 10.91, with the diagonal entries of \(R\) positive) has \[ R = \begin{bmatrix} 3 & 3 \\ 0 & 3 \end{bmatrix}. \]'''
+hint = '''\(A = QR\) says \(\vec{a}_1 = 3\vec{q}_1\) and \(\vec{a}_2 = 3\vec{q}_1 + 3\vec{q}_2\), with \(\vec{q}_1, \vec{q}_2\) orthonormal. Choose \(\vec{q}_1\) and \(\vec{q}_2\) with rational entries first.'''
+success = '''In Gram–Schmidt (Algorithm 10.79), \(r_{11} = \|\vec{a}_1\|\), \(r_{12} = \vec{q}_1 \cdot \vec{a}_2\) and \(r_{22} = \|\vec{w}_2\|\), with \(\vec{w}_2 = \vec{a}_2 - \tfrac{\vec{a}_2 \cdot \vec{a}_1}{\vec{a}_1 \cdot \vec{a}_1}\vec{a}_1\). So the conditions say \(\|\vec{a}_1\|^2 = 9\), \(\vec{a}_1 \cdot \vec{a}_2 = 9\) and \(\|\vec{a}_2\|^2 = 18\); equivalently \(A^TA = R^TR = \left[\begin{smallmatrix} 9 & 9 \\ 9 & 18 \end{smallmatrix}\right]\), because \(Q^TQ = I\). This matrix has determinant \(81 \ne 0\), which already forces the columns to be independent. Read backwards: \(\vec{w}_2 = \vec{a}_2 - \vec{a}_1\) is orthogonal to \(\vec{a}_1\) and has length 3, so \(\vec{a}_2 = \vec{a}_1 + \vec{w}_2\) with \(\vec{a}_1\) and \(\vec{w}_2\) orthogonal vectors of length 3. One way to build such an \(A\): choose orthonormal \(\vec{q}_1, \vec{q}_2\) with rational entries and put \(\vec{a}_1 = 3\vec{q}_1\), \(\vec{a}_2 = 3\vec{q}_1 + 3\vec{q}_2\); some choices of \(\vec{q}_2\) give zero entries and must be avoided.'''
+review = ["alg-gram-schmidt", "thm-gram-schmidt", "thm-qr-factorization"]
+sample = { a = "[1 -1; 2 4; 2 1]" }
+sample_note = '''For the sample, \(\vec{w}_2 = (-1, 4, 1) - (1, 2, 2) = (-2, 2, -1)\), \(\vec{q}_1 = \tfrac13(1, 2, 2)\), \(\vec{q}_2 = \tfrac13(-2, 2, -1)\); the choice \(\vec{q}_2 = \tfrac13(2, 1, -2)\) would give \(\vec{a}_2 = (3, 3, 0)\).'''
+
+[[construct]]
+id = "ex10-best-fit-chosen"
+kind = "example"
+topic = "least-squares"
+title = '''A least-squares solution chosen in advance'''
+task = '''Construct a \(3 \times 2\) matrix \(A\) with integer entries, none of them zero, with linearly independent columns, and a vector \(\vec{b}\) with integer entries that is not in \(\operatorname{Col} A\), such that the least-squares solution of \(A\vec{x} = \vec{b}\) is \(\vec{x}_* = (1, 1)\).'''
+hint = '''The residual \(\vec{b} - A\vec{x}_*\) must be orthogonal to the columns of \(A\). Choose \(A\) first, then add to \(A(1, 1)\) a nonzero vector orthogonal to both columns.'''
+success = '''\(\vec{x}_*\) is a least-squares solution exactly when it solves the normal equations (Definition 10.105), that is, when the residual \(\vec{r} = \vec{b} - A\vec{x}_*\) is orthogonal to both columns of \(A\). Your residual \(\vec{b} - A(1, 1)\) is nonzero and orthogonal to both columns. The columns are independent, so \(\vec{x}_* = (1, 1)\) is the only least-squares solution (Theorem 10.106), and \(\vec{b}\) is not in \(\operatorname{Col} A\) because \(\vec{r} \ne \vec{0}\). Why it is the best fit: for every \(\vec{x}\), \(\vec{b} - A\vec{x} = \vec{r} + A(\vec{x}_* - \vec{x})\), and the two parts are orthogonal, so by the Pythagorean theorem \(\|\vec{b} - A\vec{x}\|^2 = \|\vec{r}\|^2 + \|A(\vec{x}_* - \vec{x})\|^2 \ge \|\vec{r}\|^2\), with equality only at \(\vec{x} = \vec{x}_*\). The least-squares error is \(\|\vec{r}\|\). Compare the counterexample “An inconsistent system with many best fits”, where the columns are dependent.'''
+review = ["def-least-squares-solution", "def-normal-equations", "thm-least-squares-independent"]
+sample = { a = "[1 1; 1 2; 1 3]", b = "(3, 1, 5)" }
+sample_note = '''For the sample, \(A(1, 1) = (2, 3, 4)\), \(\vec{r} = (1, -2, 1)\), \(\|\vec{r}\| = \sqrt6\).'''

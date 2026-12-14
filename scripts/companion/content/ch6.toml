@@ -498,3 +498,44 @@ success = '''\(|\det A| = 1\) says that the columns of \(A\) span a parallelogra
 review = ["fig-det-area", "lem-image-parallelepiped"]
 sample = { a = "[2 1; 1 1]" }
 sample_note = '''det A = 2 - 1 = 1; the images of e1 and e2 have lengths sqrt(5) and sqrt(2).'''
+
+# Construct an example (DRAFT, December 2026): one task for each topic of the
+# chapter that had none, medium and hard, no applications.  The conditions
+# are in site/construct.js, by the same id; `success` ships to the browser,
+# so it holds for every accepted answer and quotes no sample.  The sample
+# and its note are for the instructor and the tests only.
+[[construct]]
+id = "ex6-terms-cancel"
+kind = "example"
+topic = "cofactor"
+title = '''Three nonzero terms that add up to zero'''
+task = '''Construct a \(3 \times 3\) matrix \(A\) with integer entries, none of them zero, such that each of the three terms \(a_{11}C_{11}\), \(a_{12}C_{12}\), \(a_{13}C_{13}\) of the cofactor expansion along row 1 is nonzero, but \(\det A = 0\).'''
+hint = '''The cofactors of row 1 are \(2 \times 2\) determinants built from rows 2 and 3 only. When is one of them \(0\)? And how can you make \(\det A = 0\) without that?'''
+success = '''Your \(\det A = 0\), while the three terms \(a_{11}C_{11}\), \(a_{12}C_{12}\), \(a_{13}C_{13}\) are nonzero: they cancel (Definition 6.4). The cofactors of row 1 are \(2 \times 2\) determinants built from rows 2 and 3 only (Definition 6.2), and \(C_{1j}\) is \(0\) exactly when rows 2 and 3 become proportional once column \(j\) is deleted. In your matrix none of them is \(0\), so rows 2 and 3 are linearly independent, and \(\det A = 0\) then puts row 1 in their span: row 1 is a combination of rows 2 and 3. That is also a way to build an answer: two rows with three nonzero \(2 \times 2\) minors, and a combination of them with no zero entry above them. A zero determinant need not come from zero terms; nonzero terms can cancel.'''
+review = ["def-minor-cofactor", "def-cofactor-expansion"]
+sample = { a = "[1 1 1; 1 2 3; 2 3 4]" }
+sample_note = '''In the sample, row 3 is row 1 plus row 2; \(C_{11} = -1\), \(C_{12} = 2\), \(C_{13} = -1\), and \(1(-1) + 1(2) + 1(-1) = 0\).'''
+
+[[construct]]
+id = "ex6-det-one-large-entries"
+kind = "example"
+topic = "det-row-ops"
+title = '''Determinant 1 with every entry at least 2'''
+task = '''Construct a \(3 \times 3\) matrix \(A\) with integer entries, every one of them at least \(2\), such that \(\det A = 1\).'''
+hint = '''Replacement operations do not change the determinant (Theorem 6.11). Start from a matrix whose determinant is \(1\) and make its entries larger without changing it.'''
+success = '''The check needs only \(\det A = 1\), however you found your matrix; large entries do not mean a large determinant. One way to build such a matrix: start from a triangular matrix with \(1\)s on the diagonal: its determinant is the product of the diagonal entries, \(1\) (Theorem 6.9). Row replacements do not change the determinant (Theorem 6.11), and they can make every entry large. An interchange multiplies the determinant by \(-1\) and a scaling by \(c\) multiplies it by \(c\); replacements leave it unchanged, however large the entries become.'''
+review = ["thm-triangular-determinant", "thm-row-ops-determinant"]
+sample = { a = "[3 6 7; 2 5 5; 2 4 5]" }
+sample_note = '''The sample comes from \(U = \left[\begin{smallmatrix} 1 & 2 & 2 \\ 0 & 1 & 1 \\ 0 & 0 & 1 \end{smallmatrix}\right]\) by \(r_2 \to r_2 + 2r_1\), \(r_3 \to r_3 + 2r_1\), then \(r_1 \to r_1 + r_3\); by cofactors, \(3(25 - 20) - 6(10 - 10) + 7(8 - 10) = 1\).'''
+
+[[construct]]
+id = "ex6-double-equals-square"
+kind = "example"
+topic = "det-rules"
+title = '''Doubling the matrix, squaring the matrix'''
+task = '''Construct an invertible \(3 \times 3\) matrix \(A\) with integer entries, none of them zero, such that \(\det(2A) = \det(A^2)\).'''
+hint = '''Write both sides in terms of \(\det A\) with Theorems 6.14 and 6.19. Which value of \(\det A\) do you need?'''
+success = '''\(\det(2A) = 2^3\det A = 8\det A\) (Theorem 6.14) and \(\det(A^2) = (\det A)^2\) (Theorem 6.19). As \(\det A \ne 0\), the condition says exactly \(\det A = 8\), which your matrix has. Without invertibility every singular matrix would do, since then both sides are \(0\). In general, for an invertible \(n \times n\) matrix, \(\det(kA) = k^n\det A\) and \(\det(A^2) = (\det A)^2\), so \(\det(kA) = \det(A^2)\) exactly when \(\det A = k^n\): for a \(2 \times 2\) matrix and \(k = 2\) it would ask for \(\det A = 4\).'''
+review = ["thm-det-scalar-multiple", "thm-det-nonzero-iff-invertible", "thm-det-product"]
+sample = { a = "[1 1 1; 1 1 3; 3 -1 1]" }
+sample_note = '''The sample has \(\det A = 1(1 + 3) - 1(1 - 9) + 1(-1 - 3) = 8\).'''

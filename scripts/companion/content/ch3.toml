@@ -1221,3 +1221,116 @@ success = '''Your \(T\) is onto, and it sends two independent vectors to the sam
 review = ["def-surjective", "rem-wide-never-injective"]
 sample = { a = "[1 0 0; 0 1 0]", u = "(1, 0, 0)", v = "(1, 0, 1)" }
 sample_note = '''A has a pivot in every row, so T is onto. The two inputs are independent, and Au = Av = (1, 0).'''
+
+# Construct an example (DRAFT, December 2026): one task for each topic of the
+# chapter that had none, medium and hard, no applications.  The conditions
+# are in site/construct.js, by the same id; `success` ships to the browser,
+# so it holds for every accepted answer and quotes no sample.  The sample
+# and its note are for the instructor and the tests only.
+[[construct]]
+id = "ex3-range-through-two"
+kind = "example"
+topic = "transformation"
+title = '''A range that must contain two given vectors'''
+task = '''Construct a \(3 \times 2\) matrix \(A\) with integer entries, none of them zero, such that the range of the matrix transformation \(T_A : \R^2 \to \R^3\) contains both \((1, 2, 3)\) and \((3, 2, 1)\), and neither column of \(A\) is a scalar multiple of \((1, 2, 3)\) or of \((3, 2, 1)\).'''
+hint = '''The range of \(T_A\) consists of the vectors \(A\vec{x}\), the combinations of the two columns of \(A\). Two columns give at most a plane. Which plane must it be?'''
+success = '''The range consists of the combinations of only two columns, and it contains two vectors that are not multiples of each other, so it is exactly the plane through the origin that contains \((1, 2, 3)\) and \((3, 2, 1)\): the plane \(x_1 - 2x_2 + x_3 = 0\). Both of your columns lie in that plane and are not parallel, so they are a basis of it: the columns of every answer are another basis of the same plane. No vector off this plane, such as \((1, 0, 0)\), is in the range.'''
+review = ["def-transformation", "def-matrix-transformation"]
+sample = { a = "[1 1; 1 3; 1 5]" }
+sample_note = '''In the sample, \((1, 2, 3) = \tfrac12(1, 1, 1) + \tfrac12(1, 3, 5)\) and \((3, 2, 1) = \tfrac72(1, 1, 1) - \tfrac12(1, 3, 5)\).'''
+
+[[construct]]
+id = "ex3-line-to-line"
+kind = "example"
+topic = "linear"
+title = '''A linear transformation that moves one line onto another'''
+task = '''Construct a linear transformation \(T : \R^2 \to \R^2\), given by a formula \(T(x, y) = (ax + by,\ cx + dy)\) with integers \(a, b, c, d\), none of them zero, such that \(T(1, 1) = (1, 1)\) and \(T\) sends the line \(y = 2x\) onto the line \(y = -x\).'''
+hint = '''By linearity, \(T(t(1, 2)) = t\,T(1, 2)\), so where the whole line goes depends only on \(T(1, 2)\). Then write \(\vec{e}_1\) and \(\vec{e}_2\) as combinations of \((1, 1)\) and \((1, 2)\).'''
+success = '''The line \(y = 2x\) consists of the multiples \(t(1, 2)\), and \(T(t(1, 2)) = t\,T(1, 2)\): its image is the line through \(T(1, 2)\), or only \(\vec{0}\) when \(T(1, 2) = \vec{0}\). So \(T(1, 2) = k(1, -1)\) with \(k \ne 0\), and \(k\) is an integer because \(a, b, c, d\) are. Since \(\vec{e}_1 = 2(1, 1) - (1, 2)\) and \(\vec{e}_2 = (1, 2) - (1, 1)\), linearity gives \(T(\vec{e}_1) = (2 - k, 2 + k)\) and \(T(\vec{e}_2) = (k - 1, -k - 1)\), the columns of the standard matrix (Theorem 3.15). Every integer \(k\) other than \(0, \pm 1, \pm 2\) works. Every such \(T\) is invertible, although the task does not ask for it: it sends the independent vectors \((1, 1)\) and \((1, 2)\) to \((1, 1)\) and \(k(1, -1)\), which are independent too.'''
+review = ["def-linear-transformation", "thm-linear-transformation-properties", "thm-linear-is-matrix-transformation"]
+sample = { formula = "T(x, y) = (-x + 2y, 5x - 4y)" }
+sample_note = '''The sample has \(k = 3\).'''
+
+[[construct]]
+id = "ex3-three-conditions-two"
+kind = "example"
+topic = "standard-matrix"
+title = '''Three conditions that are really two'''
+task = '''Construct the standard matrix \(A\) of a linear transformation \(T : \R^3 \to \R^3\), with integer entries, none of them zero, such that \[ T(1, 2, 3) = (1, 1, 1), \qquad T(1, 1, 1) = (1, 2, 3), \qquad T(2, 3, 4) = (2, 3, 4). \]'''
+hint = '''Values on three linearly independent vectors decide a linear transformation of \(\R^3\). Are \((1, 2, 3)\), \((1, 1, 1)\) and \((2, 3, 4)\) linearly independent? What does linearity say \(T(2, 3, 4)\) must be?'''
+success = '''Since \((2, 3, 4) = (1, 2, 3) + (1, 1, 1)\), linearity forces \(T(2, 3, 4) = (1, 1, 1) + (1, 2, 3) = (2, 3, 4)\) (Theorem 3.12): the third condition is automatic, and \(T\) is not yet decided. Your matrix decides it by its value on a vector outside the plane spanned by \((1, 2, 3)\) and \((1, 1, 1)\), such as \(\vec{e}_3\): its third column \(T(\vec{e}_3)\) (Theorem 3.15). Had the third condition been \(T(2, 3, 4) = (2, 3, 5)\), no linear transformation would satisfy all three.'''
+review = ["thm-linear-transformation-properties", "thm-linear-is-matrix-transformation"]
+sample = { a = "[-1 4 -2; 1 3 -2; 3 2 -2]" }
+sample_note = '''The sample takes \(T(\vec{e}_3) = (-2, -2, -2)\).'''
+
+[[construct]]
+id = "ex3-same-image"
+kind = "example"
+topic = "one-to-one"
+title = '''Two vectors with the same image, and no more collapse than that'''
+task = '''Construct a \(3 \times 3\) matrix \(A\) with integer entries, none of them zero, such that \(T_A(1, 2, 3) = T_A(3, 2, 1)\) and the solutions of \(A\vec{x} = \vec{0}\) are exactly the multiples of \((1, 0, -1)\).'''
+hint = '''\(T_A(1, 2, 3) = T_A(3, 2, 1)\) says that \(A\) sends the difference of the two vectors to \(\vec{0}\). What does \(A(1, 0, -1) = \vec{0}\) say about the columns of \(A\)?'''
+success = '''\(A(1, 2, 3) - A(3, 2, 1) = A(-2, 0, 2) = -2(A_1 - A_3)\), so the first condition says that column 1 equals column 3; then \((1, 0, -1)\) solves \(A\vec{x} = \vec{0}\) and \(T_A\) is not one-to-one (Theorem 3.22). With columns 1 and 2 not parallel, \(A\) has two pivots and one free variable, so the solutions of \(A\vec{x} = \vec{0}\) are exactly the multiples of \((1, 0, -1)\): two vectors have the same image exactly when their difference is such a multiple. The inputs with one given output form a line parallel to \((1, 0, -1)\), and an output outside the range has no input at all.'''
+review = ["def-injective", "thm-injective-iff-trivial"]
+sample = { a = "[1 2 1; 1 3 1; 2 1 2]" }
+sample_note = '''Column 1 = column 3, and columns 1 and 2 are not parallel.'''
+
+[[construct]]
+id = "ex3-pivots-one-three"
+kind = "example"
+topic = "pivots"
+title = '''Pivots in columns 1 and 3 only'''
+task = '''Construct a \(3 \times 4\) matrix \(A\) with integer entries, none of them zero, whose pivot columns are exactly columns 1 and 3.'''
+hint = '''A column without a pivot is a combination of the pivot columns to its left. What does that ask of columns 2 and 4?'''
+success = '''Column 2 has no pivot, so it is a multiple of column 1; column 3 has a pivot, so it is not; column 4 has none, so it is a combination of columns 1 and 3. With two pivots, \(T_A : \R^4 \to \R^3\) is not one-to-one (two free variables, Theorem 3.22) and not onto (a row-echelon form has a zero row, so some \(\vec{b}\) in \(\R^3\) is not reached).'''
+review = ["def-pivot", "thm-injective-iff-trivial", "def-surjective"]
+sample = { a = "[1 2 1 2; 2 4 1 3; 3 6 2 5]" }
+sample_note = '''In the sample, column 2 is twice column 1 and column 4 is column 1 plus column 3.'''
+
+[[construct]]
+id = "ex3-onto-chosen-line"
+kind = "example"
+topic = "onto"
+title = '''Onto, collapsing a line of our choice'''
+task = '''Construct a \(3 \times 4\) matrix \(A\) with integer entries, none of them zero, such that \(T_A : \R^4 \to \R^3\) is onto and \(T_A(1, 1, 1, 1) = T_A(1, 2, 3, 4)\).'''
+hint = '''The equal-image condition is a condition on each row of \(A\) separately; being onto asks for three pivots. Can you satisfy both?'''
+success = '''\(A(1, 2, 3, 4) - A(1, 1, 1, 1) = A(0, 1, 2, 3)\), so each row \((a, b, c, d)\) must satisfy \(b + 2c + 3d = 0\). Being onto means a pivot in every row (Definition 3.31): your three rows are linearly independent. Then \(A\vec{x} = \vec{0}\) has exactly one free variable, and its solutions are the multiples of \((0, 1, 2, 3)\): every onto \(T : \R^4 \to \R^3\) sends a whole line to \(\vec{0}\), and here you chose which line. For every \(\vec{b}\) in \(\R^3\), if \(A\vec{x}_0 = \vec{b}\), the solutions of \(A\vec{x} = \vec{b}\) are \(\vec{x}_0 + t(0, 1, 2, 3)\): a line of inputs for each output.'''
+review = ["def-surjective", "thm-injective-iff-trivial"]
+sample = { a = "[1 1 1 -1; 2 1 -2 1; 1 -1 -1 1]" }
+sample_note = '''Each row has b + 2c + 3d = 0: 1 + 2 - 3, 1 - 4 + 3, -1 - 2 + 3.'''
+
+[[construct]]
+id = "ex3-half-a-rotation"
+kind = "example"
+topic = "rotation"
+title = '''Half of a rotation, with rational entries'''
+task = '''Construct a rotation matrix \(A = \left[\begin{smallmatrix} \cos\theta & -\sin\theta \\ \sin\theta & \cos\theta \end{smallmatrix}\right]\) with rational entries such that applying \(A\) twice sends \((25, 0)\) to \((-7, 24)\).'''
+hint = '''Applying \(R_\theta\) twice rotates through \(2\theta\). What are \(\cos 2\theta\) and \(\sin 2\theta\) here, and how are they written in terms of \(\cos\theta\) and \(\sin\theta\)?'''
+success = '''With \(c = \cos\theta\), \(s = \sin\theta\): \(A(A(25, 0)) = 25(c^2 - s^2,\ 2cs)\), so \(c^2 - s^2 = -\tfrac{7}{25}\) and \(2cs = \tfrac{24}{25}\). Together with \(c^2 + s^2 = 1\), these equations decide \(c^2\) and \(s^2\), and \(2cs > 0\) says that \(c\) and \(s\) have the same sign; reversing both gives the second solution. So there are exactly two answers, \(A\) and \(-A\), rotations through \(\theta\) and \(\theta + \pi\). Both give the same rotation when applied twice, as a half turn applied twice is the identity. A right triangle with whole-number sides gives a rotation with rational entries, although \(\theta\) is not a familiar angle.'''
+review = ["def-rotation", "p-rotation-images"]
+sample = { a = "[3/5 -4/5; 4/5 3/5]" }
+sample_note = '''\(c^2 = \tfrac{9}{25}\), \(s^2 = \tfrac{16}{25}\): the answers are \(\pm\) the sample, \(\theta \approx 53.13^\circ\) or \(\theta + \pi\).'''
+
+[[construct]]
+id = "ex3-two-mirrors-quarter-turn"
+kind = "example"
+topic = "reflection"
+title = '''Two mirrors that make a quarter turn'''
+task = '''Construct the matrices of two reflections \(Q\) and \(Q'\) in lines through the origin, with rational entries, neither line being a coordinate axis or one of the lines \(y = \pm x\), such that reflecting first by \(Q'\) and then by \(Q\) is the rotation through \(\tfrac{\pi}{2}\): \(Q(Q'(\vec{x})) = R_{\pi/2}(\vec{x})\) for every \(\vec{x}\).'''
+hint = '''The reflection in a line at angle \(\theta\) sends \(\vec{e}_1\) to the vector at angle \(2\theta\) (Section 3.3). Follow \(\vec{e}_1\) through two reflections, in lines at angles \(\beta\) and then \(\alpha\). Which angle between the mirrors gives a quarter turn?'''
+success = '''The reflection in the line at angle \(\beta\) sends the direction at angle \(\varphi\) to the direction at angle \(2\beta - \varphi\); the reflection in the line at angle \(\alpha\) then sends it to \(2\alpha - (2\beta - \varphi) = \varphi + 2(\alpha - \beta)\). So the two reflections, first \(Q'\) and then \(Q\), make the rotation through \(2(\alpha - \beta)\), and a quarter turn needs \(\alpha - \beta = \tfrac{\pi}{4}\), up to a multiple of \(\pi\): the angle of a line through the origin is defined only up to \(\pi\). Your two mirrors are such a pair. (Optional, with the tangent formula: with slopes \(m = \tan\alpha\) and \(n = \tan\beta\), the condition is \(\tfrac{m - n}{1 + mn} = 1\), so \(m = \tfrac{1 + n}{1 - n}\); every rational \(n\) other than \(0, \pm 1\) gives a pair with rational entries.) The order matters: reflecting first by \(Q\) and then by \(Q'\) is the rotation through \(-\tfrac{\pi}{2}\).'''
+review = ["eg-reflection-y-mx", "def-rotation"]
+sample = { q = "[-4/5 3/5; 3/5 4/5]", p = "[3/5 4/5; 4/5 -3/5]" }
+sample_note = '''The sample uses the matrix \(\tfrac{1}{m^2 + 1}\left[\begin{smallmatrix} 1 - m^2 & 2m \\ 2m & m^2 - 1 \end{smallmatrix}\right]\) of \(Q_m\) (Section 3.3) with \(Q = Q_3\), \(Q' = Q_{1/2}\): \(n = \tfrac12\) gives \(m = 3\).'''
+
+[[construct]]
+id = "ex3-two-shears"
+kind = "example"
+topic = "projection-shear"
+title = '''A vertical shear followed by a horizontal shear'''
+task = '''Construct a vertical shear \(V\) and a horizontal shear \(H\) (Section 3.3), whose shear factors may be fractions, such that the transformation \(\vec{x} \mapsto H(V(\vec{x}))\) has a matrix \(A\) with no zero entry and sends \((1, 1)\) to \((3, 2)\). Give \(V\), \(H\) and \(A\).'''
+hint = '''First \(V\) moves \((1, 1)\) vertically, then \(H\) moves the result horizontally. Work backwards from \((3, 2)\).'''
+success = '''\(V(1, 1) = (1, 1 + l)\), and \(H\) keeps the second entry, so the second entry of \((3, 2)\) decides \(l\); then the first entry decides \(k\). The columns of \(A\) are \(H(V(\vec{e}_1)) = H(1, l) = (1 + kl, l)\) and \(H(V(\vec{e}_2)) = H(0, 1) = (k, 1)\). Each shear keeps areas, and so does \(A\) (optional, Chapter 6: its determinant is \(1\)).'''
+review = ["eg-vertical-shear", "eg-horizontal-shear", "thm-linear-is-matrix-transformation"]
+sample = { v = "[1 0; 1 1]", h = "[1 1; 0 1]", a = "[2 1; 1 1]" }
+sample_note = '''\(l = 1\), \(k = 1\), \(A = \left[\begin{smallmatrix} 2 & 1 \\ 1 & 1 \end{smallmatrix}\right]\). In the other order, \(V(H(\vec{x}))\), the same conditions give \(k = 2\), \(l = \tfrac13\).'''

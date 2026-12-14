@@ -639,7 +639,8 @@ for u in units:
 
 # ---------------------------------------------------------------------------
 # Construct a counterexample: twenty tasks, two per chapter; and Construct
-# an example: four pilot tasks (kind = "example").  (Their
+# an example (kind = "example"): four pilot tasks, and fifty more, one for
+# each topic that had none (December 2026).  (Their
 # conditions are tested by construct-test.js, and against an independent
 # implementation, with the sample answers below, by construct-reference.py.)
 construct_ids = []
@@ -669,7 +670,25 @@ for chapter in range(1, 11):
         shown = " ".join(c.get(k, "") for k in ("claim", "task", "hint"))
         squeeze = lambda t: re.sub(r"\s+", "", t)
         ok(not any(len(squeeze(v)) > 5 and squeeze(v) in squeeze(shown) for v in sample.values()), f"{name}: the sample answer is not in what the student is shown")
-ok(sorted(example_ids) == ["ex1-two-free", "ex10-plane-projection", "ex5-square-zero", "ex8-eigen-design"], "four examples to construct (a pilot: Chapters 1, 5, 8 and 10)")
+ok({"ex1-two-free", "ex10-plane-projection", "ex5-square-zero", "ex8-eigen-design"} <= set(example_ids), "the four pilot examples to construct (Chapters 1, 5, 8 and 10)")
+ok(len(example_ids) == len(set(example_ids)) == 54, "fifty-four examples to construct, with different ids: the four pilots and fifty more")
+# The fifty of December 2026: one for each topic that had no construction,
+# outside the applications of Chapter 9 and the application sections.
+new_topics = []
+for chapter in range(1, 11):
+    data = tomllib.loads((FOLDER / f"ch{chapter}.toml").read_text(encoding="utf-8"))
+    pilots = {"ex1-two-free", "ex10-plane-projection", "ex5-square-zero", "ex8-eigen-design"}
+    new_topics += [c["topic"] for c in data.get("construct", []) if c.get("kind") == "example" and c["id"] not in pilots]
+ok(len(new_topics) == len(set(new_topics)) == 50, "the fifty new examples are on fifty different topics")
+ok(not any(t.startswith(("markov", "pagerank", "steady", "long-run", "regular", "oscillat", "interpolation", "det-volume", "pictures")) for t in new_topics), "none of them on an application topic")
+# Their explanation ships to the browser: it may not quote a sample answer
+# (December 14, 2026: "success" holds for every accepted answer).
+for chapter in range(1, 11):
+    for c in tomllib.loads((FOLDER / f"ch{chapter}.toml").read_text(encoding="utf-8")).get("construct", []):
+        if c.get("kind") == "example":
+            squeeze = lambda t: re.sub(r"\s+", "", t)
+            ok(not any(len(squeeze(v)) > 5 and squeeze(v) in squeeze(c["success"]) for v in c.get("sample", {}).values()), f"{c['id']}: the explanation does not quote the sample answer")
+            ok(not re.search(r"\\(Col|Nul|Span|rank|Ker|emph)\b|``|--", " ".join(c[k] for k in ("title", "task", "hint", "success"))), f"{c['id']}: only macros the companion defines, no LaTeX text quotes or dashes")
 ok(len(construct_ids) == len(set(construct_ids)) == 20, "twenty counterexample tasks, with different ids")
 # cx8-diagonalizable-sum (December 13, 2026): its sample matrices share the
 # eigenvector e1, so the explanation may not say that the eigenvectors of A

@@ -693,3 +693,80 @@ success = '''For symmetric matrices \((AB)^T = B^TA^T = BA\), so \(AB\) is symme
 review = ["rem-is-ab-symmetric", "rem-transpose-reverses-order"]
 sample = { a = "[1 0; 0 2]", b = "[1 1; 1 0]" }
 sample_note = '''Both are symmetric and invertible, and AB = [1 1; 2 0] is not equal to BA = [1 2; 1 0], its transpose.'''
+
+# Construct an example (DRAFT, December 2026): one task for each topic of the
+# chapter that had none, medium and hard, no applications.  The conditions
+# are in site/construct.js, by the same id; `success` ships to the browser,
+# so it holds for every accepted answer and quotes no sample.  The sample
+# and its note are for the instructor and the tests only.
+[[construct]]
+id = "ex4-sum-zero"
+kind = "example"
+topic = "matrix-arithmetic"
+title = '''Three matrices that add up to zero'''
+task = '''Construct three \(2 \times 2\) matrices \(A\), \(B\), \(C\) with integer entries, none of them zero, such that \(A + B + C = 0\) and \(A - B = 2I\).'''
+hint = '''Use the second equation to write \(B\) in terms of \(A\), then the first to write \(C\). Which entries of \(A\) would make an entry of \(B\) or \(C\) zero?'''
+success = '''By the properties of matrix addition and scalar multiplication (Theorems 4.7 and 4.11), \(B = A - 2I\) and \(C = -A - B = 2I - 2A\). An off-diagonal entry \(e\) of \(A\) gives \(e\) in \(B\) and \(-2e\) in \(C\); a diagonal entry \(a\) gives \(a - 2\) and \(2 - 2a\). So \(A\) can be any integer matrix with nonzero off-diagonal entries and diagonal entries other than \(0\), \(1\) and \(2\). The equations among \(A\), \(B\), \(C\) are solved exactly as equations among numbers would be, because addition and scalar multiplication of matrices obey the same rules.'''
+review = ["def-matrix-vocabulary", "def-matrix-addition", "thm-matrix-addition-properties", "def-scalar-multiplication", "thm-scalar-multiplication-properties"]
+sample = { a = "[3 1; 1 3]", b = "[1 1; 1 1]", c = "[-4 -2; -2 -4]" }
+sample_note = '''B = A - 2I and C = 2I - 2A.'''
+
+[[construct]]
+id = "ex4-square-root-of-identity"
+kind = "example"
+topic = "matrix-product"
+title = '''A square root of the identity, and a matrix that commutes with it'''
+task = '''Construct two \(2 \times 2\) matrices \(A\) and \(B\) with integer entries, none of them zero, such that \(A^2 = I\), \(AB = BA\), and \(B\) is not a scalar multiple of \(A\) or of \(I\).'''
+hint = '''Write \(A = \left[\begin{smallmatrix} a & b \\ c & d \end{smallmatrix}\right]\) and compare the off-diagonal entries of \(A^2\) with those of \(I\). For \(B\): which matrices obviously commute with \(A\)?'''
+success = '''\(A^2 = \left[\begin{smallmatrix} a^2 + bc & b(a + d) \\ c(a + d) & d^2 + bc \end{smallmatrix}\right]\). With \(b, c \ne 0\), the zero off-diagonal entries force \(d = -a\), and then \(a^2 + bc = 1\). Every matrix \(pA + qI\) commutes with \(A\), because \(A(pA + qI) = pA^2 + qA = (pA + qI)A\) (Theorem 4.20), and there are no others. For \(B = \left[\begin{smallmatrix} w & x \\ y & z \end{smallmatrix}\right]\), the \((1, 1)\) entries of \(AB = BA\) give \(by = cx\), so \(x = pb\) and \(y = pc\) with \(p = \tfrac{x}{b}\); the \((1, 2)\) entries give \(b(w - z) = x(a - d) = pb(a - d)\), so \(w - z = p(a - d)\). Then \(B - pA\) has zero entries off the diagonal and two equal diagonal entries: \(B = pA + qI\), and your \(B\) has \(p \ne 0\) and \(q \ne 0\). Some of these are invertible and some are not: \((A + I)(A - I) = A^2 - I = 0\), a zero product of two nonzero matrices (as in the counterexample “A zero product in only one order”), so \(A + I\) and \(A - I\) are not invertible, while \((A + 3I)(3I - A) = 9I - A^2 = 8I\), so \(A + 3I\) is.'''
+review = ["def-matrix-product", "thm-matrix-product-properties", "def-commute"]
+sample = { a = "[2 3; -1 -2]", b = "[3 3; -1 -1]" }
+sample_note = '''The sample's \(B\) is \(A + I\).'''
+
+[[construct]]
+id = "ex4-commutes-with-transpose"
+kind = "example"
+topic = "transpose"
+title = '''Commuting with its transpose without being symmetric'''
+task = '''Construct a \(2 \times 2\) matrix \(A\) with integer entries, none of them zero, that is not symmetric but satisfies \(A^TA = AA^T\).'''
+hint = '''Write \(A = \left[\begin{smallmatrix} a & b \\ c & d \end{smallmatrix}\right]\) and compare the \((1, 1)\) entries of \(A^TA\) and \(AA^T\); then the \((1, 2)\) entries.'''
+success = '''The \((1, 1)\) entries are \(a^2 + c^2\) and \(a^2 + b^2\), so \(b^2 = c^2\); as \(A\) is not symmetric, \(c = -b\). The \((1, 2)\) entries are \(ab + cd\) and \(ac + bd\); their difference is \((a - d)(b - c) = 2b(a - d)\), so \(a = d\). Hence \(A = \left[\begin{smallmatrix} a & b \\ -b & a \end{smallmatrix}\right]\): a rotation followed by a scaling (Section 3.3), and \(A^TA = AA^T = (a^2 + b^2)I\). Symmetric matrices satisfy the condition trivially; these are the only other \(2 \times 2\) matrices that do.'''
+review = ["def-transpose", "thm-transpose-properties", "def-symmetric"]
+sample = { a = "[1 2; -2 1]" }
+sample_note = '''a = 1, b = 2: A^T A = A A^T = 5I.'''
+
+[[construct]]
+id = "ex4-inverse-is-square"
+kind = "example"
+topic = "inverse"
+title = '''A matrix whose inverse is its square'''
+task = '''Construct a \(2 \times 2\) matrix \(A \ne I\) with integer entries, none of them zero, whose inverse is \(A^2\).'''
+hint = '''Compare \(A^2\) with the formula for \(A^{-1}\) in Theorem 4.36, entry by entry. What do the off-diagonal entries say about \(a + d\)?'''
+success = '''\(A^{-1} = A^2\) means \(A \cdot A^2 = I\) (Definition 4.31): applying \(A\) three times gives the identity, and checking \(A^3 = I\) is enough. Write \(\Delta = ad - bc\). Theorem 4.36 gives \(A^{-1} = \tfrac{1}{\Delta}\left[\begin{smallmatrix} d & -b \\ -c & a \end{smallmatrix}\right]\), and \(A^2 = \left[\begin{smallmatrix} a^2 + bc & b(a + d) \\ c(a + d) & d^2 + bc \end{smallmatrix}\right]\). The \((1, 2)\) entries give \(a + d = -\tfrac{1}{\Delta}\). Since \(bc = ad - \Delta\), the \((1, 1)\) entry of \(A^2\) is \(a(a + d) - \Delta\), and setting it equal to \(\tfrac{d}{\Delta}\) gives \(-(a + d) = \Delta^2\). Together, \(\Delta^2 = \tfrac{1}{\Delta}\), so \(\Delta^3 = 1\): \(\Delta = 1\) and \(a + d = -1\). Conversely, every \(2 \times 2\) matrix satisfies \(A^2 - (a + d)A + \Delta I = 0\) (multiply it out), so trace \(-1\) and determinant \(1\) give \(A^2 + A + I = 0\), and then \(A^3 - I = (A - I)(A^2 + A + I) = 0\): these are exactly the answers. Your matrix returns every vector to itself after three applications, as a rotation through \(120^\circ\) does, but it is not a rotation: with integer entries and no zero entry, it changes some lengths.'''
+review = ["def-inverse", "thm-two-by-two-inverse"]
+sample = { a = "[-2 1; -3 1]" }
+sample_note = '''The sample has \(a + d = -1\) and \(\Delta = -2 + 3 = 1\).'''
+
+[[construct]]
+id = "ex4-commuting-elementary"
+kind = "example"
+topic = "elementary-matrices"
+title = '''Two elementary matrices that commute'''
+task = '''Construct two \(3 \times 3\) elementary matrices \(E\) and \(F\), neither of them equal to \(I\), of different types (interchange, scaling, replacement), with \(EF = FE\), such that \(EF\) is not an elementary matrix.'''
+hint = '''Multiplying by an elementary matrix on the left performs its row operation (Section 4.5). When do two row operations not interfere with each other?'''
+success = '''Multiplying by an elementary matrix on the left performs its row operation (Observation 4.60), so \(EF\) performs \(F\)'s operation and then \(E\)'s, and \(FE\) does them in the other order. Your two operations involve different rows, so the order does not matter. Then \(EF\) carries both changes at once, in different rows; a single row operation makes only one of them, so \(EF\) is not elementary. In the \(3 \times 3\) case one of the two must be a scaling: an interchange and a replacement always share a row and never commute.'''
+review = ["def-elementary-matrix", "obs-left-multiplication"]
+sample = { e = "[1 0 0; 0 1 0; 0 0 2]", f = "[1 0 0; 1 1 0; 0 0 1]" }
+sample_note = '''The sample's \(E\) doubles row 3 and \(F\) adds row 1 to row 2; \(EF = \left[\begin{smallmatrix} 1 & 0 & 0 \\ 1 & 1 & 0 \\ 0 & 0 & 2 \end{smallmatrix}\right]\).'''
+
+[[construct]]
+id = "ex4-one-sided-inverse"
+kind = "example"
+topic = "imt"
+title = '''An inverse on one side only'''
+task = '''Construct a \(2 \times 3\) matrix \(A\) and a \(3 \times 2\) matrix \(B\), with integer entries, none of them zero, such that \(AB = I_2\).'''
+hint = '''Column \(j\) of \(B\) is a solution of \(A\vec{x} = \vec{e}_j\). How many solutions does each of these systems have, and can you choose them without zero entries?'''
+success = '''\(AB = I_2\) asks that column \(j\) of \(B\) solve \(A\vec{x} = \vec{e}_j\). Your \(A\) has two pivots and three columns, so each of these systems has a line of solutions, and you chose points on these lines with no zero entry. Now look at \(BA\): it is \(3 \times 3\), and its columns are combinations of the two columns of \(B\), so its rank is at most 2 and \(BA \ne I_3\). Its rank is exactly 2: \((BA)B = B(AB) = B\), so the two columns of \(B\), which are independent (\(B\vec{x} = \vec{0}\) gives \(\vec{x} = AB\vec{x} = \vec{0}\)), are combinations of the columns of \(BA\). Also \((BA)^2 = B(AB)A = BA\). This does not contradict the Invertible Matrix Theorem: for square matrices, \(AB = I\) is enough to make \(A\) and \(B\) inverses of each other (Theorem 4.68), but the theorem is about \(n \times n\) matrices, and here neither matrix is square.'''
+review = ["def-inverse", "thm-matrix-inverses-equivalences", "thm-invertible-matrix-theorem"]
+sample = { a = "[1 1 1; 1 2 3]", b = "[3 1; -3 -3; 1 2]" }
+sample_note = '''The sample's columns of \(B\) are the points \(t = 1\) and \(s = 2\) of \((2, -1, 0) + t(1, -2, 1)\) and \((-1, 1, 0) + s(1, -2, 1)\); its \(BA = \left[\begin{smallmatrix} 4 & 5 & 6 \\ -6 & -9 & -12 \\ 3 & 5 & 7 \end{smallmatrix}\right]\).'''

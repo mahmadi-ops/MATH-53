@@ -547,3 +547,56 @@ success = '''Since \(A^2 = 0\), \(A\) sends every column of \(A\) to \(\vec{0}\)
 review = ["thm-rank-nullity", "def-column-space", "def-null-space"]
 sample = { a = "[0 0 1 0; 0 0 0 1; 0 0 0 0; 0 0 0 0]" }
 sample_note = '''A sends e3 to e1 and e4 to e2, and e1, e2 to 0: rank 2, A^2 = 0, Col A = Nul A = Span{e1, e2}.'''
+
+# Construct an example (DRAFT, December 2026): one task for each topic of the
+# chapter that had none, medium and hard, no applications.  The conditions
+# are in site/construct.js, by the same id; `success` ships to the browser,
+# so it holds for every accepted answer and quotes no sample.  The sample
+# and its note are for the instructor and the tests only.
+[[construct]]
+id = "ex5-union-not-subspace"
+kind = "example"
+topic = "subspace"
+title = '''Two planes whose union is not a subspace'''
+task = '''Construct two different planes \(H\) and \(K\) through the origin in \(\R^3\), each given by two spanning vectors, that both contain \((1, 1, 1)\). Then give a vector \(\vec{u}\) in \(H\) and a vector \(\vec{w}\) in \(K\) such that \(\vec{u} + \vec{w}\) is in neither \(H\) nor \(K\). All vectors have integer entries.'''
+hint = '''If \(\vec{u}\) were also in \(K\), where would \(\vec{u} + \vec{w}\) be? Choose each vector in its own plane but not in the other.'''
+success = '''The union \(H \cup K\) contains \(\vec{u}\) and \(\vec{w}\) but not \(\vec{u} + \vec{w}\), so it is not a subspace (Definition 5.1), although \(H\) and \(K\) are. In fact any \(\vec{u}\) in \(H\) but not in \(K\) and \(\vec{w}\) in \(K\) but not in \(H\) work: if \(\vec{u} + \vec{w}\) were in \(H\), then \(\vec{w} = (\vec{u} + \vec{w}) - \vec{u}\) would be in \(H\), and similarly for \(K\). The intersection \(H \cap K\), the line through \((1, 1, 1)\), is a subspace.'''
+review = ["def-subspace", "thm-subspaces-are-spans"]
+sample = { h = "(1, 1, 1)\n(1, 2, 3)", k = "(1, 1, 1)\n(1, 0, 0)", u = "(1, 2, 3)", w = "(1, 0, 0)" }
+sample_note = '''H: x_1 - 2x_2 + x_3 = 0 and K: x_2 = x_3; u + w = (2, 2, 3) is in neither.'''
+
+[[construct]]
+id = "ex5-basis-avoiding"
+kind = "example"
+topic = "basis-dimension"
+title = '''A basis that avoids the spanning vectors'''
+task = '''Let \(H = \operatorname{Span}\{(1, 2, 0, 1),\ (2, 4, 1, 1),\ (0, 0, 1, -1),\ (1, 2, 1, 0)\}\). Construct a basis of \(H\) made of vectors with integer entries, none of them zero, none of which is a scalar multiple of one of the four given vectors.'''
+hint = '''Before choosing vectors, find \(\dim H\): are the four spanning vectors linearly independent? Then write down a general vector of \(H\).'''
+success = '''\((2, 4, 1, 1) = 2(1, 2, 0, 1) + (0, 0, 1, -1)\) and \((1, 2, 1, 0) = (1, 2, 0, 1) + (0, 0, 1, -1)\), so \(H = \operatorname{Span}\{(1, 2, 0, 1), (0, 0, 1, -1)\}\) and \(\dim H = 2\) (Definition 5.21). Its vectors are \((a, 2a, b, a - b)\), with no zero entry when \(a \ne 0\), \(b \ne 0\) and \(a \ne b\). Two of them, with weights \((a, b)\) and \((a', b')\), are linearly independent exactly when \(ab' - a'b \ne 0\). Any two linearly independent vectors of \(H\) form a basis, and every basis of \(H\) has exactly two vectors (Theorem 5.20): four spanning vectors did not mean four dimensions.'''
+review = ["def-basis", "thm-bases-same-size", "def-dimension"]
+sample = { vs = "(1, 2, 2, -1)\n(1, 2, -1, 2)" }
+sample_note = '''(a, b) = (1, 2) and (1, -1); determinant -3.'''
+
+[[construct]]
+id = "ex5-col-equals-col-transpose"
+kind = "example"
+topic = "col-rank"
+title = '''The same column space as its transpose'''
+task = '''Construct a \(3 \times 3\) matrix \(A\) of rank 2 with integer entries, none of them zero, that is not symmetric but satisfies \(\operatorname{Col} A = \operatorname{Col} A^T\).'''
+hint = '''For a symmetric matrix the condition is automatic. Look for a plane through the origin that contains every column of \(A\) and also every row of \(A\) (written as a column).'''
+success = '''Your \(A\) and \(A^T\) both have rank 2, so \(\operatorname{Col} A\) and \(\operatorname{Col} A^T\) are planes; and the six columns of \(A\) and \(A^T\) together span only a plane. A plane inside a plane is the whole plane, so \(\operatorname{Col} A = \operatorname{Col} A^T\), although \(A \ne A^T\). One way to arrange it is to make every row and every column of \(A\) add up to \(0\): then all six columns lie in the plane \(x_1 + x_2 + x_3 = 0\). (Optional, Chapter 10: \((\operatorname{Col} A)^{\perp} = \operatorname{Nul} A^T\) (Theorem 10.30), so the condition says \(\operatorname{Nul} A = \operatorname{Nul} A^T\).)'''
+review = ["def-dimension", "def-column-space"]
+sample = { a = "[1 2 -3; -3 1 2; 2 -3 1]" }
+sample_note = '''Every row and every column of the sample adds up to \(0\); \(\operatorname{Nul} A = \operatorname{Nul} A^T = \operatorname{Span}\{(1, 1, 1)\}\). Every answer has the form \(A = UMU^T\), with the columns of the \(3 \times 2\) matrix \(U\) a basis of the common plane and \(M\) an invertible \(2 \times 2\) matrix that is not symmetric (instructor note, not in the student text).'''
+
+[[construct]]
+id = "ex5-kernel-and-range"
+kind = "example"
+topic = "nul-ker"
+title = '''A transformation with a given kernel and a given range'''
+task = '''Construct the standard matrix \(A\) of a linear transformation \(T : \R^3 \to \R^3\), with integer entries, none of them zero, such that \(\operatorname{Ker} T = \operatorname{Span}\{(1, 2, 3)\}\), the line through the origin and \((1, 2, 3)\), and the range of \(T\) is the plane \(x_1 + x_2 + x_3 = 0\).'''
+hint = '''\(\operatorname{Ker} T = \operatorname{Nul} A\) gives one condition on each row of \(A\); the range is \(\operatorname{Col} A\), which gives one condition on each column. Do the two kinds of conditions get in each other's way?'''
+success = '''\(A(1, 2, 3) = \vec{0}\) says that each row \((a, b, c)\) has \(a + 2b + 3c = 0\). The entries in each column add up to \(0\) exactly when the three rows add up to the zero row, that is, row 3 \(= -(\)row 1 \(+\) row 2\()\), and then row 3 meets the first condition too. With rows 1 and 2 linearly independent, \(\operatorname{rank} A = 2\), so \(\dim \operatorname{Nul} A = 3 - 2 = 1\) (Theorem 5.37) and \(\operatorname{Ker} T\) is exactly the line; \(\operatorname{Col} A\) is a 2-dimensional subspace of the plane, so it is the plane.'''
+review = ["def-column-space", "def-null-space", "def-kernel", "thm-rank-nullity"]
+sample = { a = "[1 1 -1; 1 -5 3; -2 4 -2]" }
+sample_note = '''Each row has a + 2b + 3c = 0; row 3 = -(row 1 + row 2), so every column adds up to 0.'''

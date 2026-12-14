@@ -615,3 +615,80 @@ success = '''A linear transformation is determined by its values on a basis, and
 review = ["def-isomorphism", "eg-rn-isomorphic-pn"]
 sample = { m = "[1 0 0; 0 1 0; 0 0 1]", n = "[2 -1 1; 0 1 0; 0 0 1]", p = "1" }
 sample_note = '''T(p) = p and S(a + bx + cx^2) = (2a - b + c) + bx + cx^2 agree where a - b + c = 0, and S(1) = 2.'''
+
+# Construct an example (DRAFT, December 2026): one task for each topic of the
+# chapter that had none, medium and hard, no applications.  The conditions
+# are in site/construct.js, by the same id; `success` ships to the browser,
+# so it holds for every accepted answer and quotes no sample.  The sample
+# and its note are for the instructor and the tests only.
+[[construct]]
+id = "ex7-two-combinations"
+kind = "example"
+topic = "vector-spaces"
+title = '''Two polynomials from two combinations'''
+task = '''Construct two polynomials \(p\) and \(q\) in \(\mathbb{P}_2\), each with three nonzero coefficients (fractions are allowed), such that \(2p - 3q = 5 + 5x + 5x^2\) and \(p + q\) has degree exactly 1.'''
+hint = '''Write \(p = a_0 + a_1x + a_2x^2\) and \(q = b_0 + b_1x + b_2x^2\) and treat them as vectors of coefficients. Which coefficients are forced, and which can you choose?'''
+success = '''Two polynomials are equal when their coefficients are equal, so the conditions are \(2a_i - 3b_i = 5\) for \(i = 0, 1, 2\), \(a_2 + b_2 = 0\) and \(a_1 + b_1 \ne 0\). The \(x^2\) coefficients are forced, \(a_2 = 1\), \(b_2 = -1\); each of the other two pairs has one free choice, \(a_i = \tfrac{5 + 3b_i}{2}\), where \(b_i \ne 0\) and \(b_i \ne -\tfrac53\) (either would make a coefficient zero), and \(b_1 \ne -1\) (which would leave no \(x\) term in \(p + q\)). Addition and scalar multiplication in \(\mathbb{P}_2\) are those of \(\R^3\) acting on coefficient vectors, which is why all the methods for vectors apply (Section 7.1).'''
+review = ["def-vector-space", "eg-p2-vector-space"]
+sample = { p = "1 + 4x + x^2", q = "-1 + x - x^2" }
+sample_note = '''In the sample, \(p + q = 5x\).'''
+
+[[construct]]
+id = "ex7-two-planes-of-polynomials"
+kind = "example"
+topic = "general-subspaces"
+title = '''Two planes of polynomials that avoid the constants'''
+task = '''Construct two different 2-dimensional subspaces \(U\) and \(W\) of \(\mathbb{P}_2\), each given by a basis of two polynomials with three nonzero coefficients, such that \(1 + x + x^2\) lies in both \(U\) and \(W\), and neither \(U\) nor \(W\) contains the constant polynomial \(1\).'''
+hint = '''Coordinates relative to \(\{1, x, x^2\}\) turn this into a question about planes through the origin in \(\R^3\). Which planes contain \((1, 1, 1)\) but not \((1, 0, 0)\)?'''
+success = '''A 2-dimensional subspace containing \(1 + x + x^2\) also contains \(1\) only if it equals \(\operatorname{Span}\{1, 1 + x + x^2\}\), the polynomials whose \(x\) and \(x^2\) coefficients are equal. So you need two different subspaces through \(1 + x + x^2\) other than that one; each has a basis made of \(1 + x + x^2\) and one more polynomial whose \(x\) and \(x^2\) coefficients differ. To check that \(1\) is not in a plane \(\operatorname{Span}\{p, q\}\), test the rank of \(\{1, p, q\}\) (their coordinate vectors): rank 3 means that \(1\) is not a combination of \(p\) and \(q\). Two different planes meet in a line, so \(U \cap W = \operatorname{Span}\{1 + x + x^2\}\), a subspace (Theorem 7.8), while \(U \cup W\) is not.'''
+review = ["def-general-subspace", "thm-span-is-subspace", "eg-basis-p2"]
+sample = { u = "1 + x + x^2, 1 + 2x + 3x^2", w = "1 + x + x^2, 2 + x + 3x^2" }
+sample_note = '''The second polynomial of each basis has different x and x^2 coefficients (2 and 3, 1 and 3).'''
+
+[[construct]]
+id = "ex7-polynomials-to-symmetric"
+kind = "example"
+topic = "isomorphisms"
+title = '''Quadratic polynomials and the symmetric matrices'''
+task = '''Construct a one-to-one linear transformation \(T : \mathbb{P}_2 \to \mathbb{M}_{22}\) whose range is the set of all symmetric \(2 \times 2\) matrices, with \(T(1 + x + x^2) = I\), such that none of \(T(1)\), \(T(x)\), \(T(x^2)\) has a zero entry. Give \(T(1)\), \(T(x)\) and \(T(x^2)\); fractions are allowed.'''
+hint = '''A linear transformation on \(\mathbb{P}_2\) is decided by \(T(1)\), \(T(x)\), \(T(x^2)\) (Definition 7.11). What must these three matrices be for every output to be symmetric, and for \(T\) to be one-to-one? How large is the space of symmetric \(2 \times 2\) matrices?'''
+success = '''The range of \(T\) is \(\operatorname{Span}\{T(1), T(x), T(x^2)\}\). The symmetric matrices \(\left[\begin{smallmatrix} a & b \\ b & d \end{smallmatrix}\right]\) form a 3-dimensional subspace of \(\mathbb{M}_{22}\), and three linearly independent symmetric matrices span it, so the range is all of it. Independence also means that \(T(a_0 + a_1x + a_2x^2) = \mathbf{0}\) only when \(a_0 = a_1 = a_2 = 0\), so \(T\) is one-to-one. So \(T\) is an isomorphism from \(\mathbb{P}_2\) onto the symmetric matrices (Definition 7.13): two 3-dimensional spaces whose vectors look different but behave the same. One way to build such a \(T\): choose two linearly independent symmetric matrices for \(T(1)\) and \(T(x)\), set \(T(x^2) = I - T(1) - T(x)\), and check that \(T(x^2)\) has no zero entry and that the three are linearly independent.'''
+review = ["def-general-linear-transformation", "def-isomorphism"]
+sample = { t1 = "[1 1; 1 2]", tx = "[1 -2; -2 1]", tx2 = "[-1 1; 1 -2]" }
+sample_note = '''Coordinates (a, b, d): (1, 1, 2), (1, -2, 1), (-1, 1, -2), of rank 3; the three add up to I.'''
+
+[[construct]]
+id = "ex7-first-coordinate-sum"
+kind = "example"
+topic = "coordinates"
+title = '''A first coordinate that adds up the entries'''
+task = '''Construct a basis \(\mathcal{B} = \{\vec{b}_1, \vec{b}_2, \vec{b}_3\}\) of \(\R^3\), with integer entries, none of them zero, such that for every \(\vec{x}\) in \(\R^3\) the first entry of \([\vec{x}]_{\mathcal{B}}\) is \(x_1 + x_2 + x_3\).'''
+hint = '''Apply the condition to \(\vec{x} = \vec{b}_1\), \(\vec{b}_2\), \(\vec{b}_3\) themselves. What are their coordinate vectors relative to \(\mathcal{B}\)?'''
+success = '''\([\vec{b}_1]_{\mathcal{B}} = (1, 0, 0)\), \([\vec{b}_2]_{\mathcal{B}} = (0, 1, 0)\), \([\vec{b}_3]_{\mathcal{B}} = (0, 0, 1)\) (Definition 7.18). So the condition requires the entries of \(\vec{b}_1\) to add up to \(1\) and those of \(\vec{b}_2\) and \(\vec{b}_3\) to add up to \(0\). Conversely, if this holds and \(\mathcal{B}\) is a basis, then \(\vec{x} = c_1\vec{b}_1 + c_2\vec{b}_2 + c_3\vec{b}_3\) has \(x_1 + x_2 + x_3 = c_1 \cdot 1 + c_2 \cdot 0 + c_3 \cdot 0 = c_1\). So \(\vec{b}_2\) and \(\vec{b}_3\) are two linearly independent vectors of the plane \(x_1 + x_2 + x_3 = 0\), a basis of it, and \(\vec{b}_1\) is any vector whose entries add up to \(1\). In matrix terms, the first row of \(P_{\mathcal{B} \leftarrow \mathcal{E}} = P_{\mathcal{E} \leftarrow \mathcal{B}}^{-1}\) is \((1, 1, 1)\) (Corollary 7.28, Theorem 7.32).'''
+review = ["thm-coordinates-unique", "def-coordinate-vector", "cor-matrix-of-a-basis", "thm-change-of-basis-inverse"]
+sample = { b = "(2, -2, 1)\n(1, 1, -2)\n(1, -2, 1)" }
+sample_note = '''Entry sums 1, 0, 0. Instructor note: the first coordinate is the linear functional x -> x_1 + x_2 + x_3, and b_2, b_3 are a basis of its kernel (the term is not in the notes, so it stays out of the student text).'''
+
+[[construct]]
+id = "ex7-change-of-basis-own-inverse"
+kind = "example"
+topic = "change-of-basis"
+title = '''A change of basis that undoes itself'''
+task = '''Construct two bases \(\mathcal{B} = \{\vec{b}_1, \vec{b}_2\}\) and \(\mathcal{C} = \{\vec{c}_1, \vec{c}_2\}\) of \(\R^2\), with integer entries, none of them zero, such that \(P_{\mathcal{C} \leftarrow \mathcal{B}} = P_{\mathcal{B} \leftarrow \mathcal{C}}\) and \(P_{\mathcal{C} \leftarrow \mathcal{B}} \ne \pm I\), and no vector of \(\mathcal{B}\) is a scalar multiple of a vector of \(\mathcal{C}\).'''
+hint = '''By Theorem 7.32, \(P_{\mathcal{B} \leftarrow \mathcal{C}}\) is the inverse of \(P_{\mathcal{C} \leftarrow \mathcal{B}}\). So look first for a \(2 \times 2\) matrix \(P\) with \(P^2 = I\); then choose \(\mathcal{C}\) and build \(\mathcal{B}\) from the columns of \(P\).'''
+success = '''Since \(P_{\mathcal{B} \leftarrow \mathcal{C}} = (P_{\mathcal{C} \leftarrow \mathcal{B}})^{-1}\) (Theorem 7.32), the condition says \(P^2 = I\) for \(P = P_{\mathcal{C} \leftarrow \mathcal{B}}\). The columns of \(P\) are \([\vec{b}_1]_{\mathcal{C}}\) and \([\vec{b}_2]_{\mathcal{C}}\) (Definition 7.24). No \(\vec{b}_j\) of yours is a multiple of a \(\vec{c}_i\), because no column of your \(P\) is a multiple of \(\vec{e}_1\) or \(\vec{e}_2\): the last condition says exactly that no entry of \(P\) is zero. The matrix \(\left[\begin{smallmatrix} 0 & 1 \\ 1 & 0 \end{smallmatrix}\right]\) also squares to \(I\), but it only lists the same two vectors in the other order; the last condition rules that out.'''
+review = ["def-change-of-basis", "thm-change-of-basis-formula", "thm-change-of-basis-inverse"]
+sample = { b = "(-1, 3)\n(-3, 4)", c = "(1, 2)\n(3, 1)" }
+sample_note = '''The sample uses \(P = \left[\begin{smallmatrix} 2 & 3 \\ -1 & -2 \end{smallmatrix}\right]\): \(\vec{b}_1 = 2\vec{c}_1 - \vec{c}_2\), \(\vec{b}_2 = 3\vec{c}_1 - 2\vec{c}_2\).'''
+
+[[construct]]
+id = "ex7-derivative-shift"
+kind = "example"
+topic = "matrix-of-transformation"
+title = '''A basis in which the derivative only shifts'''
+task = '''Let \(D : \mathbb{P}_2 \to \mathbb{P}_2\) be the derivative, \(D(p) = p'\) (Section 7.3). Construct a basis \(\mathcal{B} = \{b_1, b_2, b_3\}\) of \(\mathbb{P}_2\) such that the matrix of \(D\) relative to \(\mathcal{B}\) (for the domain and for the codomain) is \[ N = \begin{bmatrix} 0 & 1 & 0 \\ 0 & 0 & 1 \\ 0 & 0 & 0 \end{bmatrix}, \] with \(b_2\) not a multiple of \(x\) and \(b_3\) having three nonzero coefficients.'''
+hint = '''Column \(j\) of the matrix holds the \(\mathcal{B}\)-coordinates of \(D(b_j)\). Read the three columns of \(N\): which polynomial must \(D(b_1)\) be, and \(D(b_2)\), and \(D(b_3)\)?'''
+success = '''The columns of \(N\) say \(D(b_1) = 0\), \(D(b_2) = b_1\) and \(D(b_3) = b_2\). So \(b_1\) is a nonzero constant \(c\), \(b_2 = cx + d\) and \(b_3 = \tfrac{c}{2}x^2 + dx + e\): choose \(b_3\) and differentiate twice. With respect to \(\{1, x, x^2\}\) the matrix of \(D\) is \(\left[\begin{smallmatrix} 0 & 1 & 0 \\ 0 & 0 & 2 \\ 0 & 0 & 0 \end{smallmatrix}\right]\); with respect to \(\mathcal{B}\) it is \(N\): one transformation, different matrices (Section 7.5). In both, applying the matrix three times gives \(0\), as \(D(D(D(p))) = 0\) for every \(p\) in \(\mathbb{P}_2\).'''
+review = ["eg-derivative-linear", "def-coordinate-vector", "eg-four-matrices-p2"]
+sample = { b = "2, 1 + 2x, 1 + x + x^2" }
+sample_note = '''b_3 = 1 + x + x^2, b_2 = b_3' = 1 + 2x, b_1 = b_3'' = 2.'''

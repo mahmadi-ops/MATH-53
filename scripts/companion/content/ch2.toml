@@ -596,3 +596,80 @@ success = '''Your two pairs share no vector, and their spans share a whole line:
 review = ["def-span", "rem-collapse"]
 sample = { p1 = "(1, 0, 0)\n(1, 1, 0)", p2 = "(0, 0, 1)\n(0, 1, 1)", b = "(0, 1, 0)", c = "(-1, 1)", d = "(-1, 1)" }
 sample_note = '''b is the second vector minus the first in each pair. The planes are the xy-plane and the yz-plane, which meet in the y-axis.'''
+
+# Construct an example (DRAFT, December 2026): one task for each topic of the
+# chapter that had none, medium and hard, no applications.  The conditions
+# are in site/construct.js, by the same id; `success` ships to the browser,
+# so it holds for every accepted answer and quotes no sample.  The sample
+# and its note are for the instructor and the tests only.
+[[construct]]
+id = "ex2-sum-and-difference"
+kind = "example"
+topic = "vector-algebra"
+title = '''Two vectors from their sum and their difference'''
+task = '''Construct two vectors \(\vec{u}\) and \(\vec{v}\) in \(\R^3\) with integer entries, none of them zero, such that \(\vec{u} + \vec{v} = (2, 0, 4)\) and \(\vec{u} - \vec{v}\) is a scalar multiple of \((1, 1, 1)\).'''
+hint = '''If you knew the scalar \(k\) with \(\vec{u} - \vec{v} = k(1, 1, 1)\), you could find \(\vec{u}\) and \(\vec{v}\) from the two equations as you would with numbers. Which values of \(k\) are allowed?'''
+success = '''Adding and subtracting the two equations (Theorems 2.5 and 2.7) gives \(\vec{u} = \tfrac12\big((2, 0, 4) + k(1, 1, 1)\big) = (1 + \tfrac{k}{2}, \tfrac{k}{2}, 2 + \tfrac{k}{2})\) and \(\vec{v} = (1 - \tfrac{k}{2}, -\tfrac{k}{2}, 2 - \tfrac{k}{2})\). Every \(k\) gives a pair; the entries are integers when \(k\) is even and nonzero when \(k \ne 0, \pm 2, \pm 4\). Geometrically, \(\vec{u}\) and \(\vec{v}\) are the sides of a parallelogram: \(\vec{u} + \vec{v} = (2, 0, 4)\) is its diagonal from the origin, and \(\vec{u} - \vec{v} = k(1, 1, 1)\) is the other diagonal, from the tip of \(\vec{v}\) to the tip of \(\vec{u}\).'''
+review = ["def-vector-addition", "thm-vector-addition-properties", "def-vector-scalar-multiplication", "thm-vector-scalar-properties"]
+sample = { u = "(4, 3, 5)", v = "(-2, -3, -1)" }
+sample_note = '''The sample has \(k = 6\).'''
+
+[[construct]]
+id = "ex2-two-products"
+kind = "example"
+topic = "matrix-vector"
+title = '''A matrix from two of its products'''
+task = '''Construct a \(2 \times 3\) matrix \(A\) with integer entries, none of them zero, such that \[ A\begin{bmatrix} 1 \\ -1 \\ 1 \end{bmatrix} = \begin{bmatrix} 0 \\ 0 \end{bmatrix} \quad\text{and}\quad A\begin{bmatrix} 2 \\ 1 \\ 0 \end{bmatrix} = \begin{bmatrix} 3 \\ 3 \end{bmatrix}. \]'''
+hint = '''By Definition 2.13, \(A\vec{x}\) is a combination of the columns \(A_1, A_2, A_3\) of \(A\), with the entries of \(\vec{x}\) as weights. What do the two equations say about the columns?'''
+success = '''The two products are \(A_1 - A_2 + A_3 = \vec{0}\) and \(2A_1 + A_2 = (3, 3)\). Choose \(A_1 = (a, b)\) freely; then \(A_2 = (3 - 2a, 3 - 2b)\) and \(A_3 = A_2 - A_1 = (3 - 3a, 3 - 3b)\). With integers \(a\) and \(b\), no entry is zero exactly when neither of them is \(0\) or \(1\) (the value \(\tfrac32\), which would also give a zero, is not an integer). The first equation says that column 2 is the sum of columns 1 and 3, so the system \(A\vec{x} = \vec{0}\) has the nontrivial solution \((1, -1, 1)\). Nothing forces \(A\) to have rank 2: with \(a = b\) its rows are equal, and that is allowed.'''
+review = ["def-vector-form", "def-matrix-vector-product"]
+sample = { a = "[2 -1 -3; -1 5 6]" }
+sample_note = '''First column (a, b) = (2, -1); the other two columns follow.'''
+
+[[construct]]
+id = "ex2-plane-from-three"
+kind = "example"
+topic = "homogeneous"
+title = '''Three equations, two free variables'''
+task = '''Construct a homogeneous system of three linear equations in \(x_1, x_2, x_3, x_4\), with integer coefficients, none of them zero, in which no equation is a multiple of another, whose solutions are exactly the linear combinations of \((1, 1, 1, 1)\) and \((1, -1, 1, -1)\).'''
+hint = '''What must the coefficients \(a, b, c, d\) of a single equation satisfy for both vectors to be solutions? Then ask how many pivots three such equations can have.'''
+success = '''An equation \(ax_1 + bx_2 + cx_3 + dx_4 = 0\) holds for both vectors exactly when \(a + b + c + d = 0\) and \(a - b + c - d = 0\), that is, \(c = -a\) and \(d = -b\): every such equation reads \(a(x_1 - x_3) + b(x_2 - x_4) = 0\). So three equations can have at most two pivots, and yours have exactly two: the solutions are \(x_1 = x_3\), \(x_2 = x_4\), with basic solutions \((1, 0, 1, 0)\) and \((0, 1, 0, 1)\) (Definition 2.21). The two given vectors are the sum and the difference of these basic solutions, so the combinations of either pair are the same vectors. A coefficient matrix of rank 3 would leave exactly one free variable, a line of solutions; the two required solutions force rank at most 2, and with no equation a multiple of another the rank is exactly 2.'''
+review = ["def-homogeneous", "def-linear-combination", "def-basic-solutions"]
+sample = { a = "[1 1 -1 -1; 1 2 -1 -2; 2 1 -2 -1]" }
+sample_note = '''Rows a(x_1 - x_3) + b(x_2 - x_4) with (a, b) = (1, 1), (1, 2), (2, 1).'''
+
+[[construct]]
+id = "ex2-solutions-decide-rows"
+kind = "example"
+topic = "solution-structure"
+title = '''Two solutions that decide the rows'''
+task = '''Construct a \(2 \times 3\) matrix \(A\) with integer entries, none of them zero, and a vector \(\vec{b}\) with integer entries, such that \((1, 1, 1)\) and \((2, 3, 4)\) are solutions of \(A\vec{x} = \vec{b}\) and \((1, -2, 1)\) is a solution of \(A\vec{x} = \vec{0}\).'''
+hint = '''By Theorem 2.25, what can you say about the difference of two solutions of \(A\vec{x} = \vec{b}\)? How many solutions of \(A\vec{x} = \vec{0}\) does that give you, and what is left for the rows of \(A\)?'''
+success = '''The difference \((2, 3, 4) - (1, 1, 1) = (1, 2, 3)\) solves \(A\vec{x} = \vec{0}\) (Theorem 2.25), and so does \((1, -2, 1)\). A row \((a, b, c)\) of \(A\) must therefore satisfy \(a + 2b + 3c = 0\) and \(a - 2b + c = 0\): two equations in three unknowns with a single free variable, so every row of \(A\) is a multiple of one fixed vector, your first row for instance. The solutions of \(A\vec{x} = \vec{b}\) are then \((1, 1, 1) + s(1, 2, 3) + t(1, -2, 1)\), a plane. The vector \(\vec{b}\) cannot be \(\vec{0}\): three linearly independent solutions of \(A\vec{x} = \vec{0}\) would force \(A = 0\).'''
+review = ["def-homogeneous", "thm-particular-plus-homogeneous"]
+sample = { a = "[4 1 -2; -8 -2 4]", b = "(3, -6)" }
+sample_note = '''Every row of every answer is a multiple of \((4, 1, -2)\); the sample's rows are \((4, 1, -2)\) and \(-2(4, 1, -2)\).'''
+
+[[construct]]
+id = "ex2-one-bad-triple"
+kind = "example"
+topic = "span"
+title = '''Four spanning vectors with exactly one bad triple'''
+task = '''Construct four vectors in \(\R^3\) with integer entries, none of them zero, no two of them scalar multiples of each other, that together span \(\R^3\), such that exactly one of the four sets of three of them does not span \(\R^3\).'''
+hint = '''Three vectors fail to span \(\R^3\) when they lie in one plane through the origin. Could two different sets of three both lie in a plane?'''
+success = '''Three of your vectors lie in one plane through the origin and span only that plane; the fourth is off the plane, so all four span \(\R^3\), and so does every set of three that contains it, because any two of the other three already span the plane. One bad set of three is the most possible: two bad sets would share two vectors that are not multiples of each other, and their plane would contain all four vectors, which would then not span \(\R^3\).'''
+review = ["def-span", "eg-span-adding-vector", "eg-span-parameter"]
+sample = { vs = "(1, 1, 1)\n(1, 2, 3)\n(2, 3, 4)\n(1, 1, 2)" }
+sample_note = '''In the sample, \((2, 3, 4) = (1, 1, 1) + (1, 2, 3)\), and \((1, 1, 2)\) is off their plane.'''
+
+[[construct]]
+id = "ex2-every-three-independent"
+kind = "example"
+topic = "independence"
+title = '''Dependent, although every three are independent'''
+task = '''Construct four vectors in \(\R^4\) with integer entries, none of them zero, such that the set of all four is linearly dependent but every set of three of them is linearly independent.'''
+hint = '''A dependence relation \(a_1\vec{u}_1 + a_2\vec{u}_2 + a_3\vec{u}_3 + a_4\vec{u}_4 = \vec{0}\) with weights not all zero exists (Theorem 2.44). What happens to the three vectors that are left if one of the weights is \(0\)?'''
+success = '''Your four vectors are dependent and three of them are independent, so the matrix with these four columns has rank 3, and the homogeneous system with this matrix has exactly one free variable. Its solutions, the weights of the dependence relations, form a line: every dependence relation is a multiple of one relation \(a_1\vec{u}_1 + a_2\vec{u}_2 + a_3\vec{u}_3 + a_4\vec{u}_4 = \vec{0}\) (Theorem 2.44). In that relation all four weights are nonzero, because a zero weight would leave a dependence relation among the other three vectors. This is one step beyond the counterexample “Pairwise independence is not enough”: there every two vectors were independent and the three were not.'''
+review = ["def-linear-independence", "thm-independence-trivial-solution"]
+sample = { vs = "(1, 1, 1, 1)\n(1, 2, 3, 4)\n(1, -1, 2, 3)\n(3, 2, 6, 8)" }
+sample_note = '''In the sample, \(\vec{u}_4 = \vec{u}_1 + \vec{u}_2 + \vec{u}_3\).'''

@@ -26,7 +26,7 @@ model below); the others work without it.
 | **Ask a question** | The three parts of the notes that answer it best (definitions, theorems, remarks, proofs, paragraphs, and the authored misconceptions and applications), then up to two worked examples on the same idea. |
 | **Find a similar example** | The three examples of the notes most like the pasted problem. |
 | **Give me a hint** | Finds the closest worked example and gives its two hints, one at a time, with five minutes to think between them; then the worked example itself. Hints already given for a problem come back when the student returns to it. The five minutes are a nudge, kept in the browser: a student who clears the browser's storage starts again, so the delay is not enforced. Examples without authored hints get two hints built from the ideas they refer to. |
-| **Test my understanding** | *Concept questions* (multiple choice, with feedback on every choice and the parts of the notes to review after a wrong answer). The choices are shuffled each time a question is shown (and kept in place while the student tries again), as are those of the predictions and follow-up questions of Predict–Explore–Explain: `site/shuffle.js` gives each shown choice its index in the content, and the check, the feedback, the reveal and the record all go by that index. The topics are grouped by chapter, with "All of Chapter N" for each, and the chapter being read is chosen at first. The next question depends on the last answer: a right answer leads to its follow-up, a wrong one to an easier question on the same topic; questions on the section being read come first. *Practice problems*: made up at random, 23 kinds grouped by chapter (row reduction, solving systems, span, independence; the matrix of \(T\), images, one-to-one and onto, linear or not, rotations/reflections/projections/shears, the range; products, inverses; rank and bases of Col A and Nul A; determinants and their rules; coordinates and change of basis; eigenvalues and diagonalization; steady states; projections, Gram–Schmidt, least squares), and checked exactly, with the answer on request. An answer that cannot be read (say, a matrix with a missing entry) is reported as a format problem and not counted. The session score and the history count first attempts; a question or problem answered right after a wrong first attempt (without revealing the answer) is recorded separately as corrected. The history keeps three things apart for each question: the first attempt, where the student stands now (right after a correction), and whether the right answer was revealed. What comes next follows where the student stands now: an answer put right without revealing it leads to the question's follow-up, as a right first answer does, while the first-attempt score is unchanged; a revealed or still wrong answer leads to an easier question on the topic. *Start again* resets the questions and the session score. *Counterexamples* (below): twenty false claims, two per chapter, each refuted by a construction of the student's own, checked exactly, condition by condition. *Construct an example*: the reverse of a calculation, four pilot tasks (see below). Hints are free; what is answered after one, or after feedback on earlier tries, is recorded as done with help, apart from independent evidence. |
+| **Test my understanding** | *Concept questions* (multiple choice, with feedback on every choice and the parts of the notes to review after a wrong answer). The choices are shuffled each time a question is shown (and kept in place while the student tries again), as are those of the predictions and follow-up questions of Predict–Explore–Explain: `site/shuffle.js` gives each shown choice its index in the content, and the check, the feedback, the reveal and the record all go by that index. The topics are grouped by chapter, with "All of Chapter N" for each, and the chapter being read is chosen at first. The next question depends on the last answer: a right answer leads to its follow-up, a wrong one to an easier question on the same topic; questions on the section being read come first. *Practice problems*: made up at random, 23 kinds grouped by chapter (row reduction, solving systems, span, independence; the matrix of \(T\), images, one-to-one and onto, linear or not, rotations/reflections/projections/shears, the range; products, inverses; rank and bases of Col A and Nul A; determinants and their rules; coordinates and change of basis; eigenvalues and diagonalization; steady states; projections, Gram–Schmidt, least squares), and checked exactly, with the answer on request. An answer that cannot be read (say, a matrix with a missing entry) is reported as a format problem and not counted. The session score and the history count first attempts; a question or problem answered right after a wrong first attempt (without revealing the answer) is recorded separately as corrected. The history keeps three things apart for each question: the first attempt, where the student stands now (right after a correction), and whether the right answer was revealed. What comes next follows where the student stands now: an answer put right without revealing it leads to the question's follow-up, as a right first answer does, while the first-attempt score is unchanged; a revealed or still wrong answer leads to an easier question on the topic. *Start again* resets the questions and the session score. *Counterexamples* (below): twenty false claims, two per chapter, each refuted by a construction of the student's own, checked exactly, condition by condition. *Construct an example*: the reverse of a calculation, fifty-four tasks: four pilots and one for each other topic outside the applications (see below). Hints are free; what is answered after one, or after feedback on earlier tries, is recorded as done with help, apart from independent evidence. |
 | **Help me visualize** | The figures of the notes that match (with their text descriptions, and the interactive ones playable in the panel); **Predict, explore, explain** (below); and an explorer of \(T(\vec x) = A\vec x\) for the student's own matrix (up to \(3 \times 3\)), with a description in words of its range, pivots, and whether it is one-to-one or onto. |
 | **Connect the concepts** | For a definition, theorem or remark: the authored equivalences ("One-to-one, in five ways") and what it builds on, what uses it and which examples use it, from the cross-references of the notes. A small map shows the same, for sighted readers; the lists carry everything. |
 | **Check my work** | Exact checks, with fractions, grouped by chapter (the chapter being read chosen at first): a row reduction step by step (it checks that each matrix is row equivalent to the one before, so it finds the first arithmetic slip, and that the bar of an augmented matrix stays where it is in every step, and names the row operation of each step when it is a single elementary operation or several replacements using one unchanged row, as the book writes them; a step that combines operations is called correct but not elementary), a reduced row-echelon form, a solution of a system (particular solution and directions), a matrix–vector product, the matrix of a linear transformation from its formula (and whether the formula is linear at all), one-to-one and onto, a claim about every matrix of one size (refuted with a counterexample when it is false), a vector in a span, linear independence, a product of two matrices, an inverse, bases of Col A and Nul A, a determinant, coordinates relative to a basis, an eigenvector, a diagonalization, a steady state of a Markov chain, an orthogonal projection, a Gram–Schmidt computation, and a least-squares solution. |
@@ -176,8 +176,43 @@ Every construction that meets the conditions is accepted. Four pilot tasks
 | `ex8-eigen-design` (Ch. 8) | A \(3 \times 3\) integer matrix with eigenvalues 1, 2, 3, neither upper nor lower triangular, with \((1, 1, 1)\) an eigenvector for 2 | the characteristic polynomial is \(\lambda^3 - 6\lambda^2 + 11\lambda - 6\), coefficient by coefficient (no eigenvalue is computed in decimals); a nonzero entry above the diagonal and one below; \(A(1, 1, 1) = (2, 2, 2)\) |
 | `ex10-plane-projection` (Ch. 10) | A \(3 \times 3\) rational symmetric matrix of rank 2 with \(P^2 = P\) and \(P(1, 1, 1) = \vec{0}\) | \(P^2 = P\); \(P^T = P\); rank 2; \(P(1, 1, 1) = \vec{0}\). Only one matrix meets them, \(I - \tfrac13 B\); it is still checked by conditions |
 
-These are a pilot, to be extended from topic coverage and from what
-students do with them, not two per chapter by rule.
+**Fifty more (December 14, 2026)**: one for each topic that had no
+construction task, medium and hard, none on an application topic (the
+applications of Chapter 9 and of the application sections, such as
+interpolation, volumes by determinants and computer graphics, have none).
+They were written as a PDF first and reviewed twice before going in; the
+changes of the reviews are in. What every one of them keeps to:
+
+- `success` ships to the browser with the task, so it holds for every
+  accepted answer and quotes no sample (tested by `content-test.py`).
+  What depends on the student's answer is computed from it and shown with
+  the verdict, as `facts`: the meeting points of the student's three lines,
+  the direction of the rows read from the student's matrix, the point
+  after the first shear, the weighted row sums, the row dependence that
+  is not zero on \(\vec{c}\), and so on.
+- Integers where the task asks for them are read as integers: a fraction
+  there is a format message, not a condition (as for the counterexamples).
+  Fractions are allowed where the answer needs them (rotations and
+  reflections, shear factors, polynomials, an eigenvector, coordinates).
+- A condition that rests on another is not evaluated when that one fails
+  (`notChecked`): the types of two elementary matrices, the coordinates
+  relative to a set that is not a basis, the change-of-basis matrix of two
+  sets that are not bases, a coordinate on the zero vector, the
+  Gram–Schmidt vector \(\vec{w}_2\) when \(\vec{a}_1 = \vec{0}\).
+- A task whose answer has a number of vectors that is part of the answer
+  (a basis of a subspace given by four spanning vectors) reads any number,
+  and no format message gives the number away.
+- The instructor's sample and its note stay in `content/chN.toml`, with
+  remarks that are not for students (a linear functional, the cross
+  product of Section 6.4, which the course plan skips, the complete family
+  of answers \(A = UMU^T\)).
+
+Three suggestions of the second review were not taken: the direction of
+the rows in `ex2-solutions-decide-rows` is computed from the student's
+matrix rather than written into the explanation; the cross product and
+"linear functional" stay in instructor notes; and a prediction step before
+`ex3-pivots-one-three` would need a new kind of step in the interface,
+left for a separate decision.
 
 ### A picture of an accepted construction
 
@@ -754,7 +789,8 @@ question in the content, that shuffled choices keep their text, feedback
 and rightness.
 
 `construct-test.js` tests the conditions of the twenty counterexample tasks
-and of the four examples to construct:
+and of the fifty-four examples to construct (with the cases the reviews of
+December 13 found, kept as regressions):
 what cannot be read is a format message and not a verdict, every condition
 of every task is seen to hold and to fail, and the formula and the
 polynomials are read as typed. `construct-reference.py` writes the
@@ -762,7 +798,7 @@ conditions a second time, in Python and by other methods (a rank is the
 size of the largest nonzero minor, a determinant a sum over permutations,
 the characteristic polynomial is compared at four points, paths of links
 come from a matrix power), and compares the two, condition by condition, on
-the sample answers of the content files (all accepted) and on about 4,700
+the sample answers of the content files (all accepted) and on about 16,900
 constructions made at random: valid ones built in many ways, each with one
 number changed, constructions with no structure, and all 64 networks of
 links on three pages. `content-test.py` checks the wording: two tasks per
@@ -842,7 +878,7 @@ questions (112, and 20 advanced ones: two per chapter, from the conceptual
 challenge bank of December 12, 2026, checked and adapted to the notes, each
 with a hint), 57 misconceptions, 23 relations, 25 applications, 14
 Predict–Explore–Explain activities, 20 counterexamples to construct (two per
-chapter), 4 examples to construct (a pilot), and prerequisites for 44 sections. They
+chapter), 54 examples to construct (four pilots and one for each other topic outside the applications), and prerequisites for 44 sections. They
 were written by Claude from the text of the chapters in December 2026 and
 have not been checked by the author (Chapter 3 had a review, whose
 corrections are in): each is marked as a draft at its top.
@@ -971,7 +1007,7 @@ an answer are shown from a score of 0.62.
 | `scripts/companion/content-test.py` | Checks of content wording and of its numerical claims; that names with mathematics are written in `\( \)`; the words of all 14 activities |
 | `scripts/companion/construct-test.js` | Tests of the conditions of the counterexample tasks and of the examples to construct; also judges constructions for `construct-reference.py` |
 | `scripts/companion/construct-reference.py` | The conditions a second time, by other methods, compared with the companion's at random |
-| `scripts/companion/site/construct.js` | Constructions: the fields and the conditions of the twenty counterexamples and the four examples |
+| `scripts/companion/site/construct.js` | Constructions: the fields and the conditions of the twenty counterexamples and the fifty-four examples |
 | `scripts/companion/site/figures.js` | A picture of an accepted construction, from the student's numbers: the data (exact), the drawings and the description in words |
 | `scripts/companion/site/shuffle.js` | The shuffled order of the choices of multiple-choice questions |
 | `scripts/companion/site/core.js` | Text handling and ranking, shared by build and browser; `untex`, mathematics as plain text |

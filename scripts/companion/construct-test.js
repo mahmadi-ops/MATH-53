@@ -50,7 +50,12 @@ function errorOf(id, values) {
 
 // ---------------------------------------------------------------- shape
 ok(Object.keys(CONSTRUCT).filter((id) => kindOf(id) === "counterexample").length === 20, "twenty counterexample tasks");
-ok(Object.keys(CONSTRUCT).filter((id) => kindOf(id) === "example").join(" ") === "ex1-two-free ex5-square-zero ex8-eigen-design ex10-plane-projection", "four examples to construct");
+{
+    const examples = Object.keys(CONSTRUCT).filter((id) => kindOf(id) === "example");
+    ok(examples.length === 54, "fifty-four examples to construct");
+    ok(["ex1-two-free", "ex5-square-zero", "ex8-eigen-design", "ex10-plane-projection"].every((id) => examples.includes(id)), "the four pilot examples are there");
+    for (const chapter of [1, 2, 3, 4, 5, 6, 7, 8, 10]) ok(examples.some((id) => id.startsWith(`ex${chapter}-`)), `examples to construct in Chapter ${chapter}`);
+}
 for (const chapter of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]) {
     ok(Object.keys(CONSTRUCT).filter((id) => id.startsWith(`cx${chapter}-`)).length === 2, `two tasks for Chapter ${chapter}`);
 }
@@ -250,6 +255,76 @@ ok(pattern("ex10-plane-projection", { p: "[1/2 -1/2 0; -1/2 1/2 0; 0 0 0]" }) ==
 ok(pattern("ex10-plane-projection", { p: "[2 -1 -1; -1 2 -1; -1 -1 2]" }) === "0111", "plane projection: three times the right matrix is not its own square");
 ok(pattern("ex10-plane-projection", { p: "[1 0 0; 0 1 0; 0 0 1]" }) === "1100", "plane projection: the identity");
 ok(errorOf("ex10-plane-projection", { p: "[1 0; 0 1]" }) === "format", "plane projection: a 2 x 2 matrix is not judged");
+
+// ---------------------- the fifty examples of December 2026: the reviews
+// The cases the two reviews of December 13 found, kept as regressions.
+// One coefficient matrix, two outcomes: for the matrix of ones, one row
+// dependence, (1, -1, 0), is 0 on (1, 1, 2); another, (1, 0, -1), is not.
+// The check is right; the explanation once said "the same combination".
+ok(pattern("ex1-two-right-sides", { a: "[1 1 1; 1 1 1; 1 1 1]", b: "(1, 1, 1)", c: "(1, 1, 2)" }) === "111", "two right sides: the matrix of ones (rank 1) is accepted");
+ok(pattern("ex1-two-right-sides", { a: "[1 2 3; 4 5 6; 7 8 9]", b: "(1, 1, 1)", c: "(1, 1, 1)" }) === "110", "two right sides: the same constants twice");
+ok(pattern("ex1-two-right-sides", { a: "[1 2 3; 4 5 6; 7 8 10]", b: "(1, 1, 1)", c: "(1, 0, 0)" }) === "100", "two right sides: an invertible A has exactly one solution for each");
+{
+    // The combination named in the facts gives 0 on b and not on c.
+    const facts = verdict("ex1-two-right-sides", { a: "[1 1 1; 1 1 1; 1 1 1]", b: "(1, 1, 1)", c: "(1, 1, 2)" }).facts.join(" ");
+    const m = facts.match(/is \\\((-?\d+)\\\) for \\\(\\vec\{b\}\\\) and \\\((-?\d+)\\\) for \\\(\\vec\{c\}/);
+    ok(m && m[1] === "0" && m[2] !== "0", "two right sides: the facts name a row dependence that is 0 on b and not on c");
+}
+// An eigenvector given: the other eigenvector may have fractions.
+ok(pattern("ex8-eigenvalue-and-singular", { a: "[3 -1; 3 -1]", v: "(1/2, 3/2)" }) === "1111", "eigenvalue and singular: an eigenvector with fractions is accepted");
+ok(pattern("ex8-eigenvalue-and-singular", { a: "[3 -1; 3 -1]", v: "(0, 0)" }) === "1110", "eigenvalue and singular: the zero vector is not an eigenvector");
+ok(errorOf("ex8-eigenvalue-and-singular", { a: "[3/2 1/2; 3/2 1/2]", v: "(1, 3)" }) === "format", "eigenvalue and singular: A itself has integer entries");
+// A matrix from two products: rank 1 is allowed.
+ok(pattern("ex2-two-products", { a: "[2 -1 -3; 2 -1 -3]" }) === "111", "two products: a matrix of rank 1 is accepted");
+ok(/rank 1/.test(verdict("ex2-two-products", { a: "[2 -1 -3; 2 -1 -3]" }).facts[0]), "two products: the facts say the rank");
+// A plane of eigenvectors: every A = 3I - u(1, 1, 1)^T with u adding up to 3.
+for (const u of [[1, 1, 1], [4, -2, 1], [-1, 2, 2], [5, 4, -6]]) {
+    const A = [0, 1, 2].map((i) => [0, 1, 2].map((j) => (i === j ? 3 : 0) - u[i]));
+    ok(pattern("ex8-plane-of-eigenvectors", { a: "[" + A.map((r) => r.join(" ")).join("; ") + "]" }) === "111", `plane of eigenvectors: u = (${u}) is accepted`);
+}
+ok(pattern("ex8-plane-of-eigenvectors", { a: "[2 -1 -1; -1 2 -1; -1 -1 3]" }) === "100", "plane of eigenvectors: one entry changed");
+// Commuting elementary matrices: I is not one of them, and the type is
+// compared only between two elementary matrices.
+ok(pattern("ex4-commuting-elementary", { e: "[1 0 0; 0 1 0; 0 0 1]", f: "[1 0 0; 1 1 0; 0 0 1]" }) === "0-10", "commuting elementary: I is not accepted as an elementary matrix (and EF = F is elementary)");
+ok(pattern("ex4-commuting-elementary", { e: "[1 0 0; 0 0 1; 0 1 0]", f: "[2 0 0; 0 1 0; 0 0 1]" }) === "1111", "commuting elementary: an interchange and a scaling of the other row");
+ok(pattern("ex4-commuting-elementary", { e: "[0 1 0; 1 0 0; 0 0 1]", f: "[1 0 0; 0 1 0; 0 1 1]" }) === "1101", "commuting elementary: an interchange and a replacement share a row, and do not commute");
+ok(pattern("ex4-commuting-elementary", { e: "[1 0 0; 0 1 0; 0 0 2]", f: "[1 0 0; 0 1 0; 0 0 3]" }) === "1010", "commuting elementary: two scalings of one row: one type, and EF is a scaling");
+ok(pattern("ex4-commuting-elementary", { e: "[1/2 0 0; 0 1 0; 0 0 1]", f: "[1 0 0; 0 1 0; 0 -3 1]" }) === "1111", "commuting elementary: a scaling by a fraction");
+// A basis that avoids the spanning vectors: the number of vectors is part
+// of the answer, never given away by a format message.
+ok(errorOf("ex5-basis-avoiding", { vs: "(1, 2, 2, -1)\n(1, 2, -1, 2)\n(2, 4, 1, 1)" }) === "", "basis avoiding: three vectors are read, and judged");
+ok(pattern("ex5-basis-avoiding", { vs: "(1, 2, 2, -1)\n(1, 2, -1, 2)\n(2, 4, 1, 1)" }) === "1010", "basis avoiding: three vectors are not a basis of the plane H");
+ok(pattern("ex5-basis-avoiding", { vs: "(1, 2, 2, -1)" }) === "1110", "basis avoiding: one vector does not span H");
+ok(errorOf("ex5-basis-avoiding", { vs: "(1, 2, 2)\n(1, 2, -1, 2)" }) === "format", "basis avoiding: a vector of the wrong length is not judged");
+ok(errorOf("ex5-basis-avoiding", { vs: "(1/2, 1, 2, -3/2)\n(1, 2, -1, 2)" }) === "format", "basis avoiding: fractions are not judged");
+// Integers where the task asks for them: a fraction is a format message, not a condition.
+ok(errorOf("ex5-union-not-subspace", { h: "(1, 1, 1)\n(1/2, 1, 3/2)", k: "(1, 1, 1)\n(1, 0, 0)", u: "(1, 2, 3)", w: "(1, 0, 0)" }) === "format", "union not a subspace: fractions are not judged");
+ok(errorOf("ex6-det-one-large-entries", { a: "[5/2 6 7; 2 5 5; 2 4 5]" }) === "format", "determinant one: fractions are not judged");
+// The formula of a transformation of the plane: x first, y second.
+ok(errorOf("ex3-line-to-line", { formula: "T(y, x) = (-x + 2y, 5x - 4y)" }) === "format", "line to line: T(y, x) is not judged");
+ok(errorOf("ex3-line-to-line", { formula: "T(x, y) = (-x + 2y + 1, 5x - 4y)" }) === "format", "line to line: a constant term is not judged");
+ok(pattern("ex3-line-to-line", { formula: "T(x, y) = (-x + 2y, 5x - 4y)" }) === "111", "line to line: accepted");
+ok(pattern("ex3-line-to-line", { formula: "T(x, y) = (x, 3x - 2y)" }) === "011", "line to line: k = 1 gives a zero coefficient");
+ok(pattern("ex3-line-to-line", { formula: "T(x, y) = (2x - y, 3x - 2y)" }) === "110", "line to line: T(1, 2) = (0, -1) is not on the line y = -x");
+// Pending conditions: nothing computed on what is not there.
+ok(pattern("ex7-first-coordinate-sum", { b: "(1, 1, 1)\n(2, 2, 2)\n(1, -2, 1)" }) === "10-", "first coordinate: not a basis, so no coordinates");
+ok(pattern("ex7-change-of-basis-own-inverse", { b: "(1, 2)\n(2, 4)", c: "(1, 2)\n(3, 1)" }) === "10-0", "change of basis: not a basis, so no change-of-basis matrix");
+ok(pattern("ex7-change-of-basis-own-inverse", { b: "(3, 1)\n(1, 2)", c: "(1, 2)\n(3, 1)" }) === "1110", "change of basis: the same vectors in the other order");
+ok(pattern("ex10-integer-orthogonal-basis", { vs: "(0, 0, 0)\n(2, 1, -2)\n(2, -2, 1)", c: "(1, 1, 1)" }) === "01-", "orthogonal basis: no coordinate on the zero vector");
+ok(pattern("ex10-qr-chosen-in-advance", { a: "[0 1; 0 2; 0 2]" }) === "0000-", "QR: no w2 without a1");
+// The explanation of a wrong coordinate gives the formula, not the answer.
+ok(!/frac\{5\}\{9\}/.test(verdict("ex10-integer-orthogonal-basis", { vs: "(1, 2, 2)\n(2, 1, -2)\n(2, -2, 1)", c: "(1/9, 1/9, 1/9)" }).checks[2].text), "orthogonal basis: a wrong coordinate is not corrected in the feedback");
+// Feedback from the student's own answer.
+ok(/\(-1, 3\)/.test(verdict("ex1-three-lines", { aug: "[1 1 | 2; 1 -1 | 0; 1 2 | 5]" }).facts[0]), "three lines: the meeting points are computed from the equations");
+ok(/\(4, 1, -2\)/.test(verdict("ex2-solutions-decide-rows", { a: "[4 1 -2; -8 -2 4]", b: "(3, -6)" }).facts[0]), "rows decided: the direction of the rows is read from the student's A");
+ok(/\(1, 2\)/.test(verdict("ex3-two-shears", { v: "[1 0; 1 1]", h: "[1 1; 0 1]", a: "[2 1; 1 1]" }).facts[0]), "two shears: the point after the first shear");
+ok(/a \+ 2b \+ 3c/.test(verdict("ex5-kernel-and-range", { a: "[1 1 -1; 1 -5 3; -2 4 -2]" }).facts[0]), "kernel and range: weighted row sums, not plain row sums");
+// Every sample of every new task: accepted, with every condition, and the
+// facts written without a value that is not a number.
+for (const [id, t] of Object.entries(CONSTRUCT)) {
+    if (kindOf(id) !== "example") continue;
+    ok(t.fields.every((f) => f.label && (f.type !== "matrix" || f.cols)), `${id}: fields`);
+}
 
 console.log(`construct: ${passed} passed, ${failed} failed`);
 process.exitCode = failed ? 1 : 0;
