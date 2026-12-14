@@ -1335,6 +1335,65 @@ const SEGMENTS = { new: 0, review: 1, developing: 2, demonstrated: 3 };
 const ACTION = { new: "Start", review: "Review", developing: "Continue", demonstrated: "Check again" };
 const plainText = (t) => untex(t);
 
+// The overview at the top of the mastery map (December 14, 2026): the
+// topics by state, as a ring with its legend, and each chapter as a bar.
+// Demonstrated is split into kept ("Retained": right on different items at
+// least a week apart) and recent; "Review next" is counted with Developing
+// here, while the topic list below still names it.  The ring and the bars
+// are drawn for the eye only: the legend and the fractions say the same in
+// words.
+const JOURNEY = [
+    ["retained", "Retained", (r) => r.state === "demonstrated" && r.facts.keptDays > 0],
+    ["recent", "Demonstrated recently", (r) => r.state === "demonstrated" && !(r.facts.keptDays > 0)],
+    ["developing", "Developing", (r) => r.state === "developing" || r.state === "review"],
+    ["new", "Not started", (r) => r.state === "new"],
+];
+const CHAPTER_NAMES = { 1: "Linear systems", 2: "Vectors", 3: "Transformations", 4: "Matrix algebra", 5: "Subspaces", 6: "Determinants", 7: "Vector spaces", 8: "Eigenvalues", 9: "Applications", 10: "Orthogonality" };
+
+export function journeyCounts(rows) {
+    return JOURNEY.map(([key, label, is]) => ({ key, label, n: rows.filter(is).length }));
+}
+
+function journeyCard(app, map) {
+    const { el } = app;
+    const total = map.rows.length;
+    const counts = journeyCounts(map.rows);
+    const R = 46, C = 2 * Math.PI * R, shown = counts.filter((c) => c.n);
+    const gap = shown.length > 1 ? 1.6 : 0;
+    let at = 0;
+    const arcs = shown.map((c) => {
+        const len = (c.n / total) * C;
+        const arc = `<circle class="arc arc-${c.key}" cx="60" cy="60" r="${R}" stroke-dasharray="${Math.max(len - gap, 0.01).toFixed(2)} ${C.toFixed(2)}" stroke-dashoffset="${(-at).toFixed(2)}"></circle>`;
+        at += len;
+        return arc;
+    }).join("");
+    const ring = el("div", { class: "journey-ring", "aria-hidden": "true" },
+        el("span", { class: "journey-svg", html: `<svg viewBox="0 0 120 120" focusable="false"><g transform="rotate(-90 60 60)">${arcs}</g></svg>` }),
+        el("span", { class: "journey-total" }, el("strong", {}, String(total)), el("span", {}, total === 1 ? "learning topic" : "learning topics")));
+    const legend = el("ul", { class: "journey-legend", "aria-label": `Your ${total} topics by state` }, ...counts.map((c) =>
+        el("li", { class: `journey-${c.key}` }, el("span", { class: "swatch", "aria-hidden": "true" }), el("span", { class: "label" }, c.label), el("span", { class: "count" }, String(c.n)))));
+    const chapters = [...new Set(map.rows.map((r) => r.topic.chapter || 0))].sort((a, b) => a - b);
+    const bars = el("ul", { class: "journey-chapters", "aria-labelledby": "journey-chapters-title" }, ...chapters.map((ch) => {
+        const rows = map.rows.filter((r) => (r.topic.chapter || 0) === ch);
+        const done = rows.filter((r) => r.state === "demonstrated").length;
+        const fill = el("span", { class: "fill" });
+        fill.style.width = `${rows.length ? ((100 * done) / rows.length).toFixed(1) : 0}%`;
+        return el("li", { title: ch ? `Chapter ${ch}` : null },
+            el("span", { class: "chapter-label" },
+                el("span", { class: "name" }, CHAPTER_NAMES[ch] || (ch ? `Chapter ${ch}` : "Topics"), ch ? el("span", { class: "sr-only" }, ` (Chapter ${ch})`) : null),
+                el("span", { class: "fraction", "aria-hidden": "true" }, `${done}/${rows.length}`),
+                el("span", { class: "sr-only" }, `: ${done} of ${rows.length} ${rows.length === 1 ? "topic" : "topics"} retained or demonstrated`)),
+            el("span", { class: "bar", "aria-hidden": "true" }, fill));
+    }));
+    bars.style.setProperty("--rows", String(Math.ceil(chapters.length / 2)));
+    return el("div", { class: "journey" },
+        el("h4", { class: "journey-title" }, "My linear algebra journey"),
+        el("p", { class: "journey-sub" }, `From your answers in this browser · ${total} topics`),
+        el("div", { class: "journey-top" }, ring, legend),
+        el("div", { class: "journey-chapters-head" }, el("h5", { id: "journey-chapters-title" }, "Chapter progress"), el("span", { class: "journey-key" }, "Retained or demonstrated / total")),
+        bars);
+}
+
 // The mastery map (mastery.js): each topic's state, as a meter of three
 // segments and in words, grouped by section, with a suggested next step.
 function masteryView(app, s) {
@@ -1346,9 +1405,8 @@ function masteryView(app, s) {
         view.append(el("p", {}, "There are no topics yet for the chapters searched."));
         return view;
     }
+    view.append(journeyCard(app, map));
     view.append(el("p", { class: "help" }, "An estimate from your answers in this browser, not a grade. First attempts count most, harder questions and constructions a little more, and recent answers count more than old ones. What you do with help (a hint, or the companion's feedback on earlier tries) and an answer put right later count as progress, never against you; \u201cDemonstrated\u201d asks for different questions answered on your own. Predictions do not count."));
-    view.append(el("ul", { class: "mastery-counts", "aria-label": "Topics by state" },
-        ...["demonstrated", "developing", "review", "new"].map((k) => el("li", { class: `state-${k}` }, el("span", { class: "swatch", "aria-hidden": "true" }), `${STATES[k]}: ${map.counts[k]}`))));
     if (map.next) view.append(nextStep(app, s, map.next));
     if (map.unanswerable) view.append(el("p", { class: "help" }, `${map.unanswerable} ${map.unanswerable === 1 ? "topic has" : "topics have"} no questions yet and ${map.unanswerable === 1 ? "is" : "are"} not shown.`));
 
@@ -1379,8 +1437,7 @@ function masteryView(app, s) {
         const rows = [...secs.values()].flat();
         const c = { new: 0, review: 0, developing: 0, demonstrated: 0 };
         for (const r of rows) c[r.state]++;
-        const strip = el("span", { class: "chapter-strip", "aria-hidden": "true" }, ...rows.map((r) => el("span", { class: `tile state-${r.state}` })));
-        const summary = el("summary", {}, el("span", { class: "chapter-name" }, ch ? `Chapter ${ch}` : "Topics", ch === chapter ? " (the chapter you are reading)" : ""), " ", strip,
+        const summary = el("summary", {}, el("span", { class: "chapter-name" }, ch ? `Chapter ${ch}` : "Topics", CHAPTER_NAMES[ch] ? `: ${CHAPTER_NAMES[ch]}` : "", ch === chapter ? " (the chapter you are reading)" : ""), " ",
             el("span", { class: "chapter-counts" }, ["demonstrated", "developing", "review", "new"].filter((k) => c[k]).map((k) => `${c[k]} ${STATES[k].toLowerCase()}`).join(", ")));
         const group = el("details", { class: "mastery-chapter", open: chapters.size === 1 || ch === chapter || (!chapter && ch === [...chapters.keys()][0]) }, summary);
         for (const [sec, list] of secs) group.append(el("h4", { class: "mastery-section math" }, sectionName.get(sec) || sec), el("ul", { class: "mastery-list" }, ...list.map(row)));

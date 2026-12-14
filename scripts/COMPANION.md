@@ -31,7 +31,7 @@ model below); the others work without it.
 | **Connect the concepts** | For a definition, theorem or remark: the authored equivalences ("One-to-one, in five ways") and what it builds on, what uses it and which examples use it, from the cross-references of the notes. A small map shows the same, for sighted readers; the lists carry everything. |
 | **Check my work** | Exact checks, with fractions, grouped by chapter (the chapter being read chosen at first): a row reduction step by step (it checks that each matrix is row equivalent to the one before, so it finds the first arithmetic slip, and that the bar of an augmented matrix stays where it is in every step, and names the row operation of each step when it is a single elementary operation or several replacements using one unchanged row, as the book writes them; a step that combines operations is called correct but not elementary), a reduced row-echelon form, a solution of a system (particular solution and directions), a matrix–vector product, the matrix of a linear transformation from its formula (and whether the formula is linear at all), one-to-one and onto, a claim about every matrix of one size (refuted with a counterexample when it is false), a vector in a span, linear independence, a product of two matrices, an inverse, bases of Col A and Nul A, a determinant, coordinates relative to a basis, an eigenvector, a diagonalization, a steady state of a Markov chain, an orthogonal projection, a Gram–Schmidt computation, and a least-squares solution. |
 | **Review prerequisites** | For each section of the book, grouped by chapter: what it builds on, with why (authored), and the earlier parts it refers to (from its cross-references). |
-| **My study** | The **mastery map** (below): every topic as not started, review next, developing or demonstrated, with the evidence in words and a suggested next step; the answers behind it (right at the first attempt, missed at the first attempt, corrected later; practice results), folded away; the Predict–Explore–Explain activities done (with a button to do one again); the problems hints were asked for; and saved results. Kept in the browser (`localStorage`) and cleared with one button. |
+| **My study** | An overview of progress (a ring of the topics by state and a bar per chapter), then the **mastery map** (below): every topic as not started, review next, developing or demonstrated, with the evidence in words and a suggested next step; the answers behind it (right at the first attempt, missed at the first attempt, corrected later; practice results), folded away; the Predict–Explore–Explain activities done (with a button to do one again); the problems hints were asked for; and saved results. Kept in the browser (`localStorage`) and cleared with one button. |
 
 ### Predict, explore, explain
 
@@ -268,9 +268,19 @@ How it is made:
 
 ### The mastery map
 
-My study opens with a map of the topics of the chapters that have teaching
-content: one group per chapter, folded, with a strip of coloured tiles (one
-per topic) and the counts in its heading; the chapter being read is open,
+My study opens with an overview, **My linear algebra journey** (December
+14, 2026): a ring of the topics by state with its legend and counts
+(*Retained*: demonstrated and kept; *Demonstrated recently*; *Developing*;
+*Not started*; "Review next" is counted with Developing there, and the list
+below still names it), and a bar for each chapter, "retained or
+demonstrated / total", under a short name (Linear systems, Vectors,
+Transformations, Matrix algebra, Subspaces, Determinants, Vector spaces,
+Eigenvalues, Applications, Orthogonality). One column in the side panel and
+on a phone; two, chapters 1 to 5 then 6 to 10, when there is room. The ring
+and the bars are hidden from screen readers, which get the same counts and
+fractions as text; no percentages. Below it, the map of the topics of the
+chapters that have teaching content: one group per chapter, folded, with
+the counts in its heading; the chapter being read is open,
 and inside a chapter the topics are listed by section. Each topic is in one of four states, shown as a
 meter of three segments, a word, and the evidence in a sentence ("3
 answers: 2 right at the first attempt (1 on a harder question); 1 missed at
@@ -283,8 +293,8 @@ the first attempt, and put right later. Last answered 3 days ago."):
 | Developing | 2 segments, mustard | answered, but not yet right at the first attempt on enough different questions or problems, or not yet on a harder (level 2) one |
 | Demonstrated | 3 segments, olive | right at the first attempt, **without help**, on at least three different questions or problems (on both, for a topic with only two; a topic with one question cannot be demonstrated, and says so), a harder one among them (a harder question, or a construction accepted at the first try without a hint), and the latest answer right; marked *kept* once such answers are a week or more apart, *shown recently* before that |
 
-So a topic never tried is never confused with a weak one. Above the map: how
-many topics are in each state, and a **suggested next step**, looked for in
+So a topic never tried is never confused with a weak one. Above the map: the
+overview, and a **suggested next step**, looked for in
 this order: a topic to review in the chapter being read, then in another
 chapter (with the part of the notes to read, then two concept questions); a
 topic of the section being read not yet started; a developing topic of the
