@@ -410,8 +410,10 @@ def page_units(page_path):
         if not caption:
             continue
         cap = clean_copy(caption[0])
-        number = cap.xpath(".//span[contains(@class,'codenumber')]")
-        number = words(number[0].text_content()).rstrip(".") if number else ""
+        # (fig_number, not number: that is the section's own number, returned
+        # below; reusing it gave the section the number of its last figure.)
+        fig_number = cap.xpath(".//span[contains(@class,'codenumber')]")
+        fig_number = words(fig_number[0].text_content()).rstrip(".") if fig_number else ""
         for head in cap.xpath(".//span[contains(@class,'type')] | .//span[contains(@class,'codenumber')]"):
             head.drop_tree()
         frame = fig.xpath(".//iframe/@src")
@@ -420,7 +422,7 @@ def page_units(page_path):
         description = prefigure_description(site_dir, cml[0]) if cml else ""
         if not description and alt:
             description = words(alt[0])
-        add("figure", fig, f"Figure {number}".strip(), "", [cap], words(cap.text_content()))
+        add("figure", fig, f"Figure {fig_number}".strip(), "", [cap], words(cap.text_content()))
         units[-1]["interactive"] = frame[0] if frame else ""
         units[-1]["opener"] = (fig.xpath(".//*[contains(@class,'interactive-iframe-container__opener')]//a/@href") or [""])[0]
         units[-1]["description"] = description

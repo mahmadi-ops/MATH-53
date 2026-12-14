@@ -627,6 +627,27 @@ html:root:not(.dark-mode) #ptx-navbar .pdf-button {
         font-size: 0.85em;
     }
 }
+/* Between 801px and 960px (a tablet held upright, a narrow window) the
+ * theme still writes every label in the bar, and with the labels of the two
+ * PDF buttons the bar needed 906px: up to 906px the page scrolled sideways
+ * (by 105px at 801px).  There the PDF buttons are drawn as on a phone, an
+ * icon and the section's number, as they already are when the learning
+ * companion's panel narrows the page (launcher.js); their full names stay
+ * in their tooltips and accessible names. */
+@media screen and (min-width: 801px) and (max-width: 960px) {
+    #ptx-navbar .pdf-button .name { display: none; }
+    #ptx-navbar .pdf-button {
+        margin: 0 3px;
+        padding: 0 7px;
+        gap: 4px;
+        flex-shrink: 0;
+    }
+    #ptx-navbar .section-pdf-button { margin-right: 0; }
+    #ptx-navbar .section-pdf-button .short {
+        display: inline;
+        font-size: 0.85em;
+    }
+}
 /* On the narrowest phones the section button is its number alone, so that
  * the Contents button keeps its room. */
 @media screen and (max-width: 400px) {
