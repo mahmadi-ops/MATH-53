@@ -998,8 +998,14 @@ const connect = {
             if (!u) return;
             sel.value = id;
             view.textContent = "";
-            const head = el("h3", { class: "results-heading", tabindex: "-1" }, "Connections of");
+            // The heading names the concept, and takes the focus at once
+            // (the button pressed has just gone): a keyboard or screen-reader
+            // user hears what opened (December 14, 2026, after the retest).
+            const name = `${u.label}${u.title ? " " + u.title : ""}`;
+            const head = el("h3", { class: "results-heading math", tabindex: "-1" }, `Connections of ${name}`);
             view.append(head, app.card(u, { actions: (x) => app.resultActions(x).filter((b) => b.textContent !== "How it connects") }));
+            if (focus) head.focus();
+            app.say(`Connections of ${name}.`);
 
             const rels = app.content.relations.filter((r) => r.items.some((i) => i.id === id));
             for (const r of rels) {
@@ -1031,7 +1037,6 @@ const connect = {
             if (!rels.length && !out.length && !inc.length) view.append(el("p", {}, "The notes do not link this to other parts by cross-references yet."));
             await app.typeset(view);
             app.fitPreviews(view);
-            if (focus) head.focus();
         };
 
         function goButton(id, t) {
