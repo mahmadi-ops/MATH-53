@@ -268,7 +268,13 @@ equation is consistent, for browser checks.
 
 Text is formatted by `book-math.js`. The entries of the matrix are shown as
 written (`1/3` stays `1/3`); the moving vectors are shown with at most two
-decimals.
+decimals, except that a nonzero coordinate that would round to 0 keeps two
+significant digits (`b = (0.00001, 1)` for `1/100000,0:0,1` at `x = (1, 1)`, not
+`(0, 1)`). While `x` is known exactly (where it starts, and after steps of the
+arrow keys, which are 1/4 or 1), `b = Ax` is computed with exact fractions for
+the labels, so a coordinate is shown as 0 only when it is 0; after a drag or the
+animation, a coordinate within the rounding error of the decimals is shown as 0
+(December 15, 2026).
 
 ## URL parameters
 

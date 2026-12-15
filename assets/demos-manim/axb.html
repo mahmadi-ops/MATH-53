@@ -168,10 +168,10 @@
   var RANGE = parseFloat(Q.range || "5");
   var SHOW = Q.show === "true";
   var LOCK = Q.lock === "true";
-  var x0 = (Q.x || "").split(",").map(function (s) {
-    var f = frac(s); return f ? toFloat(f) : NaN; }).filter(function (v) {
-    return !isNaN(v); });
-  while (x0.length < n) x0.push([-1, 2, 1][x0.length]);
+  var x0Q = (Q.x || "").split(",").map(function (s) { return frac(s); })
+    .filter(function (f) { return f; });
+  while (x0Q.length < n) x0Q.push([BigInt([-1, 2, 1][x0Q.length]), I1]);
+  var x0 = x0Q.map(toFloat);
   var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   // ---------------- tiny linear algebra (length-3 padded vectors) ----------------
@@ -331,18 +331,62 @@
   }
 
   // ---------------- state ----------------
-  var x = fitX(pad(x0)), b = apply(x), consistent = true;
+  var xPad = pad(x0), x = fitX(xPad), b = apply(x), consistent = true;
+  // x as exact fractions while it is known exactly: where it starts (unless it
+  // had to be pulled back into the box) and after steps of the arrow keys,
+  // which are 1/4 or 1. It is null once x has been dragged or animated.
+  var xQ = x === xPad ? [0, 1, 2].map(function (k) {
+    return k < n ? x0Q[k] : [Z, I1]; }) : null;
   // For checks: the current vectors, without reading them off the page.
   window.axbState = function () {
     return { x: x.slice(0, n), b: b.slice(0, m), consistent: consistent }; };
 
   // ---------------- text ----------------
   var SPACE = ["ℝ", "ℝ²", "ℝ³"];
-  function num(t) {                     // at most two decimals, no trailing zeros
-    var r = Math.round(t * 100) / 100;
+  function num(t) {                     // at most two decimals, no trailing zeros;
+    // a nonzero number that two decimals would show as 0 keeps two
+    // significant digits instead, so 0.00001 is never shown as 0
+    var r = Math.round(t * 100) / 100, a = Math.abs(t);
+    if (r === 0 && a > 0 && isFinite(a))
+      return (t < 0 ? "−" : "") + a.toFixed(Math.min(100,
+        1 - Math.floor(Math.log10(a)))).replace(/0+$/, "");
     return (r < 0 ? "−" : "") + String(Math.abs(r));
   }
   function tuple(v, k) { return "(" + v.slice(0, k).map(num).join(", ") + ")"; }
+  // The vectors as the labels show them. While x is known exactly, b = Ax is
+  // computed exactly, so a coordinate is shown as 0 only when it is 0. After a
+  // drag, a coordinate within the rounding error of the decimals is shown as 0.
+  function shownX() {
+    var big = Math.max(1, Math.abs(x[0]), Math.abs(x[1]), Math.abs(x[2]));
+    return x.map(function (v, k) {
+      return xQ ? toFloat(xQ[k]) : Math.abs(v) <= 1e-9 * big ? 0 : v; });
+  }
+  var bQFor = null, bQShown = null;     // the exact b, for the xQ it was found for
+  function shownB() {
+    var out = [0, 0, 0], i, j, s;
+    if (consistent && xQ) {
+      if (bQFor !== xQ) {
+        bQShown = [0, 0, 0];
+        for (i = 0; i < m; i++) {
+          s = [Z, I1];
+          for (j = 0; j < n; j++) s = fadd(s, fmul(AQ[i][j], xQ[j]));
+          bQShown[i] = toFloat(s);
+        }
+        bQFor = xQ;
+      }
+      return bQShown;
+    }
+    for (i = 0; i < m; i++) {
+      if (consistent) {                 // b = Ax, with rounding error
+        s = 0; for (j = 0; j < n; j++) s += Math.abs(A[i][j] * x[j]);
+        out[i] = Math.abs(b[i]) <= 1e-12 * s ? 0 : b[i];
+      } else {                          // b where the pointer left it
+        s = Math.max(1, Math.abs(b[0]), Math.abs(b[1]), Math.abs(b[2]));
+        out[i] = Math.abs(b[i]) <= 1e-9 * s ? 0 : b[i];
+      }
+    }
+    return out;
+  }
   function byId(id) { return document.getElementById(id); }
   var shown = {};                       // write a text only when it changes
   function say(id, string) {
@@ -644,12 +688,13 @@
 
     var o = paneIn.map([0,0,0]), h = paneIn.map(x);
     var xop = consistent ? 1 : 0.15;
-    setArrow(xArrow, o[0], o[1], h[0], h[1], consistent ? tuple(x, n) : "", xop);
+    var sx = tuple(shownX(), n), sb = tuple(shownB(), m);
+    setArrow(xArrow, o[0], o[1], h[0], h[1], consistent ? sx : "", xop);
     xHandle.setAttribute("transform", "translate(" + h[0] + "," + h[1] + ")");
     xHandle.setAttribute("opacity", xop);
 
     var o2 = paneOut.map([0,0,0]), hb = paneOut.map(b);
-    setArrow(bArrow, o2[0], o2[1], hb[0], hb[1], tuple(b, m), 1);
+    setArrow(bArrow, o2[0], o2[1], hb[0], hb[1], sb, 1);
     bHandle.setAttribute("transform", "translate(" + hb[0] + "," + hb[1] + ")");
     if (drop) {
       var fb = paneOut.map([b[0], b[1], 0]);
@@ -657,8 +702,8 @@
       drop.setAttribute("x2", hb[0]); drop.setAttribute("y2", hb[1]);
       foot.setAttribute("cx", fb[0]); foot.setAttribute("cy", fb[1]);
     }
-    say("headIn", consistent ? "$x = " + tuple(x, n) + "$" : "no $x$ gives this $b$");
-    say("headOut", "$b = " + tuple(b, m) + "$");
+    say("headIn", consistent ? "$x = " + sx + "$" : "no $x$ gives this $b$");
+    say("headOut", "$b = " + sb + "$");
     say("eqOut", consistent ? "output $b = Ax$, in $" + SPACE[m - 1] + "$"
       : "not in the range: no solution");
   }
@@ -691,7 +736,7 @@
       x = fitX([demoFrom[0] + (tgt[0]-demoFrom[0]) * blend,
            demoFrom[1] + (tgt[1]-demoFrom[1]) * blend,
            demoFrom[2] + (tgt[2]-demoFrom[2]) * blend]);
-      b = apply(x); consistent = true;
+      b = apply(x); consistent = true; xQ = null;
       if (u >= 1) setDemo(false);
     }
     render();
@@ -739,8 +784,8 @@
   }
   function announce() {
     byId("announce").textContent = consistent
-      ? "x = " + tuple(x, n) + ", b = " + tuple(b, m)
-      : "b = " + tuple(b, m) + " is not in the range";
+      ? "x = " + tuple(shownX(), n) + ", b = " + tuple(shownB(), m)
+      : "b = " + tuple(shownB(), m) + " is not in the range";
   }
 
   var mode = null, xStart = null, bStart = null;
@@ -774,10 +819,10 @@
         var d = projOn([p[0]-xStart[0], p[1]-xStart[1], p[2]-xStart[2]], nullON);
         x = intoBox(xStart, [xStart[0]+d[0], xStart[1]+d[1], xStart[2]+d[2]]);
       } else x = fitX(clampV(p, n));
-      b = apply(x); consistent = true;
+      b = apply(x); consistent = true; xQ = null;
       ev.preventDefault();
     } else if (mode === "b") {
-      p = clampV(toWorld(paneOut, ev, bStart), m);
+      p = clampV(toWorld(paneOut, ev, bStart), m); xQ = null;
       var q = projOn(p, colON);
       var dd = Math.hypot(p[0]-q[0], p[1]-q[1], p[2]-q[2]);
       if (dd < 0.55) {
@@ -820,8 +865,17 @@
     setDemo(false);
     if (LOCK && nullON.length > 0) {
       d = projOn(d, nullON);
-      x = intoBox(x, [x[0]+d[0], x[1]+d[1], x[2]+d[2]]);
-    } else x = stepWithin(x, clampV([x[0]+d[0], x[1]+d[1], x[2]+d[2]], n));
+      x = intoBox(x, [x[0]+d[0], x[1]+d[1], x[2]+d[2]]); xQ = null;
+    } else {
+      var want = [x[0]+d[0], x[1]+d[1], x[2]+d[2]];
+      x = stepWithin(x, clampV(want.slice(), n));
+      // a step taken in full keeps x exact
+      if (xQ && x.every(function (v, k) { return k >= n || v === want[k]; })) {
+        xQ = xQ.map(function (q, k) {
+          return k < n && d[k] ? fadd(q, [BigInt(Math.round(d[k] * 4)), BigInt(4)]) : q; });
+        for (var k = 0; k < n; k++) x[k] = toFloat(xQ[k]);
+      } else xQ = null;
+    }
     b = apply(x); consistent = true;
     announce(); ev.preventDefault();
   });
