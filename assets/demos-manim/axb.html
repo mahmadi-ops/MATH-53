@@ -116,13 +116,60 @@
     if (!kv) return; var p = kv.split("=");
     Q[decodeURIComponent(p[0])] = decodeURIComponent(p[1] || "");
   });
-  var A = (Q.mat || "1,0:1,1:0,1").split(":").map(function (r) {
-    return r.split(",").map(Number); });
+  // ---------------- exact fractions [numerator, denominator] ----------------
+  // Entries arrive as written: integers, decimals or fractions such as 1/3.
+  // Rank, range and null space are found from these exact values, so 1/3 is
+  // never mistaken for 0.3333 and 1/100000 never for 0. Decimals are used only
+  // to draw the pictures and to label the moving vectors.
+  var Z = BigInt(0), I1 = BigInt(1), TEN = BigInt(10);
+  function babs(a) { return a < Z ? -a : a; }
+  function gcd(a, b) { a = babs(a); b = babs(b);
+    while (b) { var t = a % b; a = b; b = t; } return a; }
+  function mk(p, q) {                   // p/q in lowest terms, q > 0
+    if (q < Z) { p = -p; q = -q; }
+    var g = gcd(p, q); if (g > I1) { p /= g; q /= g; }
+    return [p, q];
+  }
+  function fadd(a, b) { return mk(a[0]*b[1] + b[0]*a[1], a[1]*b[1]); }
+  function fsub(a, b) { return mk(a[0]*b[1] - b[0]*a[1], a[1]*b[1]); }
+  function fmul(a, b) { return mk(a[0]*b[0], a[1]*b[1]); }
+  function fdiv(a, b) { return mk(a[0]*b[1], a[1]*b[0]); }
+  function fzero(a) { return a[0] === Z; }
+  function decimal(s) {                 // "-2", ".5", "1.25" or "1e-5" exactly
+    var t = /^([+-]?)(\d*)(?:\.(\d*))?(?:[eE]([+-]?\d{1,3}))?$/.exec(s);
+    if (!t || !(t[2] || t[3])) return null;
+    var p = BigInt((t[2] || "") + (t[3] || "")), q = TEN ** BigInt((t[3] || "").length);
+    var e = parseInt(t[4] || "0", 10);
+    if (e > 0) p *= TEN ** BigInt(e); else if (e < 0) q *= TEN ** BigInt(-e);
+    return mk(t[1] === "-" ? -p : p, q);
+  }
+  function frac(s) {                    // a number as written, or null
+    s = String(s).trim().replace(/−/g, "-");
+    if (s === "") return [Z, I1];
+    var k = s.indexOf("/");
+    if (k < 0) return decimal(s);
+    var p = decimal(s.slice(0, k).trim()), q = decimal(s.slice(k + 1).trim());
+    return p && q && !fzero(q) ? fdiv(p, q) : null;
+  }
+  function toFloat(a) {                 // only for drawing
+    var p = a[0], q = a[1];
+    var k = Math.max(babs(p).toString().length, q.toString().length) - 300;
+    if (k > 0) { var s = TEN ** BigInt(k); p /= s; q /= s;
+      if (q === Z) return p < Z ? -1e300 : 1e300; }
+    return Number(p) / Number(q);
+  }
+
+  var AT = (Q.mat || "1,0:1,1:0,1").split(":").map(function (r) {
+    return r.split(",").map(function (s) { return s.trim(); }); });
+  var AQ = AT.map(function (r) {
+    return r.map(function (s) { return frac(s) || [Z, I1]; }); });
+  var A = AQ.map(function (r) { return r.map(toFloat); });
   var m = A.length, n = A[0].length;
   var RANGE = parseFloat(Q.range || "5");
   var SHOW = Q.show === "true";
   var LOCK = Q.lock === "true";
-  var x0 = (Q.x || "").split(",").map(Number).filter(function (v) {
+  var x0 = (Q.x || "").split(",").map(function (s) {
+    var f = frac(s); return f ? toFloat(f) : NaN; }).filter(function (v) {
     return !isNaN(v); });
   while (x0.length < n) x0.push([-1, 2, 1][x0.length]);
   var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -134,48 +181,66 @@
     for (i = 0; i < m; i++) { r[i] = 0; for (j = 0; j < n; j++) r[i] += A[i][j] * v[j]; }
     return r;
   }
-  function rref(M) {
+  function rrefQ(M) {                   // exact row reduction and pivot columns
     M = M.map(function (r) { return r.slice(); });
-    var rows = M.length, cols = M[0].length, lead = 0, pivots = [], r, i, k, val;
-    for (r = 0; r < rows && lead < cols; r++) {
-      var piv = -1, best = 1e-9;
-      for (i = r; i < rows; i++) if (Math.abs(M[i][lead]) > best) { best = Math.abs(M[i][lead]); piv = i; }
-      if (piv < 0) { lead++; r--; continue; }
-      var t = M[r]; M[r] = M[piv]; M[piv] = t;
-      val = M[r][lead];
-      for (k = 0; k < cols; k++) M[r][k] /= val;
-      for (i = 0; i < rows; i++) if (i !== r) {
-        val = M[i][lead];
-        for (k = 0; k < cols; k++) M[i][k] -= val * M[r][k];
+    var rows = M.length, cols = M[0].length, r = 0, c, i, k, p, f, pivots = [];
+    for (c = 0; c < cols && r < rows; c++) {
+      for (p = r; p < rows && fzero(M[p][c]); p++);
+      if (p === rows) continue;
+      var t = M[r]; M[r] = M[p]; M[p] = t;
+      f = M[r][c];
+      for (k = 0; k < cols; k++) M[r][k] = fdiv(M[r][k], f);
+      for (i = 0; i < rows; i++) if (i !== r && !fzero(M[i][c])) {
+        f = M[i][c];
+        for (k = 0; k < cols; k++) M[i][k] = fsub(M[i][k], fmul(f, M[r][k]));
       }
-      pivots.push(lead); lead++;
+      pivots.push(c); r++;
     }
     return { M: M, pivots: pivots };
   }
-  var RA = rref(A), rank = RA.pivots.length;
+  // Reduce [A | I]: the left block becomes R, the reduced form of A, and the
+  // right block E satisfies EA = R. E solves Ax = b for b in the range.
+  var RA = rrefQ(AQ.map(function (r, i) {
+    return r.concat(AQ.map(function (_, k) { return k === i ? [I1, I1] : [Z, I1]; })); }));
+  var PIV = RA.pivots.filter(function (p) { return p < n; }), rank = PIV.length;
+  var EF = RA.M.map(function (r) { return r.slice(n).map(toFloat); });
+  function zq() { return [[Z, I1], [Z, I1], [Z, I1]]; }
   var nullB = [];                                   // null-space basis in R^n
   (function () {
-    var free = [], j;
-    for (j = 0; j < n; j++) if (RA.pivots.indexOf(j) < 0) free.push(j);
-    free.forEach(function (f) {
-      var v = [0, 0, 0]; v[f] = 1;
-      RA.pivots.forEach(function (p, pi) { v[p] = -RA.M[pi][f]; });
+    var j;
+    for (j = 0; j < n; j++) if (PIV.indexOf(j) < 0) {
+      var v = zq(); v[j] = [I1, I1];
+      PIV.forEach(function (p, k) { v[p] = mk(-RA.M[k][j][0], RA.M[k][j][1]); });
       nullB.push(v);
-    });
+    }
   })();
-  var colB = RA.pivots.map(function (p) {           // range basis in R^m
-    var v = [0, 0, 0], i; for (i = 0; i < m; i++) v[i] = A[i][p]; return v; });
+  var colB = PIV.map(function (p) {                 // range basis in R^m
+    var v = zq(), i; for (i = 0; i < m; i++) v[i] = AQ[i][p]; return v; });
   function dot(a, b) { return a[0]*b[0] + a[1]*b[1] + a[2]*b[2]; }
+  function dotQ(a, b) {
+    var s = [Z, I1], i; for (i = 0; i < 3; i++) s = fadd(s, fmul(a[i], b[i]));
+    return s;
+  }
+  // Exact Gram–Schmidt keeps every basis vector, however small or nearly
+  // parallel; each one is scaled exactly before it is turned into decimals.
   function orthonormal(basis) {
     var out = [];
     basis.forEach(function (v) {
       var w = v.slice();
-      out.forEach(function (e) { var d = dot(w, e);
-        w = [w[0]-d*e[0], w[1]-d*e[1], w[2]-d*e[2]]; });
-      var len = Math.sqrt(dot(w, w));
-      if (len > 1e-9) out.push([w[0]/len, w[1]/len, w[2]/len]);
+      out.forEach(function (e) {
+        var c = fdiv(dotQ(w, e), dotQ(e, e));
+        w = w.map(function (wi, i) { return fsub(wi, fmul(c, e[i])); });
+      });
+      out.push(w);
     });
-    return out;
+    return out.map(function (w) {
+      var big = w.reduce(function (a, b) {
+        return babs(b[0]) * a[1] > babs(a[0]) * b[1] ? b : a; });
+      big = mk(babs(big[0]), big[1]);
+      var f = w.map(function (wi) { return toFloat(fdiv(wi, big)); });
+      var len = Math.sqrt(dot(f, f));
+      return [f[0]/len, f[1]/len, f[2]/len];
+    });
   }
   var nullON = orthonormal(nullB), colON = orthonormal(colB);
   function projOn(v, onb) {
@@ -184,16 +249,10 @@
       r = [r[0]+d*e[0], r[1]+d*e[1], r[2]+d*e[2]]; });
     return r;
   }
-  function solve(b) {                               // particular solution or null
-    var aug = A.map(function (r, i) { return r.concat([b[i]]); });
-    var R = rref(aug), i, j;
-    for (i = 0; i < m; i++) {
-      var allz = true;
-      for (j = 0; j < n; j++) if (Math.abs(R.M[i][j]) > 1e-8) allz = false;
-      if (allz && Math.abs(R.M[i][n]) > 1e-8) return null;
-    }
+  function solve(b) {                   // a solution of Ax = b, for b in the range
     var v = [0, 0, 0];
-    R.pivots.forEach(function (p, pi) { if (p < n) v[p] = R.M[pi][n]; });
+    PIV.forEach(function (p, k) {
+      var s = 0, i; for (i = 0; i < m; i++) s += EF[k][i] * b[i]; v[p] = s; });
     return v;
   }
 
@@ -517,11 +576,15 @@
   (function () {
     var e = byId("matA"), out = [], i, j;
     e.style.gridTemplateColumns = "repeat(" + n + ", auto)";
-    for (i = 0; i < m; i++) for (j = 0; j < n; j++)
-      out.push("<span>" + num(A[i][j]) + "</span>");
-    e.innerHTML = out.join("");
+    // the entries as written (1/3 stays 1/3), not rounded
+    for (i = 0; i < m; i++) for (j = 0; j < n; j++) {
+      var s = document.createElement("span");
+      s.textContent = AT[i][j].replace(/^-/, "−");
+      out.push(s);
+    }
+    e.replaceChildren.apply(e, out);
     byId("matLabel").setAttribute("aria-label", "A equals the matrix with rows " +
-      A.map(function (r) { return r.join(", "); }).join("; "));
+      AT.map(function (r) { return r.join(", "); }).join("; "));
   })();
   BookMath.set(byId("eqIn"), "input $x$, in $" + SPACE[n - 1] + "$");
   function chipNote(id, cls, string) {

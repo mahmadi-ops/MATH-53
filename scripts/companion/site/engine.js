@@ -1150,8 +1150,13 @@ function answered(p) {
 }
 
 // A matrix as the explorer's address parameter: rows by ":", entries by ",".
+// Entries stay exact (1/3, not 0.3333): the explorer finds rank, range and
+// null space from them, and rounds only to draw.
+export function explorerVector(v) {
+    return v.map((q) => (q.d === 1n ? String(q.n) : `${q.n}/${q.d}`)).join(",");
+}
 export function explorerParam(A) {
-    return A.map((row) => row.map((q) => (q.d === 1n ? String(q.n) : String(+q.toNumber().toFixed(4)))).join(",")).join(":");
+    return A.map(explorerVector).join(":");
 }
 
 // A sentence describing T(x) = Ax, for a reader who cannot see the picture.

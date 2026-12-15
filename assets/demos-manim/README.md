@@ -266,14 +266,16 @@ once around a loop. With `prefers-reduced-motion` the 3D pictures do not rotate
 by themselves. `window.axbState()` returns the current `x`, `b` and whether the
 equation is consistent, for browser checks.
 
-Text is formatted by `book-math.js`. Numbers are shown with at most two decimals.
+Text is formatted by `book-math.js`. The entries of the matrix are shown as
+written (`1/3` stays `1/3`); the moving vectors are shown with at most two
+decimals.
 
 ## URL parameters
 
 | Param  | Meaning                                                        |
 |--------|----------------------------------------------------------------|
-| `mat`  | matrix rows separated by `:`, entries by `,` (e.g. `1,0:1,1:0,1`) |
-| `x`    | initial input vector (e.g. `-1,2`)                             |
+| `mat`  | matrix rows separated by `:`, entries by `,` (e.g. `1,0:1,1:0,1`); entries are integers, decimals or fractions (`1/3`, `-2/5`, `.5`) |
+| `x`    | initial input vector (e.g. `-1,2`, or `3,-1/3`)                |
 | `range`| axis range of both views (default `5`)                         |
 | `show` | `true` shows the solution set of `T(x)=b` in the input picture (deep wine) |
 | `lock` | `true` constrains dragging of `x` to the solution set          |
@@ -288,7 +290,15 @@ pulled back too). So `b` never reaches past the drawn part of the plane. With
 `lock`, `x` stops at the wall of the input box instead of being clamped entry by
 entry, so it never leaves the solution set. Null space, column space, rank, and
 the particular solution are computed in-page by row reduction, so any small
-matrix works unmodified, e.g.
+matrix works unmodified. The row reduction is exact: the entries are read as
+fractions (with `BigInt`), so `1/3,1/2:2/3,1` has rank 1 (its columns are
+proportional) and `1/100000,0:0,1` rank 2; earlier the entries were read as
+decimals and reduced with a tolerance, which got both wrong once the companion
+had rounded them to four decimals (fixed on December 15, 2026). Decimals are
+used only to draw: the orthogonal bases of the range and the null space are
+found exactly and scaled exactly before they become unit vectors, and a solution
+of `Ax = b` for a dragged `b` comes from the exact `E` with `EA = R`, the reduced
+form. For example
 
     axb.html?mat=1,2,-1:2,4,-2&x=1,1,1&show=true
 

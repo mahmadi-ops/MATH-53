@@ -184,6 +184,10 @@ for (const kind of Object.keys(E.PRACTICE_KINDS)) {
 // description
 ok(/plane through the origin/.test(E.describeTransformation(M("[1 0; 1 1; 0 1]")).join(" ")), "describe range");
 ok(E.explorerParam(M("[1 0; 1 1; 0 1]")) === "1,0:1,1:0,1", "explorer parameter");
+ok(E.explorerParam(M("[1/3 1/2; 2/3 1]")) === "1/3,1/2:2/3,1", "explorer parameter keeps fractions exact");
+ok(E.explorerParam(M("[1/100000 0; 0 1]")) === "1/100000,0:0,1", "explorer parameter keeps a tiny entry");
+ok(E.explorerParam(M("[-0.5 2]")) === "-1/2,2", "explorer parameter writes decimals as fractions");
+ok(E.explorerVector(E.parseVector("3, -2/6")) === "3,-1/3", "explorer input vector stays exact");
 
 // the matrix editor writes an empty entry as "?"
 try { E.parseMatrix("[1 ?; 0 1]"); ok(false, "empty entry"); } catch (error) { ok(error instanceof E.InputError && /still empty/.test(error.message), "empty entry is a format problem"); }

@@ -948,7 +948,7 @@ const visualize = {
                 app.say(error.message);
                 return;
             }
-            const q = `mat=${E.explorerParam(A)}${x ? `&x=${x.map((v) => (v.d === 1n ? String(v.n) : String(+v.toNumber().toFixed(4)))).join(",")}` : ""}&show=true`;
+            const q = `mat=${E.explorerParam(A)}${x ? `&x=${E.explorerVector(x)}` : ""}&show=true`;
             const src = `../external/demos-manim/axb.html?${q}`;
             const words = el("div", { class: "describe-now" }, el("h4", {}, "In words"), ...E.describeTransformation(A).map((line) => el("p", { class: "math" }, line)));
             stage.append(
