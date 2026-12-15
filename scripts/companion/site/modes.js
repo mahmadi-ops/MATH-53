@@ -1029,8 +1029,6 @@ const connect = {
                 view.append(el("section", {}, el("h4", {}, title), ul));
             }
             if (!rels.length && !out.length && !inc.length) view.append(el("p", {}, "The notes do not link this to other parts by cross-references yet."));
-            const neighbors = [...new Set([...rels.flatMap((r) => r.items.map((i) => i.id)).filter((x) => x && x !== id), ...out, ...inc])].filter((x) => graph.nodes[x]).slice(0, 10);
-            if (neighbors.length) view.append(miniMap(id, neighbors));
             await app.typeset(view);
             app.fitPreviews(view);
             if (focus) head.focus();
@@ -1040,51 +1038,6 @@ const connect = {
             const b = el("button", { type: "button", class: "tiny", "aria-label": `Show the connections of ${t.label}` }, "Connections");
             b.addEventListener("click", () => showNode(id, true));
             return b;
-        }
-
-        function miniMap(center, neighbors) {
-            const ns = "http://www.w3.org/2000/svg";
-            const W = 380, H = 260, cx = W / 2, cy = H / 2, R = 100;
-            const svg = document.createElementNS(ns, "svg");
-            svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
-            svg.setAttribute("class", "mini-map");
-            svg.setAttribute("aria-hidden", "true");
-            const pos = neighbors.map((_, i) => {
-                const a = (2 * Math.PI * i) / neighbors.length - Math.PI / 2;
-                return [cx + R * 1.45 * Math.cos(a), cy + R * Math.sin(a)];
-            });
-            const short = (id) => {
-                const n = graph.nodes[id];
-                return n ? n.label.replace(/^(Definition|Theorem|Remark|Example|Figure|Algorithm|Principle)/, (m) => ({ Definition: "Def.", Theorem: "Thm.", Remark: "Rem.", Example: "Ex.", Figure: "Fig.", Algorithm: "Alg.", Principle: "Prin." })[m]) : id;
-            };
-            neighbors.forEach((nid, i) => {
-                const line = document.createElementNS(ns, "line");
-                line.setAttribute("x1", cx); line.setAttribute("y1", cy);
-                line.setAttribute("x2", pos[i][0]); line.setAttribute("y2", pos[i][1]);
-                line.setAttribute("class", "edge");
-                svg.append(line);
-            });
-            const nodeG = (id, x, y, main) => {
-                const g = document.createElementNS(ns, "g");
-                g.setAttribute("class", `node kind-${graph.nodes[id].kind}${main ? " main" : ""}`);
-                const c = document.createElementNS(ns, "circle");
-                c.setAttribute("cx", x); c.setAttribute("cy", y); c.setAttribute("r", main ? 30 : 22);
-                const t = document.createElementNS(ns, "text");
-                t.setAttribute("x", x); t.setAttribute("y", y + 4);
-                t.textContent = short(id);
-                g.append(c, t);
-                if (!main) {
-                    g.addEventListener("click", () => {
-                        const n = graph.nodes[id];
-                        if (["definition", "theorem", "remark"].includes(n.kind)) showNode(id, true);
-                        else app.openInNotes(n.page, id);
-                    });
-                }
-                return g;
-            };
-            neighbors.forEach((nid, i) => svg.append(nodeG(nid, pos[i][0], pos[i][1], false)));
-            svg.append(nodeG(center, cx, cy, true));
-            return el("figure", { class: "map-figure" }, svg, el("figcaption", {}, "A map of these connections (the lists above give them in words). Click a circle to move to it."));
         }
 
         sel.addEventListener("change", () => showNode(sel.value, false));
