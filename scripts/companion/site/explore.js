@@ -618,6 +618,32 @@ function sliderText(p, value) {
     return { show: [namePart(p.label.split(" (")[0]), ` = ${fmt(value)}${deg ? "°" : ""}`], say: `${untex(p.label)} = ${fmt(value)}${deg ? " degrees" : ""}` };
 }
 
+// Cases to find (December 14, 2026, after the live review: the first
+// activity could be explained after one move of one slider, without the
+// parallel or the coincident lines ever shown).  An activity may list the
+// cases its explanation rests on, each a label and formulas in the sliders
+// (and det, the determinant of the matrix) that must be zero, nonzero,
+// positive or negative.  The picture ticks a case off once it has shown it;
+// with cases_any_order, the ticks fill the list in the order found (cases
+// that differ only by where they are, as two lines to find).  Exploring
+// stays free: the explanation can be read with a case not found, and then
+// says which.
+const CASE_TESTS = {
+    zero: (x) => Math.abs(x) < TINY,
+    nonzero: (x) => Math.abs(x) >= TINY,
+    positive: (x) => x >= TINY,
+    negative: (x) => x <= -TINY,
+};
+export function casesOf(act) {
+    return (act.cases || []).map((c) => {
+        const tests = Object.entries(CASE_TESTS).flatMap(([k, test]) => (c[k] || []).map((f) => {
+            const g = compile(f);
+            return (env) => test(g(env));
+        }));
+        return { label: c.label, holds: (env) => tests.every((t) => t(env)) };
+    });
+}
+
 // The formulas of an activity, ready to be evaluated.
 function formulasOf(act) {
     act.lines = act.lines || []; act.vectors = act.vectors || []; act.points = act.points || [];
@@ -773,6 +799,29 @@ async function explore(app, act, name, stage, guess) {
     const legend = el("p", { class: "pee-legend math names" }, ...keys.flatMap((k) => [k, " "]));
     let moved = false, timer = null;
 
+    // The cases to find, if the activity lists them.
+    const cases = casesOf(act);
+    const found = new Set();
+    const shownCases = () => (act.cases_any_order ? [...Array(found.size).keys()] : [...found]);
+    const caseItems = cases.map((c) => el("li", {}, el("span", { class: "case-mark", "aria-hidden": "true" }, "○"), " ",
+        el("span", { class: "math" }, c.label), el("span", { class: "sr-only case-state" }, ": not found yet")));
+    const caseLive = el("p", { class: "sr-only", "aria-live": "polite" });
+    const markCases = (v, announce) => {
+        if (!cases.length) return;
+        const before = new Set(shownCases());
+        const here = { ...env, det: v.det };
+        cases.forEach((c, i) => { if (!found.has(i) && c.holds(here)) found.add(i); });
+        const now = shownCases();
+        caseItems.forEach((li, i) => {
+            const on = now.includes(i);
+            li.classList.toggle("found", on);
+            li.querySelector(".case-mark").textContent = on ? "✓" : "○";
+            li.querySelector(".case-state").textContent = on ? ": found" : ": not found yet";
+        });
+        const fresh = now.filter((i) => !before.has(i));
+        if (announce && fresh.length) caseLive.textContent = `Found: ${fresh.map((i) => untex(cases[i].label)).join("; ")}.${now.length === cases.length ? " Every case is found." : ""}`;
+    };
+
     // The names, typeset once (kept out of sight), and copies of them for the
     // lines and for the picture (nameCache).
     const cache = nameCache(app, () => { update(false); showValues(); });
@@ -784,6 +833,7 @@ async function explore(app, act, name, stage, guess) {
 
     const update = (announce) => {
         const v = evaluate(act, fns, env);
+        markCases(v, announce);
         picture.draw(v, names, mathNode);
         const lines = readouts(act, v, names);
         words.replaceChildren(...lines.flatMap(([term, text]) => [el("dt", {}, ...render(term)), el("dd", { "data-plain": plainOf(text) }, ...render(text))]));
@@ -817,9 +867,12 @@ async function explore(app, act, name, stage, guess) {
         sliders.append(el("div", { class: "pee-slider" }, el("label", { for: id, class: "math names" }, p.label.split(" (")[0], p.label.includes(" (") ? el("span", { class: "help" }, ` (${p.label.split(" (").slice(1).join(" (")}`) : null), input, out));
     }
     const ready = el("button", { type: "button", class: "primary" }, "Explain what I saw");
+    const caseBlock = cases.length ? [el("h6", { class: "readouts-title" }, "Cases to find"),
+        el("p", { class: "help" }, "A ✓ marks each case once the picture has shown it."), el("ul", { class: "pee-cases" }, ...caseItems), caseLive] : [];
+    const readyRow = el("div", { class: "actions" }, ready);
     step.append(sliders, el("figure", { class: "pee-figure" }, picture.node, el("figcaption", {}, legend)),
-        el("h6", { class: "readouts-title" }, "What the picture shows, in words"), words, live, holder,
-        el("p", { class: "help" }, "Move at least one slider, then explain what you saw."), el("div", { class: "actions" }, ready));
+        el("h6", { class: "readouts-title" }, "What the picture shows, in words"), words, live, holder, ...caseBlock,
+        el("p", { class: "help" }, cases.length ? "Find each case, then explain what you saw." : "Move at least one slider, then explain what you saw."), readyRow);
     stage.append(step);
     // The names first, then the lines that use them, then the rest.
     await app.typeset(holder);
@@ -837,21 +890,39 @@ async function explore(app, act, name, stage, guess) {
             update(false);
         }).observe(picture.node);
     }
+    let warned = null;
     ready.addEventListener("click", async () => {
         if (!moved) { app.say("Move a slider first, and watch what changes."); step.querySelector("input[type=range]").focus(); return; }
+        const shown = shownCases();
+        const missing = cases.map((c, i) => i).filter((i) => !shown.includes(i)).map((i) => cases[i].label);
+        // A case not found yet: say which, once; the explanation stays one click away.
+        if (missing.length && !warned) {
+            warned = el("p", { class: "pee-remaining math", tabindex: "-1" }, `Still to find in the picture: ${missing.join("; ")}. Find ${missing.length === 1 ? "it" : "them"} with the sliders, or go on to the explanation now.`);
+            readyRow.before(warned);
+            ready.textContent = "Go on to the explanation";
+            await app.typeset(warned);
+            warned.focus();
+            return;
+        }
+        if (warned) warned.remove();
         ready.remove();
-        const s3 = await explain(app, act, stage, guess);
+        const s3 = await explain(app, act, stage, guess, missing);
         s3.querySelector("h5").focus();
     });
     return step;
 }
 
-async function explain(app, act, stage, guess) {
+async function explain(app, act, stage, guess, missing = []) {
     const { el } = app;
     const step = el("section", { class: "pee-step", "aria-labelledby": `${act.id}-s3` }, el("h5", { id: `${act.id}-s3`, tabindex: "-1" }, "3. Explain"));
     const matched = guess === act.answer;
+    // (with a case not found, the picture has not shown everything: the
+    // verdict is about the answer, and the cases still to find are named)
+    const partial = missing.length > 0;
     step.append(
-        el("p", { class: `verdict ${matched ? "good" : "note"} math` }, matched ? "✓ Your prediction matches what the picture shows." : "Your prediction does not match what the picture shows. That is what the picture is for:"),
+        el("p", { class: `verdict ${matched ? "good" : "note"} math` }, matched ? (partial ? "✓ Your prediction matches the answer." : "✓ Your prediction matches what the picture shows.")
+            : (partial ? "Your prediction does not match the answer." : "Your prediction does not match what the picture shows. That is what the picture is for:")),
+        ...(partial ? [el("p", { class: "help math" }, `The picture has not shown you yet: ${missing.join("; ")}. The explanation below covers ${missing.length === 1 ? "it" : "them"}, and the sliders above still work.`)] : []),
         el("p", { class: "math" }, el("strong", {}, "You predicted: "), act.choices[guess]),
         el("p", { class: "math" }, act.feedback[guess]));
     if (!matched) step.append(el("p", { class: "math" }, el("strong", {}, "What happens: "), act.choices[act.answer]));

@@ -596,6 +596,14 @@ explore = '''Set \(k = 1\) and switch the order between 0 and 1; then try \(k = 
 explain = '''Composing matrix transformations multiplies their matrices, with the transformation done first on the right: shearing first and then rotating is \(R(S\vec{x}) = (RS)\vec{x}\). Multiplying out, \(RS = \begin{bmatrix} 0 & -1 \\ 1 & k \end{bmatrix}\) and \(SR = \begin{bmatrix} k & -1 \\ 1 & 0 \end{bmatrix}\): they differ unless \(k = 0\). The images of the unit square differ too: the image of \(RS\) is made of the points \((-t,\ s + kt)\), whose heights fill an interval of length \(1 + |k|\), while the points \((ks - t,\ s)\) of the image of \(SR\) stay between the heights 0 and 1. (Different matrices can send a set onto the same set, so comparing the matrices alone would not settle this.) Matrix multiplication is not commutative: \(AB\) and \(BA\) are usually different, even when both exist.'''
 refs = ["eg-ab-not-ba", "def-matrix-product", "def-composition"]
 
+
+# Cases to find (December 14, 2026): what the explanation rests on; the
+# picture ticks each off once it has shown it (site/explore.js).
+cases = [
+  { label = '''\(k \ne 0\), the shear first (order 0)''', nonzero = ["k"], zero = ["o"] },
+  { label = '''\(k \ne 0\), the rotation first (order 1)''', nonzero = ["k", "o"] },
+  { label = '''\(k = 0\)''', zero = ["k"] },
+]
 [explore.followup]
 question = '''Which of these pairs of \(2 \times 2\) matrices always commute, \(AB = BA\)?'''
 choices = [

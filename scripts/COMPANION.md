@@ -294,7 +294,17 @@ the first attempt, and put right later. Last answered 3 days ago."):
 | Demonstrated | 3 segments, olive | right at the first attempt, **without help**, on at least three different questions or problems (on both, for a topic with only two; a topic with one question cannot be demonstrated, and says so), a harder one among them (a harder question, or a construction accepted at the first try without a hint), and the latest answer right; marked *kept* once such answers are a week or more apart, *shown recently* before that |
 
 So a topic never tried is never confused with a weak one. Above the map: the
-overview, and a **suggested next step**, looked for in
+overview, and a **suggested next step** (December 14, 2026, after the live
+review: it promises only what can be opened in the tab. It counts the
+topic's concept questions not yet asked in this tab, new ones apart from
+ones answered in an earlier session, and its practice, constructions and
+activities not done: "two new concept questions" only when two are left,
+"the one new concept question left" when one is; with none left, it says
+so, offers the topic's other work and the notes, and a button that asks
+its questions again on purpose, named as a repeat; it never opens another
+topic. The quiz at the end of a topic's questions does the same, instead
+of offering only to start again, and asks new questions before ones
+answered in an earlier session), looked for in
 this order: a topic to review in the chapter being read, then in another
 chapter (with the part of the notes to read, then two concept questions); a
 topic of the section being read not yet started; a developing topic of the
@@ -698,8 +708,15 @@ The words of a question are read as the notes write them: a size typed as
 `3x3` or `2 x 3` is the notes' \(3 \times 3\), and *inversion*,
 *inverting* and *invert* are *inverse* (`SAME` in `core.js`).
 
-When the best match is weak, the results are still shown, under a line
-that says so.
+When the best match is weak (December 14, 2026, after the live review: an
+off-topic question was answered with a Chapter 7 passage under "Where the
+notes answer this"), the heading says so ("No close match in the notes";
+"No close example", "No close figure"), with a line that the companion
+searches the notes and does not make up an answer, and the nearest parts
+stay folded behind a button ("Show related sections"); opened, they are
+headed "Related sections, not an answer". Give me a hint gives no hints for
+a problem that is close to no worked example, unless the student asks for
+the nearest example's hints anyway.
 
 `site/engine.js` is the exact arithmetic (fractions with `BigInt`): row
 reduction, products, solutions, the parser of formulas such as
@@ -880,7 +897,7 @@ renamed id never breaks the build.
 | `[[prerequisite]]` | For a `section`: `needs`, each with an `id` and `why`, or a `text` for knowledge outside the notes (trigonometry). |
 | `[[relation]]` | Statements that are `equivalent` or that `leads-to` one another, with the ids that state each part. |
 | `[[application]]` | A short real-world use (`title`, `body`, `refs`). Searched with the notes. |
-| `[[explore]]` | A Predict–Explore–Explain activity: `topic`, `section`, `title`, `setup`, the prediction (`predict`, `choices`, `answer`, `feedback` for each choice), the sliders (`params`: `name` (one letter), `label` (the symbol in `\( \)`, then what it does in parentheses, as in `'\(\theta\) (the mirror line)'`), `min`, `max`, `step`, `start`, and `unit = "°"` for an angle in degrees), the `matrix` (its four entries, row by row, as formulas in the sliders: numbers, `+ - * / ^`, parentheses, `sin cos tan sqrt abs`, `pi`, and `deg` for \(\pi/180\), as in `cos(t*deg)`), the `picture` (`square`, the default; `rows`, the row picture of \(A\vec x = \vec b\) with `rhs` = the two right-hand sides; or `plain`), an optional fixed `view` = [xmin, xmax, ymin, ymax] (needed for `rows`), what the explorer reports (`show`: `matrix`, `images`, `area`, `det`, `lengths`, `angle`, `shape`, `solutions`, `vectors` (with \(\lambda\) when \(T(\vec x)\) is a multiple of \(\vec x\)), `outputs`, `target`, `residual`, `orbit`), optional `lines` (`through` a direction; `color` mustard, olive or wine), `points` (`at`, with a `label`) and `vectors` (`at`; `label`; `image`, the name of its image; `hide_input`; `steps` for the orbit \(\vec x, A\vec x, A^2\vec x, \ldots\)), `grid = true` for the image of the whole grid, names for the columns (`columns`), the letter of the transformation (`name`, default `T`; every other name, of a column, a vector, its image, a line or a point, is text with its formula in `\( \)`, as in `'\(\vec{b}_{\parallel}\)'` or `'\(\operatorname{Col} A\)'`, or plain words, as in `"steady state"`), the `explore` instructions, the `explain`ation and its `refs`, and a `[explore.followup]` question as in the quiz. The build checks every formula at the ends of the sliders and leaves out an activity it cannot draw. |
+| `[[explore]]` | A Predict–Explore–Explain activity: `topic`, `section`, `title`, `setup`, the prediction (`predict`, `choices`, `answer`, `feedback` for each choice), the sliders (`params`: `name` (one letter), `label` (the symbol in `\( \)`, then what it does in parentheses, as in `'\(\theta\) (the mirror line)'`), `min`, `max`, `step`, `start`, and `unit = "°"` for an angle in degrees), the `matrix` (its four entries, row by row, as formulas in the sliders: numbers, `+ - * / ^`, parentheses, `sin cos tan sqrt abs`, `pi`, and `deg` for \(\pi/180\), as in `cos(t*deg)`), the `picture` (`square`, the default; `rows`, the row picture of \(A\vec x = \vec b\) with `rhs` = the two right-hand sides; or `plain`), an optional fixed `view` = [xmin, xmax, ymin, ymax] (needed for `rows`), what the explorer reports (`show`: `matrix`, `images`, `area`, `det`, `lengths`, `angle`, `shape`, `solutions`, `vectors` (with \(\lambda\) when \(T(\vec x)\) is a multiple of \(\vec x\)), `outputs`, `target`, `residual`, `orbit`), optional `lines` (`through` a direction; `color` mustard, olive or wine), `points` (`at`, with a `label`) and `vectors` (`at`; `label`; `image`, the name of its image; `hide_input`; `steps` for the orbit \(\vec x, A\vec x, A^2\vec x, \ldots\)), `grid = true` for the image of the whole grid, names for the columns (`columns`), the letter of the transformation (`name`, default `T`; every other name, of a column, a vector, its image, a line or a point, is text with its formula in `\( \)`, as in `'\(\vec{b}_{\parallel}\)'` or `'\(\operatorname{Col} A\)'`, or plain words, as in `"steady state"`), the `explore` instructions, the `explain`ation and its `refs`, and a `[explore.followup]` question as in the quiz; optional `cases`, the cases the explanation rests on (December 14, 2026), each a `label` with formulas in the sliders and `det` that are `zero`, `nonzero`, `positive` or `negative`, as in `{ label = '''no solution: the lines are parallel''', zero = ["k - 4"], nonzero = ["c - 6"] }`, ticked off as the picture shows them (`cases_any_order = true` when they are places of one kind to find, as two lines): the student can still read the explanation with a case not found, once told which, and the explanation then says that the picture has not shown it. Nine activities have them; `content-test.py` checks that each case can be reached on the grid of the sliders, on its own. The build checks every formula at the ends of the sliders and leaves out an activity it cannot draw. |
 | `[styles]` | Ids whose kind of explanation differs from the default for their kind (proofs and theorems rigorous, figures geometric, remarks and paragraphs intuitive, definitions algebraic, examples algebraic). |
 
 The ten files together: 63 topics, two hints for each of 218 examples, 132

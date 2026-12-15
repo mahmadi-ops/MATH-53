@@ -453,6 +453,13 @@ explore = '''Move \(s\) between 0 and 1 and watch where the path is heading. The
 explain = '''The steady state is the probability vector \(\vec{S} = \begin{bmatrix} a \\ b \end{bmatrix}\) with \(T\vec{S} = \vec{S}\). Its first entry gives \((1 - p)a + qb = a\), that is \(qb = pa\), and with \(a + b = 1\) this is \(\vec{S} = \frac{1}{p + q}\begin{bmatrix} q \\ p \end{bmatrix}\). Since every entry of \(T\) is positive here, \(T\) is regular, and the steady state is unique; from any starting probability vector, \(\vec{S}_k\) approaches it (the twelve steps in the picture show it getting closer, not necessarily arriving). Each step multiplies the distance to it by \(|1 - p - q|\), which is less than 1.'''
 refs = ["thm-unique-steady-state", "thm-finding-steady-state", "def-regular-matrix"]
 
+
+# Cases to find (December 14, 2026): what the explanation rests on; the
+# picture ticks each off once it has shown it (site/explore.js).
+cases = [
+  { label = '''a start surely in state 1 (\(s = 1\))''', zero = ["s - 1"] },
+  { label = '''a start surely in state 2 (\(s = 0\))''', zero = ["s"] },
+]
 [explore.followup]
 question = '''Take \(p = q = 1\), outside the range of the sliders: the system always switches state. Starting from \(\vec{S}_0 = \begin{bmatrix} 1 \\ 0 \end{bmatrix}\), what does \(\vec{S}_k\) do?'''
 choices = [

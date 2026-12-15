@@ -914,6 +914,14 @@ explore = '''Change the entries one at a time. Make the image as large as you ca
 explain = '''Every point of the unit square is \(s\vec{e}_1 + t\vec{e}_2\) with \(0 \le s \le 1\) and \(0 \le t \le 1\). Because \(T\) is linear, \[T(s\vec{e}_1 + t\vec{e}_2) = sT(\vec{e}_1) + tT(\vec{e}_2),\] so the image is the parallelogram with sides \(T(\vec{e}_1)\) and \(T(\vec{e}_2)\), the two columns of \(A\). It is a parallelogram that is not flat when the two columns do not lie on one line through the origin (two pivots); it is flattened onto a segment when they lie on one line and are not both \(\vec{0}\) (one pivot); and it is the single point \(\vec{0}\) when both columns are \(\vec{0}\) (no pivot).'''
 refs = ["def-linear-transformation", "thm-linear-transformation-properties", "thm-linear-is-matrix-transformation"]
 
+
+# Cases to find (December 14, 2026): what the explanation rests on; the
+# picture ticks each off once it has shown it (site/explore.js).
+cases = [
+  { label = '''a parallelogram that is not flat''', nonzero = ["det"] },
+  { label = '''a line segment''', zero = ["det"], nonzero = ["abs(a) + abs(b) + abs(c) + abs(d)"] },
+  { label = '''a single point''', zero = ["abs(a) + abs(b) + abs(c) + abs(d)"] },
+]
 [explore.followup]
 question = '''The map \(S(x, y) = (x + 1,\ y)\) slides the unit square one unit to the right without changing its shape. Is \(S\) a matrix transformation?'''
 choices = [
@@ -958,6 +966,13 @@ explore = '''Move \(k\) slowly and watch the image of the square, its area, and 
 explain = '''The image of the square is the parallelogram with sides \(T(\vec{e}_1) = \begin{bmatrix} 1 \\ 1 \end{bmatrix}\) and \(T(\vec{e}_2) = \begin{bmatrix} k \\ 1 \end{bmatrix}\). It is flat exactly when the second column is a multiple of the first, which happens only for \(k = 1\). Then every output \(A\vec{x}\) is a multiple of \(\begin{bmatrix} 1 \\ 1 \end{bmatrix}\): the range is a line, and \(T\) is not onto. In pivots: row reducing gives \(\begin{bmatrix} 1 & k \\ 0 & 1 - k \end{bmatrix}\), with a pivot in every row and every column unless \(1 - k = 0\). Since \(A\) is square, \(T\) is one-to-one exactly when it is onto.'''
 refs = ["rem-square-injective-iff-surjective", "eg-neither-injective-nor-surjective", "eg-both-injective-and-surjective"]
 
+
+# Cases to find (December 14, 2026): what the explanation rests on; the
+# picture ticks each off once it has shown it (site/explore.js).
+cases = [
+  { label = '''a value of \(k\) for which \(T\) is onto''', nonzero = ["k - 1"] },
+  { label = '''the value of \(k\) for which the square flattens''', zero = ["k - 1"] },
+]
 [explore.followup]
 question = '''Take \(k = 1\). Which inputs does \(T\) send to \(\vec{0}\)?'''
 choices = [
@@ -1099,6 +1114,13 @@ explore = '''Choose a mirror line with \(\theta\), then turn \(\vec{x}\) with \(
 explain = '''A reflection sends each vector to its mirror image across the line. A vector on the line is its own mirror image, so \(Q(\vec{x}) = \vec{x}\) exactly for the vectors on the line (\(\alpha = \theta\) or \(\alpha = \theta + 180^\circ\)). A vector at right angles to the line is flipped to the other side: \(Q(\vec{x}) = -\vec{x}\). Every other vector moves to the vector of the same length at the same angle on the other side of the line.'''
 refs = ["eg-reflection-y-mx", "eg-mirror-from-pair", "eg-reflection-x-axis"]
 
+
+# Cases to find (December 14, 2026): what the explanation rests on; the
+# picture ticks each off once it has shown it (site/explore.js).
+cases = [
+  { label = '''a vector with \(Q(\vec{x}) = \vec{x}\)''', zero = ["sin((a - t)*deg)"] },
+  { label = '''a vector with \(Q(\vec{x}) = -\vec{x}\)''', zero = ["cos((a - t)*deg)"] },
+]
 [explore.followup]
 question = '''What do you get when you reflect in the same line twice, \(Q(Q(\vec{x}))\)?'''
 choices = [

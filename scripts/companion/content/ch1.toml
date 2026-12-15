@@ -648,6 +648,14 @@ explore = '''Move \(k\) to 4 and watch the lines; then, with \(k = 4\), move \(c
 explain = '''Each equation describes a line, and the solutions are the points on both lines. Two lines in the plane cross in exactly one point, or are parallel and never meet, or are the same line. Here the lines are parallel exactly when \(k = 4\), since \(2x + 4y = c\) is \(2(x + 2y) = c\). Then they are the same line when \(c = 6\) (infinitely many solutions), and have no point in common otherwise. For every other \(k\) there is exactly one solution. The notes show that the same holds for every system of linear equations: no solution, exactly one, or infinitely many.'''
 refs = ["thm-zero-one-infinitely-many", "eg-family-of-lines", "def-consistent"]
 
+
+# Cases to find (December 14, 2026): what the explanation rests on; the
+# picture ticks each off once it has shown it (site/explore.js).
+cases = [
+  { label = '''exactly one solution: the lines cross''', nonzero = ["k - 4"] },
+  { label = '''no solution: the lines are parallel''', zero = ["k - 4"], nonzero = ["c - 6"] },
+  { label = '''infinitely many solutions: the lines are the same line''', zero = ["k - 4", "c - 6"] },
+]
 [explore.followup]
 question = '''Can a system of linear equations, with any number of equations and unknowns, have exactly two solutions?'''
 choices = [

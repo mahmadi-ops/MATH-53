@@ -757,6 +757,39 @@ for n, data in ALL.items():
             ok(re.fullmatch(r"(\\\([^()]*\\\)|[a-z]+)( \(.*\))?", p["label"]), f"{e['id']} slider {p['name']}: a symbol, then a note in parentheses ({p['label']})")
 ok(len(activities) == 14, "fourteen activities")
 
+# Cases to find (December 14, 2026, after the live review): every case an
+# activity lists can be reached on the grid of its sliders, at some setting
+# where no other case of the list holds too (except with cases_any_order,
+# where the cases are places to find of one kind); the first activity has
+# the three cases of its explanation.
+import itertools
+sys.path.insert(0, str(HERE))
+from content import _formula
+TESTS = {"zero": lambda x: abs(x) < 1e-9, "nonzero": lambda x: abs(x) >= 1e-9, "positive": lambda x: x >= 1e-9, "negative": lambda x: x <= -1e-9}
+with_cases = 0
+for e in activities:
+    if not e.get("cases"):
+        continue
+    with_cases += 1
+    names = [p["name"] for p in e["params"]]
+    entries = [_formula(f, names) for f in e["matrix"]]
+    cases = [[(TESTS[k], _formula(f, names + ["det"])) for k in TESTS for f in c.get(k, [])] for c in e["cases"]]
+    grids = [[p["min"] + i * p["step"] for i in range(int(round((p["max"] - p["min"]) / p["step"])) + 1)] for p in e["params"]]
+    seen = [False] * len(cases)
+    for point in itertools.product(*grids):
+        env = dict(zip(names, point))
+        m = [f(env) for f in entries]
+        env["det"] = m[0] * m[3] - m[1] * m[2]
+        holds = [all(test(f(env)) for test, f in c) for c in cases]
+        for i, h in enumerate(holds):
+            if h and (e.get("cases_any_order") or sum(holds) == 1):
+                seen[i] = True
+    for i, c in enumerate(e["cases"]):
+        ok(seen[i], f"{e['id']}: the case {c['label']!r} can be reached with the sliders, on its own")
+ok(with_cases == 9, "nine activities list the cases to find")
+pe1 = next(e for e in activities if e["id"] == "pe1-how-many")
+ok([c["label"].split(":")[0] for c in pe1["cases"]] == ["exactly one solution", "no solution", "infinitely many solutions"], "the first activity: one solution, none, infinitely many")
+
 result = subprocess.run(["node", str(HERE / "engine-test.js"), "--activities"], input=json.dumps(activities), capture_output=True, text=True, check=True)
 words = json.loads(result.stdout)
 for e in activities:

@@ -401,6 +401,14 @@ explore = '''Move \(k\) from 1 to 2, then through 0 to negative values. Watch th
 explain = '''Multiplying a row by \(k\) multiplies the determinant by \(k\), so the new determinant is \(5k\). The area of the image of the unit square is the absolute value of the determinant, \(5|k|\). In the picture, scaling the first row multiplies the first coordinate of every output by \(k\): the image is stretched horizontally by the factor \(|k|\), flipped over when \(k < 0\), and flattened onto the \(y\)-axis when \(k = 0\).'''
 refs = ["thm-row-ops-determinant", "thm-volume-det", "eg-volume-scaling"]
 
+
+# Cases to find (December 14, 2026): what the explanation rests on; the
+# picture ticks each off once it has shown it (site/explore.js).
+cases = [
+  { label = '''a positive \(k\)''', positive = ["k"] },
+  { label = '''\(k = 0\)''', zero = ["k"] },
+  { label = '''a negative \(k\)''', negative = ["k"] },
+]
 [explore.followup]
 question = '''Which formula holds for every \(2 \times 2\) matrix \(A\)?'''
 choices = [

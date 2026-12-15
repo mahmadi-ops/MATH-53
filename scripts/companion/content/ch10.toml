@@ -696,6 +696,13 @@ explore = '''Turn \(\vec{b}\) with \(\alpha\), and the line with \(\theta\). Wat
 explain = '''With \(\vec{u} = \begin{bmatrix} \cos\theta \\ \sin\theta \end{bmatrix}\), a unit vector along \(W\), the projection is \(\vec{b}_{\parallel} = (\vec{b} \cdot \vec{u})\vec{u}\), and \(\vec{b}_{\perp} = \vec{b} - \vec{b}_{\parallel}\) satisfies \(\vec{b}_{\perp} \cdot \vec{u} = \vec{b} \cdot \vec{u} - (\vec{b} \cdot \vec{u})(\vec{u} \cdot \vec{u}) = 0\): it is orthogonal to \(W\). (When \(\vec{b}\) is on \(W\), \(\vec{b}_{\parallel} = \vec{b}\) and \(\vec{b}_{\perp} = \vec{0}\): orthogonal to \(W\) as well, though it has no angle with the line.) For any other point \(\vec{w}\) of \(W\), the Pythagorean theorem gives \(\|\vec{b} - \vec{w}\|^2 = \|\vec{b}_{\perp}\|^2 + \|\vec{b}_{\parallel} - \vec{w}\|^2\), so \(\vec{b}_{\parallel}\) is the point of \(W\) closest to \(\vec{b}\). Its matrix is \(\vec{u}\vec{u}^T\).'''
 refs = ["def-orthogonal-projection", "thm-orthogonal-decomposition", "thm-projection-matrix"]
 
+
+# Cases to find (December 14, 2026): what the explanation rests on; the
+# picture ticks each off once it has shown it (site/explore.js).
+cases = [
+  { label = '''\(\vec{b}\) off the line \(W\)''', nonzero = ["sin((a - t)*deg)"] },
+  { label = '''\(\vec{b}\) on the line \(W\)''', zero = ["sin((a - t)*deg)"] },
+]
 [explore.followup]
 question = '''What is \(\operatorname{proj}_W \vec{b}\) when \(\vec{b}\) is orthogonal to \(W\)?'''
 choices = [

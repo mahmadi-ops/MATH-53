@@ -272,6 +272,48 @@ function weakMessage(job, later) {
 }
 app.weakMessage = weakMessage;
 
+// No close match (December 14, 2026, after the live review: "How do I bake
+// sourdough bread?" was answered with a Chapter 7 passage under "Where the
+// notes answer this").  The heading says that nothing matches, and the
+// nearest parts of the notes stay folded behind a button: shown only if the
+// student asks for them, under a heading that says what they are.
+const WEAK = {
+    ask: { heading: "No close match in the notes", show: "Show related sections", shown: "Related sections, not an answer" },
+    similar: { heading: "No close example in the notes", show: "Show the nearest examples", shown: "The nearest examples, not close to your problem" },
+    visualize: { heading: "No close figure in the notes", show: "Show the nearest figures", shown: "The nearest figures, not close to your request" },
+};
+function weakNote(job, later) {
+    const what = job === "similar" ? "No worked example" : job === "visualize" ? "No figure" : "Nothing";
+    if (later && later.length) {
+        return `This looks like a question about a topic of ${chapterList(later[0].chapters)} (“${later[0].term}”). The search covers ${app.scopeText} only for now.`;
+    }
+    return `${what} in ${app.scopeText} ${job === "ask" ? "answers this" : "matches this"} closely. The companion searches the notes; it does not make up an answer of its own.`;
+}
+// `section`: a results section with a heading, a .weak paragraph and a .list.
+function weakGate(section, job, weak, later, heading) {
+    const h = section.querySelector(".results-heading");
+    const note = section.querySelector(".weak");
+    const list = section.querySelector(".list");
+    let more = section.querySelector(".show-related");
+    if (more) more.remove();
+    note.hidden = !weak;
+    if (!weak) { h.textContent = heading; note.textContent = ""; list.hidden = false; return; }
+    const w = WEAK[job] || WEAK.ask;
+    h.textContent = w.heading;
+    note.textContent = weakNote(job, later);
+    list.hidden = true;
+    more = el("button", { type: "button", class: "small", "aria-expanded": "false" }, w.show);
+    more.addEventListener("click", () => {
+        const open = list.hidden;
+        list.hidden = !open;
+        more.setAttribute("aria-expanded", String(open));
+        more.textContent = open ? "Hide them" : w.show;
+        h.textContent = open ? w.shown : w.heading;
+    });
+    note.after(el("div", { class: "actions show-related" }, more));
+}
+app.weakGate = weakGate;
+
 function titleOf(u) {
     if (u.kind === "passage") return { kind: KIND_NAMES.passage, rest: u.label };
     if (u.kind === "misconception") return { kind: KIND_NAMES.misconception, rest: "" };
@@ -590,9 +632,7 @@ function searchPane(body, job, payload) {
 
 async function renderResults(section, job, res, info) {
     const units = res.results.map((r) => r.unit);
-    const weak = section.querySelector(".weak");
-    weak.hidden = !res.weak;
-    weak.textContent = res.weak ? weakMessage(job, res.later) : "";
+    weakGate(section, job, res.weak, res.later, SEARCH_TEXT[job].heading);
     section.hidden = false;
     await showCards(section.querySelector(".list"), units, {
         openLabel: SEARCH_TEXT[job] && SEARCH_TEXT[job].open,
@@ -600,7 +640,7 @@ async function renderResults(section, job, res, info) {
     });
     if (info.restored) return;
     const n = units.length;
-    let note = `${n} ${n === 1 ? "result" : "results"}${res.weak ? ", none of them close" : ""}`;
+    let note = res.weak ? `No close match: ${n} related ${n === 1 ? "section is" : "sections are"} folded away` : `${n} ${n === 1 ? "result" : "results"}`;
     if (!info.final) note += ". Matching words for now; the search by meaning is getting ready (the first time only)…";
     else if (info.refined) note += ", now ranked by meaning";
     else if (info.wordsOnly) note += " (matching words only: the search by meaning could not start on this device)";

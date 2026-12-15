@@ -200,6 +200,21 @@ const hint = {
                 if (!best) { app.say("No example was found."); return; }
                 const key = hashText(q);
                 const all = readJSON(HINTS);
+                // Not close to any worked example (December 14, 2026): no
+                // hints by default, since hints from an unrelated example would
+                // mislead; the nearest example's hints only if asked for.
+                if (res.weak && !(all[key] && all[key].example === best.id) && !run.anyway) {
+                    clearInterval(timer);
+                    out.textContent = "";
+                    const anyway = el("button", { type: "button", class: "small" }, "Show hints from the nearest example anyway");
+                    anyway.addEventListener("click", () => { run.anyway = true; run(true).finally(() => { run.anyway = false; }); });
+                    out.append(el("h3", { class: "results-heading", tabindex: "-1" }, "No close example in the notes"),
+                        el("p", { class: "weak" }, `Your problem is not close to any worked example in ${app.scopeText}, so hints from one of them would probably not fit it. The companion gives the hints written for the notes; it does not make up hints of its own.`),
+                        el("div", { class: "actions" }, anyway));
+                    if (asked) out.querySelector("h3").focus();
+                    app.say("No close example in the notes.");
+                    return;
+                }
                 const st = all[key] && all[key].example === best.id ? all[key] : { example: best.id, t1: Date.now(), shown: 1 };
                 all[key] = st;
                 writeJSON(HINTS, all);
@@ -334,7 +349,7 @@ function concept(app, area, payload) {
             ...topics.filter((t) => t.chapter === c).map((t) => el("option", { value: t.key }, untex(t.name))))));
     const here = topics.filter((t) => t.section === app.ctx.sec).map((t) => t.key);
     const chapterNow = currentChapter(app);
-    sel.value = payload.topic || (chapters.includes(chapterNow) ? `ch:${chapterNow}` : "");
+    sel.value = payload.topic && topics.some((t) => t.key === payload.topic) ? payload.topic : (chapters.includes(chapterNow) ? `ch:${chapterNow}` : "");
     area.append(el("div", { class: "field" }, el("label", { for: "quiz-topic", class: "field-label" }, "Topic"), sel));
     if (!payload.topic && here.length) area.append(el("p", { class: "help" }, "Questions on the section you are reading come first."));
     const qbox = el("div", { class: "question-box" });
@@ -380,10 +395,11 @@ function concept(app, area, payload) {
             const same = fresh.filter((q) => q.topic === state.last.topic);
             if (same.length) return same.sort((a, b) => a.level - b.level)[0];
         }
-        const hist = app.study.load().quiz;
+        const { quiz: hist, first: before } = app.study.load();
+        // (a question never answered before comes first: a repeat is not new evidence)
         const rank = (q) => {
             const s = hist[q.topic] || { right: 0, wrong: 0 };
-            return (s.right - s.wrong) * 10 + (s.right + s.wrong) + q.level * 0.5 + (here.includes(q.topic) ? -100 : 0);
+            return (s.right - s.wrong) * 10 + (s.right + s.wrong) + q.level * 0.5 + (here.includes(q.topic) ? -100 : 0) + (before && q.id in before ? 1000 : 0);
         };
         return fresh.sort((a, b) => rank(a) - rank(b))[0];
     };
@@ -393,12 +409,33 @@ function concept(app, area, payload) {
         const q = choose();
         score.textContent = state.total ? scoreText() : "";
         if (!q) {
+            const t = sel.value && !sel.value.startsWith("ch:") ? topics.find((x) => x.key === sel.value) : null;
+            if (t) {
+                // A topic: its other work, the notes, and asking its questions
+                // again on purpose (December 14, 2026).
+                const left = leftOn(app, app.study.load(), t);
+                const unit = (t.units || []).map((id) => app.byId.get(id)).find(Boolean);
+                const p = el("p", { class: "math" }, "You have answered every concept question on ", el("strong", { class: "math names" }, t.name), " in this tab.");
+                if (unit) p.append(" To read: ", app.noteLink(unit, (({ kind, rest }) => `${kind}${rest ? " " + rest : ""}`)(app.titleOf(unit)), { class: "math" }), ".");
+                const work = topicWork(app, left);
+                const again = el("button", { type: "button", class: "small" }, "Ask these questions again");
+                again.addEventListener("click", () => {
+                    const ids = new Set(app.content.quiz.filter((x) => x.topic === t.key).map((x) => x.id));
+                    state.asked = state.asked.filter((id) => !ids.has(id));
+                    if (state.last && ids.has(state.last.id)) state.last = null;
+                    save(); ask();
+                });
+                qbox.append(p, ...(work.length ? [el("p", { class: "help" }, "New work on this topic:"), el("div", { class: "actions" }, ...work)] : []),
+                    el("div", { class: "actions" }, again), el("p", { class: "help" }, REPEAT_NOTE));
+                await app.typeset(qbox);
+                return;
+            }
             const again = el("button", { type: "button", class: "small" }, "Start again");
             again.addEventListener("click", () => {
                 state.asked = []; state.last = null; state.right = 0; state.total = 0; state.hinted = 0;
                 save(); ask();
             });
-            qbox.append(el("p", {}, `You have answered every question ${sel.value ? "on this topic" : "here"} this session.`), again);
+            qbox.append(el("p", {}, `You have answered every question ${sel.value ? "of this chapter" : "here"} this session.`), again);
             return;
         }
         const topic = topics.find((t) => t.key === q.topic);
@@ -875,12 +912,11 @@ const visualize = {
             go.disabled = true;
             try {
                 await app.find("visualize", q, { section: app.ctx.sec }, async (res, info) => {
-                    const weak = results.querySelector(".weak");
-                    weak.hidden = !res.weak;
-                    weak.textContent = res.weak ? app.weakMessage("visualize", res.later) : "";
+                    app.weakGate(results, "visualize", res.weak, res.later, "Figures in the notes");
                     results.hidden = false;
                     await app.showCards(results.querySelector(".list"), res.results.map((r) => r.unit), { openLabel: "Show it in the notes" });
-                    app.say(`${res.results.length} figures${info.final ? "" : " (matching words for now)"}.`);
+                    const n = res.results.length;
+                    app.say(`${res.weak ? `No close figure: ${n} folded away` : `${n} figures`}${info.final ? "" : " (matching words for now)"}.`);
                 });
             } finally {
                 go.disabled = false;
@@ -1446,40 +1482,127 @@ function masteryView(app, s) {
     return view;
 }
 
+// What is left to do on a topic in this tab (December 14, 2026, after the
+// live review: My study once promised two concept questions on a topic
+// whose questions had all been asked in this tab, and the quiz could only
+// offer to start again).  fresh: concept questions never answered and not
+// yet asked in this tab; harder: the fresh ones at level 2; again: asked in
+// an earlier session but not yet in this tab (a repeat shows whether the
+// topic has stayed; My study counts each question by its first answer, so
+// it is never new evidence).  The other kinds of work on the topic come
+// with it, each only if it can be opened.
+function leftOn(app, s, t) {
+    const asked = new Set(readJSON(QUIZ_STATE, sessionStorage).asked || []);
+    const answered = s.first || {};
+    const qs = app.content.quiz.filter((q) => q.topic === t.key);
+    const open = qs.filter((q) => !asked.has(q.id));
+    const fresh = open.filter((q) => !(q.id in answered));
+    const claim = (app.content.construct || []).find((c) => c.topic === t.key && CONSTRUCT[c.id] && !((s.construct || {})[c.id] || {}).done);
+    return {
+        questions: qs.length,
+        fresh: fresh.length,
+        harder: fresh.filter((q) => q.level >= 2).length,
+        again: open.length - fresh.length,
+        practice: (t.practice || [])[0] || null,
+        claim: claim || null,
+        activity: (app.content.explore || []).find((a) => a.topic === t.key && !(s.explore || {})[a.id]) || null,
+    };
+}
+
+// The buttons that open work on a topic: a practice problem, a
+// construction not yet done, a Predict-Explore-Explain activity not yet
+// done.  Never a button to another topic.
+function topicWork(app, left, kinds = ["practice", "claim", "activity"]) {
+    const { el } = app;
+    const out = [];
+    if (left.practice && kinds.includes("practice")) {
+        const b = el("button", { type: "button", class: "small" }, "A practice problem");
+        b.addEventListener("click", () => app.setMode("quiz", { practice: left.practice.split("/")[0] }));
+        out.push(b);
+    }
+    if (left.claim && kinds.includes("claim")) {
+        const b = el("button", { type: "button", class: "small" }, `${kindOf(left.claim.id) === "example" ? "Construct an example" : "Construct a counterexample"}: ${plainText(left.claim.title)}`);
+        b.addEventListener("click", () => app.setMode("quiz", { construct: left.claim.id }));
+        out.push(b);
+    }
+    if (left.activity && kinds.includes("activity")) {
+        const b = el("button", { type: "button", class: "small" }, `Predict, explore, explain: ${plainText(left.activity.title)}`);
+        b.addEventListener("click", () => app.setMode("visualize", { explore: left.activity.id }));
+        out.push(b);
+    }
+    return out;
+}
+
+// Asking a topic's concept questions again, on purpose: they leave the list
+// of questions asked in this tab, and nothing else changes (the score of
+// the session stays; My study still counts each question by its first answer).
+function askAgain(app, t) {
+    const state = readJSON(QUIZ_STATE, sessionStorage);
+    const ids = new Set(app.content.quiz.filter((q) => q.topic === t.key).map((q) => q.id));
+    state.asked = (state.asked || []).filter((id) => !ids.has(id));
+    if (state.last && ids.has(state.last.id)) state.last = null;
+    writeJSON(QUIZ_STATE, state, sessionStorage);
+}
+
+const REPEAT_NOTE = "A question answered again shows whether the topic has stayed; My study counts each question by its first answer.";
+
 function nextStep(app, s, next) {
     const { el } = app;
     const r = next.row, t = r.topic;
     const unit = (t.units || []).map((id) => app.byId.get(id)).find(Boolean);
-    const read = unit ? app.noteLink(unit, (({ kind, rest }) => `${kind}${rest ? " " + rest : ""}`)(app.titleOf(unit)), { class: "math" }) : null;
-    const practice = (t.practice || [])[0];
-    const activity = (app.content.explore || []).find((a) => a.topic === t.key && !(s.explore || {})[a.id]);
+    const read = () => (unit ? app.noteLink(unit, (({ kind, rest }) => `${kind}${rest ? " " + rest : ""}`)(app.titleOf(unit)), { class: "math" }) : null);
+    const left = leftOn(app, s, t);
     const box = el("div", { class: `next-step state-${r.state}` }, el("h4", {}, "Suggested next step"));
     const p = el("p", { class: "math" });
-    if (next.kind === "review") p.append(`Review `, el("strong", { class: "math names" }, t.name), read ? ": read " : ".", read || "", read ? ", then answer two concept questions on it." : " Then answer two concept questions on it.");
-    else if (next.kind === "strengthen") p.append(`Strengthen `, el("strong", { class: "math names" }, t.name), `: answer ${r.facts.harderRight ? "two more concept questions" : "a harder concept question"} on it${practice ? ", or try a practice problem" : ""}.`);
-    else if (next.kind === "start") p.append(`Start `, el("strong", { class: "math names" }, t.name), t.section === app.ctx.sec ? ", in the section you are reading" : "", read ? ": read " : ".", read || "", read ? ", then try a concept question." : "");
-    else p.append(`Every topic here is demonstrated. `, el("strong", { class: "math names" }, t.name), ` was answered longest ago (${ago(r.facts.last)}): check that it has stayed.`);
+    const name = () => el("strong", { class: "math names" }, t.name);
+    // What the concept questions can still give, in words; `ask` is the
+    // label of the button that opens them (null: none can be opened).
+    let ask = null, repeat = false;
+    const link = read();
+    if (next.kind === "review" || next.kind === "start") {
+        const verb = next.kind === "review" ? "Review" : "Start";
+        p.append(`${verb} `, name(), next.kind === "start" && t.section === app.ctx.sec ? ", in the section you are reading" : "");
+        let then = "";
+        if (left.fresh >= 2 && next.kind === "review") { then = "answer two new concept questions on it"; ask = "Concept questions on it"; }
+        else if (left.fresh >= 1) { then = left.fresh === 1 && next.kind === "review" ? "answer the one new concept question left on it" : "try a concept question"; ask = "Concept questions on it"; }
+        else if (left.again >= 1) { then = "answer again a concept question you have met before"; ask = "Questions on it again"; repeat = true; }
+        else if (left.questions) { then = ""; repeat = true; }
+        if (link) p.append(": read ", link, then ? `, then ${then}.` : ".");
+        else p.append(then ? `: ${then}.` : ".");
+        if (left.questions && !left.fresh && !left.again) p.append(" You have answered every concept question on it in this tab.");
+        if (!left.questions) p.append(` It has no concept questions${left.practice || left.claim || left.activity ? ": the work below is on it." : "."}`);
+    } else if (next.kind === "strengthen") {
+        p.append("Strengthen ", name(), ": ");
+        if (!r.facts.harderRight) {
+            if (left.harder) { p.append("answer a harder concept question on it."); ask = "A harder question on it"; }
+            else if (left.claim || left.activity) p.append("no harder concept question is left on it in this tab; a construction or a Predict-Explore-Explain activity on it counts as harder work.");
+            else if (left.fresh) { p.append("answer a new concept question on it."); ask = "Concept questions on it"; }
+            else { p.append("you have answered every concept question on it in this tab."); repeat = !!left.questions; }
+        } else if (left.fresh >= 2) { p.append("answer two more new concept questions on it."); ask = "Concept questions on it"; }
+        else if (left.fresh === 1) { p.append("answer the one new concept question left on it."); ask = "Concept questions on it"; }
+        else { p.append(`no new concept question is left on it in this tab${left.practice || left.claim || left.activity ? "; the work below is new" : ""}.`); repeat = !!(left.questions && !left.again); if (left.again) ask = "Questions on it again"; }
+        if (link) p.append(" To read first: ", link, ".");
+    } else {
+        p.append("Every topic here is demonstrated. ", name(), ` was answered longest ago (${ago(r.facts.last)}): check that it has stayed.`);
+        if (left.fresh || left.again) ask = "Questions on it";
+        else repeat = !!left.questions;
+    }
     box.append(p);
     const actions = el("div", { class: "actions" });
-    const q = el("button", { type: "button", class: "small" }, next.kind === "check" ? "Questions on it" : "Concept questions on it");
-    q.addEventListener("click", () => app.setMode("quiz", { topic: t.key }));
-    actions.append(q);
-    if (practice && next.kind !== "review") {
-        const b = el("button", { type: "button", class: "small" }, "A practice problem");
-        b.addEventListener("click", () => app.setMode("quiz", { practice: practice.split("/")[0] }));
+    if (ask) {
+        const b = el("button", { type: "button", class: "small" }, ask);
+        b.addEventListener("click", () => app.setMode("quiz", { topic: t.key }));
         actions.append(b);
     }
-    if (activity) {
-        const b = el("button", { type: "button", class: "small" }, `Predict, explore, explain: ${plainText(activity.title)}`);
-        b.addEventListener("click", () => app.setMode("visualize", { explore: activity.id }));
+    // (to review a topic with new questions left: the questions, and an
+    // activity on it; the practice and the constructions come after)
+    actions.append(...topicWork(app, left, next.kind === "review" && left.fresh >= 2 ? ["activity"] : undefined));
+    if (repeat && !ask) {
+        const b = el("button", { type: "button", class: "small" }, "Ask its questions again");
+        b.addEventListener("click", () => { askAgain(app, t); app.setMode("quiz", { topic: t.key }); });
         actions.append(b);
     }
-    const claim = (app.content.construct || []).find((c) => c.topic === t.key && CONSTRUCT[c.id] && !((s.construct || {})[c.id] || {}).done);
-    if (claim && next.kind !== "review") {
-        const b = el("button", { type: "button", class: "small" }, `${kindOf(claim.id) === "example" ? "Construct an example" : "Construct a counterexample"}: ${plainText(claim.title)}`);
-        b.addEventListener("click", () => app.setMode("quiz", { construct: claim.id }));
-        actions.append(b);
-    }
+    if (repeat || ask === "Questions on it again") box.append(el("p", { class: "help" }, REPEAT_NOTE));
     box.append(actions);
     return box;
 }

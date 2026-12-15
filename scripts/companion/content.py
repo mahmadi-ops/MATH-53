@@ -119,6 +119,19 @@ def _explore_problem(e, ids, topic_keys):
                 return f"a formula is not a number at the {corner} of the sliders"
     except (SyntaxError, ValueError, ZeroDivisionError, TypeError) as error:
         return f"formula: {error}"
+    # Cases to find (site/explore.js): a label, and formulas in the sliders
+    # and det that must be zero, nonzero, positive or negative.
+    if not isinstance(e.get("cases_any_order", False), bool):
+        return "cases_any_order is true or false"
+    for case in e.get("cases", []):
+        tests = [f for k in ("zero", "nonzero", "positive", "negative") for f in case.get(k, [])]
+        if not (isinstance(case.get("label"), str) and case["label"]) or not tests or set(case) - {"label", "zero", "nonzero", "positive", "negative"}:
+            return "a case is a label with formulas that are zero, nonzero, positive or negative"
+        try:
+            for f in tests:
+                _formula(f, names + ["det"])
+        except (SyntaxError, ValueError) as error:
+            return f"case {case['label']!r}: {error}"
     return None
 
 STYLE_BY_KIND = {
