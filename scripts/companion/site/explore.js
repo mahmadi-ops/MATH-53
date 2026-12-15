@@ -634,6 +634,13 @@ const CASE_TESTS = {
     positive: (x) => x >= TINY,
     negative: (x) => x <= -TINY,
 };
+// The two notes about cases not found: before the explanation (a warning,
+// with the explanation one click away) and in it (what the picture has not
+// shown).  Both follow the cases as they are found (December 14, 2026, after
+// the live retest: the warning stayed after every case had been found).
+export const stillToFind = (missing) => `Still to find in the picture: ${missing.join("; ")}. Find ${missing.length === 1 ? "it" : "them"} with the sliders, or go on to the explanation now.`;
+export const notShownYet = (missing) => `The picture has not shown you yet: ${missing.join("; ")}. The explanation below covers ${missing.length === 1 ? "it" : "them"}, and the sliders above still work.`;
+
 export function casesOf(act) {
     return (act.cases || []).map((c) => {
         const tests = Object.entries(CASE_TESTS).flatMap(([k, test]) => (c[k] || []).map((f) => {
@@ -820,6 +827,29 @@ async function explore(app, act, name, stage, guess) {
         });
         const fresh = now.filter((i) => !before.has(i));
         if (announce && fresh.length) caseLive.textContent = `Found: ${fresh.map((i) => untex(cases[i].label)).join("; ")}.${now.length === cases.length ? " Every case is found." : ""}`;
+        if (fresh.length) followNotes();
+    };
+    // The cases not found yet, by label; and the notes that name them, kept
+    // up to date as the sliders move (the focus stays on the slider).
+    const missingCases = () => { const shown = shownCases(); return cases.map((c, i) => i).filter((i) => !shown.includes(i)).map((i) => cases[i].label); };
+    let warned = null, laterNote = null;
+    const followNotes = () => {
+        const missing = missingCases();
+        if (warned) {
+            if (!missing.length) {
+                // Every case found: the warning goes, and the button is as before.
+                warned.remove();
+                warned = null;
+                ready.textContent = "Explain what I saw";
+            } else {
+                warned.textContent = stillToFind(missing);
+                app.typeset(warned);
+            }
+        }
+        if (laterNote) {
+            laterNote.textContent = missing.length ? notShownYet(missing) : "You have now found every case in the picture above.";
+            app.typeset(laterNote);
+        }
     };
 
     // The names, typeset once (kept out of sight), and copies of them for the
@@ -890,14 +920,12 @@ async function explore(app, act, name, stage, guess) {
             update(false);
         }).observe(picture.node);
     }
-    let warned = null;
     ready.addEventListener("click", async () => {
         if (!moved) { app.say("Move a slider first, and watch what changes."); step.querySelector("input[type=range]").focus(); return; }
-        const shown = shownCases();
-        const missing = cases.map((c, i) => i).filter((i) => !shown.includes(i)).map((i) => cases[i].label);
+        const missing = missingCases();
         // A case not found yet: say which, once; the explanation stays one click away.
         if (missing.length && !warned) {
-            warned = el("p", { class: "pee-remaining math", tabindex: "-1" }, `Still to find in the picture: ${missing.join("; ")}. Find ${missing.length === 1 ? "it" : "them"} with the sliders, or go on to the explanation now.`);
+            warned = el("p", { class: "pee-remaining math", tabindex: "-1" }, stillToFind(missing));
             readyRow.before(warned);
             ready.textContent = "Go on to the explanation";
             await app.typeset(warned);
@@ -905,14 +933,15 @@ async function explore(app, act, name, stage, guess) {
             return;
         }
         if (warned) warned.remove();
+        warned = null;
         ready.remove();
-        const s3 = await explain(app, act, stage, guess, missing);
+        const s3 = await explain(app, act, stage, guess, missing, (note) => { laterNote = note; });
         s3.querySelector("h5").focus();
     });
     return step;
 }
 
-async function explain(app, act, stage, guess, missing = []) {
+async function explain(app, act, stage, guess, missing = [], keep = () => {}) {
     const { el } = app;
     const step = el("section", { class: "pee-step", "aria-labelledby": `${act.id}-s3` }, el("h5", { id: `${act.id}-s3`, tabindex: "-1" }, "3. Explain"));
     const matched = guess === act.answer;
@@ -922,10 +951,11 @@ async function explain(app, act, stage, guess, missing = []) {
     step.append(
         el("p", { class: `verdict ${matched ? "good" : "note"} math` }, matched ? (partial ? "✓ Your prediction matches the answer." : "✓ Your prediction matches what the picture shows.")
             : (partial ? "Your prediction does not match the answer." : "Your prediction does not match what the picture shows. That is what the picture is for:")),
-        ...(partial ? [el("p", { class: "help math" }, `The picture has not shown you yet: ${missing.join("; ")}. The explanation below covers ${missing.length === 1 ? "it" : "them"}, and the sliders above still work.`)] : []),
+        ...(partial ? [el("p", { class: "help math pee-not-shown" }, notShownYet(missing))] : []),
         el("p", { class: "math" }, el("strong", {}, "You predicted: "), act.choices[guess]),
         el("p", { class: "math" }, act.feedback[guess]));
     if (!matched) step.append(el("p", { class: "math" }, el("strong", {}, "What happens: "), act.choices[act.answer]));
+    if (partial) keep(step.querySelector(".pee-not-shown"));
     const own = el("textarea", { id: `${act.id}-own`, rows: "3", autocomplete: "off", "aria-describedby": `${act.id}-own-help` });
     const reveal = el("button", { type: "button", class: "primary" }, "Compare with the explanation");
     step.append(el("div", { class: "field" },
