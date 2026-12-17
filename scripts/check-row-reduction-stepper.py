@@ -548,6 +548,23 @@ def check_parameters(page, base):
         feedback = page.locator('#classify-feedback').text_content()
         assert feedback.startswith('Correct.'), (values, feedback)
         assert ('assume' in feedback) == (values[0] == 2), feedback
+    # Edit your matrix, then Use this matrix, changes nothing: the boxes keep the parser's notation
+    # (1/(2a), never 1/2a, which reads as a/2; a^2, never a²) and what was typed, with its divisors.
+    open_widget(page, base, '?mat=1/(2a),1,a^2:0,(a-2)/(a-2),3')
+    shown_before = page.evaluate("Array.from(document.querySelectorAll('#matrix td')).map(td => td.dataset.value)")
+    assert shown_before == ['1/(2a)', '1', 'a^2', '0', '1', '3'], shown_before
+    note = page.locator('#parameter-note').text_content()
+    assert 'defined only for a ≠ 0 and a ≠ 2' in note and 'assume a ≠ 0' in note, note
+    page.locator('#edit-custom').click()
+    boxes = page.locator('#custom-grid input').evaluate_all('inputs => inputs.map(i => i.value)')
+    assert boxes == ['1/(2a)', '1', 'a^2', '0', '(a-2)/(a-2)', '3'], boxes
+    page.locator('#custom-form button[type=submit]').click()
+    assert page.evaluate("Array.from(document.querySelectorAll('#matrix td')).map(td => td.dataset.value)") == shown_before
+    assert page.locator('#parameter-note').text_content() == note
+    page.locator('#value-a').fill('0')
+    page.locator('#answer').select_option('none')
+    page.locator('#classify button[type="submit"]').click()
+    assert 'not defined there' in page.locator('#classify-feedback').text_content()
     page.locator('#value-a').fill('x')
     page.locator('#classify button[type="submit"]').click()
     assert 'Type a number for a' in page.locator('#classify-feedback').text_content()

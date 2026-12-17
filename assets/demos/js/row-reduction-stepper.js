@@ -215,14 +215,15 @@
     const s = make(m);
     return { top: pscale(a.N, s, LEVELS), bottom: pscale(a.D, s, LEVELS), single: terms(a.N).length === 1 };
   }
+  // Brackets so that the text reads back as the same entry: (a+1)/(a-2), and 1/(2a), never 1/2a, which is a/2.
+  const bracketed = (text, p, below) => (terms(p).length > 1 || /[/]/.test(text) || (below && /[a-z]/.test(text)) ? "(" + text + ")" : text);
   /** "-4/3", "5", "a^2-1", "(a+1)/(a-2)": the form used in ?mat=, in data attributes and by the checks. */
   function numberText(a) {
     if (isNumber(a)) return qtext(valueOf(a));
     const { top, bottom } = parts(a);
     const t = polyText(top, a.v, true), b = polyText(bottom, a.v, true);
     if (b === "1") return t;
-    const wrap = (s, p) => (terms(p).length > 1 || /[/]/.test(s) ? "(" + s + ")" : s);
-    return wrap(t, top) + "/" + wrap(b, bottom);
+    return bracketed(t, top, false) + "/" + bracketed(b, bottom, true);
   }
   /** The same with real minus signs and raised powers, for the page's text. */
   function shown(a) {
@@ -230,13 +231,20 @@
     const { top, bottom } = parts(a);
     const t = polyText(top, a.v, false), b = polyText(bottom, a.v, false);
     if (b === "1") return t;
-    const wrap = (s, p) => (terms(p).length > 1 ? "(" + s + ")" : s);
-    return wrap(t, top) + "/" + wrap(b, bottom);
+    return bracketed(t, top, false) + "/" + bracketed(b, bottom, true);
+  }
+  /** What goes back in an entry box: what was typed when it had a letter (so that a divisor that
+      cancelled keeps its restriction), otherwise the entry in the parser's own notation, a^2 and 1/(2a). */
+  function typedForm(a) {
+    if (a.typed && /[a-z]/.test(a.typed)) return a.typed;
+    return isNumber(a) ? shown(a) : numberText(a).replace(/-/g, "−");
   }
   /** "a ≠ 2" for a linear polynomial in one parameter, otherwise "p ≠ 0". */
   function nonzeroCondition(p, v) {
     p = pscale(p, make(terms(p).reduce((l, t) => lcmBig(l, t.c.d), 1n)), LEVELS);
     const ts = terms(p), used = [0, 1, 2].filter((i) => ts.some((t) => t.e[i]));
+    // A power of one parameter is nonzero exactly when the parameter is: a² ≠ 0 is a ≠ 0.
+    if (used.length === 1 && ts.length === 1) return v[used[0]] + " ≠ 0";
     if (used.length === 1 && ts.every((t) => t.e[used[0]] <= 1)) {
       const i = used[0], slope = ts.find((t) => t.e[i] === 1).c, rest = ts.find((t) => !t.e[i]);
       const root = rest ? qdiv(make(-rest.c.n, rest.c.d), slope) : ZERO;
@@ -381,7 +389,7 @@
       for (let j = 0; j < cells.length; j += 1) {
         const parsed = parseNumber(cells[j], letters);
         if (!parsed.value) return { error: "Row " + (i + 1) + ", entry " + (j + 1) + ": " + numberProblem(parsed, cells[j]) };
-        row.push(parsed.value);
+        row.push(Object.assign(parsed.value, { typed: cells[j].trim() }));
       }
       matrix.push(row);
     }
@@ -485,8 +493,11 @@
     matrix.forEach((row) => {
       const lead = leading(row);
       if (lead < 0 || isNumber(row[lead])) return;
-      const text = nonzeroCondition(row[lead].N, row[lead].v);
-      if (!out.some((c) => c.text === text)) out.push({ text, poly: row[lead].N, v: row[lead].v });
+      // A pivot N/D needs N ≠ 0 to be nonzero and D ≠ 0 to be defined: 1/(2a) needs a ≠ 0.
+      [row[lead].N, row[lead].D].filter((poly) => !isConstant(poly)).forEach((poly) => {
+        const text = nonzeroCondition(poly, row[lead].v);
+        if (!out.some((c) => c.text === text)) out.push({ text, poly, v: row[lead].v });
+      });
     });
     return out;
   }
@@ -1196,7 +1207,7 @@
       if (matrix) {
         customRows.value = String(matrix.length);
         customColumns.value = String(matrix[0].length);
-        fillGrid(matrix.map((row) => row.map(shown)));
+        fillGrid(matrix.map((row) => row.map(typedForm)));
       }
       customForm.hidden = false;
       editCustom.hidden = true;
@@ -1227,7 +1238,7 @@
       inputs.forEach((input) => {
         const parsed = parseNumber(input.value, letters);
         const i = Number(input.dataset.row), c = Number(input.dataset.column);
-        if (parsed.value) { matrix[i][c] = parsed.value; return; }
+        if (parsed.value) { matrix[i][c] = Object.assign(parsed.value, { typed: input.value.trim() }); return; }
         const item = element("li", "", "Row " + (i + 1) + (c === columns - 1 ? ", constant: " : ", column " + (c + 1) + ": ") + numberProblem(parsed, input.value));
         item.id = "entry-error-" + (i + 1) + "-" + (c + 1);
         customErrors.append(item);
