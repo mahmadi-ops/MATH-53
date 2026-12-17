@@ -278,6 +278,8 @@
   // factor = ("+" | "-") factor | base ("^" digits)?;  base = digits | letter | "(" expression ")"
   function parseExpression(source, letters) {
     let at = 0;
+    // Every divisor typed must be nonzero, even when it cancels later: (a−2)/(2(a−2)) is 1/2 only for a ≠ 2.
+    const divisors = [];
     const peek = () => source[at];
     const fail = (error) => { throw { error }; };
     const variable = (letter) => {
@@ -324,6 +326,7 @@
           at += 1;
           const bottom = factor();
           if (isZero(bottom)) fail("zero-denominator");
+          if (!isConstant(bottom.N)) divisors.push(bottom.N);
           value = divide(value, bottom);
         } else if (ch === "(" || /[a-z0-9]/.test(ch || "")) value = multiply(value, factor());
         else return value;
@@ -339,7 +342,7 @@
       return value;
     }
     try {
-      const value = expression();
+      const value = Object.assign(expression(), { divisors });
       if (at !== source.length) return { error: "format" };
       if (terms(value.N).concat(terms(value.D)).some((t) => t.e.some((x) => x > MAX_POWER))) return { error: "power" };
       return { value };
@@ -473,6 +476,7 @@
     };
     if (operation.type === "scaling") need(k.N);
     need(k.D);
+    (k.divisors || []).forEach(need);
     return out;
   }
   /** The conditions under which the leading entries of an echelon matrix are its pivots. */
@@ -484,6 +488,15 @@
       const text = nonzeroCondition(row[lead].N, row[lead].v);
       if (!out.some((c) => c.text === text)) out.push({ text, poly: row[lead].N, v: row[lead].v });
     });
+    return out;
+  }
+  /** Where the typed entries of a matrix are defined: each typed divisor nonzero. */
+  function definedWhere(matrix) {
+    const out = [];
+    matrix.flat().forEach((entry) => (entry.divisors || []).forEach((poly) => {
+      const text = nonzeroCondition(poly, entry.v);
+      if (!out.some((c) => c.text === text)) out.push({ text, poly, v: entry.v });
+    }));
     return out;
   }
   /** Whether a condition fails for these values of the parameters. */
@@ -603,7 +616,7 @@
   const api = Object.freeze({
     PRESETS, MAX_ROWS, MIN_COLUMNS, MAX_COLUMNS, MAX_DIGITS,
     parseNumber, numberProblem, parseMatrix, matrixParam, numberText, shown, parametersOf, substitute, isNumber,
-    nonzeroCondition, conditionsOf, pivotConditions, echelonForm, MAX_PARAMETERS,
+    nonzeroCondition, conditionsOf, pivotConditions, definedWhere, echelonForm, MAX_PARAMETERS,
     operationProblem, applyOperation, operationText,
     isRowEchelon, isReducedRowEchelon, pivots, pivotColumns, classify, followZeros
   });
@@ -890,6 +903,8 @@
       const pivotsAssume = pivotConditions(matrix);
       const parts = ["Whether the system has no solution, one, or infinitely many depends on " +
         (letters.length === 1 ? "the parameter $" + letters[0] + "$" : "the parameters " + list(letters.map((l) => "$" + l + "$"))) + "."];
+      const defined = definedWhere(system.matrix);
+      if (defined.length) parts.push(" Your matrix is defined only for ", math(defined.map((c) => c.text).join(" and ")), ".");
       if (pivotsAssume.length) parts.push(" The pivots marked above assume ", math(pivotsAssume.map((c) => c.text).join(" and ")), ".");
       parts.push(" Choose values, and classify the system for them.");
       write($("parameter-note"), parts);
@@ -909,7 +924,7 @@
       }
       const numeric = system.matrix.map((row) => row.map((entry) => substitute(entry, values)));
       const named = list(letters.map((l, i) => "$" + l + " = " + qtext(values[i]).replace("-", "−") + "$"));
-      if (numeric.some((row) => row.some((entry) => entry === null))) {
+      if (numeric.some((row) => row.some((entry) => entry === null)) || definedWhere(system.matrix).some((c) => fails(c, values))) {
         classifyFeedback.dataset.state = "prompt";
         write(classifyFeedback, ["With " + named + ", an entry of the starting matrix has denominator 0, so the system is not defined there. Choose other values."]);
         return;

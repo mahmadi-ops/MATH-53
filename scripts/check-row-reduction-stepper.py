@@ -523,6 +523,8 @@ def check_parameters(page, base):
         return { parsed, letters: R.parametersOf(matrix), ref, refForm, pivotsAssume, after: R.matrixParam(after),
                  rref: R.isReducedRowEchelon(after), assumes: R.conditionsOf(scale).map((c) => c.text),
                  replaceAssumes: R.conditionsOf({ type: 'replacement', k: value('b/(a+c)'), source: 0, target: 1 }).map((c) => c.text),
+                 cancelled: R.conditionsOf({ type: 'scaling', row: 0, k: value('(a-2)/(2*(a-2))') }).map((c) => c.text),
+                 typedEntry: R.definedWhere(R.parseMatrix('1,(a-2)/(a-2):0,a').matrix).map((c) => c.text),
                  tooMany: R.parseMatrix('a,b:c,d').error, foreign: R.numberProblem(R.parseNumber('q', letters), 'q') };
     }''')
     assert result['parsed'] == ['(a+2)/2', '-a^2+2ab-b^2', 'a/(b-c)', '1', '0', '(a^2+b^2-c^2)/2'], result['parsed']
@@ -531,6 +533,8 @@ def check_parameters(page, base):
     assert result['pivotsAssume'] == ['a ≠ 2'] and result['assumes'] == ['a ≠ 2'], result
     assert result['after'] == '1,3,-2,1:0,1,-2,-c:0,0,1,(b-3c-2)/(a-2)' and not result['rref'], result['after']
     assert result['replaceAssumes'] == ['a + c ≠ 0'], result['replaceAssumes']
+    # A divisor that was typed keeps its restriction after it cancels: (a-2)/(2(a-2)) is 1/2 only for a ≠ 2.
+    assert result['cancelled'] == ['a ≠ 2'] and result['typedEntry'] == ['a ≠ 2'], result
     assert 'at most 3 parameters' in result['tooMany'] and 'no parameter q' in result['foreign'], result
     # On the page: classify for chosen values, checked against the starting system with those values.
     open_widget(page, base, '?mat=1,3,-2,1:0,1,-2,-c:0,0,a-2,b-3c-2')
