@@ -32,7 +32,7 @@
     <form id="custom-form" class="custom" novalidate hidden>
       <fieldset>
         <legend>Enter your own augmented matrix</legend>
-        <p id="custom-help" class="hint">Type integers or fractions such as −2/3. The last column holds the constants.</p>
+        <p id="custom-help" class="hint">Type integers or fractions such as −2/3. The last column holds the constants. For a system with parameters, type letters, up to three of them: 2a − 1, a^2 + b, 1/(h − 2).</p>
         <div class="size">
           <label for="custom-rows">Rows</label>
           <select id="custom-rows">
@@ -86,8 +86,12 @@
     <form id="classify" class="classify" novalidate hidden>
       <fieldset>
         <legend>Classify the system</legend>
+        <div id="parameter-values" class="parameter-values" hidden>
+          <p id="parameter-note" class="hint"></p>
+          <div id="parameter-inputs" class="values"></div>
+        </div>
         <div class="question">
-          <label for="answer">By the Existence and Uniqueness theorem, the system has</label>
+          <label for="answer" id="answer-label">By the Existence and Uniqueness theorem, the system has</label>
           <span class="pair">
             <select id="answer" name="answer">
               <option value="">choose…</option>
@@ -130,7 +134,7 @@
           <span class="pair"><label for="replace-target">to row<span class="visually-hidden"> (the row that changes)</span></label>
             <select id="replace-target" data-rows="1"></select></span>
         </div>
-        <p id="number-help" class="hint" hidden>For <span class="math">k</span>, type an integer or a fraction such as −2/3.</p>
+        <p id="number-help" class="hint" hidden>For <span class="math">k</span>, type an integer or a fraction such as −2/3, or an expression in your parameters such as 1/(a − 2).</p>
         <p id="operation-error" class="error" hidden></p>
         <div class="apply">
           <span id="preview" class="preview"></span>

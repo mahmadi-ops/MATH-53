@@ -504,6 +504,51 @@ def check_arithmetic(page, base):
     return len(cases)
 
 
+def check_parameters(page, base):
+    """Systems with up to three parameters: exact algebra, assumptions, and classifying for chosen values."""
+    # The algebra: entries in lowest terms, steps that divide by an expression record what they assume.
+    result = page.evaluate('''() => {
+        const R = window.RowReductionStepper;
+        const letters = ['a', 'b', 'c'], value = (text) => R.parseNumber(text, letters).value;
+        const texts = ['(a^2-4)/(2a-4)', '(a-b)^3/(b-a)', '(ab+ac)/(b^2-c^2)', '(hk-6)/(k-2)*(k-2)/(hk-6)', '2a-a-a', '(a^2+b^2-c^2)/2'];
+        const parsed = texts.map((t) => R.numberText(R.parseNumber(t, ['a', 'b', 'c', 'h', 'k'].filter((l) => t.includes(l))).value));
+        const matrix = R.parseMatrix('2,3,a,b:0,-1,2,c:1,3,-2,1').matrix;
+        const ops = [{ type: 'interchange', first: 0, second: 2 }, { type: 'replacement', k: value('-2'), source: 0, target: 2 },
+          { type: 'scaling', row: 1, k: value('-1') }, { type: 'replacement', k: value('3'), source: 1, target: 2 }];
+        let m = matrix;
+        ops.forEach((o) => { m = R.applyOperation(m, o); });
+        const ref = R.matrixParam(m), refForm = R.isRowEchelon(m), pivotsAssume = R.pivotConditions(m).map((c) => c.text);
+        const scale = { type: 'scaling', row: 2, k: value('1/(a-2)') };
+        const after = R.applyOperation(m, scale);
+        return { parsed, letters: R.parametersOf(matrix), ref, refForm, pivotsAssume, after: R.matrixParam(after),
+                 rref: R.isReducedRowEchelon(after), assumes: R.conditionsOf(scale).map((c) => c.text),
+                 replaceAssumes: R.conditionsOf({ type: 'replacement', k: value('b/(a+c)'), source: 0, target: 1 }).map((c) => c.text),
+                 tooMany: R.parseMatrix('a,b:c,d').error, foreign: R.numberProblem(R.parseNumber('q', letters), 'q') };
+    }''')
+    assert result['parsed'] == ['(a+2)/2', '-a^2+2ab-b^2', 'a/(b-c)', '1', '0', '(a^2+b^2-c^2)/2'], result['parsed']
+    assert result['letters'] == ['a', 'b', 'c']
+    assert result['ref'] == '1,3,-2,1:0,1,-2,-c:0,0,a-2,b-3c-2' and result['refForm'], result['ref']
+    assert result['pivotsAssume'] == ['a ≠ 2'] and result['assumes'] == ['a ≠ 2'], result
+    assert result['after'] == '1,3,-2,1:0,1,-2,-c:0,0,1,(b-3c-2)/(a-2)' and not result['rref'], result['after']
+    assert result['replaceAssumes'] == ['a + c ≠ 0'], result['replaceAssumes']
+    assert 'at most 3 parameters' in result['tooMany'] and 'no parameter q' in result['foreign'], result
+    # On the page: classify for chosen values, checked against the starting system with those values.
+    open_widget(page, base, '?mat=1,3,-2,1:0,1,-2,-c:0,0,a-2,b-3c-2')
+    assert page.locator('#parameter-values').is_visible() and page.locator('#value-a').is_visible()
+    assert 'a ≠ 2' in page.locator('#parameter-note').text_content()
+    for values, answer in (((2, 8, 2), 'infinite'), ((2, 0, 0), 'none'), ((5, 0, 0), 'unique')):
+        for letter, number in zip('abc', values):
+            page.locator(f'#value-{letter}').fill(str(number))
+        page.locator('#answer').select_option(answer)
+        page.locator('#classify button[type="submit"]').click()
+        feedback = page.locator('#classify-feedback').text_content()
+        assert feedback.startswith('Correct.'), (values, feedback)
+        assert ('assume' in feedback) == (values[0] == 2), feedback
+    page.locator('#value-a').fill('x')
+    page.locator('#classify button[type="submit"]').click()
+    assert 'Type a number for a' in page.locator('#classify-feedback').text_content()
+
+
 def check_form_detection(page, base):
     """Row-echelon and reduced row-echelon form, on every small matrix and on the page."""
     matrices = [[list(entries[:3]), list(entries[3:])] for entries in product((0, 1, 2), repeat=6)]
@@ -715,7 +760,7 @@ def check_own_matrix(page, base):
         assert read(page)['matrix'] == from_param(text) and page.locator('#edit-custom').is_visible()
     first = from_param(page.evaluate('window.RowReductionStepper.PRESETS[0].mat'))
     for text, reason in (('1,2:3', 'same number of entries'), ('1:2', '2 to 6 columns'), ('1,2,3,4,5,6,7', '2 to 6 columns'),
-                         ('1,2:1,2:1,2:1,2:1,2', 'at most 4 rows'), ('1,x', 'Row 1, entry 2'), ('1,0.5', 'write 1/2'), ('', 'Row 1, entry 1')):
+                         ('1,2:1,2:1,2:1,2:1,2', 'at most 4 rows'), ('1,x)', 'Row 1, entry 2'), ('1,0.5', 'write 1/2'), ('', 'Row 1, entry 1')):
         open_widget(page, base, '?mat=' + text)
         state = read(page)
         assert state['matrix'] == first and state['state'] == 'error', (text, state['status'])
@@ -1056,7 +1101,8 @@ def main():
                 if width == 1440:
                     cases = check_arithmetic(page, base)
                     forms = check_form_detection(page, base)
-                    done += f', {cases} random operations and {forms} echelon-form cases against Fraction arithmetic'
+                    check_parameters(page, base)
+                    done += f', {cases} random operations and {forms} echelon-form cases against Fraction arithmetic, parameters'
                 if width == 375:
                     check_narrow_layout(page, base)
                     done += ', 375 px layout'
