@@ -749,13 +749,13 @@ def check_keyboard(page, base, example):
                 && parseFloat(getComputedStyle(shown).outlineWidth) >= 2;
         }''')
 
-    # Tab order follows the page: system, undo and reset, the operation, its fields, Apply.
+    # Tab order follows the page: system, undo and reset, the whole process, the operation, its fields, Apply.
     order = []
-    for _ in range(7):
+    for _ in range(8):
         page.keyboard.press('Tab')
         order.append(focused())
         assert outlined(), order
-    assert order == ['system', 'undo', 'reset', 'operation:interchange', 'swap-first', 'swap-second', 'BUTTON:Apply'], order
+    assert order == ['system', 'undo', 'reset', 'show-process', 'operation:interchange', 'swap-first', 'swap-second', 'BUTTON:Apply'], order
 
     def press_operation(operation):
         tab_to('operation:' + page.evaluate('document.querySelector(\'input[name="operation"]:checked\').value'), back=True)

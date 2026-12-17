@@ -219,9 +219,42 @@
   .row-stepper .apply { flex-wrap: wrap; justify-content: flex-end; }
   .row-stepper .preview { flex: 1 1 100%; }
 }
+/* The whole process: every matrix, with each operation over an arrow. */
+.row-stepper .process { margin-top: 12px; padding: 10px 12px 12px; border: 1px solid var(--olive); border-radius: 8px; background: white; }
+.row-stepper .process-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 10px; }
+.row-stepper .process-head h2:focus { outline: none; }
+.row-stepper .process-list {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 14px 6px; margin: 10px 0 0; padding: 0; list-style: none;
+}
+.row-stepper .process-open { display: flex; justify-content: flex-end; margin-top: 8px; }
+.row-stepper .process-step { display: flex; align-items: flex-start; gap: 6px; break-inside: avoid; }
+.row-stepper .process-matrix { display: flex; flex-direction: column; align-items: center; gap: 3px; break-inside: avoid; }
+.row-stepper .process-label { color: var(--quiet); font-size: .82rem; }
+.row-stepper .process-op {
+  display: flex; flex-direction: column; align-items: center; padding-top: 1.1em; font-size: .9rem; white-space: nowrap; break-inside: avoid;
+}
+.row-stepper .process-arrow { font-size: 1.4rem; line-height: 1; color: var(--olive); }
+.row-stepper .matrix-frame.small { --name-width: 0px; }
+.row-stepper .small .augmented { font-size: .95rem; }
+.row-stepper .small .augmented td { height: 1.8em; min-width: 1.8em; padding: 1px 4px; }
+.row-stepper .small .augmented td:first-of-type { padding-left: 10px; }
+.row-stepper .small .augmented td:last-child { padding-right: 10px; }
+.row-stepper .small .augmented td.constant { padding-left: 7px; }
+
+/* The pop-up of the notes offers only "Enter your own"; its title is on the pop-up's bar. */
+.custom-only .row-stepper .intro h1 { display: none; }
+
 @media print {
   .row-stepper .chooser,
   .row-stepper .custom,
   .row-stepper .operation,
-  .row-stepper .actions { display: none; }
+  .row-stepper .actions,
+  .row-stepper .process-open { display: none; }
+  /* Print, in the whole process: only the process. */
+  .row-stepper.printing-process main > *:not(#stepper),
+  .row-stepper.printing-process #stepper > *:not(#process),
+  .row-stepper.printing-process .process .hint,
+  .row-stepper.printing-process .process-open { display: none !important; }
+  .row-stepper.printing-process .process { margin: 0; border: 0; padding: 0; }
+  .row-stepper.printing-process main { max-width: none; }
 }

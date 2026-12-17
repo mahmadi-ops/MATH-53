@@ -268,6 +268,7 @@
     const count = $("step-count"), note = $("form-note");
     const historyList = $("history-list"), historyEmpty = $("history-empty");
     const undoButton = $("undo"), resetButton = $("reset");
+    const processButton = $("show-process"), processSection = $("process"), processList = $("process-list");
     const systemSelect = $("system"), editCustom = $("edit-custom");
     const customForm = $("custom-form"), customRows = $("custom-rows"), customColumns = $("custom-cols");
     const customGrid = $("custom-grid"), customErrors = $("custom-errors");
@@ -397,7 +398,58 @@
       }));
       historyEmpty.hidden = steps.length > 0;
       undoButton.setAttribute("aria-disabled", String(steps.length === 0));
+      processButton.setAttribute("aria-disabled", String(steps.length === 0));
+      processButton.classList.toggle("primary", steps.length > 0 && formOf(current().matrix) === "rref");
+      if (!steps.length) processSection.hidden = true;
+      drawProcess();
       resetButton.setAttribute("aria-disabled", String(steps.length === 0));
+    }
+
+    /* ----- the whole process: the starting matrix, each operation, each matrix it gives ----- */
+    function smallMatrix(matrix, marked) {
+      const width = matrix[0].length;
+      const frame = element("div", "matrix-frame small");
+      const grid = element("table", "augmented");
+      grid.append(element("caption", "visually-hidden",
+        "Augmented matrix with " + plural(matrix.length, "row") + " and " + plural(width, "column") + "."));
+      const body = element("tbody");
+      matrix.forEach((row, i) => {
+        const line = element("tr");
+        row.forEach((entry, c) => {
+          const cell = element("td", c === width - 1 ? "constant" : "");
+          cell.dataset.value = numberText(entry);
+          cell.append(numberNode(entry));
+          if (marked.some((position) => position.row === i && position.column === c)) cell.classList.add("pivot");
+          line.append(cell);
+        });
+        body.append(line);
+      });
+      grid.append(body);
+      frame.append(grid);
+      return frame;
+    }
+    function drawProcess() {
+      if (processSection.hidden) return;
+      const last = current().matrix, form = formOf(last);
+      const items = [];
+      const start = element("li", "process-matrix");
+      start.append(element("span", "process-label", "Start"), smallMatrix(system.matrix, []));
+      items.push(start);
+      steps.forEach((step, index) => {
+        // An operation stays on the same line as the matrix it gives.
+        const item = element("li", "process-step");
+        const arrow = element("span", "process-op");
+        item.dataset.operation = operationText(step.operation);
+        arrow.append(element("span", "visually-hidden", "Step " + (index + 1) + ": "), operationNode(step.operation),
+          element("span", "process-arrow", "⟶"));
+        const box = element("span", "process-matrix");
+        const final = index === steps.length - 1;
+        const label = final ? (form === "rref" ? "RREF" : form === "ref" ? "REF" : "Now") : "Step " + (index + 1);
+        box.append(element("span", "process-label", label), smallMatrix(step.matrix, final && form !== "none" ? pivots(step.matrix) : []));
+        item.append(arrow, box);
+        items.push(item);
+      });
+      processList.replaceChildren(...items);
     }
 
     function syncRowSelects(rows) {
@@ -476,7 +528,8 @@
           (columns.length === 1 ? "column " : "columns ") + list(columns) + ", where you had made " +
           (columns.length === 1 ? "a zero" : "zeros") + ". That is allowed: you can undo the step or carry on.");
       }
-      if (reached) parts.push(" The matrix is now in " + FORM_NAME[now] + ". The pivots are marked.");
+      if (reached) parts.push(" The matrix is now in " + FORM_NAME[now] + ". The pivots are marked." +
+        (now === "rref" ? " Choose Show the whole process to see, or print, every step." : ""));
       else if (was === "rref" && now === "ref") parts.push(" The matrix is still in row-echelon form, but it is no longer reduced.");
       else if (was !== "none" && now === "none") parts.push(" The matrix is no longer in row-echelon form.");
       if (now !== "none" && was === "none") parts.push(" Classify the system below.");
@@ -581,6 +634,23 @@
       render();
       say("info", ["Back to the starting matrix. The history is empty." + formSentence(formOf(system.matrix))]);
     });
+
+    processButton.addEventListener("click", () => {
+      if (!steps.length) { say("info", ["Apply a row operation first; the whole process then lists every step."]); return; }
+      processSection.hidden = false;
+      drawProcess();
+      processSection.scrollIntoView({ block: "start", behavior: "smooth" });
+      $("process-heading").focus();
+    });
+    $("hide-process").addEventListener("click", () => {
+      processSection.hidden = true;
+      processButton.focus();
+    });
+    $("print-process").addEventListener("click", () => {
+      document.body.classList.add("printing-process");
+      root.print();
+    });
+    root.addEventListener("afterprint", () => document.body.classList.remove("printing-process"));
 
     /* ----- classifying the system ----- */
     function reason(result, matrix) {
@@ -724,7 +794,35 @@
     document.documentElement.classList.add("js-ready");
     stepper.hidden = false;
     fillGrid();
-    const given = new URLSearchParams(root.location.search).get("mat");
+    const params = new URLSearchParams(root.location.search);
+    // ?mode=custom is the pop-up of the notes (custom.js): only "Enter your own".
+    if (params.get("mode") === "custom") {
+      document.documentElement.classList.add("custom-only");
+      systemSelect.value = "custom";
+      systemSelect.hidden = true;
+      document.querySelector('label[for="system"]').hidden = true;
+      const later = [document.querySelector(".board"), operationForm];
+      later.forEach((part) => { part.hidden = true; });
+      customForm.addEventListener("submit", () => {
+        if (customForm.hidden) later.forEach((part) => { part.hidden = false; });
+      });
+      showCustomForm(null);
+      // In the pop-up, Esc, or R away from a text box, closes it.
+      if (root.parent && root.parent !== root) {
+        document.addEventListener("keydown", (event) => {
+          if (event.ctrlKey || event.metaKey || event.altKey || event.defaultPrevented) return;
+          const typing = event.target.closest && event.target.closest("input, textarea, select, [contenteditable]");
+          if (event.key === "Escape" || (!typing && (event.key === "r" || event.key === "R"))) {
+            event.preventDefault();
+            root.parent.postMessage({ type: "math53-row-reduction-close" }, root.location.origin);
+          }
+        });
+      }
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(measure);
+      root.addEventListener("resize", measure);
+      return;
+    }
+    const given = params.get("mat");
     const parsed = given === null ? null : parseMatrix(given);
     if (parsed && parsed.matrix) {
       systemSelect.value = "custom";

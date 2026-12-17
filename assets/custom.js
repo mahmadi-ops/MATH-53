@@ -552,3 +552,130 @@
         start();
     }
 })();
+
+/* Row reduction pop-up: press R on any page of the notes.
+
+   Opens external/demos/row-reduction-stepper.html?mode=custom, the stepper of
+   Section 1.4 with only "Enter your own", in a panel that can be dragged by
+   its bar. R (away from a text box) or Esc closes it again; the panel is only
+   hidden, so the matrix and its steps stay until the page changes. A one-time
+   hint tells students on computers about the key. */
+(function () {
+    if (window.top !== window.self) return;   // not inside the book's own iframes
+    var SRC = "external/demos/row-reduction-stepper.html?mode=custom";
+    var panel = null, frame = null, returnTo = null;
+
+    function typing(target) {
+        return !!(target && target.closest &&
+            target.closest("input, textarea, select, [contenteditable=''], [contenteditable='true']"));
+    }
+
+    function build() {
+        panel = document.createElement("div");
+        panel.id = "m53-rr-panel";
+        panel.setAttribute("role", "dialog");
+        panel.setAttribute("aria-label", "Row reduction, one step at a time");
+        panel.innerHTML =
+            '<div id="m53-rr-bar">' +
+            '<span>Row reduction, one step at a time</span>' +
+            '<button type="button" id="m53-rr-close" aria-label="Close (R or Esc)" title="Close (R or Esc)">&#215;</button>' +
+            "</div>";
+        frame = document.createElement("iframe");
+        frame.id = "m53-rr-frame";
+        frame.title = "Row reduction, one step at a time";
+        frame.src = SRC;
+        frame.addEventListener("load", focusFrame);
+        panel.appendChild(frame);
+        document.body.appendChild(panel);
+        panel.querySelector("#m53-rr-close").addEventListener("click", close);
+        drag(panel.querySelector("#m53-rr-bar"));
+    }
+
+    function focusFrame() {
+        try {
+            var first = frame.contentDocument.querySelector("#custom-form:not([hidden]) input, #operation input");
+            if (first) first.focus(); else frame.focus();
+        } catch (e) { frame.focus(); }
+    }
+
+    function open() {
+        returnTo = document.activeElement;
+        var tip = document.getElementById("m53-rr-hint");
+        if (tip) tip.remove();
+        if (!panel) build(); else focusFrame();
+        panel.classList.add("m53-open");
+    }
+    function close() {
+        if (!panel || !panel.classList.contains("m53-open")) return;
+        panel.classList.remove("m53-open");
+        // Take the keyboard back from the hidden stepper, so that R opens it again.
+        if (document.activeElement === frame) frame.blur();
+        window.focus();
+        if (returnTo && returnTo !== document.body && returnTo.focus && document.contains(returnTo)) returnTo.focus();
+    }
+    function isOpen() { return !!panel && panel.classList.contains("m53-open"); }
+
+    // Drag the panel by its bar, kept inside the window.
+    function drag(bar) {
+        bar.addEventListener("pointerdown", function (event) {
+            if (event.button !== 0 || event.target.closest("button")) return;
+            var box = panel.getBoundingClientRect();
+            var dx = event.clientX - box.left, dy = event.clientY - box.top;
+            bar.setPointerCapture(event.pointerId);
+            panel.classList.add("m53-dragging");
+            function move(e) {
+                var left = Math.min(Math.max(0, e.clientX - dx), window.innerWidth - box.width);
+                var top = Math.min(Math.max(0, e.clientY - dy), window.innerHeight - 40);
+                panel.style.left = left + "px";
+                panel.style.top = top + "px";
+                panel.style.right = "auto";
+            }
+            function up() {
+                panel.classList.remove("m53-dragging");
+                bar.removeEventListener("pointermove", move);
+                bar.removeEventListener("pointerup", up);
+                bar.removeEventListener("pointercancel", up);
+            }
+            bar.addEventListener("pointermove", move);
+            bar.addEventListener("pointerup", up);
+            bar.addEventListener("pointercancel", up);
+        });
+    }
+
+    document.addEventListener("keydown", function (event) {
+        if (event.ctrlKey || event.metaKey || event.altKey || event.defaultPrevented || event.repeat) return;
+        if (event.key === "Escape" && isOpen()) { close(); return; }
+        if ((event.key === "r" || event.key === "R") && !typing(event.target)) {
+            // A dialog of the book (search, for instance) keeps its keys.
+            if (document.querySelector("dialog[open]")) return;
+            event.preventDefault();
+            if (isOpen()) close(); else open();
+        }
+    });
+    // The stepper asks to close when R or Esc is pressed inside it.
+    window.addEventListener("message", function (event) {
+        if (event.origin === window.location.origin && event.data &&
+            event.data.type === "math53-row-reduction-close") close();
+    });
+
+    // One-time hint, only where there is a keyboard and a pointer.
+    function hint() {
+        try {
+            if (localStorage.getItem("math53-rr-hint-seen")) return;
+            if (!window.matchMedia || !window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+            localStorage.setItem("math53-rr-hint-seen", "1");
+        } catch (e) { return; }
+        var tip = document.createElement("div");
+        tip.id = "m53-rr-hint";
+        tip.setAttribute("role", "status");
+        tip.innerHTML = "Tip: press <kbd>R</kbd> on any page to row reduce a matrix of your own.";
+        document.body.appendChild(tip);
+        setTimeout(function () { tip.classList.add("m53-show"); }, 1200);
+        setTimeout(function () {
+            tip.classList.remove("m53-show");
+            setTimeout(function () { tip.remove(); }, 600);
+        }, 9000);
+    }
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", hint);
+    else hint();
+})();
