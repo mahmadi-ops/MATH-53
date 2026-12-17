@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<chapter xml:id="ch-problems" xmlns:xi="http://www.w3.org/2001/XInclude">
+<chapter xml:id="ch-problems" component="ch-problems" xmlns:xi="http://www.w3.org/2001/XInclude">
   <title>Problems</title>
 
   <introduction>
@@ -175,556 +175,9 @@
           </p>
         </solution>
       </exercise>
-      <exercise xml:id="star-system-vocabulary">
-        <title>★ The Parts of a System</title>
-        <statement>
-          <p>
-            For the system
-            <md>
-              <mrow>
-                x_1 + x_2 - 3x_3 \amp = 2
-              </mrow>
-              <mrow>
-                2x_1 - x_2 + x_3 \amp = 1
-              </mrow>
-            </md>
-            name the variables, the coefficients, and the constant terms.
-          </p>
-        </statement>
-        <solution>
-          <p>
-            The <term>variables</term> are <m>x_1</m>, <m>x_2</m>, <m>x_3</m>.
-          </p>
-          <p>
-            The <term>coefficients</term> are the numbers multiplying the variables:
-            <m>1, 1, -3</m> in the first equation and <m>2, -1, 1</m> in the second.
-          </p>
-          <p>
-            The <term>constant terms</term> are the numbers on the right-hand sides:
-            <m>2</m> and <m>1</m>.
-          </p>
-        </solution>
-      </exercise>
-      <exercise xml:id="star-checking-solutions">
-        <title>★ Checking Candidate Solutions</title>
-        <statement>
-          <p>
-            For the system of
-            <xref ref="star-system-vocabulary" text="type-global" />, decide which of the
-            following are solutions:
-            <md>
-              <mrow>
-                \text{(a) } \amp x_1 = 1, \; x_2 = 1, \; x_3 = 0,
-              </mrow>
-              <mrow>
-                \text{(b) } \amp x_1 = 3, \; x_2 = 8, \; x_3 = 3,
-              </mrow>
-              <mrow>
-                \text{(c) } \amp x_1 = 2, \; x_2 = 0, \; x_3 = 0.
-              </mrow>
-            </md>
-          </p>
-        </statement>
-        <solution>
-          <p>
-            <term>(a) is a solution.</term> Substituting,
-            <md>
-              <mrow>
-                1 + 1 - 3(0) \amp = 2, \checkmark
-              </mrow>
-              <mrow>
-                2(1) - 1 + 0 \amp = 1. \checkmark
-              </mrow>
-            </md>
-          </p>
-          <p>
-            <term>(b) is also a solution.</term> Substituting,
-            <md>
-              <mrow>
-                3 + 8 - 3(3) \amp = 11 - 9 = 2, \checkmark
-              </mrow>
-              <mrow>
-                2(3) - 8 + 3 \amp = 6 - 8 + 3 = 1. \checkmark
-              </mrow>
-            </md>
-          </p>
-          <p>
-            <term>(c) is not a solution.</term> It satisfies the first equation, since
-            <m>2 + 0 - 0 = 2</m>, but the second gives <m>2(2) - 0 + 0 = 4 \neq 1</m>. A
-            solution must satisfy <em>every</em> equation of the system, so passing one test
-            is not enough.
-          </p>
-        </solution>
-      </exercise>
-      <exercise xml:id="star-inconsistent">
-        <title>★ An Inconsistent System</title>
-        <statement>
-          <p>
-            Explain why the system
-            <md>
-              <mrow>
-                x + 2y - z \amp = 5
-              </mrow>
-              <mrow>
-                3x + 6y - 3z \amp = 4
-              </mrow>
-            </md>
-            has no solutions.
-          </p>
-        </statement>
-        <solution>
-          <p>
-            The left-hand side of the second equation is exactly <m>3</m> times the
-            left-hand side of the first:
-            <m>3x + 6y - 3z = 3(x + 2y - z)</m>. So for any values of <m>x, y, z</m>
-            whatsoever, the second left-hand side is three times the first.
-          </p>
-          <p>
-            If the first equation holds, then <m>x + 2y - z = 5</m> and therefore
-            <m>3x + 6y - 3z = 15</m>. But the second equation demands that this same number
-            be <m>4</m>, and <m>15 \neq 4</m>. No assignment can satisfy both, so the system
-            is inconsistent.
-          </p>
-          <p>
-            Had the second constant been <m>15</m> instead, the second equation would have
-            carried no new information at all and the system would have had infinitely many
-            solutions.
-          </p>
-        </solution>
-      </exercise>
-      <exercise xml:id="star-two-lines">
-        <title>★ Two Equations in Two Variables</title>
-        <statement>
-          <p>
-            Solve
-            <md>
-              <mrow>
-                2x + y \amp = 5
-              </mrow>
-              <mrow>
-                x - y \amp = 1
-              </mrow>
-            </md>
-            and describe the answer geometrically.
-          </p>
-        </statement>
-        <solution>
-          <p>
-            Adding the two equations eliminates <m>y</m>:
-            <md>
-              3x = 6, \qquad \text{so} \qquad x = 2.
-            </md>
-            Substituting into the second equation, <m>2 - y = 1</m>, so <m>y = 1</m>.
-          </p>
-          <p>
-            The unique solution is <m>(x,y) = (2,1)</m>. Each equation describes a line in
-            the plane, and the solution is the single point where those two lines cross
-            <mdash /> the middle picture of
-            <xref ref="fig-three-possibilities" text="type-global" />.
-          </p>
-        </solution>
-      </exercise>
-      <exercise xml:id="star-coincident-lines">
-        <title>★ A System with Infinitely Many Solutions</title>
-        <statement>
-          <p>
-            Describe all solutions of
-            <md>
-              <mrow>
-                3x - 6y \amp = 9
-              </mrow>
-              <mrow>
-                x - 2y \amp = 3
-              </mrow>
-            </md>
-          </p>
-        </statement>
-        <solution>
-          <p>
-            The first equation is exactly <m>3</m> times the second <mdash /> both sides
-            <mdash /> so the two equations carry the same information and describe the
-            <em>same</em> line, <m>x = 3 + 2y</m>.
-          </p>
-          <p>
-            Every point of that line is a solution. Writing <m>y = s</m>,
-            <md>
-              x = 3 + 2s, \qquad y = s, \qquad s \in \R.
-            </md>
-            There are infinitely many solutions, the third picture of
-            <xref ref="fig-three-possibilities" text="type-global" />.
-          </p>
-        </solution>
-      </exercise>
-      <exercise xml:id="star-parametric-solution">
-        <title>★ Describing Infinitely Many Solutions</title>
-        <statement>
-          <p>
-            Verify that
-            <md>
-              x_1 = 1 + 2t, \quad x_2 = 1 + 7t, \quad x_3 = 3t, \qquad t \in \R
-            </md>
-            is the solution set, in parametric form, of the system of
-            <xref ref="star-system-vocabulary" text="type-global" />. Which values of
-            <m>t</m> give the two solutions found in
-            <xref ref="star-checking-solutions" text="type-global" />?
-          </p>
-        </statement>
-        <solution>
-          <p>
-            Substitute into each equation. For the first,
-            <md>
-              (1 + 2t) + (1 + 7t) - 3(3t) = 2 + 9t - 9t = 2, \checkmark
-            </md>
-            and for the second,
-            <md>
-              2(1 + 2t) - (1 + 7t) + 3t = 2 + 4t - 1 - 7t + 3t = 1. \checkmark
-            </md>
-            Both hold for every <m>t</m>, so every such triple is a solution.
-          </p>
-          <p>
-            The number <m>t</m> is a <term>parameter</term>, and the displayed description is
-            the <term>solution set</term> in <term>parametric form</term>.
-          </p>
-          <p>
-            Taking <m>t = 0</m> gives <m>(1,1,0)</m> and <m>t = 1</m> gives <m>(3,8,3)</m>,
-            which are exactly the two solutions checked earlier.
-          </p>
-        </solution>
-      </exercise>
       </exercisegroup>
 
-      <exercisegroup>
-        <introduction>
-          <p>
-            Problems for <xref ref="sec-elementary-operations" text="title" />
-            (<xref ref="sec-elementary-operations" text="type-global" />).
-          </p>
-        </introduction>
 
-      <exercise xml:id="star-equivalent-systems">
-        <title>★ Two Equivalent Systems</title>
-        <statement>
-          <p>
-            Show that the systems
-            <md>
-              \begin{array}{rcl} x + 2y \amp = \amp 4 \\ 3x - y \amp = \amp 5 \end{array}
-              \qquad \text{and} \qquad
-              \begin{array}{rcl} x \amp = \amp 2 \\ y \amp = \amp 1 \end{array}
-            </md>
-            are equivalent.
-          </p>
-        </statement>
-        <solution>
-          <p>
-            The second system has the single solution <m>x = 2</m>, <m>y = 1</m>, so we must
-            check that the first has that solution and no other.
-          </p>
-          <p>
-            <term>It is a solution:</term> <m>2 + 2(1) = 4</m> <m>\checkmark</m> and
-            <m>3(2) - 1 = 5</m> <m>\checkmark</m>.
-          </p>
-          <p>
-            <term>It is the only one:</term> from the first equation <m>x = 4 - 2y</m>, and
-            substituting into the second,
-            <md>
-              3(4 - 2y) - y = 5, \qquad 12 - 7y = 5, \qquad y = 1,
-            </md>
-            which then forces <m>x = 2</m>. So the two systems have exactly the same
-            solutions and are <term>equivalent</term> in the sense of
-            <xref ref="def-equivalent-systems" text="type-global" />.
-          </p>
-          <p>
-            The second system is the one we would rather be handed: the solution can simply
-            be read off. Turning the first into the second is what elementary operations are
-            for.
-          </p>
-        </solution>
-      </exercise>
-      <exercise xml:id="star-elementary-operations">
-        <title>★ The Three Operations in Action</title>
-        <statement>
-          <p>
-            Apply each of the three elementary operations to the system
-            <md>
-              <mrow>
-                2x_1 + x_2 - 3x_3 \amp = 4
-              </mrow>
-              <mrow>
-                x_1 - x_2 + 2x_3 \amp = -1
-              </mrow>
-              <mrow>
-                -x_1 \phantom{{}- x_2} + 4x_3 \amp = 5
-              </mrow>
-            </md>
-          </p>
-        </statement>
-        <solution>
-          <p>
-            <term>Interchange the first two equations.</term>
-            <md>
-              <mrow>
-                x_1 - x_2 + 2x_3 \amp = -1
-              </mrow>
-              <mrow>
-                2x_1 + x_2 - 3x_3 \amp = 4
-              </mrow>
-              <mrow>
-                -x_1 \phantom{{}- x_2} + 4x_3 \amp = 5
-              </mrow>
-            </md>
-          </p>
-          <p>
-            <term>Multiply the second equation by <m>-3</m>.</term>
-            <md>
-              <mrow>
-                2x_1 + x_2 - 3x_3 \amp = 4
-              </mrow>
-              <mrow>
-                -3x_1 + 3x_2 - 6x_3 \amp = 3
-              </mrow>
-              <mrow>
-                -x_1 \phantom{{}- x_2} + 4x_3 \amp = 5
-              </mrow>
-            </md>
-          </p>
-          <p>
-            <term>Add <m>-2</m> times the second equation to the first.</term>
-            <md>
-              <mrow>
-                \phantom{2x_1 +{}} 3x_2 - 7x_3 \amp = 6
-              </mrow>
-              <mrow>
-                x_1 - x_2 + 2x_3 \amp = -1
-              </mrow>
-              <mrow>
-                -x_1 \phantom{{}- x_2} + 4x_3 \amp = 5
-              </mrow>
-            </md>
-            The first equation became
-            <m>(2x_1 + x_2 - 3x_3) - 2(x_1 - x_2 + 2x_3) = 4 - 2(-1)</m>, that is
-            <m>0x_1 + 3x_2 - 7x_3 = 6</m>: the variable <m>x_1</m> has been eliminated.
-          </p>
-          <p>
-            As in
-            <xref ref="eg-elementary-operations" text="type-global" />, each display comes
-            from the <em>original</em> system by one operation; they are not applied in
-            sequence.
-          </p>
-        </solution>
-      </exercise>
-      </exercisegroup>
-
-      <exercisegroup>
-        <introduction>
-          <p>
-            Problems for <xref ref="sec-augmented-matrix" text="title" />
-            (<xref ref="sec-augmented-matrix" text="type-global" />).
-          </p>
-        </introduction>
-
-      <exercise xml:id="star-augmented-matrix">
-        <title>★ Forming the Augmented Matrix</title>
-        <statement>
-          <p>
-            Write down the augmented matrix, the coefficient matrix, and the constant matrix
-            of the system of
-            <xref ref="star-elementary-operations" text="type-global" />.
-          </p>
-        </statement>
-        <solution>
-          <p>
-            Line the variables up in the order <m>x_1, x_2, x_3</m> and record the numbers,
-            using a <m>0</m> wherever a variable is absent. The
-            <term>augmented matrix</term> is
-            <md>
-              \left[ \begin{array}{ccc|c}
-                2 \amp 1 \amp -3 \amp 4 \\
-                1 \amp -1 \amp 2 \amp -1 \\
-                -1 \amp 0 \amp 4 \amp 5
-              \end{array} \right].
-            </md>
-          </p>
-          <p>
-            The <term>coefficient matrix</term> and the <term>constant matrix</term> are
-            <md>
-              \begin{bmatrix} 2 \amp 1 \amp -3 \\ 1 \amp -1 \amp 2 \\ -1 \amp 0 \amp 4 \end{bmatrix},
-              \qquad
-              \begin{bmatrix} 4 \\ -1 \\ 5 \end{bmatrix}.
-            </md>
-            The <m>0</m> in the last row records that <m>x_2</m> does not appear in the
-            third equation <mdash /> it is easy to forget, and it matters.
-          </p>
-        </solution>
-      </exercise>
-      <exercise xml:id="star-row-operations">
-        <title>★ Row Operations on an Augmented Matrix</title>
-        <statement>
-          <p>
-            Carry out the three operations of
-            <xref ref="star-elementary-operations" text="type-global" /> on the augmented
-            matrix instead, using the notation <m>r_i</m> for row <m>i</m>.
-          </p>
-        </statement>
-        <solution>
-          <p>
-            <term>Interchange the first two rows,</term> <m>r_1 \leftrightarrow r_2</m>:
-            <md>
-              \left[ \begin{array}{ccc|c}
-                1 \amp -1 \amp 2 \amp -1 \\
-                2 \amp 1 \amp -3 \amp 4 \\
-                -1 \amp 0 \amp 4 \amp 5
-              \end{array} \right].
-            </md>
-          </p>
-          <p>
-            <term>Multiply the second row by <m>-3</m>,</term> <m>-3r_2</m>:
-            <md>
-              \left[ \begin{array}{ccc|c}
-                2 \amp 1 \amp -3 \amp 4 \\
-                -3 \amp 3 \amp -6 \amp 3 \\
-                -1 \amp 0 \amp 4 \amp 5
-              \end{array} \right].
-            </md>
-          </p>
-          <p>
-            <term>Add <m>-2</m> times the second row to the first,</term>
-            <m>-2r_2 + r_1</m>:
-            <md>
-              \left[ \begin{array}{ccc|c}
-                0 \amp 3 \amp -7 \amp 6 \\
-                1 \amp -1 \amp 2 \amp -1 \\
-                -1 \amp 0 \amp 4 \amp 5
-              \end{array} \right].
-            </md>
-          </p>
-          <p>
-            Nothing new has happened <mdash /> these are the same three systems as before,
-            with the variable names dropped.
-          </p>
-        </solution>
-      </exercise>
-      <exercise xml:id="star-row-echelon-shape">
-        <title>★ Recognizing a Row-Echelon Matrix</title>
-        <statement>
-          <p>
-            Which of these matrices are row-echelon matrices? For those that are not, say
-            which condition of
-            <xref ref="def-row-echelon" text="type-global" /> fails.
-            <md>
-              A = \begin{bmatrix} 2 \amp -1 \amp 3 \\ 0 \amp 5 \amp 1 \\ 0 \amp 0 \amp 0 \end{bmatrix},
-              \qquad
-              B = \begin{bmatrix} 1 \amp 4 \amp 0 \\ 0 \amp 0 \amp 0 \\ 0 \amp 0 \amp 7 \end{bmatrix},
-            </md>
-            <md>
-              C = \begin{bmatrix} 0 \amp 3 \amp 1 \amp 2 \\ 0 \amp 0 \amp 0 \amp 4 \\ 0 \amp 0 \amp 0 \amp 0 \end{bmatrix},
-              \qquad
-              D = \begin{bmatrix} 1 \amp 2 \amp 3 \\ 0 \amp 1 \amp 4 \\ 0 \amp 2 \amp 5 \end{bmatrix}.
-            </md>
-          </p>
-        </statement>
-        <solution>
-          <p>
-            <term><m>A</m> is a row-echelon matrix.</term> The zero row is at the bottom, and
-            the leading entries <m>2</m> and <m>5</m> sit in columns <m>1</m> and <m>2</m>,
-            each strictly to the right of the one above.
-          </p>
-          <p>
-            <term><m>B</m> is not.</term> Condition (1) fails: a row of zeros appears above a
-            nonzero row.
-          </p>
-          <p>
-            <term><m>C</m> is a row-echelon matrix.</term> Leading entries <m>3</m> and
-            <m>4</m> sit in columns <m>2</m> and <m>4</m>, and the zero row is last. A
-            column of zeros at the far left is entirely allowed.
-          </p>
-          <p>
-            <term><m>D</m> is not.</term> Condition (3) fails: the leading entries of rows
-            <m>2</m> and <m>3</m> are both in column <m>2</m>, so the third is not strictly
-            to the right of the second.
-          </p>
-          <p>
-            Note that in a row-echelon matrix the leading entries need not be <m>1</m>; that
-            is required only for the <em>reduced</em> form.
-          </p>
-        </solution>
-      </exercise>
-      <exercise xml:id="star-reduced-row-echelon-shape">
-        <title>★ Recognizing a Reduced Row-Echelon Matrix</title>
-        <statement>
-          <p>
-            Which of these are reduced row-echelon matrices? For those that are not, say
-            which condition of
-            <xref ref="def-reduced-row-echelon" text="type-global" /> fails.
-            <md>
-              A = \begin{bmatrix} 1 \amp 0 \amp 5 \\ 0 \amp 1 \amp -2 \\ 0 \amp 0 \amp 0 \end{bmatrix},
-              \qquad
-              B = \begin{bmatrix} 1 \amp 3 \amp 0 \\ 0 \amp 1 \amp 0 \\ 0 \amp 0 \amp 1 \end{bmatrix},
-            </md>
-            <md>
-              C = \begin{bmatrix} 1 \amp 0 \amp 4 \\ 0 \amp 2 \amp 1 \\ 0 \amp 0 \amp 0 \end{bmatrix},
-              \qquad
-              D = \begin{bmatrix} 0 \amp 1 \amp 0 \amp 7 \\ 0 \amp 0 \amp 1 \amp 3 \\ 0 \amp 0 \amp 0 \amp 0 \end{bmatrix}.
-            </md>
-          </p>
-        </statement>
-        <solution>
-          <p>
-            <term><m>A</m> is reduced row-echelon.</term> It is row-echelon, each leading
-            entry is <m>1</m>, and each leading <m>1</m> is alone in its column.
-          </p>
-          <p>
-            <term><m>B</m> is not.</term> It is row-echelon with leading <m>1</m>s, but
-            condition (3) fails: the leading <m>1</m> in position <m>(2,2)</m> has a
-            <m>3</m> above it in the same column.
-          </p>
-          <p>
-            <term><m>C</m> is not.</term> Condition (2) fails: the leading entry of row
-            <m>2</m> is <m>2</m>, not <m>1</m>.
-          </p>
-          <p>
-            <term><m>D</m> is reduced row-echelon.</term> The leading <m>1</m>s in columns
-            <m>2</m> and <m>3</m> are each alone in their column, and the zero row is last.
-            The all-zero first column and the nonzero last column are both fine <mdash />
-            only the pivot columns are constrained.
-          </p>
-        </solution>
-      </exercise>
-      <exercise xml:id="star-identifying-pivots">
-        <title>★ Identifying Pivots and Free Variables</title>
-        <statement>
-          <p>
-            The following is the augmented matrix of a system of linear equations:
-            <md>
-              \left[ \begin{array}{ccccc|c}
-                1 \amp 2 \amp 0 \amp -3 \amp 4 \amp 6 \\
-                0 \amp 0 \amp 1 \amp 5 \amp -2 \amp 1 \\
-                0 \amp 0 \amp 0 \amp 0 \amp 1 \amp -4 \\
-                0 \amp 0 \amp 0 \amp 0 \amp 0 \amp 0
-              \end{array} \right].
-            </md>
-            Identify the pivot columns, the basic variables, and the free variables.
-          </p>
-        </statement>
-        <solution>
-          <p>
-            The matrix is a row-echelon matrix, and its leading <m>1</m>s sit in positions
-            <m>(1,1)</m>, <m>(2,3)</m> and <m>(3,5)</m>. So the <term>pivot columns</term>
-            are columns <m>1</m>, <m>3</m> and <m>5</m>.
-          </p>
-          <p>
-            The <term>basic variables</term> are therefore <m>x_1</m>, <m>x_3</m> and
-            <m>x_5</m>, and the <term>free variables</term> are the remaining ones,
-            <m>x_2</m> and <m>x_4</m>.
-          </p>
-          <p>
-            The last column is the constant column, not a variable column, so it is never
-            counted here. Since no row has the form
-            <m>[\,0\ \cdots\ 0 \mid d\,]</m> with <m>d \neq 0</m>, the system is consistent,
-            and with two free variables its general solution has two parameters.
-          </p>
-        </solution>
-      </exercise>
-      </exercisegroup>
 
       <exercisegroup>
         <introduction>
@@ -1191,7 +644,7 @@
         </solution>
       </exercise>
       <exercise xml:id="lab-when-wide-system-fails">
-        <title>When Does a Wide System Fail?</title>
+        <title>A Wide System with Two Parameters</title>
         <statement>
           <p>
             Find all values of <m>a</m> and <m>b</m> for which the system
@@ -1246,7 +699,7 @@
         </solution>
       </exercise>
       <exercise xml:id="lab-counting-parameters">
-        <title>Counting Parameters</title>
+        <title>Classifying Four Systems</title>
         <statement>
           <p>
             For each system, say whether it is inconsistent, has a unique solution, or has
@@ -1309,7 +762,7 @@
         </solution>
       </exercise>
       <exercise xml:id="lab-general-solution-2x3">
-        <title>A General Solution in Parametric Form</title>
+        <title>Solving a System from Its Augmented Matrix</title>
         <statement>
           <p>
             Find the general solution of the system whose augmented matrix is
@@ -1344,44 +797,6 @@
               = \begin{bmatrix} -4s + 2 \\ 4s - 1 \\ s \end{bmatrix},
               \qquad s \in \R.
             </md>
-          </p>
-        </solution>
-      </exercise>
-      <exercise xml:id="lab-general-solution-check">
-        <title>Checking a Proposed General Solution</title>
-        <statement>
-          <p>
-            Which of the following is the general solution of the system
-            <m>x - y - z = 0</m>, <m>x + y + z = 4</m>?
-            <ol marker="(a)">
-              <li><p><m>x = 2</m>, <m>y = 0</m>, <m>z = 2</m></p></li>
-              <li><p><m>x = 2</m>, <m>y = 1</m>, <m>z = 1</m></p></li>
-              <li><p><m>x = 2</m>, <m>y = 2 - s</m>, <m>z = s</m></p></li>
-              <li><p><m>x = 2</m>, <m>y = 2 + s</m>, <m>z = s</m></p></li>
-            </ol>
-          </p>
-        </statement>
-        <solution>
-          <p>
-            <md>
-              \left[ \begin{array}{ccc|c} 1 \amp -1 \amp -1 \amp 0 \\ 1 \amp 1 \amp 1 \amp 4 \end{array} \right]
-              \xrightarrow{-r_1 + r_2}
-              \left[ \begin{array}{ccc|c} 1 \amp -1 \amp -1 \amp 0 \\ 0 \amp 2 \amp 2 \amp 4 \end{array} \right]
-            </md>
-            <md>
-              \xrightarrow{\frac{1}{2} r_2}
-              \left[ \begin{array}{ccc|c} 1 \amp -1 \amp -1 \amp 0 \\ 0 \amp 1 \amp 1 \amp 2 \end{array} \right]
-              \xrightarrow{r_2 + r_1}
-              \left[ \begin{array}{ccc|c} 1 \amp 0 \amp 0 \amp 2 \\ 0 \amp 1 \amp 1 \amp 2 \end{array} \right].
-            </md>
-            So <m>x = 2</m>, and with <m>z = s</m> free, <m>y = 2 - s</m>. The answer is
-            <term>(c)</term>.
-          </p>
-          <p>
-            Options (a) and (b) are individual solutions <mdash /> they are the cases
-            <m>s = 2</m> and <m>s = 1</m> <mdash /> but neither is the <em>general</em>
-            solution. Option (d) has the wrong sign and satisfies neither equation: for
-            instance <m>s = 1</m> gives <m>(2,3,1)</m>, and <m>2 - 3 - 1 = -2 \neq 0</m>.
           </p>
         </solution>
       </exercise>
@@ -1438,7 +853,7 @@
         </solution>
       </exercise>
       <exercise xml:id="star-unique-solution">
-        <title>★ A System with a Unique Solution</title>
+        <title>★ Solving a Three-by-Three System, I</title>
         <statement>
           <p>
             Solve
@@ -1529,7 +944,7 @@
         </solution>
       </exercise>
       <exercise xml:id="star-no-solution-rr">
-        <title>★ An Inconsistent System</title>
+        <title>★ Solving a Three-by-Three System, II</title>
         <statement>
           <p>
             Solve
@@ -1593,7 +1008,7 @@
         </solution>
       </exercise>
       <exercise xml:id="star-infinitely-many-rr">
-        <title>★ A System with Infinitely Many Solutions</title>
+        <title>★ Solving a Three-by-Three System, III</title>
         <statement>
           <p>
             Solve
@@ -1969,75 +1384,6 @@
           </p>
         </solution>
       </exercise>
-      <exercise xml:id="star-vector-addition">
-        <title>★ Adding Two Vectors</title>
-        <statement>
-          <p>
-            Let <m>\vec{u} = \begin{bmatrix} 2 \\ -1 \\ 4 \end{bmatrix}</m> and
-            <m>\vec{v} = \begin{bmatrix} -3 \\ 5 \\ 1 \end{bmatrix}</m>. Compute
-            <m>\vec{u} + \vec{v}</m> and <m>\vec{u} - \vec{v}</m>.
-          </p>
-        </statement>
-        <solution>
-          <p>
-            Addition in <m>\R^n</m> is entry by entry, by
-            <xref ref="def-vector-addition" text="type-global" />:
-            <md>
-              \vec{u} + \vec{v}
-              = \begin{bmatrix} 2 \\ -1 \\ 4 \end{bmatrix}
-                + \begin{bmatrix} -3 \\ 5 \\ 1 \end{bmatrix}
-              = \begin{bmatrix} -1 \\ 4 \\ 5 \end{bmatrix}.
-            </md>
-          </p>
-          <p>
-            Subtraction is addition of <m>-\vec{v}</m>:
-            <md>
-              \vec{u} - \vec{v}
-              = \begin{bmatrix} 2 \\ -1 \\ 4 \end{bmatrix}
-                - \begin{bmatrix} -3 \\ 5 \\ 1 \end{bmatrix}
-              = \begin{bmatrix} 5 \\ -6 \\ 3 \end{bmatrix}.
-            </md>
-          </p>
-          <p>
-            Adding the two answers returns <m>2\vec{u}</m>, since
-            <m>(\vec{u} + \vec{v}) + (\vec{u} - \vec{v}) = 2\vec{u}</m>, and indeed
-            <m>(-1,4,5) + (5,-6,3) = (4,-2,8)</m>. <m>\checkmark</m>
-          </p>
-        </solution>
-      </exercise>
-      <exercise xml:id="star-vector-scalar">
-        <title>★ Scaling a Vector</title>
-        <statement>
-          <p>
-            Let <m>\vec{u} = \begin{bmatrix} 3 \\ -2 \\ 0 \end{bmatrix}</m> and
-            <m>\vec{v} = \begin{bmatrix} 1 \\ 1 \\ -5 \end{bmatrix}</m>. Compute
-            <m>-4\vec{u}</m> and <m>3\vec{u} - 2\vec{v}</m>.
-          </p>
-        </statement>
-        <solution>
-          <p>
-            Scalar multiplication multiplies every entry, by
-            <xref ref="def-vector-scalar-multiplication" text="type-global" />:
-            <md>
-              -4\vec{u} = -4\begin{bmatrix} 3 \\ -2 \\ 0 \end{bmatrix}
-              = \begin{bmatrix} -12 \\ 8 \\ 0 \end{bmatrix}.
-            </md>
-          </p>
-          <p>
-            For the combination, scale each vector first and then add:
-            <md>
-              3\vec{u} - 2\vec{v}
-              = \begin{bmatrix} 9 \\ -6 \\ 0 \end{bmatrix}
-                - \begin{bmatrix} 2 \\ 2 \\ -10 \end{bmatrix}
-              = \begin{bmatrix} 7 \\ -8 \\ 10 \end{bmatrix}.
-            </md>
-          </p>
-          <p>
-            Note that <m>-4\vec{u}</m> points in the direction opposite to <m>\vec{u}</m>
-            and is four times as long: a negative scalar reverses the arrow.
-          </p>
-        </solution>
-      </exercise>
       </exercisegroup>
 
       <exercisegroup>
@@ -2263,7 +1609,7 @@
         </solution>
       </exercise>
       <exercise xml:id="lab-linear-combination">
-        <title>Writing One Vector in Terms of Others</title>
+        <title>Is <m>\vec{B}</m> a Combination of These Vectors?</title>
         <statement>
           <p>
             Consider
@@ -2466,43 +1812,6 @@
           </p>
         </solution>
       </exercise>
-      <exercise xml:id="star-basic-solutions">
-        <title>★ Basic Solutions of a Homogeneous System</title>
-        <statement>
-          <p>
-            Continuing
-            <xref ref="star-homogeneous-basic" text="type-global" />, write the general
-            solution as a linear combination and identify the basic solutions.
-          </p>
-        </statement>
-        <solution>
-          <p>
-            Split the general solution according to the two parameters:
-            <md>
-              \begin{bmatrix} x_1 \\ x_2 \\ x_3 \\ x_4 \end{bmatrix}
-              = s \begin{bmatrix} 7 \\ -3 \\ 1 \\ 0 \end{bmatrix}
-              + t \begin{bmatrix} -7 \\ 3 \\ 0 \\ 1 \end{bmatrix}
-              = s\vec{v}_1 + t\vec{v}_2.
-            </md>
-          </p>
-          <p>
-            The vectors
-            <md>
-              \vec{v}_1 = \begin{bmatrix} 7 \\ -3 \\ 1 \\ 0 \end{bmatrix}
-              \qquad \text{and} \qquad
-              \vec{v}_2 = \begin{bmatrix} -7 \\ 3 \\ 0 \\ 1 \end{bmatrix}
-            </md>
-            are the <term>basic solutions</term>, obtained by setting one parameter to
-            <m>1</m> and the other to <m>0</m>. Every solution is a linear combination of
-            them, in the sense of
-            <xref ref="def-linear-combination" text="type-global" />.
-          </p>
-          <p>
-            Checking <m>\vec{v}_1</m> in the first equation:
-            <m>7 + 2(-3) - 1 + 0 = 0</m>. <m>\checkmark</m>
-          </p>
-        </solution>
-      </exercise>
       <exercise xml:id="star-homogeneous-parameter">
         <title>★ A Homogeneous System with a Parameter</title>
         <statement>
@@ -2669,7 +1978,7 @@
         </solution>
       </exercise>
       <exercise xml:id="star-express-as-combination">
-        <title>★ Expressing a Vector as a Linear Combination</title>
+        <title>★ Is <m>\vec{B}</m> a Combination of the Columns of <m>A</m>?</title>
         <statement>
           <p>
             Let
@@ -2865,7 +2174,7 @@
         </solution>
       </exercise>
       <exercise xml:id="star-span-parameter">
-        <title>★ When Does a Third Vector Fail to Enlarge the Span?</title>
+        <title>★ A Third Vector with a Parameter</title>
         <statement>
           <p>
             Let
@@ -2884,7 +2193,7 @@
               </li>
               <li>
                 <p>
-                  For the exceptional <m>h</m>, describe the span by an equation and write
+                  For every <m>h</m> where the span is not <m>\R^3</m> (if there is one), describe the span by an equation and write
                   <m>\vec{v}_3</m> in terms of <m>\vec{v}_1</m> and <m>\vec{v}_2</m>.
                 </p>
               </li>
@@ -3083,6 +2392,244 @@
           </p>
         </solution>
       </exercise>
+      <exercise xml:id="lab-dependence-parameter">
+        <title>When Does a Set Become Dependent?</title>
+        <statement>
+          <p>
+            Let
+            <md>
+              <mrow>
+                \vec{v}_1 = \begin{bmatrix} 1 \\ -1 \\ 2 \end{bmatrix}, \qquad
+                \vec{v}_2 = \begin{bmatrix} 2 \\ 1 \\ 1 \end{bmatrix}, \qquad
+                \vec{v}_3 = \begin{bmatrix} 1 \\ h \\ 4 \end{bmatrix},
+              </mrow>
+            </md>
+            where <m>h \in \R</m>.
+            <ol marker="(a)">
+              <li><p>
+                Using <xref ref="thm-independence-trivial-solution" text="type-global" />,
+                find every <m>h</m> for which <m>\{\vec{v}_1, \vec{v}_2, \vec{v}_3\}</m> is
+                linearly dependent.
+              </p></li>
+              <li><p>
+                For each such <m>h</m>, write down a nontrivial linear relation among the
+                three vectors, and express <m>\vec{v}_3</m> in terms of <m>\vec{v}_1</m>
+                and <m>\vec{v}_2</m>.
+              </p></li>
+              <li><p>
+                For each such <m>h</m>, the span of the three vectors is a plane through
+                the origin. Find its equation, and explain in one sentence why the span
+                is smaller than <m>\R^3</m>.
+              </p></li>
+            </ol>
+          </p>
+        </statement>
+        <solution>
+          <p>
+            <term>(a)</term> The set is dependent exactly when
+            <m>x_1\vec{v}_1 + x_2\vec{v}_2 + x_3\vec{v}_3 = \vec{0}</m> has a nontrivial
+            solution. Row reduce the matrix with these columns:
+            <md>
+              <mrow>
+                \begin{bmatrix} 1 \amp 2 \amp 1 \\ -1 \amp 1 \amp h \\ 2 \amp 1 \amp 4 \end{bmatrix}
+                \xrightarrow[-2r_1 + r_3]{r_1 + r_2}
+                \begin{bmatrix} 1 \amp 2 \amp 1 \\ 0 \amp 3 \amp h + 1 \\ 0 \amp -3 \amp 2 \end{bmatrix}
+                \xrightarrow{r_2 + r_3}
+                \begin{bmatrix} 1 \amp 2 \amp 1 \\ 0 \amp 3 \amp h + 1 \\ 0 \amp 0 \amp h + 3 \end{bmatrix}.
+              </mrow>
+            </md>
+            There is a free variable exactly when <m>h + 3 = 0</m>. So the set is
+            dependent for <m>h = -3</m> only, and independent for every other <m>h</m>.
+          </p>
+          <p>
+            <term>(b)</term> For <m>h = -3</m> the second row reads <m>3x_2 - 2x_3 = 0</m>.
+            Taking <m>x_3 = -3</m> gives <m>x_2 = -2</m> and then
+            <m>x_1 = -2x_2 - x_3 = 7</m>, so
+            <md>
+              <mrow>
+                7\vec{v}_1 - 2\vec{v}_2 - 3\vec{v}_3 = \vec{0},
+                \qquad
+                \vec{v}_3 = \tfrac{7}{3}\vec{v}_1 - \tfrac{2}{3}\vec{v}_2.
+              </mrow>
+            </md>
+            Check: <m>\tfrac{7}{3}(1,-1,2) - \tfrac{2}{3}(2,1,1) = (1,-3,4)</m>.
+          </p>
+          <p>
+            <term>(c)</term> The span is <m>\operatorname{Span}\{\vec{v}_1, \vec{v}_2\}</m>.
+            A vector <m>(x,y,z)</m> lies in it when the system with augmented matrix
+            <m>[\vec{v}_1\ \vec{v}_2 \mid (x,y,z)]</m> is consistent; row reduction leaves
+            the condition <m>-x + y + z = 0</m>. (All three vectors satisfy it.) The span
+            is only a plane because <m>\vec{v}_3</m> already lies in the plane spanned by
+            <m>\vec{v}_1</m> and <m>\vec{v}_2</m>, so it adds no new direction.
+          </p>
+        </solution>
+      </exercise>
+      <exercise xml:id="lab-dependence-without-row-reduction">
+        <title>Decide Without Row Reducing</title>
+        <statement>
+          <p>
+            For each set, decide whether it is linearly independent. Where you can answer
+            without row reduction, say which fact from
+            <xref ref="sec-linear-independence" text="type-global" /> you used; where you
+            cannot, row reduce.
+            <ol marker="(a)">
+              <li><p>
+                <m>\left\{ \begin{bmatrix} 1 \\ 2 \\ 3 \end{bmatrix}, \begin{bmatrix} 4 \\ 5 \\ 6 \end{bmatrix}, \begin{bmatrix} 7 \\ 8 \\ 10 \end{bmatrix}, \begin{bmatrix} 0 \\ 1 \\ 1 \end{bmatrix} \right\}</m>
+              </p></li>
+              <li><p>
+                <m>\left\{ \begin{bmatrix} 1 \\ 0 \\ 2 \\ 0 \end{bmatrix}, \begin{bmatrix} 0 \\ 0 \\ 0 \\ 0 \end{bmatrix}, \begin{bmatrix} 3 \\ 1 \\ 1 \\ 1 \end{bmatrix} \right\}</m>
+              </p></li>
+              <li><p>
+                <m>\left\{ \begin{bmatrix} 1 \\ 2 \\ 0 \\ 1 \end{bmatrix}, \begin{bmatrix} -2 \\ -4 \\ 0 \\ -2 \end{bmatrix} \right\}</m>
+              </p></li>
+              <li><p>
+                <m>\left\{ \begin{bmatrix} 1 \\ 1 \\ 0 \\ 0 \end{bmatrix}, \begin{bmatrix} 0 \\ 1 \\ 1 \\ 0 \end{bmatrix}, \begin{bmatrix} 0 \\ 0 \\ 1 \\ 1 \end{bmatrix} \right\}</m>
+              </p></li>
+            </ol>
+          </p>
+        </statement>
+        <solution>
+          <p>
+            <term>(a) Dependent.</term> These are four vectors in <m>\R^3</m>, and any set of
+            more than <m>n</m> vectors in <m>\R^n</m> is dependent
+            (<xref ref="thm-too-many-vectors" text="type-global" />).
+          </p>
+          <p>
+            <term>(b) Dependent.</term> The set contains <m>\vec{0}</m>, and
+            <m>1 \cdot \vec{0} = \vec{0}</m> is a nontrivial relation: the zero vector is in
+            the span of the others.
+          </p>
+          <p>
+            <term>(c) Dependent.</term> The second vector is <m>-2</m> times the first, so it
+            lies in the span of the first.
+          </p>
+          <p>
+            <term>(d) Independent.</term> No shortcut applies, so we test the definition. If
+            <m>a(1,1,0,0) + b(0,1,1,0) + c(0,0,1,1) = \vec{0}</m>, the first entry gives
+            <m>a = 0</m>, the fourth gives <m>c = 0</m>, and then the second gives
+            <m>b = 0</m>. Only the trivial combination gives <m>\vec{0}</m>.
+          </p>
+        </solution>
+      </exercise>
+      <exercise xml:id="lab-cyclic-family">
+        <title>A Cyclic Family</title>
+        <statement>
+          <p>
+            Let <m>\vec{u}</m>, <m>\vec{v}</m>, <m>\vec{w}</m> be vectors in <m>\R^n</m>.
+            <ol marker="(a)">
+              <li><p>
+                Show that <m>\{\vec{u} - \vec{v},\ \vec{v} - \vec{w},\ \vec{w} - \vec{u}\}</m>
+                is linearly dependent, whatever <m>\vec{u}</m>, <m>\vec{v}</m>,
+                <m>\vec{w}</m> are.
+              </p></li>
+              <li><p>
+                Now suppose <m>\{\vec{u}, \vec{v}, \vec{w}\}</m> is linearly independent.
+                Find all real numbers <m>t</m> for which
+                <m>\{\vec{u} + t\vec{v},\ \vec{v} + t\vec{w},\ \vec{w} + t\vec{u}\}</m> is
+                linearly independent, and for each excluded <m>t</m> give an explicit
+                nontrivial relation.
+              </p></li>
+              <li><p>
+                Explain how (a) and <xref ref="eg-independence-sums" text="type-global" />
+                are the cases <m>t = -1</m> and <m>t = 1</m> of (b).
+              </p></li>
+            </ol>
+          </p>
+        </statement>
+        <solution>
+          <p>
+            <term>(a)</term> The three vectors add up to <m>\vec{0}</m>:
+            <m>1(\vec{u} - \vec{v}) + 1(\vec{v} - \vec{w}) + 1(\vec{w} - \vec{u}) = \vec{0}</m>
+            is a nontrivial relation.
+          </p>
+          <p>
+            <term>(b)</term> For scalars <m>a</m>, <m>b</m>, <m>c</m>,
+            <md>
+              <mrow>
+                a(\vec{u} + t\vec{v}) + b(\vec{v} + t\vec{w}) + c(\vec{w} + t\vec{u})
+                = (a + ct)\vec{u} + (at + b)\vec{v} + (bt + c)\vec{w}.
+              </mrow>
+            </md>
+            Since <m>\{\vec{u}, \vec{v}, \vec{w}\}</m> is independent, this is
+            <m>\vec{0}</m> exactly when
+            <m>a + ct = 0</m>, <m>at + b = 0</m> and <m>bt + c = 0</m>. The first two give
+            <m>a = -ct</m> and <m>b = -at = ct^2</m>; the third then reads
+            <m>ct^3 + c = c(1 + t^3) = 0</m>. If <m>t \neq -1</m>, then
+            <m>1 + t^3 \neq 0</m>, so <m>c = 0</m> and then <m>a = b = 0</m>: the set is
+            independent. If <m>t = -1</m>, any <m>c</m> works; <m>c = 1</m> gives
+            <m>a = b = 1</m>, which is the relation of (a). So the set is independent
+            for every <m>t \neq -1</m>.
+          </p>
+          <p>
+            <term>(c)</term> For <m>t = -1</m> the three vectors are
+            <m>\vec{u} - \vec{v}</m>, <m>\vec{v} - \vec{w}</m>, <m>\vec{w} - \vec{u}</m>,
+            the family of (a). For <m>t = 1</m> they are the pairwise sums
+            <m>\vec{u} + \vec{v}</m>, <m>\vec{v} + \vec{w}</m>, <m>\vec{w} + \vec{u}</m>,
+            which (b) shows are independent when <m>\{\vec{u}, \vec{v}, \vec{w}\}</m> is,
+            one direction of the example.
+          </p>
+        </solution>
+      </exercise>
+      <exercise xml:id="lab-subsets-supersets-unions">
+        <title>Subsets, Supersets, and Unions</title>
+        <statement>
+          <p>
+            Prove or disprove each statement about sets of vectors in <m>\R^n</m>. Give a
+            counterexample in <m>\R^2</m> or <m>\R^3</m> for any false statement.
+            <ol marker="(a)">
+              <li><p>
+                Every nonempty subset of a linearly independent set is linearly
+                independent.
+              </p></li>
+              <li><p>
+                Every set that contains a linearly dependent subset is linearly dependent.
+              </p></li>
+              <li><p>
+                If <m>S</m> and <m>T</m> are linearly independent and have no vector in
+                common, then <m>S \cup T</m> is linearly independent.
+              </p></li>
+              <li><p>
+                If <m>\{\vec{u}, \vec{v}\}</m>, <m>\{\vec{v}, \vec{w}\}</m> and
+                <m>\{\vec{u}, \vec{w}\}</m> are each linearly independent, then
+                <m>\{\vec{u}, \vec{v}, \vec{w}\}</m> is linearly independent. In
+                <m>\R^3</m> with <m>\vec{u} = \vec{e}_1</m> and <m>\vec{v} = \vec{e}_2</m>,
+                describe all <m>\vec{w}</m> for which the hypothesis holds but the
+                conclusion fails.
+              </p></li>
+            </ol>
+          </p>
+        </statement>
+        <solution>
+          <p>
+            <term>(a) True.</term> Suppose a subset had a nontrivial relation
+            <m>\sum a_i \vec{u}_i = \vec{0}</m>. Giving every vector outside the subset the
+            coefficient <m>0</m> turns it into a nontrivial relation for the whole set,
+            which is impossible by
+            <xref ref="thm-independence-trivial-solution" text="type-global" />.
+          </p>
+          <p>
+            <term>(b) True.</term> This is (a) read backwards: the same padding with zero
+            coefficients turns a nontrivial relation in the subset into one in the whole
+            set.
+          </p>
+          <p>
+            <term>(c) False.</term> Take <m>S = \{\vec{e}_1\}</m> and
+            <m>T = \{\vec{e}_1 + \vec{e}_2,\ \vec{e}_2\}</m> in <m>\R^2</m>. Each is
+            independent and they share no vector, but
+            <m>(\vec{e}_1 + \vec{e}_2) - \vec{e}_1 - \vec{e}_2 = \vec{0}</m> is a
+            nontrivial relation among the vectors of the union.
+          </p>
+          <p>
+            <term>(d) False.</term> With <m>\vec{u} = \vec{e}_1</m>,
+            <m>\vec{v} = \vec{e}_2</m>, the conclusion fails when <m>\vec{w}</m> lies in
+            <m>\operatorname{Span}\{\vec{e}_1, \vec{e}_2\}</m>, the <m>xy</m>-plane, and the
+            hypothesis needs <m>\vec{w}</m> to be a multiple of neither <m>\vec{e}_1</m>
+            nor <m>\vec{e}_2</m>. So the exceptions are exactly
+            <m>\vec{w} = (a, b, 0)</m> with <m>a \neq 0</m> and <m>b \neq 0</m>, for
+            example <m>\vec{w} = \vec{e}_1 + \vec{e}_2</m>.
+          </p>
+        </solution>
+      </exercise>
       </exercisegroup>
     </exercises>
   </section>
@@ -3139,7 +2686,7 @@
         </solution>
       </exercise>
       <exercise xml:id="lab-transformation-not-determined">
-        <title>When Two Values Are Not Enough</title>
+        <title>What Can Two Values Determine?</title>
         <statement>
           <p>
             Let <m>T : \R^3 \to \R^3</m> be a linear transformation with
@@ -3287,73 +2834,6 @@
           </p>
         </solution>
       </exercise>
-      <exercise xml:id="star-transformation">
-        <title>★ A Transformation from <m>\R^3</m> to <m>\R^4</m></title>
-        <statement>
-          <p>
-            Let <m>T : \R^3 \to \R^4</m> be defined by
-            <md>
-              T \begin{bmatrix} x \\ y \\ z \end{bmatrix}
-              = \begin{bmatrix} x - z \\ x + y \\ 2y \\ y + z \end{bmatrix}.
-            </md>
-            Identify the domain and codomain, and compute the image of
-            <m>\begin{bmatrix} 2 \\ 1 \\ -1 \end{bmatrix}</m>.
-          </p>
-        </statement>
-        <solution>
-          <p>
-            By <xref ref="def-transformation" text="type-global" />, the <term>domain</term>
-            is <m>\R^3</m> and the <term>codomain</term> is <m>\R^4</m>: the rule takes a
-            vector with three entries and returns one with four.
-          </p>
-          <p>
-            Substituting <m>x = 2</m>, <m>y = 1</m>, <m>z = -1</m>,
-            <md>
-              T \begin{bmatrix} 2 \\ 1 \\ -1 \end{bmatrix}
-              = \begin{bmatrix} 2 - (-1) \\ 2 + 1 \\ 2(1) \\ 1 + (-1) \end{bmatrix}
-              = \begin{bmatrix} 3 \\ 3 \\ 2 \\ 0 \end{bmatrix}.
-            </md>
-          </p>
-        </solution>
-      </exercise>
-      <exercise xml:id="star-matrix-transformation">
-        <title>★ The Previous Transformation Is a Matrix Transformation</title>
-        <statement>
-          <p>
-            Show that the transformation of
-            <xref ref="star-transformation" text="type-global" /> is a matrix
-            transformation, and find its matrix.
-          </p>
-        </statement>
-        <solution>
-          <p>
-            Split the output according to the three input variables:
-            <md>
-              \begin{bmatrix} x - z \\ x + y \\ 2y \\ y + z \end{bmatrix}
-              = x \begin{bmatrix} 1 \\ 1 \\ 0 \\ 0 \end{bmatrix}
-              + y \begin{bmatrix} 0 \\ 1 \\ 2 \\ 1 \end{bmatrix}
-              + z \begin{bmatrix} -1 \\ 0 \\ 0 \\ 1 \end{bmatrix}.
-            </md>
-          </p>
-          <p>
-            That is exactly a matrix-vector product, by
-            <xref ref="def-matrix-vector-product" text="type-global" />:
-            <md>
-              T(\vec{x}) = A\vec{x},
-              \qquad
-              A = \begin{bmatrix}
-                1 \amp 0 \amp -1 \\
-                1 \amp 1 \amp 0 \\
-                0 \amp 2 \amp 0 \\
-                0 \amp 1 \amp 1
-              \end{bmatrix}.
-            </md>
-            The matrix is <m>4 \times 3</m>, as it must be to send <m>\R^3</m> to
-            <m>\R^4</m>. Checking the earlier value,
-            <m>A[2\ 1\ {-1}]^T = (3,3,2,0)</m>. <m>\checkmark</m>
-          </p>
-        </solution>
-      </exercise>
       <exercise xml:id="star-transformation-by-multiplication">
         <title>★ Transformation by Matrix Multiplication</title>
         <statement>
@@ -3387,7 +2867,7 @@
         </solution>
       </exercise>
       <exercise xml:id="star-transformation-from-values">
-        <title>★ Determining a Transformation from Two Values</title>
+        <title>★ Using Two Values of <m>T</m></title>
         <statement>
           <p>
             Let <m>T : \R^3 \to \R^4</m> be linear with
@@ -3543,7 +3023,7 @@
         </solution>
       </exercise>
       <exercise xml:id="star-which-are-injections">
-        <title>★ Which Transformation Is an Injection?</title>
+        <title>★ Which of These Are One-to-One?</title>
         <statement>
           <p>
             <ol>
@@ -3582,7 +3062,7 @@
         </solution>
       </exercise>
       <exercise xml:id="star-injective-geometric">
-        <title>★ A One-to-One Transformation, Seen Geometrically</title>
+        <title>★ One-to-One? A Map from <m>\R^2</m> to <m>\R^3</m></title>
         <statement>
           <p>
             Let <m>T : \R^2 \to \R^3</m> be induced by
@@ -3619,7 +3099,7 @@
         </solution>
       </exercise>
       <exercise xml:id="star-not-injective-geometric">
-        <title>★ A Transformation That Is Not One-to-One, Seen Geometrically</title>
+        <title>★ One-to-One? A Map from <m>\R^3</m> to <m>\R^2</m></title>
         <statement>
           <p>
             Let <m>T : \R^3 \to \R^2</m> be induced by
@@ -3656,7 +3136,7 @@
         </solution>
       </exercise>
       <exercise xml:id="star-surjection-simple">
-        <title>★ A Transformation That Is Not Onto</title>
+        <title>★ Onto? A Map of the Plane</title>
         <statement>
           <p>
             Let <m>T : \R^2 \to \R^2</m> be defined by
@@ -3678,7 +3158,7 @@
         </solution>
       </exercise>
       <exercise xml:id="star-which-are-surjections">
-        <title>★ Which Transformation Is a Surjection?</title>
+        <title>★ Which of These Are Onto?</title>
         <statement>
           <p>
             <ol>
@@ -3717,7 +3197,7 @@
         </solution>
       </exercise>
       <exercise xml:id="star-surjective-geometric">
-        <title>★ An Onto Transformation, Seen Geometrically</title>
+        <title>★ Onto? A Map from <m>\R^3</m> to <m>\R^2</m></title>
         <statement>
           <p>
             Let <m>T : \R^3 \to \R^2</m> be induced by
@@ -3749,7 +3229,7 @@
         </solution>
       </exercise>
       <exercise xml:id="star-not-surjective-geometric">
-        <title>★ A Transformation That Is Not Onto, Seen Geometrically</title>
+        <title>★ Onto? The Range of a Map from <m>\R^2</m> to <m>\R^3</m></title>
         <statement>
           <p>
             Let <m>T : \R^2 \to \R^3</m> be induced by
@@ -3787,12 +3267,12 @@
         </solution>
       </exercise>
       <exercise xml:id="star-neither-injective-nor-surjective">
-        <title>★ A Transformation That Is Neither One-to-One Nor Onto</title>
+        <title>★ One-to-One or Onto? A <m>2 \times 3</m> Matrix</title>
         <statement>
           <p>
             Let <m>T : \R^3 \to \R^2</m> be induced by
             <m>A = \begin{bmatrix} 2 \amp -1 \amp 3 \\ -4 \amp 2 \amp -6 \end{bmatrix}</m>.
-            Show that <m>T</m> is neither one-to-one nor onto.
+            Is <m>T</m> one-to-one? Is <m>T</m> onto?
           </p>
         </statement>
         <solution>
@@ -3823,7 +3303,7 @@
         </solution>
       </exercise>
       <exercise xml:id="star-projection-xz-plane">
-        <title>★ Projection into the <m>xz</m>-Plane Is Neither</title>
+        <title>★ One-to-One or Onto? Projection into the <m>xz</m>-Plane</title>
         <statement>
           <p>
             Let <m>P : \R^3 \to \R^3</m> be projection into the <m>xz</m>-plane,
@@ -3831,7 +3311,7 @@
               P \begin{bmatrix} x \\ y \\ z \end{bmatrix}
               = \begin{bmatrix} x \\ 0 \\ z \end{bmatrix}.
             </md>
-            Show that <m>P</m> is neither one-to-one nor onto.
+            Is <m>P</m> one-to-one? Is <m>P</m> onto?
           </p>
         </statement>
         <solution>
@@ -3868,12 +3348,11 @@
         </solution>
       </exercise>
       <exercise xml:id="star-both-injective-and-surjective">
-        <title>★ A Transformation That Is Both One-to-One and Onto</title>
+        <title>★ One-to-One or Onto? A <m>2 \times 2</m> Matrix</title>
         <statement>
           <p>
             Let <m>T : \R^2 \to \R^2</m> be induced by
-            <m>A = \begin{bmatrix} 3 \amp 1 \\ 2 \amp 1 \end{bmatrix}</m>. Show that <m>T</m>
-            is both one-to-one and onto.
+            <m>A = \begin{bmatrix} 3 \amp 1 \\ 2 \amp 1 \end{bmatrix}</m>. Is <m>T</m> one-to-one? Is <m>T</m> onto?
           </p>
         </statement>
         <solution>
@@ -3905,11 +3384,10 @@
         </solution>
       </exercise>
       <exercise xml:id="star-reflection-bijective">
-        <title>★ Reflection Is Both One-to-One and Onto</title>
+        <title>★ One-to-One or Onto? Reflection in <m>y = mx</m></title>
         <statement>
           <p>
-            Let <m>Q_m : \R^2 \to \R^2</m> be reflection in the line <m>y = mx</m>. Show
-            that <m>Q_m</m> is both one-to-one and onto, for every <m>m</m>.
+            Let <m>Q_m : \R^2 \to \R^2</m> be reflection in the line <m>y = mx</m>. Is <m>Q_m</m> one-to-one? Is it onto? Does the answer depend on <m>m</m>?
           </p>
         </statement>
         <solution>
@@ -4169,105 +3647,6 @@
           </p>
         </solution>
       </exercise>
-      <exercise xml:id="star-rotation-quarter-turn">
-        <title>★ A Rotation through <m>\pi/3</m></title>
-        <statement>
-          <p>
-            Find the matrix of <m>R_{\pi/3}</m>, and compute the image of
-            <m>\begin{bmatrix} 2 \\ 0 \end{bmatrix}</m>.
-          </p>
-        </statement>
-        <solution>
-          <p>
-            With <m>\cos\frac{\pi}{3} = \frac{1}{2}</m> and
-            <m>\sin\frac{\pi}{3} = \frac{\sqrt{3}}{2}</m>, the rotation matrix is
-            <md>
-              A_{R_{\pi/3}}
-              = \begin{bmatrix}
-                  \cos\frac{\pi}{3} \amp -\sin\frac{\pi}{3} \\[2pt]
-                  \sin\frac{\pi}{3} \amp \cos\frac{\pi}{3}
-                \end{bmatrix}
-              = \begin{bmatrix}
-                  \frac{1}{2} \amp -\frac{\sqrt{3}}{2} \\[2pt]
-                  \frac{\sqrt{3}}{2} \amp \frac{1}{2}
-                \end{bmatrix}.
-            </md>
-          </p>
-          <p>
-            Applying it,
-            <md>
-              A_{R_{\pi/3}} \begin{bmatrix} 2 \\ 0 \end{bmatrix}
-              = \begin{bmatrix} 1 \\ \sqrt{3} \end{bmatrix}.
-            </md>
-            The image has the same length as the input, since
-            <m>1 + 3 = 4</m>, as a rotation must.
-          </p>
-        </solution>
-      </exercise>
-      <exercise xml:id="star-reflection-y-axis">
-        <title>★ Reflection in the <m>y</m>-Axis</title>
-        <statement>
-          <p>
-            Show that reflection in the <m>y</m>-axis is a matrix transformation and find
-            its matrix.
-          </p>
-        </statement>
-        <solution>
-          <p>
-            Reflection in the <m>y</m>-axis sends
-            <m>\begin{bmatrix} a \\ b \end{bmatrix}</m> to
-            <m>\begin{bmatrix} -a \\ b \end{bmatrix}</m>. In particular
-            <m>T(\vec{e}_1) = \begin{bmatrix} -1 \\ 0 \end{bmatrix}</m> and
-            <m>T(\vec{e}_2) = \begin{bmatrix} 0 \\ 1 \end{bmatrix}</m>, so
-            <md>
-              T \begin{bmatrix} a \\ b \end{bmatrix}
-              = a \begin{bmatrix} -1 \\ 0 \end{bmatrix} + b \begin{bmatrix} 0 \\ 1 \end{bmatrix}
-              = \begin{bmatrix} -1 \amp 0 \\ 0 \amp 1 \end{bmatrix}
-                \begin{bmatrix} a \\ b \end{bmatrix}.
-            </md>
-            So <m>A = \begin{bmatrix} -1 \amp 0 \\ 0 \amp 1 \end{bmatrix}</m>. Compare
-            <xref ref="eg-reflection-x-axis" text="type-global" />, where the roles of the
-            two coordinates are exchanged.
-          </p>
-        </solution>
-      </exercise>
-      <exercise xml:id="star-reflection-y-equals-minus-x">
-        <title>★ Reflection in the Line <m>y = -x</m></title>
-        <statement>
-          <p>
-            Find the matrix of reflection in the line <m>y = -x</m> by computing the images
-            of <m>\vec{e}_1</m> and <m>\vec{e}_2</m>.
-          </p>
-        </statement>
-        <solution>
-          <p>
-            Reflecting in <m>y = -x</m> sends <m>\begin{bmatrix} a \\ b \end{bmatrix}</m> to
-            <m>\begin{bmatrix} -b \\ -a \end{bmatrix}</m>. In particular
-            <md>
-              T(\vec{e}_1) = \begin{bmatrix} 0 \\ -1 \end{bmatrix},
-              \qquad
-              T(\vec{e}_2) = \begin{bmatrix} -1 \\ 0 \end{bmatrix},
-            </md>
-            so
-            <md>
-              T \begin{bmatrix} a \\ b \end{bmatrix}
-              = a \begin{bmatrix} 0 \\ -1 \end{bmatrix} + b \begin{bmatrix} -1 \\ 0 \end{bmatrix}
-              = \begin{bmatrix} 0 \amp -1 \\ -1 \amp 0 \end{bmatrix}
-                \begin{bmatrix} a \\ b \end{bmatrix}.
-            </md>
-          </p>
-          <p>
-            As a check, the line itself should be fixed: the point <m>(1,-1)</m> lies on
-            <m>y = -x</m>, and the matrix sends it to <m>(1,-1)</m>. <m>\checkmark</m> The
-            perpendicular direction <m>(1,1)</m> should be reversed, and it is sent to
-            <m>(-1,-1)</m>. <m>\checkmark</m>
-          </p>
-          <p>
-            The same matrix was obtained a different way in
-            <xref ref="lab-reflection-y-equals-minus-x" text="type-global" />.
-          </p>
-        </solution>
-      </exercise>
       <exercise xml:id="star-reflection-y-mx">
         <title>★ Completing the Reflection in <m>y = mx</m></title>
         <statement>
@@ -4332,11 +3711,10 @@
         </solution>
       </exercise>
       <exercise xml:id="star-reflection-origin">
-        <title>★ Two Reflections Make a Rotation</title>
+        <title>★ Two Reflections in a Row</title>
         <statement>
           <p>
-            Show that reflecting in the <m>x</m>-axis and then in the <m>y</m>-axis gives
-            reflection through the origin, and identify that transformation as a rotation.
+            Find the matrix of the transformation that reflects in the <m>x</m>-axis and then in the <m>y</m>-axis. Identify this transformation, and describe it in a second way.
           </p>
         </statement>
         <solution>
@@ -4363,38 +3741,6 @@
             special: reflections in two lines meeting at angle <m>\alpha</m> compose to a
             rotation through <m>2\alpha</m>, and the order matters unless
             <m>\alpha</m> is a right angle.
-          </p>
-        </solution>
-      </exercise>
-      <exercise xml:id="star-projection-y-axis">
-        <title>★ Projection into the <m>y</m>-Axis</title>
-        <statement>
-          <p>
-            Find the matrix of projection into the <m>y</m>-axis, and explain why this
-            transformation is not one-to-one.
-          </p>
-        </statement>
-        <solution>
-          <p>
-            Projection into the <m>y</m>-axis sends
-            <m>\begin{bmatrix} x \\ y \end{bmatrix}</m> to
-            <m>\begin{bmatrix} 0 \\ y \end{bmatrix}</m>. Since
-            <m>T(\vec{e}_1) = \vec{0}</m> and <m>T(\vec{e}_2) = \vec{e}_2</m>,
-            <md>
-              A = \begin{bmatrix} 0 \amp 0 \\ 0 \amp 1 \end{bmatrix}.
-            </md>
-          </p>
-          <p>
-            It is not one-to-one because the first coordinate is discarded: every vector on a
-            given horizontal line has the same image. For instance
-            <md>
-              T \begin{bmatrix} 1 \\ 3 \end{bmatrix}
-              = T \begin{bmatrix} -5 \\ 3 \end{bmatrix}
-              = \begin{bmatrix} 0 \\ 3 \end{bmatrix},
-            </md>
-            two different inputs with one output. Equivalently
-            <m>A\vec{x} = \vec{0}</m> has the nontrivial solution
-            <m>\vec{x} = \vec{e}_1</m>.
           </p>
         </solution>
       </exercise>

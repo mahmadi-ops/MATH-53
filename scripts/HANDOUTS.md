@@ -466,6 +466,11 @@ is not released yet can be read there.
   this public repository. It keeps unreleased sections out of sight; it does
   not keep them secret.
 
+- **It has the Problems chapter, with solutions.** `source/ch-problems.ptx`
+  carries the label `ch-problems`, which is not in the release list, so the
+  student notes leave it out; `publication/publication.ptx` shows the solutions
+  of every `<exercises>` division, which `publication/student.ptx` does not.
+
 - **It has the learning companion.** A "Learning companion" button on every page,
   added after the build by `scripts/companion/build.py` (see
   [COMPANION.md](COMPANION.md)); the student notes do not have it.
