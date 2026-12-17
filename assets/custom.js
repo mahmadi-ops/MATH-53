@@ -557,7 +557,7 @@
 
    Opens external/demos/row-reduction-stepper.html?mode=custom, the stepper of
    Section 1.4 with only "Enter your own", in a panel that can be dragged by
-   its bar. R (away from a text box) or Esc closes it again; the panel is only
+   its bar and resized from its bottom-right corner. R (away from a text box) or Esc closes it again; the panel is only
    hidden, so the matrix and its steps stay until the page changes. A one-time
    hint tells students on computers about the key. */
 (function () {
@@ -586,7 +586,14 @@
         frame.src = SRC;
         frame.addEventListener("load", focusFrame);
         panel.appendChild(frame);
+        var grip = document.createElement("div");
+        grip.id = "m53-rr-grip";
+        grip.title = "Drag to resize";
+        grip.setAttribute("aria-hidden", "true");
+        panel.appendChild(grip);
         document.body.appendChild(panel);
+        restoreSize();
+        resize(grip);
         panel.querySelector("#m53-rr-close").addEventListener("click", close);
         drag(panel.querySelector("#m53-rr-bar"));
     }
@@ -614,6 +621,49 @@
         if (returnTo && returnTo !== document.body && returnTo.focus && document.contains(returnTo)) returnTo.focus();
     }
     function isOpen() { return !!panel && panel.classList.contains("m53-open"); }
+
+    // Resize from the bottom-right corner; the size is kept for the next page.
+    var SIZE_KEY = "math53-rr-size";
+    function restoreSize() {
+        try {
+            var size = JSON.parse(localStorage.getItem(SIZE_KEY) || "null");
+            if (size && size.w && size.h) {
+                panel.style.width = Math.min(size.w, window.innerWidth - 12) + "px";
+                panel.style.height = Math.min(size.h, window.innerHeight - 12) + "px";
+            }
+        } catch (e) {}
+    }
+    function resize(grip) {
+        grip.addEventListener("pointerdown", function (event) {
+            if (event.button !== 0) return;
+            event.preventDefault();
+            var box = panel.getBoundingClientRect();
+            // From here on the panel is placed by its top-left corner.
+            panel.style.left = box.left + "px";
+            panel.style.top = box.top + "px";
+            panel.style.right = "auto";
+            grip.setPointerCapture(event.pointerId);
+            panel.classList.add("m53-dragging");
+            function move(e) {
+                var w = Math.max(320, Math.min(e.clientX - box.left, window.innerWidth - box.left - 4));
+                var h = Math.max(260, Math.min(e.clientY - box.top, window.innerHeight - box.top - 4));
+                panel.style.width = w + "px";
+                panel.style.height = h + "px";
+            }
+            function up() {
+                panel.classList.remove("m53-dragging");
+                grip.removeEventListener("pointermove", move);
+                grip.removeEventListener("pointerup", up);
+                grip.removeEventListener("pointercancel", up);
+                try {
+                    localStorage.setItem(SIZE_KEY, JSON.stringify({ w: panel.offsetWidth, h: panel.offsetHeight }));
+                } catch (e) {}
+            }
+            grip.addEventListener("pointermove", move);
+            grip.addEventListener("pointerup", up);
+            grip.addEventListener("pointercancel", up);
+        });
+    }
 
     // Drag the panel by its bar, kept inside the window.
     function drag(bar) {

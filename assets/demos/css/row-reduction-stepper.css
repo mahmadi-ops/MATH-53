@@ -241,8 +241,28 @@
 .row-stepper .small .augmented td:last-child { padding-right: 10px; }
 .row-stepper .small .augmented td.constant { padding-left: 7px; }
 
-/* The pop-up of the notes offers only "Enter your own"; its title is on the pop-up's bar. */
+/* The pop-up of the notes offers only "Enter your own"; its title is on the pop-up's bar.
+   The operation sits beside the matrix when the pop-up is wide, above it when not, so
+   that choosing a step and seeing its result need no scrolling. */
 .custom-only .row-stepper .intro h1 { display: none; }
+.custom-only .row-stepper main { max-width: none; padding: 10px 12px; }
+.custom-only .row-stepper #number-help { display: none !important; }
+.custom-only .row-stepper .operation fieldset { margin-top: 0; }
+.custom-only .row-stepper .classify fieldset { margin-top: 10px; }
+.custom-only .row-stepper .board { margin-top: 10px; }
+@media (min-width: 720px) {
+  .custom-only .row-stepper #stepper {
+    display: grid; grid-template-columns: minmax(300px, 380px) minmax(0, 1fr); column-gap: 14px; align-items: start;
+  }
+  .custom-only .row-stepper #stepper > * { grid-column: 1 / -1; }
+  .custom-only .row-stepper #stepper > .operation { grid-column: 1; grid-row: 3; }
+  .custom-only .row-stepper #stepper > .classify { grid-column: 1; grid-row: 4; }
+  .custom-only .row-stepper #stepper > .board { grid-column: 2; grid-row: 3 / span 3; margin-top: 0; }
+  .custom-only .row-stepper #stepper > .process { grid-row: 6; }
+  /* In the narrow column the kind of operation and Apply fit on their own lines. */
+  .custom-only .row-stepper .apply { flex-wrap: wrap; justify-content: flex-end; }
+  .custom-only .row-stepper .preview { flex: 1 1 100%; }
+}
 
 @media print {
   .row-stepper .chooser,

@@ -801,11 +801,18 @@
       systemSelect.value = "custom";
       systemSelect.hidden = true;
       document.querySelector('label[for="system"]').hidden = true;
-      const later = [document.querySelector(".board"), operationForm];
+      const board = document.querySelector(".board");
+      // The operation comes first, beside the matrix when the pop-up is wide, above it when not.
+      stepper.insertBefore(operationForm, board);
+      stepper.insertBefore(classifyForm, board);
+      const later = [board, operationForm];
       later.forEach((part) => { part.hidden = true; });
       customForm.addEventListener("submit", () => {
-        if (customForm.hidden) later.forEach((part) => { part.hidden = false; });
+        if (!customForm.hidden) return;
+        later.forEach((part) => { part.hidden = false; });
+        document.querySelector(".intro").hidden = true;
       });
+      editCustom.addEventListener("click", () => { document.querySelector(".intro").hidden = false; });
       showCustomForm(null);
       // In the pop-up, Esc, or R away from a text box, closes it.
       if (root.parent && root.parent !== root) {
