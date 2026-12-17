@@ -830,6 +830,13 @@
       const items = [];
       const start = element("li", "process-matrix");
       start.append(element("span", "process-label", "Start"), smallMatrix(system.matrix, []));
+      // Where the starting matrix is defined: a divisor typed in an entry, such as (a − 2)/(a − 2).
+      const defined = definedWhere(system.matrix);
+      if (defined.length) {
+        const note = element("span", "assumes");
+        note.append(element("span", "visually-hidden", "Defined only for "), math(defined.map((c) => c.text).join(", ")));
+        start.append(note);
+      }
       items.push(start);
       steps.forEach((step, index) => {
         // An operation stays on the same line as the matrix it gives.

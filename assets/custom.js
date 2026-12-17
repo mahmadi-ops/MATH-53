@@ -600,8 +600,13 @@
 
     function focusFrame() {
         try {
-            var first = frame.contentDocument.querySelector("#custom-form:not([hidden]) input, #operation input");
-            if (first) first.focus(); else frame.focus();
+            var doc = frame.contentDocument;
+            var first = doc.querySelector("#custom-form:not([hidden]) input") ||
+                doc.querySelector("#operation:not([hidden]) input[name=operation]:checked:not(:disabled)") ||
+                doc.querySelector("#operation:not([hidden]) input:not(:disabled)");
+            frame.contentWindow.focus();
+            if (first) first.focus();
+            if (!first || doc.activeElement !== first) frame.focus();
         } catch (e) { frame.focus(); }
     }
 
@@ -609,8 +614,11 @@
         returnTo = document.activeElement;
         var tip = document.getElementById("m53-rr-hint");
         if (tip) tip.remove();
-        if (!panel) build(); else focusFrame();
+        var reopened = !!panel;
+        if (!reopened) build();
         panel.classList.add("m53-open");
+        // Reopened: the stepper is already loaded, and now visible, so the keyboard goes back into it.
+        if (reopened) focusFrame();
     }
     function close() {
         if (!panel || !panel.classList.contains("m53-open")) return;
@@ -674,8 +682,9 @@
             bar.setPointerCapture(event.pointerId);
             panel.classList.add("m53-dragging");
             function move(e) {
-                var left = Math.min(Math.max(0, e.clientX - dx), window.innerWidth - box.width);
-                var top = Math.min(Math.max(0, e.clientY - dy), window.innerHeight - 40);
+                var left = Math.min(Math.max(0, e.clientX - dx), Math.max(0, window.innerWidth - box.width));
+                // The whole panel, its resize corner included, stays inside the window.
+                var top = Math.min(Math.max(0, e.clientY - dy), Math.max(0, window.innerHeight - box.height));
                 panel.style.left = left + "px";
                 panel.style.top = top + "px";
                 panel.style.right = "auto";
