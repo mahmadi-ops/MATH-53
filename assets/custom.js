@@ -701,9 +701,19 @@
         });
     }
 
+    // Esc is read in the capture phase, before the book's Search dialog closes itself on it,
+    // so that an open dialog is still seen: it closes first, and the stepper stays open.
+    var dialogWasOpen = false;
     document.addEventListener("keydown", function (event) {
-        if (event.ctrlKey || event.metaKey || event.altKey || event.defaultPrevented || event.repeat) return;
-        if (event.key === "Escape" && isOpen()) { close(); return; }
+        if (event.key === "Escape") dialogWasOpen = !!document.querySelector("dialog[open]");
+    }, true);
+    document.addEventListener("keydown", function (event) {
+        if (event.ctrlKey || event.metaKey || event.altKey || event.repeat) return;
+        if (event.key === "Escape") {
+            if (isOpen() && !dialogWasOpen) close();
+            return;
+        }
+        if (event.defaultPrevented) return;
         if ((event.key === "r" || event.key === "R") && !typing(event.target)) {
             // A dialog of the book (search, for instance) keeps its keys.
             if (document.querySelector("dialog[open]")) return;
@@ -713,8 +723,10 @@
     });
     // The stepper asks to close when R or Esc is pressed inside it.
     window.addEventListener("message", function (event) {
-        if (event.origin === window.location.origin && event.data &&
-            event.data.type === "math53-row-reduction-close") close();
+        if (event.origin !== window.location.origin || !event.data) return;
+        if (event.data.type === "math53-row-reduction-close") close();
+        // R pressed inside the stepper figure of Section 1.4.
+        if (event.data.type === "math53-row-reduction-open" && !isOpen() && !document.querySelector("dialog[open]")) open();
     });
 
     // One-time hint, only where there is a keyboard and a pointer.

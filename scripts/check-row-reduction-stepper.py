@@ -548,6 +548,8 @@ def check_parameters(page, base):
         feedback = page.locator('#classify-feedback').text_content()
         assert feedback.startswith('Correct.'), (values, feedback)
         assert ('assume' in feedback) == (values[0] == 2), feedback
+        # No step divided by anything here: at a = 2 the pivot only moves, and the matrix still holds.
+        assert 'Careful' not in feedback and ('still holds' in feedback) == (values[0] == 2), feedback
     # Edit your matrix, then Use this matrix, changes nothing: the boxes keep the parser's notation
     # (1/(2a), never 1/2a, which reads as a/2; a^2, never a²) and what was typed, with its divisors.
     open_widget(page, base, '?mat=1/(2a),1,a^2:0,(a-2)/(a-2),3')
@@ -565,6 +567,36 @@ def check_parameters(page, base):
     page.locator('#answer').select_option('none')
     page.locator('#classify button[type="submit"]').click()
     assert 'not defined there' in page.locator('#classify-feedback').text_content()
+    # Four parameters, or a square root, are refused with the reason shown in the form itself, in the pop-up too.
+    open_widget(page, base, '?mode=custom')
+    page.locator('#custom-rows').select_option('2')
+    page.locator('#custom-cols').select_option('3')
+    for index, text in enumerate(['a', 'b', '1', 'c', 'd', '2']):
+        page.locator('#custom-grid input').nth(index).fill(text)
+    page.locator('#custom-form button[type=submit]').click()
+    assert page.locator('#custom-errors').is_visible() and 'at most 3 parameters' in page.locator('#custom-errors').text_content()
+    for index, text in enumerate(['1', 'sqrt(2)', '1', '0', '1', '2']):
+        page.locator('#custom-grid input').nth(index).fill(text)
+    page.locator('#custom-form button[type=submit]').click()
+    errors = page.locator('#custom-errors').text_content()
+    assert 'square roots' in errors and 'at most 3 parameters' not in errors, errors
+    # [a | 1], then [1 | 1], then [a | 1] again: the box for a comes back.
+    open_widget(page, base, '?mode=custom')
+    page.locator('#custom-rows').select_option('1')
+    page.locator('#custom-cols').select_option('2')
+    for entries in (('a', '1'), ('1', '1'), ('a', '1')):
+        if page.locator('#edit-custom').is_visible():
+            page.locator('#edit-custom').click()
+        for index, text in enumerate(entries):
+            page.locator('#custom-grid input').nth(index).fill(text)
+        page.locator('#custom-form button[type=submit]').click()
+        assert page.locator('#value-a').count() == (1 if 'a' in entries else 0), entries
+    page.locator('#value-a').fill('0')
+    page.locator('#answer').select_option('none')
+    page.locator('#classify button[type="submit"]').click()
+    assert page.locator('#classify-feedback').text_content().startswith('Correct.')
+    open_widget(page, base, '?mat=1,3,-2,1:0,1,-2,-c:0,0,a-2,b-3c-2')
+    page.locator('#answer').select_option('unique')
     page.locator('#value-a').fill('x')
     page.locator('#classify button[type="submit"]').click()
     assert 'Type a number for a' in page.locator('#classify-feedback').text_content()

@@ -256,13 +256,18 @@
   /* ---------- reading numbers, parameters and matrices ---------- */
   const MAX_ROWS = 4, MIN_COLUMNS = 2, MAX_COLUMNS = 6, MAX_DIGITS = 12, MAX_PARAMETERS = 3, MAX_POWER = 9;
   /** The letters typed in some entries: the system's parameters, in alphabetical order. */
-  const lettersIn = (texts) => Array.from(new Set(texts.join("").replace(/[−–]/g, "-").match(/[a-z]/g) || [])).sort();
+  // Square roots, trigonometric functions and the like are not exact fractions; their names are not parameters.
+  const FUNCTIONS = /sqrt|root|sin|cos|tan|cot|sec|csc|log|ln|exp|abs|pi|√|π|∛/i;
+  const FUNCTION_WORDS = /sqrt|root|sin|cos|tan|cot|sec|csc|log|ln|exp|abs|pi/gi;
+  const lettersIn = (texts) => Array.from(new Set(texts.join("").replace(FUNCTION_WORDS, "").replace(/[−–]/g, "-")
+    .match(/[a-z]/g) || [])).sort();
 
   /** An integer, a fraction such as -2/3, or an expression in the parameters `letters`,
       such as 2a-1, a^2+b or 1/(h-2). Returns { value } or { error, suggestion, letter }. */
   function parseNumber(text, letters = []) {
     const source = String(text).replace(/[−–]/g, "-").replace(/[·×]/g, "*").replace(/\s+/g, "");
     if (source === "") return { error: "blank" };
+    if (FUNCTIONS.test(source)) return { error: "function" };
     const fraction = /^([+-]?)(\d+)(?:\/(\d+))?$/.exec(source);
     if (fraction) {
       const sign = fraction[1], top = fraction[2], bottom = fraction[3] || "1";
@@ -367,6 +372,7 @@
       case "decimal": return "This page keeps fractions exact: write " + shown(result.suggestion) + " instead of " + String(typed).trim() + ".";
       case "zero-denominator": return "A fraction cannot have denominator 0.";
       case "long": return "Use at most " + MAX_DIGITS + " digits in a numerator or a denominator.";
+      case "function": return "This page computes with exact fractions and parameters only, so square roots and functions such as sqrt, sin or log cannot be entered. You can let a letter stand for one, such as s for √2, but the page will not know that s² = 2.";
       case "power": return "Use powers up to " + MAX_POWER + ", written like a^2.";
       case "letter": return "Write an integer or a fraction, such as 3 or −2/3" + (result.letters.length
         ? ", or an expression in " + (result.letters.length === 1 ? "the parameter " : "the parameters ") + result.letters.join(", ") +
@@ -901,7 +907,12 @@
       const letters = parametersOf(system.matrix);
       parameterBox.hidden = !letters.length || form === "none";
       $("answer-label").textContent = letters.length ? "For these values, the system has" : "By the Existence and Uniqueness theorem, the system has";
-      if (!letters.length) { parameterInputs.replaceChildren(); return; }
+      if (!letters.length) {
+        // Forget the letters too, so that a later system with the same ones gets its boxes back.
+        parameterInputs.replaceChildren();
+        delete parameterInputs.dataset.letters;
+        return;
+      }
       if (parameterInputs.dataset.letters !== letters.join("")) {
         parameterInputs.dataset.letters = letters.join("");
         parameterInputs.replaceChildren(...letters.map((letter) => {
@@ -949,12 +960,17 @@
       }
       const reduced = echelonForm(numeric), result = classify(reduced);
       const parts = [(answer === result.kind ? "Correct. " : "Not quite. ") + "With " + named + ", " + reason(result, reduced, true)];
-      const broken = steps.flatMap((step) => step.assumes || []).filter((c) => fails(c, values))
-        .concat(pivotConditions(current().matrix).filter((c) => fails(c, values)));
-      const texts = Array.from(new Set(broken.map((c) => c.text)));
-      if (texts.length) {
-        parts.push(" Careful: your steps and pivots assume ", math(texts.join(" and ")),
+      // A step that divided by an expression is not valid where it is 0: then the matrix above is not this system.
+      const broken = Array.from(new Set(steps.flatMap((step) => step.assumes || []).filter((c) => fails(c, values)).map((c) => c.text)));
+      // A pivot that is 0 here only moves: the matrix above is still right for these values.
+      const moved = Array.from(new Set(pivotConditions(current().matrix).filter((c) => fails(c, values)).map((c) => c.text)))
+        .filter((text) => !broken.includes(text));
+      if (broken.length) {
+        parts.push(" Careful: your steps assume ", math(broken.join(" and ")),
           ", which fails here, so the matrix above does not describe this case; the answer comes from the starting matrix with these values.");
+      } else if (moved.length) {
+        parts.push(" Note: the pivots marked above assume ", math(moved.join(" and ")),
+          ", which fails here. The matrix above still holds for these values, but its pivots are in other places.");
       }
       classifyFeedback.dataset.state = answer === result.kind ? "correct" : "incorrect";
       write(classifyFeedback, parts);
@@ -1238,8 +1254,13 @@
       const inputs = Array.from(customGrid.querySelectorAll("input"));
       const letters = lettersIn(inputs.map((input) => input.value));
       if (letters.length > MAX_PARAMETERS) {
+        // Shown in the form itself: in the pop-up, the status line below the matrix is not on screen yet.
+        const item = element("li", "", tooManyParameters(letters));
+        item.id = "entry-error-parameters";
+        customErrors.append(item);
+        customErrors.hidden = false;
         say("error", [tooManyParameters(letters)]);
-        inputs.find((input) => /[a-z]/.test(input.value)).focus();
+        inputs.find((input) => /[a-z]/.test(input.value.replace(FUNCTION_WORDS, ""))).focus();
         return;
       }
       inputs.forEach((input) => {
@@ -1287,6 +1308,17 @@
     stepper.hidden = false;
     fillGrid();
     const params = new URLSearchParams(root.location.search);
+    // In the book's figure, R away from a text box opens the pop-up, as it does on the rest of the page.
+    if (params.get("mode") !== "custom" && root.parent && root.parent !== root) {
+      document.addEventListener("keydown", (event) => {
+        if (event.ctrlKey || event.metaKey || event.altKey || event.defaultPrevented || event.repeat) return;
+        const typing = event.target.closest && event.target.closest("input, textarea, select, [contenteditable]");
+        if (!typing && (event.key === "r" || event.key === "R")) {
+          event.preventDefault();
+          root.parent.postMessage({ type: "math53-row-reduction-open" }, root.location.origin);
+        }
+      });
+    }
     // ?mode=custom is the pop-up of the notes (custom.js): only "Enter your own".
     if (params.get("mode") === "custom") {
       document.documentElement.classList.add("custom-only");
