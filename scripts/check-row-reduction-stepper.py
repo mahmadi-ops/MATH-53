@@ -527,7 +527,7 @@ def check_parameters(page, base):
                  typedEntry: R.definedWhere(R.parseMatrix('1,(a-2)/(a-2):0,a').matrix).map((c) => c.text),
                  tooMany: R.parseMatrix('a,b:c,d').error, foreign: R.numberProblem(R.parseNumber('q', letters), 'q') };
     }''')
-    assert result['parsed'] == ['(a+2)/2', '-a^2+2ab-b^2', 'a/(b-c)', '1', '0', '(a^2+b^2-c^2)/2'], result['parsed']
+    assert result['parsed'] == ['(a+2)/2', '-a^2+2a*b-b^2', 'a/(b-c)', '1', '0', '(a^2+b^2-c^2)/2'], result['parsed']
     assert result['letters'] == ['a', 'b', 'c']
     assert result['ref'] == '1,3,-2,1:0,1,-2,-c:0,0,a-2,b-3c-2' and result['refForm'], result['ref']
     assert result['pivotsAssume'] == ['a ≠ 2'] and result['assumes'] == ['a ≠ 2'], result
@@ -580,6 +580,30 @@ def check_parameters(page, base):
     page.locator('#custom-form button[type=submit]').click()
     errors = page.locator('#custom-errors').text_content()
     assert 'square roots' in errors and 'at most 3 parameters' not in errors, errors
+    # Each box is read on its own: p in one box and i in the next are two parameters, in either order, not pi.
+    page.locator('#custom-rows').select_option('1')
+    page.locator('#custom-cols').select_option('2')
+    for entries in (('p', 'i'), ('i', 'p')):
+        if page.locator('#edit-custom').is_visible():
+            page.locator('#edit-custom').click()
+        for index, text in enumerate(entries):
+            page.locator('#custom-grid input').nth(index).fill(text)
+        page.locator('#custom-form button[type=submit]').click()
+        assert page.locator('#custom-errors').is_hidden(), (entries, page.locator('#custom-errors').text_content())
+        assert page.evaluate("Array.from(document.querySelectorAll('#matrix td')).map(td => td.dataset.value)") == list(entries)
+        assert page.locator('#value-i').count() == 1 and page.locator('#value-p').count() == 1, entries
+    # The same in a link, where p ends one row and i starts the next.
+    open_widget(page, base, '?mat=1,p:i,2')
+    assert page.evaluate("Array.from(document.querySelectorAll('#matrix td')).map(td => td.dataset.value)") == ['1', 'p', 'i', '2']
+    # A product keeps its * in the machine text, so that it reads back: l*n, a*b*s and c*o*s are not ln, abs and cos.
+    products = page.evaluate('''() => {
+        const R = window.RowReductionStepper;
+        return ['l*n,1', 'a*b*s,2', '2c*o*s-c,(c*o+1)/(s-3)'].map((text) => {
+            const written = R.matrixParam(R.parseMatrix(text).matrix), back = R.parseMatrix(written);
+            return [written, back.matrix ? R.matrixParam(back.matrix) : back.error];
+        });
+    }''')
+    assert products == [['l*n,1'] * 2, ['a*b*s,2'] * 2, ['2c*o*s-c,(c*o+1)/(s-3)'] * 2], products
     # [a | 1], then [1 | 1], then [a | 1] again: the box for a comes back.
     open_widget(page, base, '?mode=custom')
     page.locator('#custom-rows').select_option('1')

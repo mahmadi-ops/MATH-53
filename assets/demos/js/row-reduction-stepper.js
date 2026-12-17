@@ -200,6 +200,8 @@
       let monomial = "";
       t.e.forEach((x, i) => {
         if (!x) return;
+        // The plain text keeps the * of a product, l*n, a*b*s: written ln or abs, it would read back as a function.
+        if (monomial && plain) monomial += "*";
         monomial += v[i] + (x === 1 ? "" : plain ? "^" + x : String(x).replace(/\d/g, (d) => SUPERSCRIPT_DIGITS[d]));
       });
       let coefficient = monomial && size.n === 1n && size.d === 1n ? "" : qtext(size);
@@ -259,8 +261,9 @@
   // Square roots, trigonometric functions and the like are not exact fractions; their names are not parameters.
   const FUNCTIONS = /sqrt|root|sin|cos|tan|cot|sec|csc|log|ln|exp|abs|pi|√|π|∛/i;
   const FUNCTION_WORDS = /sqrt|root|sin|cos|tan|cot|sec|csc|log|ln|exp|abs|pi/gi;
-  const lettersIn = (texts) => Array.from(new Set(texts.join("").replace(FUNCTION_WORDS, "").replace(/[−–]/g, "-")
-    .match(/[a-z]/g) || [])).sort();
+  // Each entry is scanned on its own: p in one box and i in the next are two parameters, not pi.
+  const lettersIn = (texts) => Array.from(new Set(texts.flatMap((text) =>
+    String(text).replace(FUNCTION_WORDS, "").match(/[a-z]/g) || []))).sort();
 
   /** An integer, a fraction such as -2/3, or an expression in the parameters `letters`,
       such as 2a-1, a^2+b or 1/(h-2). Returns { value } or { error, suggestion, letter }. */
@@ -386,7 +389,7 @@
   function parseMatrix(text) {
     const lines = String(text).split(":");
     if (lines.length > MAX_ROWS) return { error: "A matrix here has at most " + MAX_ROWS + " rows." };
-    const letters = lettersIn(lines);
+    const letters = lettersIn(lines.flatMap((line) => line.split(",")));
     if (letters.length > MAX_PARAMETERS) return { error: tooManyParameters(letters) };
     const matrix = [];
     for (let i = 0; i < lines.length; i += 1) {

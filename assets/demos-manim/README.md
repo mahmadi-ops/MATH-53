@@ -218,7 +218,7 @@ augmented matrix with up to 4 rows and 6 columns.
 
 | Param | Meaning |
 |-------|---------|
-| `mat` | starting augmented matrix: rows separated by `:`, entries by `,`; integers or fractions such as `5/3`; at most 4 rows and 2 to 6 columns, the last one for the constants |
+| `mat` | starting augmented matrix: rows separated by `:`, entries by `,`; integers, fractions such as `5/3`, or expressions in up to three parameters such as `2a-1`, `a^2*b` or `1/(h-2)`; at most 4 rows and 2 to 6 columns, the last one for the constants. Each entry is read on its own, so `p` in one entry and `i` in the next are two parameters, not π; the page writes products with `*` (`l*n`, never `ln`, which reads as a logarithm) |
 
     ../demos/row-reduction-stepper.html?mat=1,2,-1,0:2,4,1,3
 
