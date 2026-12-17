@@ -514,7 +514,10 @@ the buttons are icons, and the section button shows the section number.
   an error, the web book deploys without that PDF (its buttons do not appear)
   and the log of the workflow says why. The usual cause is a figure without
   its print file: `pretext build print --no-generate` stops at the first one
-  (see scripts/FIGURES.md, "Print versions").
+  (see scripts/FIGURES.md, "Print versions"). The other is a TeX mirror that
+  fails while the workflow installs packages: then `scripts/ci-latex-setup.sh`
+  warns "still missing …" and names the files, and running the workflow again
+  usually works.
 - **The QR codes** that the PDFs print for videos and interactives point at
   the student notes, for both PDFs (`baseurl` in the publication files).
 - The handouts and the projects have no PDFs and no buttons.
