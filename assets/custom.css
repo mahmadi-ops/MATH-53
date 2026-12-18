@@ -746,3 +746,21 @@ html:root:not(.dark-mode) #ptx-navbar .pdf-button {
 @media print {
     #m53-rr-panel, #m53-rr-hint { display: none !important; }
 }
+
+/* Review problems (source/review-problems.ptx), in the instructor book only:  */
+/* a backmatter with one appendix per chapter.  PreTeXt letters appendices     */
+/* (A, B, ...) and numbers their sections (A.1, ...); the division is meant    */
+/* to be unnumbered, like the front matter, so hide the letters and numbers.   */
+#review-problems .summary-links .codenumber,
+section.appendix[id^="review-"] > .heading > .codenumber,
+section.appendix[id^="review-"] > .heading > .type,
+section.appendix[id^="review-"] > .heading > .space,
+section.appendix[id^="review-"] .summary-links .codenumber,
+section.section[id^="review-"] > .heading > .codenumber,
+section.section[id^="review-"] > .heading > .space {
+    display: none;
+}
+/* In the table of contents, keep the number column so the entries line up. */
+#ptx-toc-group-review-problems .codenumber {
+    visibility: hidden;
+}
