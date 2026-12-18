@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en-US" dir="ltr">
+<!--******************************************-->
+<!--*  Authored with PreTeXt                 *-->
+<!--*  pretextbook.org                       *-->
+<!--*  Theme: denver                         *-->
+<!--*  Palette:                              *-->
+<!--******************************************-->
+
+<!--********************************************-->
+<!--*       Generated from PreTeXt source      *-->
+<!--*                                          *-->
+<!--*         https://pretextbook.org          *-->
+<!--*                                          *-->
+<!--********************************************-->
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<meta name="robots" content="noindex, nofollow">
+</head>
+<body class="ignore-math">
+<article class="theorem theorem-like"><h2 class="heading">
+<span class="type">Theorem</span><span class="space heading-divison-mark heading-divison-mark__space"> </span><span class="codenumber">10.91</span><span class="space heading-divison-mark heading-divison-mark__space"> </span><span class="title">The <span class="process-math">\(QR\)</span> Factorization.</span>
+</h2>
+<div class="para logical">
+<div class="para">Let <span class="process-math">\(A\)</span> be an <span class="process-math">\(m \times n\)</span> matrix with linearly independent columns. Then</div>
+<div class="displaymath process-math">
+\begin{equation*}
+A = QR,
+\end{equation*}
+</div>
+<div class="para">where <span class="process-math">\(Q\)</span> is an <span class="process-math">\(m \times n\)</span> matrix whose columns form an orthonormal basis of <span class="process-math">\(\operatorname{Col} A\text{,}\)</span> and <span class="process-math">\(R = Q^TA\)</span> is an <span class="process-math">\(n \times n\)</span> upper triangular matrix with positive diagonal entries. In particular <span class="process-math">\(R\)</span> is invertible.</div>
+<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#thm-qr-factorization-2-1" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<div class="autopermalink" aria-hidden="true" data-description="Theorem 10.91: The QR Factorization"><a tabindex="-1" href="#thm-qr-factorization" title="Copy heading and permalink for Theorem 10.91: The QR Factorization" aria-label="Copy heading and permalink for Theorem 10.91: The QR Factorization">🔗</a></div>
+</article>
+<details class="hiddenproof born-hidden-knowl"><summary class="knowl__link"><h2 class="heading"><span class="type">Proof<span class="period heading-divison-mark heading-divison-mark__period">.</span></span></h2></summary>
+<article class="hiddenproof knowl__content">
+<div class="para">Let <span class="process-math">\(\vec{v}_1, \ldots, \vec{v}_n\)</span> be the columns of <span class="process-math">\(A\text{,}\)</span> apply Gram–Schmidt and normalize to get <span class="process-math">\(\vec{u}_1, \ldots, \vec{u}_n\text{,}\)</span> and let <span class="process-math">\(Q = \begin{bmatrix} \vec{u}_1 \amp \cdots \amp \vec{u}_n \end{bmatrix}\text{.}\)</span> Let <span class="process-math">\(R\)</span> be the <span class="process-math">\(n \times n\)</span> matrix with entries <span class="process-math">\(r_{jk} = \vec{v}_k \cdot \vec{u}_j\)</span> for <span class="process-math">\(j \le k\)</span> and <span class="process-math">\(0\)</span> for <span class="process-math">\(j \gt k\text{.}\)</span> Equation <a href="sec-gram-schmidt.html#subsec-qr-factorization-2-10" class="xref" data-knowl="./knowl/xref/eq-qr-columns.html" data-reveal-label="Reveal" data-close-label="Close" title="Equation 10.12">(10.12)</a> says that the <span class="process-math">\(k\)</span>th column of <span class="process-math">\(A\)</span> is <span class="process-math">\(Q\)</span> times the <span class="process-math">\(k\)</span>th column of <span class="process-math">\(R\text{,}\)</span> so <span class="process-math">\(A = QR\text{.}\)</span> Multiplying by <span class="process-math">\(Q^T\)</span> and using <span class="process-math">\(Q^TQ = I_n\)</span> (<a href="sec-orthogonal-bases-projections.html#thm-orthonormal-columns" class="xref" data-knowl="./knowl/xref/thm-orthonormal-columns.html" data-reveal-label="Reveal" data-close-label="Close" title="Theorem 10.50: Orthonormal Columns">Theorem 10.50</a>) gives <span class="process-math">\(R = Q^TA\text{.}\)</span><div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#thm-qr-factorization-3-1" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<div class="para logical">
+<div class="para">For the diagonal, <span class="process-math">\(\vec{v}_k = \vec{w}_k + \vec{p}_k\)</span> with <span class="process-math">\(\vec{p}_k\)</span> in <span class="process-math">\(W_{k-1}\text{,}\)</span> and <span class="process-math">\(\vec{u}_k\)</span> is orthogonal to <span class="process-math">\(W_{k-1}\text{,}\)</span> so</div>
+<div class="displaymath process-math" data-contains-math-knowls="./knowl/xref/thm-triangular-determinant.html ./knowl/xref/thm-det-nonzero-iff-invertible.html">
+\begin{align}
+r_{kk} \amp = \vec{v}_k \cdot \vec{u}_k = \vec{w}_k \cdot \vec{u}_k\notag\\
+\amp = \| \vec{w}_k \| \gt 0.\tag{10.13}
+\end{align}
+</div>
+<div class="para">The determinant of a triangular matrix is the product of its diagonal entries (<a href="sec-cofactor-expansion.html#thm-triangular-determinant" class="xref" data-knowl="./knowl/xref/thm-triangular-determinant.html" data-reveal-label="Reveal" data-close-label="Close" title="Theorem 6.9: Determinant of a Triangular Matrix">Theorem 6.9</a>), so <span class="process-math">\(\det R \gt 0\)</span> and <span class="process-math">\(R\)</span> is invertible (<a href="sec-determinants-inverses-products.html#thm-det-nonzero-iff-invertible" class="xref" data-knowl="./knowl/xref/thm-det-nonzero-iff-invertible.html" data-reveal-label="Reveal" data-close-label="Close" title="Theorem 6.16: Invertibility and the Determinant">Theorem 6.16</a>).</div>
+<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#thm-qr-factorization-3-2" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<div class="autopermalink" aria-hidden="true" data-description="Proof 10.91.1"><a tabindex="-1" href="#thm-qr-factorization-3" title="Copy heading and permalink for Proof 10.91.1" aria-label="Copy heading and permalink for Proof 10.91.1">🔗</a></div>
+</article></details><span class="incontext"><a class="internal" href="sec-gram-schmidt.html#thm-qr-factorization">In Context</a></span>
+</body>
+</html>

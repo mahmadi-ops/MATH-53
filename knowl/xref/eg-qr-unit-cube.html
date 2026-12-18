@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en-US" dir="ltr">
+<!--******************************************-->
+<!--*  Authored with PreTeXt                 *-->
+<!--*  pretextbook.org                       *-->
+<!--*  Theme: denver                         *-->
+<!--*  Palette:                              *-->
+<!--******************************************-->
+
+<!--********************************************-->
+<!--*       Generated from PreTeXt source      *-->
+<!--*                                          *-->
+<!--*         https://pretextbook.org          *-->
+<!--*                                          *-->
+<!--********************************************-->
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<meta name="robots" content="noindex, nofollow">
+</head>
+<body class="ignore-math">
+<article class="example example-like"><h2 class="heading">
+<span class="type">Example</span><span class="space heading-divison-mark heading-divison-mark__space"> </span><span class="codenumber">10.95</span><span class="space heading-divison-mark heading-divison-mark__space"> </span><span class="title">Shape and Orientation of a Transformed Cube.</span>
+</h2>
+<div class="para logical">
+<div class="para">Let</div>
+<div class="displaymath process-math">
+\begin{equation*}
+A = \frac{1}{\sqrt{2}} \begin{bmatrix} 1 \amp 1 \amp 2 \\ 0 \amp \sqrt{2} \amp 0 \\ -1 \amp -1 \amp 2 \end{bmatrix}.
+\end{equation*}
+</div>
+<div class="para">Find the <span class="process-math">\(QR\)</span> factorization of <span class="process-math">\(A\)</span> by Gram–Schmidt, and describe what <span class="process-math">\(R\)</span> and <span class="process-math">\(Q\)</span> do to the unit cube, the cube with edges <span class="process-math">\(\vec{e}_1, \vec{e}_2, \vec{e}_3\)</span> at the origin.</div>
+<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#eg-qr-unit-cube-2-1" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<div class="solutions">
+<details class="solution solution-like born-hidden-knowl"><summary class="knowl__link"><span class="type">Solution</span><span class="period heading-divison-mark heading-divison-mark__period">.</span></summary>
+<div class="solution solution-like knowl__content">
+<div class="para logical">
+<div class="para">The columns of <span class="process-math">\(A\)</span> are the images of <span class="process-math">\(\vec{e}_1, \vec{e}_2, \vec{e}_3\text{,}\)</span> the three edges of the transformed cube that meet at the origin:</div>
+<div class="displaymath process-math">
+\begin{gather*}
+\vec{v}_1 = \frac{1}{\sqrt{2}} \begin{bmatrix} 1 \\ 0 \\ -1 \end{bmatrix}, \qquad
+\vec{v}_2 = \frac{1}{\sqrt{2}} \begin{bmatrix} 1 \\ \sqrt{2} \\ -1 \end{bmatrix},\\
+\vec{v}_3 = \frac{1}{\sqrt{2}} \begin{bmatrix} 2 \\ 0 \\ 2 \end{bmatrix}.
+\end{gather*}
+</div>
+<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#eg-qr-unit-cube-3-1" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<div class="para">
+<em class="emphasis">Step 1.</em> The first edge already has length <span class="process-math">\(1\text{,}\)</span> so <span class="process-math">\(\vec{u}_1 = \vec{v}_1\text{.}\)</span><div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#eg-qr-unit-cube-3-2" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<div class="para logical">
+<div class="para">
+<em class="emphasis">Step 2.</em> Since <span class="process-math">\(\vec{v}_2 \cdot \vec{u}_1 = \frac{1}{2}(1 + 0 + 1) = 1\text{,}\)</span> removing the part of the second edge along <span class="process-math">\(\vec{u}_1\)</span> leaves</div>
+<div class="displaymath process-math">
+\begin{equation*}
+\vec{w}_2 = \vec{v}_2 - \vec{u}_1 = \begin{bmatrix} 0 \\ 1 \\ 0 \end{bmatrix},
+\qquad \vec{u}_2 = \vec{w}_2.
+\end{equation*}
+</div>
+<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#eg-qr-unit-cube-3-3" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<div class="para">
+<em class="emphasis">Step 3.</em> The third edge is already perpendicular to both: <span class="process-math">\(\vec{v}_3 \cdot \vec{u}_1 = \frac{1}{2}(2 + 0 - 2) = 0\)</span> and <span class="process-math">\(\vec{v}_3 \cdot \vec{u}_2 = 0\text{.}\)</span> Its length is <span class="process-math">\(\frac{1}{\sqrt{2}} \sqrt{8} = 2\text{,}\)</span> so <span class="process-math">\(\vec{u}_3 = \frac{1}{2}\vec{v}_3 = \frac{1}{\sqrt{2}}(1, 0, 1)\text{.}\)</span><div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#eg-qr-unit-cube-3-4" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<div class="para logical">
+<div class="para">Reading the steps backwards, <span class="process-math">\(\vec{v}_1 = \vec{u}_1\text{,}\)</span> <span class="process-math">\(\vec{v}_2 = \vec{u}_1 + \vec{u}_2\text{,}\)</span> and <span class="process-math">\(\vec{v}_3 = 2\vec{u}_3\text{.}\)</span> The coefficients are the columns of <span class="process-math">\(R\text{:}\)</span>
+</div>
+<div class="displaymath process-math">
+\begin{align*}
+Q \amp = \begin{bmatrix} 1/\sqrt{2} \amp 0 \amp 1/\sqrt{2} \\ 0 \amp 1 \amp 0 \\ -1/\sqrt{2} \amp 0 \amp 1/\sqrt{2} \end{bmatrix},\\
+R \amp = Q^TA = \begin{bmatrix} 1 \amp 1 \amp 0 \\ 0 \amp 1 \amp 0 \\ 0 \amp 0 \amp 2 \end{bmatrix}.
+\end{align*}
+</div>
+<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#eg-qr-unit-cube-3-5" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<div class="para">
+<em class="emphasis">What <span class="process-math">\(R\)</span> does.</em> It maps <span class="process-math">\((x, y, z)\)</span> to <span class="process-math">\((x + y, y, 2z)\text{:}\)</span> a shear in the <span class="process-math">\(x\)</span>-direction proportional to <span class="process-math">\(y\text{,}\)</span> like the horizontal shear of <a href="sec-special-transformations.html#eg-horizontal-shear" class="xref" data-knowl="./knowl/xref/eg-horizontal-shear.html" data-reveal-label="Reveal" data-close-label="Close" title="Example 3.70: Horizontal Shear">Example 3.70</a>, together with a stretch by the factor <span class="process-math">\(2\)</span> in the <span class="process-math">\(z\)</span>-direction. (Here the two operations can be done in either order.) The cube becomes a slanted box, a parallelepiped, of volume <span class="process-math">\(\det R = 2\)</span> by <a href="sec-determinant-volume.html#thm-volume-det" class="xref" data-knowl="./knowl/xref/thm-volume-det.html" data-reveal-label="Reveal" data-close-label="Close" title="Theorem 6.35: Volume Equals the Absolute Determinant">Theorem 6.35</a> (<a href="sec-gram-schmidt.html#fig-qr-cube-shear" class="xref" data-knowl="./knowl/xref/fig-qr-cube-shear.html" data-reveal-label="Reveal" data-close-label="Close" title="Figure 10.96">Figure 10.96</a>).<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#eg-qr-unit-cube-3-6" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<div class="para logical">
+<div class="para">
+<em class="emphasis">What <span class="process-math">\(Q\)</span> does.</em> It has the form</div>
+<div class="displaymath process-math" data-contains-math-knowls="./knowl/xref/fig-qr-cube-rotate.html ./knowl/xref/thm-det-product.html">
+\begin{equation*}
+Q = \begin{bmatrix} \cos\theta \amp 0 \amp \sin\theta \\ 0 \amp 1 \amp 0 \\ -\sin\theta \amp 0 \amp \cos\theta \end{bmatrix},
+\qquad \theta = \frac{\pi}{4}.
+\end{equation*}
+</div>
+<div class="para">It fixes <span class="process-math">\(\vec{e}_2\)</span> and turns the <span class="process-math">\(xz\)</span>-plane through <span class="process-math">\(45^\circ\text{,}\)</span> from the positive <span class="process-math">\(z\)</span>-axis towards the positive <span class="process-math">\(x\)</span>-axis: it is the rotation through <span class="process-math">\(45^\circ\)</span> about the <span class="process-math">\(y\)</span>-axis. It preserves lengths, angles, and volumes, so the box is moved but not deformed (<a href="sec-gram-schmidt.html#fig-qr-cube-rotate" class="xref" data-knowl="./knowl/xref/fig-qr-cube-rotate.html" data-reveal-label="Reveal" data-close-label="Close" title="Figure 10.97">Figure 10.97</a>). In particular the final box has volume <span class="process-math">\(\det A = (\det Q)(\det R) = 2\)</span> (<a href="sec-determinants-inverses-products.html#thm-det-product" class="xref" data-knowl="./knowl/xref/thm-det-product.html" data-reveal-label="Reveal" data-close-label="Close" title="Theorem 6.19: Determinant of a Product">Theorem 6.19</a>) as well.</div>
+<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#eg-qr-unit-cube-3-7" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<div class="autopermalink" aria-hidden="true" data-description="Solution 10.95.1"><a tabindex="-1" href="#eg-qr-unit-cube-3" title="Copy heading and permalink for Solution 10.95.1" aria-label="Copy heading and permalink for Solution 10.95.1">🔗</a></div>
+</div></details>
+</div>
+<div class="autopermalink" aria-hidden="true" data-description="Example 10.95: Shape and Orientation of a Transformed Cube"><a tabindex="-1" href="#eg-qr-unit-cube" title="Copy heading and permalink for Example 10.95: Shape and Orientation of a Transformed Cube" aria-label="Copy heading and permalink for Example 10.95: Shape and Orientation of a Transformed Cube">🔗</a></div>
+</article><span class="incontext"><a class="internal" href="sec-gram-schmidt.html#eg-qr-unit-cube">In Context</a></span>
+</body>
+</html>

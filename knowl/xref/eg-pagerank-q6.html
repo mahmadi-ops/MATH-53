@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en-US" dir="ltr">
+<!--******************************************-->
+<!--*  Authored with PreTeXt                 *-->
+<!--*  pretextbook.org                       *-->
+<!--*  Theme: denver                         *-->
+<!--*  Palette:                              *-->
+<!--******************************************-->
+
+<!--********************************************-->
+<!--*       Generated from PreTeXt source      *-->
+<!--*                                          *-->
+<!--*         https://pretextbook.org          *-->
+<!--*                                          *-->
+<!--********************************************-->
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<meta name="robots" content="noindex, nofollow">
+</head>
+<body class="ignore-math">
+<article class="example example-like"><h2 class="heading">
+<span class="type">Example</span><span class="space heading-divison-mark heading-divison-mark__space"> </span><span class="codenumber">9.27</span><span class="space heading-divison-mark heading-divison-mark__space"> </span><span class="title">Question 6.</span>
+</h2>
+<div class="para">Express the result of <a href="sec-pagerank.html#eg-pagerank-q5" class="xref" data-knowl="./knowl/xref/eg-pagerank-q5.html" data-reveal-label="Reveal" data-close-label="Close" title="Example 9.26: Question 5">Example 9.26</a> as a matrix equation and show that it represents a Markov chain whose transition matrix is regular (<a href="sec-markov-chains.html#def-regular-matrix" class="xref" data-knowl="./knowl/xref/def-regular-matrix.html" data-reveal-label="Reveal" data-close-label="Close" title="Definition 9.5: Regular Matrix">Definition 9.5</a>) and stochastic (<a href="sec-markov-chains.html#def-stochastic-matrix" class="xref" data-knowl="./knowl/xref/def-stochastic-matrix.html" data-reveal-label="Reveal" data-close-label="Close" title="Definition 9.8: Stochastic Matrix">Definition 9.8</a>).<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#eg-pagerank-q6-2-1" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<div class="solutions">
+<details class="solution solution-like born-hidden-knowl"><summary class="knowl__link"><span class="type">Solution</span><span class="period heading-divison-mark heading-divison-mark__period">.</span></summary>
+<div class="solution solution-like knowl__content">
+<div class="para logical">
+<div class="displaymath process-math">
+\begin{align*}
+\vec{p}(t+1)
+\amp = \alpha H \vec{p}(t)
++ (1-\alpha) \begin{bmatrix} \frac{1}{N} \\ \vdots \\ \frac{1}{N} \end{bmatrix}\\
+\amp = \alpha H \vec{p}(t)
++ \frac{(1-\alpha)}{N} \begin{bmatrix}
+1 \amp 1 \amp \cdots \amp 1 \\
+\vdots \amp \vdots \amp \amp \vdots \\
+1 \amp 1 \amp \cdots \amp 1
+\end{bmatrix}_{N \times N} \vec{p}(t)\\
+\amp = \left( \alpha H + \frac{(1-\alpha)}{N}
+\begin{bmatrix}
+1 \amp \cdots \amp 1 \\ \vdots \amp \amp \vdots \\ 1 \amp \cdots \amp 1
+\end{bmatrix}_{N \times N} \right) \vec{p}(t),
+\end{align*}
+</div>
+<div class="para">where the second step uses that the entries of <span class="process-math">\(\vec{p}(t)\)</span> sum to one.</div>
+<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#eg-pagerank-q6-3-1" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<div class="para logical">
+<div class="para">Note that <span class="process-math">\(H\)</span> is a stochastic matrix and <span class="process-math">\(B = \frac{1}{N} \begin{bmatrix} 1 \amp \cdots \amp 1 \\ \vdots \amp \amp \vdots \\ 1 \amp \cdots \amp 1 \end{bmatrix}_{N \times N}\)</span> is also a stochastic matrix. Therefore <span class="process-math">\(\alpha H + (1-\alpha)B\)</span> is also a stochastic matrix:</div>
+<div class="displaymath process-math">
+\begin{equation*}
+\sum_{i=1}^{N} \left( \alpha H_{ij} + (1-\alpha)B_{ij} \right)
+= \alpha \sum_{i=1}^{N} H_{ij} + (1-\alpha) \sum_{i=1}^{N} B_{ij}
+= \alpha(1) + (1-\alpha)(1) = 1.
+\end{equation*}
+</div>
+<div class="para">Also, it is obvious that <span class="process-math">\(\alpha H + (1-\alpha)B\)</span> is a regular matrix when <span class="process-math">\(\alpha \lt 1\text{,}\)</span> since every entry is then strictly positive.</div>
+<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#eg-pagerank-q6-3-2" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<div class="autopermalink" aria-hidden="true" data-description="Solution 9.27.1"><a tabindex="-1" href="#eg-pagerank-q6-3" title="Copy heading and permalink for Solution 9.27.1" aria-label="Copy heading and permalink for Solution 9.27.1">🔗</a></div>
+</div></details>
+</div>
+<div class="autopermalink" aria-hidden="true" data-description="Example 9.27: Question 6"><a tabindex="-1" href="#eg-pagerank-q6" title="Copy heading and permalink for Example 9.27: Question 6" aria-label="Copy heading and permalink for Example 9.27: Question 6">🔗</a></div>
+</article><span class="incontext"><a class="internal" href="sec-pagerank.html#eg-pagerank-q6">In Context</a></span>
+</body>
+</html>

@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en-US" dir="ltr">
+<!--******************************************-->
+<!--*  Authored with PreTeXt                 *-->
+<!--*  pretextbook.org                       *-->
+<!--*  Theme: denver                         *-->
+<!--*  Palette:                              *-->
+<!--******************************************-->
+
+<!--********************************************-->
+<!--*       Generated from PreTeXt source      *-->
+<!--*                                          *-->
+<!--*         https://pretextbook.org          *-->
+<!--*                                          *-->
+<!--********************************************-->
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<meta name="robots" content="noindex, nofollow">
+</head>
+<body class="ignore-math">
+<article class="example example-like"><h2 class="heading">
+<span class="type">Example</span><span class="space heading-divison-mark heading-divison-mark__space"> </span><span class="codenumber">2.40</span><span class="space heading-divison-mark heading-divison-mark__space"> </span><span class="title">When Does a Third Vector Fail to Enlarge the Span?</span>
+</h2>
+<div class="para logical">
+<div class="para">Let</div>
+<div class="displaymath process-math">
+\begin{equation*}
+\vec{v}_1 = \begin{bmatrix} 1 \\ 2 \\ -1 \end{bmatrix}, \qquad
+\vec{v}_2 = \begin{bmatrix} 2 \\ 1 \\ 1 \end{bmatrix}, \qquad
+\vec{v}_3 = \begin{bmatrix} 1 \\ h \\ -4 \end{bmatrix},
+\end{equation*}
+</div>
+<div class="para">where <span class="process-math">\(h\)</span> is a real number.</div>
+<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#eg-span-parameter-2-1" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div> 
+<div class="para logical">
+<ol class="decimal" id="eg-span-parameter-2-2-1">
+<li>
+<div class="para">For which values of <span class="process-math">\(h\)</span> is <span class="process-math">\(\operatorname{Span}\{\vec{v}_1, \vec{v}_2, \vec{v}_3\} = \R^3\text{?}\)</span><div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#eg-span-parameter-2-2-1-1-1" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<div class="autopermalink" aria-hidden="true" data-description="Item 1"><a tabindex="-1" href="#eg-span-parameter-2-2-1-1" title="Copy heading and permalink for Item 1" aria-label="Copy heading and permalink for Item 1">🔗</a></div>
+</li>
+<li>
+<div class="para">For the exceptional value of <span class="process-math">\(h\text{,}\)</span> describe the span by an equation and write <span class="process-math">\(\vec{v}_3\)</span> explicitly in terms of <span class="process-math">\(\vec{v}_1\)</span> and <span class="process-math">\(\vec{v}_2\text{.}\)</span><div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#eg-span-parameter-2-2-1-2-1" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<div class="autopermalink" aria-hidden="true" data-description="Item 2"><a tabindex="-1" href="#eg-span-parameter-2-2-1-2" title="Copy heading and permalink for Item 2" aria-label="Copy heading and permalink for Item 2">🔗</a></div>
+</li>
+</ol>
+<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#eg-span-parameter-2-2" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<div class="solutions">
+<details class="solution solution-like born-hidden-knowl"><summary class="knowl__link"><span class="type">Solution</span><span class="period heading-divison-mark heading-divison-mark__period">.</span></summary>
+<div class="solution solution-like knowl__content">
+<div class="para logical">
+<div class="para">
+<dfn class="terminology">(1)</dfn> The three vectors span <span class="process-math">\(\R^3\)</span> exactly when <span class="process-math">\(A\vec{x} = \vec{b}\)</span> is consistent for every <span class="process-math">\(\vec{b}\text{,}\)</span> where <span class="process-math">\(A = \begin{bmatrix} \vec{v}_1 \amp \vec{v}_2 \amp \vec{v}_3 \end{bmatrix}\text{.}\)</span> We row reduce the augmented matrix of this system for a general <span class="process-math">\(\vec{b} = (b_1, b_2, b_3)\text{:}\)</span>
+</div>
+<div class="displaymath process-math" data-contains-math-knowls="./knowl/xref/rem-free-variables-count.html">
+\begin{align*}
+\left[ \begin{array}{ccc|c}
+1 \amp 2 \amp 1 \amp b_1 \\
+2 \amp 1 \amp h \amp b_2 \\
+-1 \amp 1 \amp -4 \amp b_3
+\end{array} \right]
+\amp \xrightarrow[r_1 + r_3]{-2r_1 + r_2}
+\left[ \begin{array}{ccc|c}
+1 \amp 2 \amp 1 \amp b_1 \\
+0 \amp -3 \amp h - 2 \amp -2b_1 + b_2 \\
+0 \amp 3 \amp -3 \amp b_1 + b_3
+\end{array} \right]\\
+\amp \xrightarrow{r_2 + r_3}
+\left[ \begin{array}{ccc|c}
+1 \amp 2 \amp 1 \amp b_1 \\
+0 \amp -3 \amp h - 2 \amp -2b_1 + b_2 \\
+0 \amp 0 \amp h - 5 \amp -b_1 + b_2 + b_3
+\end{array} \right].
+\end{align*}
+</div>
+<div class="para">If <span class="process-math">\(h \neq 5\text{,}\)</span> this row-echelon matrix has no row of the form <span class="process-math">\(\left[ \begin{array}{ccc|c} 0 \amp 0 \amp 0 \amp d \end{array} \right]\)</span> with <span class="process-math">\(d \neq 0\text{,}\)</span> so the system is consistent for every <span class="process-math">\(\vec{b}\)</span> (<a href="sec-row-reduction.html#rem-free-variables-count" class="xref" data-knowl="./knowl/xref/rem-free-variables-count.html" data-reveal-label="Reveal" data-close-label="Close" title="Theorem 1.52: Existence and Uniqueness of Solutions">Theorem 1.52</a>). If <span class="process-math">\(h = 5\text{,}\)</span> the last row is <span class="process-math">\(\left[ \begin{array}{ccc|c} 0 \amp 0 \amp 0 \amp -b_1 + b_2 + b_3 \end{array} \right]\text{,}\)</span> and the system is inconsistent whenever <span class="process-math">\(-b_1 + b_2 + b_3 \neq 0\text{,}\)</span> for example for <span class="process-math">\(\vec{b} = (0, 1, 0)\text{.}\)</span> Therefore</div>
+<div class="displaymath process-math" data-contains-math-knowls="./knowl/xref/rem-free-variables-count.html">
+\begin{equation*}
+\operatorname{Span}\{\vec{v}_1, \vec{v}_2, \vec{v}_3\} = \R^3
+\qquad \text{for every } h \neq 5.
+\end{equation*}
+</div>
+<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#eg-span-parameter-3-1" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<div class="para logical">
+<div class="para">
+<dfn class="terminology">(2)</dfn> Take <span class="process-math">\(h = 5\text{,}\)</span> so <span class="process-math">\(\vec{v}_3 = (1,5,-4)\text{.}\)</span> Solving <span class="process-math">\(a\vec{v}_1 + b\vec{v}_2 = \vec{v}_3\)</span> gives <span class="process-math">\(a + 2b = 1\)</span> and <span class="process-math">\(2a + b = 5\text{,}\)</span> hence <span class="process-math">\(a = 3\)</span> and <span class="process-math">\(b = -1\text{;}\)</span> the third coordinate checks out, since <span class="process-math">\(-3 - 1 = -4\text{.}\)</span> So</div>
+<div class="displaymath process-math">
+\begin{equation*}
+\vec{v}_3 = 3\vec{v}_1 - \vec{v}_2,
+\end{equation*}
+</div>
+<div class="para">which means <span class="process-math">\(\vec{v}_3\)</span> adds nothing: <span class="process-math">\(\operatorname{Span}\{\vec{v}_1, \vec{v}_2, \vec{v}_3\}
+= \operatorname{Span}\{\vec{v}_1, \vec{v}_2\}\text{,}\)</span> a plane.</div>
+<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#eg-span-parameter-3-2" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<div class="para logical">
+<div class="para">A vector perpendicular to both <span class="process-math">\(\vec{v}_1\)</span> and <span class="process-math">\(\vec{v}_2\)</span> is <span class="process-math">\(\vec{n} = (1,-1,-1)\text{,}\)</span> since <span class="process-math">\(\vec{n} \cdot \vec{v}_1 = 1 - 2 + 1 = 0\)</span> and <span class="process-math">\(\vec{n} \cdot \vec{v}_2 = 2 - 1 - 1 = 0\text{.}\)</span> Hence, when <span class="process-math">\(h = 5\text{,}\)</span>
+</div>
+<div class="displaymath process-math">
+\begin{equation*}
+\operatorname{Span}\{\vec{v}_1, \vec{v}_2, \vec{v}_3\}
+= \left\{ (x,y,z) \in \R^3 \; : \; x - y - z = 0 \right\},
+\end{equation*}
+</div>
+<div class="para">and indeed <span class="process-math">\(\vec{v}_3 = (1,5,-4)\)</span> satisfies <span class="process-math">\(1 - 5 + 4 = 0\text{.}\)</span>
+</div>
+<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#eg-span-parameter-3-3" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<div class="autopermalink" aria-hidden="true" data-description="Solution 2.40.1"><a tabindex="-1" href="#eg-span-parameter-3" title="Copy heading and permalink for Solution 2.40.1" aria-label="Copy heading and permalink for Solution 2.40.1">🔗</a></div>
+</div></details>
+</div>
+<div class="autopermalink" aria-hidden="true" data-description="Example 2.40: When Does a Third Vector Fail to Enlarge the Span?"><a tabindex="-1" href="#eg-span-parameter" title="Copy heading and permalink for Example 2.40: When Does a Third Vector Fail to Enlarge the Span?" aria-label="Copy heading and permalink for Example 2.40: When Does a Third Vector Fail to Enlarge the Span?">🔗</a></div>
+</article><span class="incontext"><a class="internal" href="sec-span.html#eg-span-parameter">In Context</a></span>
+</body>
+</html>
